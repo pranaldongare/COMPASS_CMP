@@ -28,7 +28,9 @@ export function listProjectConsents(
   projectUuid: Uuid,
   filters: Record<string, unknown> = {},
 ): Promise<Page<ConsentRow>> {
-  return apiGet<Page<ConsentRow>>(`/projects/${projectUuid}/consents${queryString(filters)}`);
+  return apiGet<Page<ConsentRow>>(
+    `/projects/${projectUuid}/consents${queryString(filters)}`,
+  );
 }
 
 /** Consents across every project the caller may see. */
@@ -113,8 +115,50 @@ export interface RemintedLink {
  * a weaker store. The replacement inherits the original's expiry and use limit,
  * and the old one stays in the register as revoked with its use count intact.
  */
-export function remintLink(uuid: Uuid): Promise<RemintedLink> {
-  return apiPost<RemintedLink>(`/links/${uuid}/remint`);
+/** The replacement's own terms; left out, it keeps the old link's. */
+export interface LinkTermsInput {
+  expires_at?: string;
+  /** `null`: no limit. Left out: kept. */
+  max_uses?: number | null;
+}
+
+export function remintLink(uuid: Uuid, terms?: LinkTermsInput): Promise<RemintedLink> {
+  return apiPost<RemintedLink>(`/links/${uuid}/remint`, terms);
+}
+
+/** A link's expiry or use limit, changed in place: the URL stays (0077). */
+export interface LinkTermsChange {
+  expires_at: string;
+  max_uses?: number | null;
+  reason: string;
+}
+
+export interface LinkTerms {
+  link_uuid: Uuid;
+  status: string;
+  expires_at: string;
+  max_uses: number | null;
+  use_count: number;
+}
+
+export interface LinkChange {
+  change_uuid: Uuid;
+  changed_at: string;
+  renewed: boolean;
+  expires_before: string;
+  expires_after: string;
+  max_uses_before: number | null;
+  max_uses_after: number | null;
+  reason: string;
+  changed_by_name: string | null;
+}
+
+export function changeLinkTerms(uuid: Uuid, body: LinkTermsChange): Promise<LinkTerms> {
+  return apiPost<LinkTerms>(`/links/${uuid}/terms`, body);
+}
+
+export function listLinkChanges(uuid: Uuid): Promise<LinkChange[]> {
+  return apiGet<LinkChange[]>(`/links/${uuid}/changes`);
 }
 
 /* ------------------------------------------- consent records (2026-10-15) */

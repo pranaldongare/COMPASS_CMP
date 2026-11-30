@@ -285,6 +285,48 @@
         }
       }
     },
+    "/auth/employee-check": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Before a portal code: is this an active employee?",
+        "description": "Asked by the portal before it sends a code to an address on the\norganisation's domains, so the person is told the answer (2026-11-30).\nNobody is refused: the portal then carries on as for anyone. Rate limited\nper address and per caller - the answer says whether the organisation\nlists an address as a current employee.",
+        "operationId": "employee_check_before_code_auth_employee_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeCheckBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/cmp__api__routers__v1__auth__EmployeeCheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/otp/request": {
       "post": {
         "tags": [
@@ -11322,6 +11364,24 @@
             }
           },
           {
+            "name": "expiring",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 365,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expiring"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -11893,6 +11953,107 @@
         }
       }
     },
+    "/links/{link_uuid}/terms": {
+      "post": {
+        "tags": [
+          "consent"
+        ],
+        "summary": "Change a link's expiry or use limit, keeping its URL",
+        "description": "Later or sooner, with a reason. A link that has run out comes back with\nthe same URL; a revoked one cannot. The limit cannot fall below the uses\nalready made. Every change is kept, its reason sealed (0077).",
+        "operationId": "change_link_terms_links__link_uuid__terms_post",
+        "parameters": [
+          {
+            "name": "link_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Link Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkTermsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkTermsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/links/{link_uuid}/changes": {
+      "get": {
+        "tags": [
+          "consent"
+        ],
+        "summary": "Every change to a link's expiry or use limit",
+        "operationId": "link_changes_links__link_uuid__changes_get",
+        "parameters": [
+          {
+            "name": "link_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Link Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkChangeOut"
+                  },
+                  "title": "Response Link Changes Links  Link Uuid  Changes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/links/{link_uuid}/remint": {
       "post": {
         "tags": [
@@ -11913,6 +12074,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RemintIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -21390,7 +21568,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EmployeeCheckOut"
+                  "$ref": "#/components/schemas/cmp__api__routers__v1__employee_check__EmployeeCheckOut"
                 }
               }
             }
@@ -21419,7 +21597,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EmployeeCheckOut"
+                  "$ref": "#/components/schemas/cmp__api__routers__v1__employee_check__EmployeeCheckOut"
                 }
               }
             }
@@ -34336,6 +34514,21 @@
         ],
         "title": "DomainOut"
       },
+      "EmployeeCheckBody": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "EmployeeCheckBody"
+      },
       "EmployeeCheckIn": {
         "properties": {
           "base_url": {
@@ -34395,79 +34588,6 @@
         "additionalProperties": false,
         "type": "object",
         "title": "EmployeeCheckIn"
-      },
-      "EmployeeCheckOut": {
-        "properties": {
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Base Url"
-          },
-          "api_key_set": {
-            "type": "boolean",
-            "title": "Api Key Set"
-          },
-          "api_key_header": {
-            "type": "string",
-            "title": "Api Key Header"
-          },
-          "enabled": {
-            "type": "boolean",
-            "title": "Enabled"
-          },
-          "allow_other_domains": {
-            "type": "boolean",
-            "title": "Allow Other Domains"
-          },
-          "domains": {
-            "items": {
-              "$ref": "#/components/schemas/DomainOut"
-            },
-            "type": "array",
-            "title": "Domains"
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated At"
-          },
-          "updated_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated By Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "base_url",
-          "api_key_set",
-          "api_key_header",
-          "enabled",
-          "allow_other_domains",
-          "domains",
-          "updated_at",
-          "updated_by_name"
-        ],
-        "title": "EmployeeCheckOut"
       },
       "ErasureOut": {
         "properties": {
@@ -37248,6 +37368,84 @@
         ],
         "title": "LegalHoldOut"
       },
+      "LinkChangeOut": {
+        "properties": {
+          "change_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Change Uuid"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          },
+          "renewed": {
+            "type": "boolean",
+            "title": "Renewed"
+          },
+          "expires_before": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires Before"
+          },
+          "expires_after": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires After"
+          },
+          "max_uses_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses Before"
+          },
+          "max_uses_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses After"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "changed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "change_uuid",
+          "changed_at",
+          "renewed",
+          "expires_before",
+          "expires_after",
+          "max_uses_before",
+          "max_uses_after",
+          "reason",
+          "changed_by_name"
+        ],
+        "title": "LinkChangeOut"
+      },
       "LinkListRow": {
         "properties": {
           "link_uuid": {
@@ -37516,6 +37714,84 @@
           "declines"
         ],
         "title": "LinkStats"
+      },
+      "LinkTermsIn": {
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "max_uses": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expires_at",
+          "reason"
+        ],
+        "title": "LinkTermsIn",
+        "description": "A link's new expiry and, when given, its use limit (`null`: no limit).\nLeft out, the limit stays as it is."
+      },
+      "LinkTermsOut": {
+        "properties": {
+          "link_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Link Uuid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "max_uses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses"
+          },
+          "use_count": {
+            "type": "integer",
+            "title": "Use Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "link_uuid",
+          "status",
+          "expires_at",
+          "max_uses",
+          "use_count"
+        ],
+        "title": "LinkTermsOut"
       },
       "LinkView": {
         "properties": {
@@ -42534,6 +42810,39 @@
           "mobile"
         ],
         "title": "RegisterVerifyBody"
+      },
+      "RemintIn": {
+        "properties": {
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "max_uses": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RemintIn",
+        "description": "Optional: the replacement's own expiry and use limit. Left out, the\nreplacement keeps the old link's."
       },
       "ReopenIn": {
         "properties": {
@@ -50449,6 +50758,31 @@
         ],
         "title": "RegisterBody"
       },
+      "cmp__api__routers__v1__auth__EmployeeCheckOut": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result",
+          "message"
+        ],
+        "title": "EmployeeCheckOut"
+      },
       "cmp__api__routers__v1__auth__RegisterBody": {
         "properties": {
           "full_name": {
@@ -50492,6 +50826,79 @@
         ],
         "title": "RegisterBody",
         "description": "Self-registration. Note what is *not* here: a role.\n\nThe role is written by the service as `data_subject`. Accepting one from an\nunauthenticated body is how a sign-up form becomes a way to mint a DPO."
+      },
+      "cmp__api__routers__v1__employee_check__EmployeeCheckOut": {
+        "properties": {
+          "base_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "api_key_set": {
+            "type": "boolean",
+            "title": "Api Key Set"
+          },
+          "api_key_header": {
+            "type": "string",
+            "title": "Api Key Header"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "allow_other_domains": {
+            "type": "boolean",
+            "title": "Allow Other Domains"
+          },
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/DomainOut"
+            },
+            "type": "array",
+            "title": "Domains"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_url",
+          "api_key_set",
+          "api_key_header",
+          "enabled",
+          "allow_other_domains",
+          "domains",
+          "updated_at",
+          "updated_by_name"
+        ],
+        "title": "EmployeeCheckOut"
       },
       "cmp__api__routers__v1__messages__MessageOut": {
         "properties": {

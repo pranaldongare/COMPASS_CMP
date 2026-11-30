@@ -1,6 +1,6 @@
 # Auth API
 
-Generated from `backend/api/openapi.json`. **15 operations.**
+Generated from `backend/api/openapi.json`. **16 operations.**
 
 For each operation the information is deliberately ordered as **API → Validation → Payload → Response**.
 
@@ -10,17 +10,18 @@ For each operation the information is deliberately ordered as **API → Validati
 2. [`POST /auth/mfa/verify`](#2_post_auth_mfa_verify)
 3. [`POST /auth/mfa/resend`](#3_post_auth_mfa_resend)
 4. [`POST /auth/register`](#4_post_auth_register)
-5. [`POST /auth/otp/request`](#5_post_auth_otp_request)
-6. [`POST /auth/register/verify`](#6_post_auth_register_verify)
-7. [`POST /auth/otp/verify`](#7_post_auth_otp_verify)
-8. [`POST /auth/logout`](#8_post_auth_logout)
-9. [`GET /auth/me`](#9_get_auth_me)
-10. [`POST /auth/password/change`](#10_post_auth_password_change)
-11. [`POST /auth/password/reset/request`](#11_post_auth_password_reset_request)
-12. [`POST /auth/password/reset/confirm`](#12_post_auth_password_reset_confirm)
-13. [`GET /auth/sessions`](#13_get_auth_sessions)
-14. [`DELETE /auth/sessions/{session_uuid}`](#14_delete_auth_sessions_session_uuid)
-15. [`GET /auth/sso/callback`](#15_get_auth_sso_callback)
+5. [`POST /auth/employee-check`](#5_post_auth_employee_check)
+6. [`POST /auth/otp/request`](#6_post_auth_otp_request)
+7. [`POST /auth/register/verify`](#7_post_auth_register_verify)
+8. [`POST /auth/otp/verify`](#8_post_auth_otp_verify)
+9. [`POST /auth/logout`](#9_post_auth_logout)
+10. [`GET /auth/me`](#10_get_auth_me)
+11. [`POST /auth/password/change`](#11_post_auth_password_change)
+12. [`POST /auth/password/reset/request`](#12_post_auth_password_reset_request)
+13. [`POST /auth/password/reset/confirm`](#13_post_auth_password_reset_confirm)
+14. [`GET /auth/sessions`](#14_get_auth_sessions)
+15. [`DELETE /auth/sessions/{session_uuid}`](#15_delete_auth_sessions_session_uuid)
+16. [`GET /auth/sso/callback`](#16_get_auth_sso_callback)
 
 <a id="1_post_auth_login"></a>
 ## 1. `POST /auth/login` — Staff sign-in
@@ -245,8 +246,73 @@ Request body required: **yes**.
 }
 ```
 
-<a id="5_post_auth_otp_request"></a>
-## 5. `POST /auth/otp/request` — Data-subject sign-in code
+<a id="5_post_auth_employee_check"></a>
+## 5. `POST /auth/employee-check` — Before a portal code: is this an active employee?
+
+### API
+
+- **Operation ID:** `employee_check_before_code_auth_employee_check_post`
+- **Access:** Authentication endpoint; availability depends on the current sign-in or recovery step.
+
+Asked by the portal before it sends a code to an address on the
+organisation's domains, so the person is told the answer (2026-11-30).
+Nobody is refused: the portal then carries on as for anyone. Rate limited
+per address and per caller - the answer says whether the organisation
+lists an address as a current employee.
+
+### Validation
+
+No path, query, header, or cookie parameters are declared for this operation.
+
+### Payload
+
+Request body required: **yes**.
+
+**Content type:** `application/json`  
+**Schema:** [`EmployeeCheckBody`](#schema-employeecheckbody)
+
+```json
+{
+  "email": "string"
+}
+```
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | [`cmp__api__routers__v1__auth__EmployeeCheckOut`](#schema-cmp_api_routers_v1_auth_employeecheckout) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+{
+  "result": "string",
+  "message": "string"
+}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="6_post_auth_otp_request"></a>
+## 6. `POST /auth/otp/request` — Data-subject sign-in code
 
 ### API
 
@@ -304,8 +370,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="6_post_auth_register_verify"></a>
-## 6. `POST /auth/register/verify` — Finish sign-up: every medium given answers with its code
+<a id="7_post_auth_register_verify"></a>
+## 7. `POST /auth/register/verify` — Finish sign-up: every medium given answers with its code
 
 ### API
 
@@ -365,8 +431,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="7_post_auth_otp_verify"></a>
-## 7. `POST /auth/otp/verify` — Data-subject sign-in
+<a id="8_post_auth_otp_verify"></a>
+## 8. `POST /auth/otp/verify` — Data-subject sign-in
 
 ### API
 
@@ -425,8 +491,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="8_post_auth_logout"></a>
-## 8. `POST /auth/logout` — End this session
+<a id="9_post_auth_logout"></a>
+## 9. `POST /auth/logout` — End this session
 
 ### API
 
@@ -464,8 +530,8 @@ No request body.
 }
 ```
 
-<a id="9_get_auth_me"></a>
-## 9. `GET /auth/me` — Who is signed in
+<a id="10_get_auth_me"></a>
+## 10. `GET /auth/me` — Who is signed in
 
 ### API
 
@@ -523,8 +589,8 @@ No request body.
 }
 ```
 
-<a id="10_post_auth_password_change"></a>
-## 10. `POST /auth/password/change` — Password Change
+<a id="11_post_auth_password_change"></a>
+## 11. `POST /auth/password/change` — Password Change
 
 ### API
 
@@ -583,8 +649,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="11_post_auth_password_reset_request"></a>
-## 11. `POST /auth/password/reset/request` — Password Reset Request
+<a id="12_post_auth_password_reset_request"></a>
+## 12. `POST /auth/password/reset/request` — Password Reset Request
 
 ### API
 
@@ -642,8 +708,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="12_post_auth_password_reset_confirm"></a>
-## 12. `POST /auth/password/reset/confirm` — Password Reset Confirm
+<a id="13_post_auth_password_reset_confirm"></a>
+## 13. `POST /auth/password/reset/confirm` — Password Reset Confirm
 
 ### API
 
@@ -703,8 +769,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="13_get_auth_sessions"></a>
-## 13. `GET /auth/sessions` — Your active sessions
+<a id="14_get_auth_sessions"></a>
+## 14. `GET /auth/sessions` — Your active sessions
 
 ### API
 
@@ -742,8 +808,8 @@ No request body.
 ]
 ```
 
-<a id="14_delete_auth_sessions_session_uuid"></a>
-## 14. `DELETE /auth/sessions/{session_uuid}` — Revoke one of your sessions
+<a id="15_delete_auth_sessions_session_uuid"></a>
+## 15. `DELETE /auth/sessions/{session_uuid}` — Revoke one of your sessions
 
 ### API
 
@@ -790,8 +856,8 @@ No request body.
 }
 ```
 
-<a id="15_get_auth_sso_callback"></a>
-## 15. `GET /auth/sso/callback` — Where the organisation's identity provider returns (ADR 0034)
+<a id="16_get_auth_sso_callback"></a>
+## 16. `GET /auth/sso/callback` — Where the organisation's identity provider returns (ADR 0034)
 
 ### API
 
@@ -851,6 +917,13 @@ For state changes whose only interesting output is that they happened.
 |---|---|---:|---|---|
 | `ok` | `boolean` | No | default: `True` | — |
 | `message` | `string` or `null` | No | — | — |
+
+<a id="schema-employeecheckbody"></a>
+#### `EmployeeCheckBody`
+
+| Field | Type | Required | Validation | Description |
+|---|---|---:|---|---|
+| `email` | `string` | Yes | format: `email` | — |
 
 <a id="schema-httpvalidationerror"></a>
 #### `HTTPValidationError`
@@ -956,6 +1029,14 @@ For state changes whose only interesting output is that they happened.
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
 | `email` | `string` | Yes | format: `email` | — |
+
+<a id="schema-cmp_api_routers_v1_auth_employeecheckout"></a>
+#### `cmp__api__routers__v1__auth__EmployeeCheckOut`
+
+| Field | Type | Required | Validation | Description |
+|---|---|---:|---|---|
+| `result` | `string` | Yes | — | — |
+| `message` | `string` or `null` | Yes | — | — |
 
 <a id="schema-cmp_api_routers_v1_auth_registerbody"></a>
 #### `cmp__api__routers__v1__auth__RegisterBody`

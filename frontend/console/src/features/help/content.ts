@@ -430,7 +430,9 @@ export const SECTIONS: HelpSection[] = [
         kind: "list",
         items: [
           "[[Collection sites]] and [[Consent links]] list every project's at once; [[Project]] narrows either to one.",
-          "[[Replace link]] issues a new link; the old one stops working at once.",
+          "[[Replace link]] issues a new link; the old one stops working at once. Tick [[Give the new link its own expiry and use limit]] to choose new ones; otherwise it keeps the old link's.",
+          "[[Change expiry]] moves the date a link stops working - later or sooner - and its use limit, and the URL stays the same, so whoever already has it can keep using it. A link that has run out shows [[Renew (same URL)]] instead. A reason is required and kept with the change; [[Earlier changes]] lists them. A revoked link cannot be renewed: make a new one from its site.",
+          "[[Runs out]] on [[Consent links]] lists the live links ending within 7 or 30 days.",
           "A revoked, expired or used-up link shows people [[This link is not valid]] and nothing else.",
         ],
       },

@@ -174,6 +174,69 @@ async def revoke_link(conn: Conn, link_id: int, actor_id: int) -> Row | None:
     )
 
 
+async def set_link_terms(
+    conn: Conn, link_id: int, *, expires_at: datetime, max_uses: int | None
+) -> Row | None:
+    """A live or expired link's date and use limit, changed in place: the URL
+    stays the same. An expired link comes back to life; a revoked one never
+    does - revoking is for a link that must stop."""
+    return await fetch_one(
+        conn,
+        """
+        UPDATE consent_link
+           SET expires_at = %s, max_uses = %s,
+               status = CASE WHEN status = 'expired' THEN 'active'::link_status ELSE status END
+         WHERE link_id = %s AND status IN ('active', 'expired')
+        RETURNING link_uuid, status, expires_at, max_uses, use_count
+        """,
+        (expires_at, max_uses, link_id),
+    )
+
+
+async def add_link_change(
+    conn: Conn,
+    *,
+    link_id: int,
+    changed_by: int,
+    renewed: bool,
+    expires_before: datetime,
+    expires_after: datetime,
+    max_uses_before: int | None,
+    max_uses_after: int | None,
+    reason: str,
+) -> None:
+    sealed = await seal("consent_link_change", {"reason": reason})
+    await conn.execute(
+        """INSERT INTO consent_link_change
+                  (link_id, changed_by, renewed, expires_before, expires_after,
+                   max_uses_before, max_uses_after, reason, office_id)
+           SELECT %s, %s, %s, %s, %s, %s, %s, %s, cl.office_id
+             FROM consent_link cl WHERE cl.link_id = %s""",
+        (
+            link_id,
+            changed_by,
+            renewed,
+            expires_before,
+            expires_after,
+            max_uses_before,
+            max_uses_after,
+            sealed["reason"],
+            link_id,
+        ),
+    )
+
+
+async def link_changes(conn: Conn, link_id: int) -> list[Row]:
+    return await fetch_all(
+        conn,
+        """SELECT c.change_uuid, c.changed_at, c.renewed, c.expires_before, c.expires_after,
+                  c.max_uses_before, c.max_uses_after, c.reason, u.full_name AS changed_by_name
+             FROM consent_link_change c JOIN auth_user u ON u.id = c.changed_by
+            WHERE c.link_id = %s ORDER BY c.changed_at DESC""",
+        (link_id,),
+    )
+
+
 async def revoke_links_for_project(conn: Conn, *, project_uuid: str, actor_id: int) -> int:
     cur = await conn.execute(
         """
@@ -615,12 +678,17 @@ async def list_all_links(
     user_id: int,
     status: str | None = None,
     project_uuid: str | None = None,
+    expiring_days: int | None = None,
 ) -> tuple[list[Row], str | None, int]:
     """Every consent link this caller may see, across projects - or one
-    project's (2026-10-09)."""
+    project's (2026-10-09). `expiring_days`: live, and running out within
+    that many days (2026-11-30)."""
     pred, sparams = _project_scope(role, user_id)
     where = [pred]
     params: list[Any] = [*sparams]
+    if expiring_days is not None:
+        where.append("cl.status = 'active' AND cl.expires_at <= now() + make_interval(days => %s)")
+        params.append(expiring_days)
 
     if status:
         where.append("cl.status = %s::link_status")

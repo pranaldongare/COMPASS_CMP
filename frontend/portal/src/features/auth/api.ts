@@ -64,6 +64,17 @@ export function registerVerify(body: RegistrationVerification): Promise<Acknowle
 /* -------------------------------------------------------------- sign-in */
 
 /** Ask for a one-time code. Answers the same way whether the contact is known. */
+/** Before a code to an address on the organisation's domains (2026-11-30):
+ *  is it a current employee? Nobody is refused either way. */
+export interface EmployeeCheck {
+  result: "active" | "inactive" | "failed" | "not_checked";
+  message: string | null;
+}
+
+export function checkEmployee(email: string): Promise<EmployeeCheck> {
+  return apiPost<EmployeeCheck>("/auth/employee-check", { email });
+}
+
 export function requestOtp(body: { contact: string }): Promise<Acknowledged> {
   return apiPost<Acknowledged>("/auth/otp/request", body);
 }

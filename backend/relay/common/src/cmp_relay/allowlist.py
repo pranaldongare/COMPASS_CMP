@@ -69,6 +69,8 @@ PUBLIC_ROUTES: tuple[tuple[str, str], ...] = (
     ("POST", "/auth/register"),
     ("POST", "/auth/register/verify"),
     ("POST", "/auth/otp/request"),
+    # An address on the organisation's domains, checked before its code (2026-11-30)
+    ("POST", "/auth/employee-check"),
     ("POST", "/auth/otp/verify"),
     ("GET", "/auth/me"),
     ("POST", "/auth/logout"),

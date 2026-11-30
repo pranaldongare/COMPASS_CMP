@@ -1,6 +1,6 @@
 # Consent API
 
-Generated from `backend/api/openapi.json`. **15 operations.**
+Generated from `backend/api/openapi.json`. **17 operations.**
 
 For each operation the information is deliberately ordered as **API → Validation → Payload → Response**.
 
@@ -14,13 +14,15 @@ For each operation the information is deliberately ordered as **API → Validati
 6. [`GET /projects/{project_uuid}/links`](#6_get_projects_project_uuid_links)
 7. [`GET /links/{link_uuid}`](#7_get_links_link_uuid)
 8. [`GET /links/{link_uuid}/stats`](#8_get_links_link_uuid_stats)
-9. [`POST /links/{link_uuid}/remint`](#9_post_links_link_uuid_remint)
-10. [`POST /links/{link_uuid}/revoke`](#10_post_links_link_uuid_revoke)
-11. [`GET /projects/{project_uuid}/consents`](#11_get_projects_project_uuid_consents)
-12. [`GET /projects/{project_uuid}/consents/summary`](#12_get_projects_project_uuid_consents_summary)
-13. [`GET /consents/{consent_uuid}`](#13_get_consents_consent_uuid)
-14. [`GET /consents/{consent_uuid}/grants`](#14_get_consents_consent_uuid_grants)
-15. [`GET /consents/{consent_uuid}/assets`](#15_get_consents_consent_uuid_assets)
+9. [`POST /links/{link_uuid}/terms`](#9_post_links_link_uuid_terms)
+10. [`GET /links/{link_uuid}/changes`](#10_get_links_link_uuid_changes)
+11. [`POST /links/{link_uuid}/remint`](#11_post_links_link_uuid_remint)
+12. [`POST /links/{link_uuid}/revoke`](#12_post_links_link_uuid_revoke)
+13. [`GET /projects/{project_uuid}/consents`](#13_get_projects_project_uuid_consents)
+14. [`GET /projects/{project_uuid}/consents/summary`](#14_get_projects_project_uuid_consents_summary)
+15. [`GET /consents/{consent_uuid}`](#15_get_consents_consent_uuid)
+16. [`GET /consents/{consent_uuid}/grants`](#16_get_consents_consent_uuid_grants)
+17. [`GET /consents/{consent_uuid}/assets`](#17_get_consents_consent_uuid_assets)
 
 <a id="1_get_links"></a>
 ## 1. `GET /links` — All links in scope
@@ -42,6 +44,7 @@ before consenting, who leaves no artefact to trace.
 |---|---|---:|---|---|---|
 | `status` | query | No | `string` or `null` | — | — |
 | `project` | query | No | `string` or `null` | format: `uuid` | — |
+| `expiring` | query | No | `integer` or `null` | minimum: `1`; maximum: `365` | — |
 | `limit` | query | No | `integer` or `null` | minimum: `1`; maximum: `200` | — |
 | `cursor` | query | No | `string` or `null` | max length: `512` | — |
 | `sort` | query | No | `string` or `null` | max length: `64` | — |
@@ -566,8 +569,139 @@ No request body.
 }
 ```
 
-<a id="9_post_links_link_uuid_remint"></a>
-## 9. `POST /links/{link_uuid}/remint` — Replace a link with a fresh one
+<a id="9_post_links_link_uuid_terms"></a>
+## 9. `POST /links/{link_uuid}/terms` — Change a link's expiry or use limit, keeping its URL
+
+### API
+
+- **Operation ID:** `change_link_terms_links__link_uuid__terms_post`
+- **Access:** Role-controlled `consent` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+Later or sooner, with a reason. A link that has run out comes back with
+the same URL; a revoked one cannot. The limit cannot fall below the uses
+already made. Every change is kept, its reason sealed (0077).
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `link_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+Request body required: **yes**.
+
+**Content type:** `application/json`  
+**Schema:** [`LinkTermsIn`](#schema-linktermsin)
+
+```json
+{
+  "expires_at": "2026-09-17T12:00:00Z",
+  "max_uses": 1.0,
+  "reason": "string"
+}
+```
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | [`LinkTermsOut`](#schema-linktermsout) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+{
+  "link_uuid": "00000000-0000-4000-8000-000000000000",
+  "status": "string",
+  "expires_at": "2026-09-17T12:00:00Z",
+  "max_uses": 1,
+  "use_count": 1
+}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="10_get_links_link_uuid_changes"></a>
+## 10. `GET /links/{link_uuid}/changes` — Every change to a link's expiry or use limit
+
+### API
+
+- **Operation ID:** `link_changes_links__link_uuid__changes_get`
+- **Access:** Role-controlled `consent` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `link_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+No request body.
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | array of [`LinkChangeOut`](#schema-linkchangeout) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+[
+  {
+    "change_uuid": "00000000-0000-4000-8000-000000000000",
+    "changed_at": "2026-09-17T12:00:00Z",
+    "renewed": true,
+    "expires_before": "2026-09-17T12:00:00Z",
+    "expires_after": "2026-09-17T12:00:00Z",
+    "max_uses_before": 1,
+    "max_uses_after": 1,
+    "reason": "string",
+    "changed_by_name": "string"
+  }
+]
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="11_post_links_link_uuid_remint"></a>
+## 11. `POST /links/{link_uuid}/remint` — Replace a link with a fresh one
 
 ### API
 
@@ -600,7 +734,17 @@ still point at it, and the record still says when it stopped working.
 
 ### Payload
 
-No request body.
+Request body required: **no**.
+
+**Content type:** `application/json`  
+**Schema:** [`RemintIn`](#schema-remintin) or `null`
+
+```json
+{
+  "expires_at": "2026-09-17T12:00:00Z",
+  "max_uses": 1.0
+}
+```
 
 ### Response
 
@@ -633,8 +777,8 @@ No request body.
 }
 ```
 
-<a id="10_post_links_link_uuid_revoke"></a>
-## 10. `POST /links/{link_uuid}/revoke` — Revoke Link
+<a id="12_post_links_link_uuid_revoke"></a>
+## 12. `POST /links/{link_uuid}/revoke` — Revoke Link
 
 ### API
 
@@ -685,8 +829,8 @@ No request body.
 }
 ```
 
-<a id="11_get_projects_project_uuid_consents"></a>
-## 11. `GET /projects/{project_uuid}/consents` — List Consents
+<a id="13_get_projects_project_uuid_consents"></a>
+## 13. `GET /projects/{project_uuid}/consents` — List Consents
 
 ### API
 
@@ -765,8 +909,8 @@ No request body.
 }
 ```
 
-<a id="12_get_projects_project_uuid_consents_summary"></a>
-## 12. `GET /projects/{project_uuid}/consents/summary` — Consents Summary
+<a id="14_get_projects_project_uuid_consents_summary"></a>
+## 14. `GET /projects/{project_uuid}/consents/summary` — Consents Summary
 
 ### API
 
@@ -814,8 +958,8 @@ No request body.
 }
 ```
 
-<a id="13_get_consents_consent_uuid"></a>
-## 13. `GET /consents/{consent_uuid}` — Get Consent
+<a id="15_get_consents_consent_uuid"></a>
+## 15. `GET /consents/{consent_uuid}` — Get Consent
 
 ### API
 
@@ -886,8 +1030,8 @@ No request body.
 }
 ```
 
-<a id="14_get_consents_consent_uuid_grants"></a>
-## 14. `GET /consents/{consent_uuid}/grants` — Consent Grants
+<a id="16_get_consents_consent_uuid_grants"></a>
+## 16. `GET /consents/{consent_uuid}/grants` — Consent Grants
 
 ### API
 
@@ -949,8 +1093,8 @@ No request body.
 }
 ```
 
-<a id="15_get_consents_consent_uuid_assets"></a>
-## 15. `GET /consents/{consent_uuid}/assets` — Which assets contain this person
+<a id="17_get_consents_consent_uuid_assets"></a>
+## 17. `GET /consents/{consent_uuid}/assets` — Which assets contain this person
 
 ### API
 
@@ -1116,6 +1260,29 @@ guessed opens nothing.
 | `consents` | `integer` | Yes | — | — |
 | `withdrawals` | `integer` | Yes | — | — |
 | `declines` | `integer` | Yes | — | — |
+
+<a id="schema-linktermsin"></a>
+#### `LinkTermsIn`
+
+A link's new expiry and, when given, its use limit (`null`: no limit).
+Left out, the limit stays as it is.
+
+| Field | Type | Required | Validation | Description |
+|---|---|---:|---|---|
+| `expires_at` | `string` | Yes | format: `date-time` | — |
+| `max_uses` | `integer` or `null` | No | minimum: `1.0`; maximum: `100000.0` | — |
+| `reason` | `string` | Yes | min length: `1`; max length: `2000` | — |
+
+<a id="schema-linktermsout"></a>
+#### `LinkTermsOut`
+
+| Field | Type | Required | Validation | Description |
+|---|---|---:|---|---|
+| `link_uuid` | `string` | Yes | format: `uuid` | — |
+| `status` | `string` | Yes | — | — |
+| `expires_at` | `string` | Yes | format: `date-time` | — |
+| `max_uses` | `integer` or `null` | Yes | — | — |
+| `use_count` | `integer` | Yes | — | — |
 
 <a id="schema-page_consentlistrow"></a>
 #### `Page_ConsentListRow_`

@@ -25,3 +25,9 @@ known, and `down` gets no answer.
 | EC-15 | Person with a company email | VerifyEmail not answering; sign in to the portal | Signs in as normal; employee links still open |
 | EC-16 | DPO | Assign a breach ticket to an address on a domain just added on the page | Accepted as internal (the same list) |
 | EC-17 | Auditor | Audit trail, *Employee check* events | Each check: the account, flow and result; never the email address |
+| EC-18 | Person with a company email, active | Portal sign-in, Email, the address, *Send code* | A dialog: *Verification successful*; *Send my code* sends the code; the trail shows *Employee check* with flow portal_before_code |
+| EC-19 | Person with a company email, leaver | The same | *Verification failed*; *Continue* sends the code as for anyone; signs in and keeps their consents |
+| EC-20 | Person with a company email | VerifyEmail not answering; the same | *We could not verify you just now*; *Continue* carries on |
+| EC-21 | Person on another domain, or with a mobile | The same | No dialog: the code is sent at once |
+| EC-22 | Anyone | Ask about one company address six times within an hour | The sixth says too many checks for this address |
+

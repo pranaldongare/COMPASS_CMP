@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { Ban, RefreshCw } from "lucide-react";
+import { Ban, CalendarClock, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -32,8 +32,12 @@ import { useAllLinks, useRevokeLink } from "@/features/consent";
 import { useEnums } from "@/features/meta";
 import type { LinkListRow } from "@/types";
 import { formatDateTime } from "@/lib/format";
-import { useToast } from "@/providers";
-import { CopyLinkButton, ReplaceLinkDialog } from "@/features/consent/components";
+import { useAuth, useToast } from "@/providers";
+import {
+  CopyLinkButton,
+  LinkTermsDialog,
+  ReplaceLinkDialog,
+} from "@/features/consent/components";
 
 function LinksPageView() {
   const stack = useCursorStack();
@@ -41,9 +45,16 @@ function LinksPageView() {
   const [status, setStatus] = useFilterParam("status");
   const [project, setProject] = useFilterParam("project");
   const [replacing, setReplacing] = React.useState<LinkListRow | null>(null);
-  const [reissue, setReissue] = React.useState<
-    { siteUuid: string; siteLabel: string } | null
-  >(null);
+  const [changing, setChanging] = React.useState<LinkListRow | null>(null);
+  // Changing a link's terms is a write on links: Legal reads them only.
+  const { me } = useAuth();
+  const canChange = me?.writes.includes("link") ?? false;
+  // Live links running out within so many days (2026-11-30).
+  const [expiring, setExpiring] = useFilterParam("expiring");
+  const [reissue, setReissue] = React.useState<{
+    siteUuid: string;
+    siteLabel: string;
+  } | null>(null);
   const revoke = useRevokeLink();
   const asking = useConfirm();
 
@@ -51,6 +62,7 @@ function LinksPageView() {
   const query = useAllLinks({
     status: status || undefined,
     project: project || undefined,
+    expiring: expiring || undefined,
     cursor: stack.cursor,
     limit: 25,
   });
@@ -93,16 +105,16 @@ function LinksPageView() {
           hunt for a reveal button that cannot exist. */}
       <Alert tone="info" title="The link is a credential" className="mb-4">
         <p className="leading-relaxed">
-          The token is encrypted with a key that lives outside the database, so a
-          leaked backup on its own is still not a set of working links — but the
-          console can show you the URL again, which is what <strong>Copy link</strong>{" "}
-          does. Anyone holding it can open the consent form for that site, so treat
-          it as a credential rather than a reference.
+          The token is encrypted with a key that lives outside the database, so a leaked
+          backup on its own is still not a set of working links — but the console can show
+          you the URL again, which is what <strong>Copy link</strong> does. Anyone holding
+          it can open the consent form for that site, so treat it as a credential rather
+          than a reference.
         </p>
         <p className="mt-2 leading-relaxed">
-          Links issued before this cannot be recovered: their tokens were never
-          kept. Those offer <strong>Replace</strong> instead, which revokes the old
-          one and issues a URL you can copy.
+          Links issued before this cannot be recovered: their tokens were never kept. Those
+          offer <strong>Replace</strong> instead, which revokes the old one and issues a URL
+          you can copy.
         </p>
       </Alert>
 
@@ -124,6 +136,19 @@ function LinksPageView() {
           options={enums?.link_status ?? []}
           allLabel="All statuses"
         />
+        <FilterSelect
+          label="Runs out"
+          value={expiring}
+          onChange={(v) => {
+            setExpiring(v);
+            stack.reset();
+          }}
+          options={[
+            { value: "7", label: "Within 7 days" },
+            { value: "30", label: "Within 30 days" },
+          ]}
+          allLabel="Any time"
+        />
       </FilterBar>
 
       <ResourceList<LinkListRow>
@@ -134,7 +159,7 @@ function LinksPageView() {
         keyOf={(l) => l.link_uuid}
         empty={{
           illustration: <EmptyLink />,
-          title: status ? "No links match" : "No consent links yet",
+          title: status || expiring || project ? "No links match" : "No consent links yet",
           description:
             "A link is minted by assigning a Field Agent to a site, once the project is approved.",
         }}
@@ -180,7 +205,20 @@ function LinksPageView() {
                   actions={
                     l.status === "active"
                       ? [
-                          { label: "Replace", icon: RefreshCw, onSelect: () => setReplacing(l) },
+                          ...(canChange
+                            ? [
+                                {
+                                  label: "Change expiry",
+                                  icon: CalendarClock,
+                                  onSelect: () => setChanging(l),
+                                },
+                              ]
+                            : []),
+                          {
+                            label: "Replace",
+                            icon: RefreshCw,
+                            onSelect: () => setReplacing(l),
+                          },
                           {
                             label: "Revoke",
                             icon: Ban,
@@ -190,11 +228,23 @@ function LinksPageView() {
                           },
                         ]
                       : [
+                          ...(l.status === "expired" && canChange
+                            ? [
+                                {
+                                  label: "Renew (same URL)",
+                                  icon: CalendarClock,
+                                  onSelect: () => setChanging(l),
+                                },
+                              ]
+                            : []),
                           {
                             label: "New link",
                             icon: RefreshCw,
                             onSelect: () =>
-                              setReissue({ siteUuid: l.site_uuid, siteLabel: l.site_label }),
+                              setReissue({
+                                siteUuid: l.site_uuid,
+                                siteLabel: l.site_label,
+                              }),
                           },
                         ]
                   }
@@ -206,13 +256,16 @@ function LinksPageView() {
       />
 
       <ReplaceLinkDialog link={replacing} onClose={() => setReplacing(null)} />
+      <LinkTermsDialog link={changing} onClose={() => setChanging(null)} />
 
       <Dialog open={reissue !== null} onOpenChange={(o) => !o && setReissue(null)}>
         <DialogContent
           title={reissue ? `New link for ${reissue.siteLabel}` : "New link"}
           description="The URL is shown once and then only its digest is kept. Copy it before closing."
         >
-          {reissue && <AgentForm siteUuid={reissue.siteUuid} onDone={() => setReissue(null)} />}
+          {reissue && (
+            <AgentForm siteUuid={reissue.siteUuid} onDone={() => setReissue(null)} />
+          )}
         </DialogContent>
       </Dialog>
       {asking.dialog}

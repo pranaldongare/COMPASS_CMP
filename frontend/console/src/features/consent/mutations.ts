@@ -10,7 +10,15 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { remintLink, revokeLink, type RemintedLink } from "@/features/consent/api";
+import {
+  changeLinkTerms,
+  remintLink,
+  revokeLink,
+  type LinkTerms,
+  type LinkTermsChange,
+  type LinkTermsInput,
+  type RemintedLink,
+} from "@/features/consent/api";
 import { keys, prefixes, type Result } from "@/lib/query";
 import type { Uuid } from "@/types";
 
@@ -34,13 +42,34 @@ export function useRevokeLink(): Result<{ ok: boolean; message?: string }, Uuid>
  * The caller keeps the returned token — it is not in the cache and cannot be
  * refetched.
  */
-export function useRemintLink(): Result<RemintedLink, Uuid> {
+export function useRemintLink(): Result<
+  RemintedLink,
+  Uuid | { uuid: Uuid; terms: LinkTermsInput }
+> {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: remintLink,
+    mutationFn: (arg: Uuid | { uuid: Uuid; terms: LinkTermsInput }) =>
+      typeof arg === "string" ? remintLink(arg) : remintLink(arg.uuid, arg.terms),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.consent.allLinks() });
       void qc.invalidateQueries({ queryKey: prefixes.anyProject });
+    },
+  });
+}
+
+/** A link's expiry or use limit, changed in place (0077). */
+export function useChangeLinkTerms(): Result<
+  LinkTerms,
+  { uuid: Uuid; body: LinkTermsChange }
+> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ uuid, body }: { uuid: Uuid; body: LinkTermsChange }) =>
+      changeLinkTerms(uuid, body),
+    onSuccess: (_, { uuid }) => {
+      void qc.invalidateQueries({ queryKey: keys.consent.allLinks() });
+      void qc.invalidateQueries({ queryKey: prefixes.anyProject });
+      void qc.invalidateQueries({ queryKey: ["link-changes", uuid] });
     },
   });
 }

@@ -20,7 +20,8 @@ import { AlertTriangle, Check, Copy, RefreshCw } from "lucide-react";
 import * as React from "react";
 
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Mono } from "@/components/ui/primitives";
+import { Alert, Button, Field, Input, Mono } from "@/components/ui/primitives";
+import { localInput } from "@/features/consent/components/link-terms";
 import { consentLinkUrl } from "@/features/consent/link-url";
 import { useRemintLink } from "@/features/consent/mutations";
 import type { RemintedLink } from "@/features/consent/api";
@@ -53,10 +54,33 @@ function ReplaceLinkBody({ link, onClose }: { link: ConsentLink; onClose: () => 
   const toast = useToast();
   const remint = useRemintLink();
   const [minted, setMinted] = React.useState<RemintedLink | null>(null);
+  // New terms for the replacement, or the old link's (2026-11-30).
+  const [newTerms, setNewTerms] = React.useState(false);
+  const [expires, setExpires] = React.useState(localInput(link.expires_at));
+  const [limit, setLimit] = React.useState(
+    link.max_uses === null ? "" : String(link.max_uses),
+  );
+  const [problem, setProblem] = React.useState<string | null>(null);
 
   async function replace() {
+    setProblem(null);
+    let terms: { expires_at: string; max_uses: number | null } | null = null;
+    if (newTerms) {
+      if (!expires || new Date(expires).getTime() <= Date.now()) {
+        setProblem("Choose a date and time in the future.");
+        return;
+      }
+      const uses = limit.trim() === "" ? null : Number(limit);
+      if (uses !== null && (!Number.isInteger(uses) || uses < 1)) {
+        setProblem("The use limit is a whole number, or empty for no limit.");
+        return;
+      }
+      terms = { expires_at: new Date(expires).toISOString(), max_uses: uses };
+    }
     try {
-      setMinted(await remint.mutateAsync(link.link_uuid));
+      setMinted(
+        await remint.mutateAsync(terms ? { uuid: link.link_uuid, terms } : link.link_uuid),
+      );
     } catch {
       toast.error("Could not replace this link", "The existing link is unchanged.");
     }
@@ -97,13 +121,51 @@ function ReplaceLinkBody({ link, onClose }: { link: ConsentLink; onClose: () => 
               </dd>
             </dl>
 
-            {/* Said plainly rather than left to be discovered: the replacement
-                keeps the original's terms, so this is a replacement and not a
-                chance to change the expiry. */}
-            <p className="mt-4 text-xs text-text-muted">
-              The replacement inherits the same expiry and use limit. To change those,
-              revoke this link and mint a new one from the site.
-            </p>
+            <label className="mt-4 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-[var(--accent)]"
+                checked={newTerms}
+                onChange={(e) => setNewTerms(e.target.checked)}
+              />
+              Give the new link its own expiry and use limit
+            </label>
+            {newTerms ? (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <Field label="Works until" required>
+                  {(p) => (
+                    <Input
+                      {...p}
+                      type="datetime-local"
+                      min={localInput(new Date())}
+                      value={expires}
+                      onChange={(e) => setExpires(e.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label="Maximum uses" hint="Empty for no limit.">
+                  {(p) => (
+                    <Input
+                      {...p}
+                      type="number"
+                      min={1}
+                      value={limit}
+                      onChange={(e) => setLimit(e.target.value)}
+                    />
+                  )}
+                </Field>
+              </div>
+            ) : (
+              <p className="mt-2 text-xs text-text-muted">
+                Otherwise the new link keeps this one&apos;s expiry and use limit. To keep
+                the same URL with a new date instead, use <strong>Change expiry</strong>.
+              </p>
+            )}
+            {problem && (
+              <Alert tone="danger" className="mt-3">
+                {problem}
+              </Alert>
+            )}
 
             <DialogFooter>
               <Button variant="ghost" onClick={onClose}>

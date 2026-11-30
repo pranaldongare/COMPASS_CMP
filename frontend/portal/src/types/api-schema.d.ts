@@ -175,6 +175,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/employee-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Before a portal code: is this an active employee?
+         * @description Asked by the portal before it sends a code to an address on the
+         *     organisation's domains, so the person is told the answer (2026-11-30).
+         *     Nobody is refused: the portal then carries on as for anyone. Rate limited
+         *     per address and per caller - the answer says whether the organisation
+         *     lists an address as a current employee.
+         */
+        post: operations["employee_check_before_code_auth_employee_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/otp/request": {
         parameters: {
             query?: never;
@@ -4084,6 +4108,45 @@ export interface paths {
          *     first sign.
          */
         get: operations["link_stats_links__link_uuid__stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/links/{link_uuid}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change a link's expiry or use limit, keeping its URL
+         * @description Later or sooner, with a reason. A link that has run out comes back with
+         *     the same URL; a revoked one cannot. The limit cannot fall below the uses
+         *     already made. Every change is kept, its reason sealed (0077).
+         */
+        post: operations["change_link_terms_links__link_uuid__terms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/links/{link_uuid}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every change to a link's expiry or use limit */
+        get: operations["link_changes_links__link_uuid__changes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11566,6 +11629,14 @@ export interface components {
             /** Added By Name */
             added_by_name: string | null;
         };
+        /** EmployeeCheckBody */
+        EmployeeCheckBody: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
         /** EmployeeCheckIn */
         EmployeeCheckIn: {
             /** Base Url */
@@ -11589,25 +11660,6 @@ export interface components {
              * @default true
              */
             allow_other_domains: boolean;
-        };
-        /** EmployeeCheckOut */
-        EmployeeCheckOut: {
-            /** Base Url */
-            base_url: string | null;
-            /** Api Key Set */
-            api_key_set: boolean;
-            /** Api Key Header */
-            api_key_header: string;
-            /** Enabled */
-            enabled: boolean;
-            /** Allow Other Domains */
-            allow_other_domains: boolean;
-            /** Domains */
-            domains: components["schemas"]["DomainOut"][];
-            /** Updated At */
-            updated_at: string | null;
-            /** Updated By Name */
-            updated_by_name: string | null;
         };
         /**
          * ErasureOut
@@ -12458,6 +12510,39 @@ export interface components {
             /** Released By Name */
             released_by_name: string | null;
         };
+        /** LinkChangeOut */
+        LinkChangeOut: {
+            /**
+             * Change Uuid
+             * Format: uuid
+             */
+            change_uuid: string;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Renewed */
+            renewed: boolean;
+            /**
+             * Expires Before
+             * Format: date-time
+             */
+            expires_before: string;
+            /**
+             * Expires After
+             * Format: date-time
+             */
+            expires_after: string;
+            /** Max Uses Before */
+            max_uses_before: number | null;
+            /** Max Uses After */
+            max_uses_after: number | null;
+            /** Reason */
+            reason: string;
+            /** Changed By Name */
+            changed_by_name: string | null;
+        };
         /** LinkListRow */
         LinkListRow: {
             /**
@@ -12571,6 +12656,41 @@ export interface components {
             withdrawals: number;
             /** Declines */
             declines: number;
+        };
+        /**
+         * LinkTermsIn
+         * @description A link's new expiry and, when given, its use limit (`null`: no limit).
+         *     Left out, the limit stays as it is.
+         */
+        LinkTermsIn: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Max Uses */
+            max_uses?: number | null;
+            /** Reason */
+            reason: string;
+        };
+        /** LinkTermsOut */
+        LinkTermsOut: {
+            /**
+             * Link Uuid
+             * Format: uuid
+             */
+            link_uuid: string;
+            /** Status */
+            status: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Max Uses */
+            max_uses: number | null;
+            /** Use Count */
+            use_count: number;
         };
         /** LinkView */
         LinkView: {
@@ -14254,6 +14374,17 @@ export interface components {
             mobile_code?: string | null;
             /** Email Code */
             email_code?: string | null;
+        };
+        /**
+         * RemintIn
+         * @description Optional: the replacement's own expiry and use limit. Left out, the
+         *     replacement keeps the old link's.
+         */
+        RemintIn: {
+            /** Expires At */
+            expires_at?: string | null;
+            /** Max Uses */
+            max_uses?: number | null;
         };
         /** ReopenIn */
         ReopenIn: {
@@ -16742,6 +16873,13 @@ export interface components {
              */
             person_type?: string | null;
         };
+        /** EmployeeCheckOut */
+        cmp__api__routers__v1__auth__EmployeeCheckOut: {
+            /** Result */
+            result: string;
+            /** Message */
+            message: string | null;
+        };
         /**
          * RegisterBody
          * @description Self-registration. Note what is *not* here: a role.
@@ -16762,6 +16900,25 @@ export interface components {
             dob: string;
             /** Email */
             email?: string | null;
+        };
+        /** EmployeeCheckOut */
+        cmp__api__routers__v1__employee_check__EmployeeCheckOut: {
+            /** Base Url */
+            base_url: string | null;
+            /** Api Key Set */
+            api_key_set: boolean;
+            /** Api Key Header */
+            api_key_header: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Allow Other Domains */
+            allow_other_domains: boolean;
+            /** Domains */
+            domains: components["schemas"]["DomainOut"][];
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By Name */
+            updated_by_name: string | null;
         };
         /** MessageOut */
         cmp__api__routers__v1__messages__MessageOut: {
@@ -17112,6 +17269,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Acknowledged"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    employee_check_before_code_auth_employee_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeCheckBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["cmp__api__routers__v1__auth__EmployeeCheckOut"];
                 };
             };
             /** @description Validation Error */
@@ -24113,6 +24303,7 @@ export interface operations {
             query?: {
                 status?: string | null;
                 project?: string | null;
+                expiring?: number | null;
                 limit?: number | null;
                 cursor?: string | null;
                 sort?: string | null;
@@ -24373,7 +24564,42 @@ export interface operations {
             };
         };
     };
-    remint_link_links__link_uuid__remint_post: {
+    change_link_terms_links__link_uuid__terms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkTermsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkTermsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_changes_links__link_uuid__changes_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -24383,6 +24609,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remint_link_links__link_uuid__remint_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RemintIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -30323,7 +30584,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployeeCheckOut"];
+                    "application/json": components["schemas"]["cmp__api__routers__v1__employee_check__EmployeeCheckOut"];
                 };
             };
         };
@@ -30347,7 +30608,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployeeCheckOut"];
+                    "application/json": components["schemas"]["cmp__api__routers__v1__employee_check__EmployeeCheckOut"];
                 };
             };
             /** @description Validation Error */

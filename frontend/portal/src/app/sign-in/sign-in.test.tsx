@@ -68,6 +68,10 @@ describe("verifying a sign-in code", () => {
     const asked: string[] = [];
     const verified: unknown[] = [];
     server.use(
+      // An address the employee check does not cover goes straight to its code.
+      http.post(`${API}/auth/employee-check`, () =>
+        HttpResponse.json({ result: "not_checked", message: null }),
+      ),
       http.post(`${API}/auth/otp/request`, async ({ request }) => {
         asked.push(((await request.json()) as { contact: string }).contact);
         return HttpResponse.json({ ok: true, message: "" });

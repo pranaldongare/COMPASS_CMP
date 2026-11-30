@@ -1,6 +1,6 @@
 # API documentation
 
-Reference for **462 operations over 403 paths**, grouped by OpenAPI module/tag.
+Reference for **465 operations over 406 paths**, grouped by OpenAPI module/tag.
 
 ## How to read an endpoint
 
@@ -19,12 +19,12 @@ Generated values are structural examples, not production credentials or semantic
 |---|---:|---|
 | Analytics | 8 | [`modules/analytics/api.md`](modules/analytics/api.md) |
 | Audit | 7 | [`modules/audit/api.md`](modules/audit/api.md) |
-| Auth | 15 | [`modules/auth/api.md`](modules/auth/api.md) |
+| Auth | 16 | [`modules/auth/api.md`](modules/auth/api.md) |
 | Breach Notices | 3 | [`modules/breach_notices/api.md`](modules/breach_notices/api.md) |
 | Breach Settings | 7 | [`modules/breach_settings/api.md`](modules/breach_settings/api.md) |
 | Breach Tickets | 7 | [`modules/breach_tickets/api.md`](modules/breach_tickets/api.md) |
 | Breaches | 58 | [`modules/breaches/api.md`](modules/breaches/api.md) |
-| Consent | 15 | [`modules/consent/api.md`](modules/consent/api.md) |
+| Consent | 17 | [`modules/consent/api.md`](modules/consent/api.md) |
 | Cross-Border Transfers | 3 | [`modules/cross_border_transfers/api.md`](modules/cross_border_transfers/api.md) |
 | Dashboard | 3 | [`modules/dashboard/api.md`](modules/dashboard/api.md) |
 | Datavault | 7 | [`modules/datavault/api.md`](modules/datavault/api.md) |

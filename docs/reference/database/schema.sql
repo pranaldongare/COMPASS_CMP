@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 4WdIPmYWahK0CB6FKkLpLB2XFtJcseIcQa3cGzHv77lQcelmL4f3PzskIuFPQxL
+\restrict 3afkQjbfvWo1fW6l6dWPLvTqM37QEK5TtYgf9HQfL872PXuJGsCbAgZTpHzNYDZ
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -3872,6 +3872,55 @@ COMMENT ON COLUMN public.consent_link.audience_mode IS 'How the link signs a per
 
 
 --
+-- Name: consent_link_change; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.consent_link_change (
+    change_id integer NOT NULL,
+    change_uuid uuid DEFAULT gen_random_uuid() NOT NULL,
+    link_id integer NOT NULL,
+    changed_by integer NOT NULL,
+    changed_at timestamp with time zone DEFAULT now() NOT NULL,
+    renewed boolean DEFAULT false NOT NULL,
+    expires_before timestamp with time zone NOT NULL,
+    expires_after timestamp with time zone NOT NULL,
+    max_uses_before integer,
+    max_uses_after integer,
+    reason text NOT NULL,
+    office_id integer NOT NULL
+);
+
+ALTER TABLE ONLY public.consent_link_change FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: TABLE consent_link_change; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.consent_link_change IS 'A consent link''s expiry or use limit changed in place, keeping its URL; the reason sealed';
+
+
+--
+-- Name: consent_link_change_change_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.consent_link_change_change_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: consent_link_change_change_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.consent_link_change_change_id_seq OWNED BY public.consent_link_change.change_id;
+
+
+--
 -- Name: consent_link_link_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -7537,6 +7586,13 @@ ALTER TABLE ONLY public.consent_link ALTER COLUMN link_id SET DEFAULT nextval('p
 
 
 --
+-- Name: consent_link_change change_id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_link_change ALTER COLUMN change_id SET DEFAULT nextval('public.consent_link_change_change_id_seq'::regclass);
+
+
+--
 -- Name: consent_purpose_grant grant_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -8551,6 +8607,22 @@ ALTER TABLE ONLY public.consent_artefact
 
 ALTER TABLE ONLY public.consent_artefact
     ADD CONSTRAINT consent_artefact_pkey PRIMARY KEY (consent_id);
+
+
+--
+-- Name: consent_link_change consent_link_change_change_uuid_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_link_change
+    ADD CONSTRAINT consent_link_change_change_uuid_key UNIQUE (change_uuid);
+
+
+--
+-- Name: consent_link_change consent_link_change_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_link_change
+    ADD CONSTRAINT consent_link_change_pkey PRIMARY KEY (change_id);
 
 
 --
@@ -9891,6 +9963,13 @@ CREATE INDEX idx_collection_owner_processor_processor ON public.collection_owner
 --
 
 CREATE INDEX idx_collection_project ON public.collection USING btree (project_id, collected_on DESC);
+
+
+--
+-- Name: idx_consent_link_change_link; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_consent_link_change_link ON public.consent_link_change USING btree (link_id, changed_at);
 
 
 --
@@ -11927,6 +12006,30 @@ ALTER TABLE ONLY public.consent_artefact
 
 
 --
+-- Name: consent_link_change consent_link_change_changed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_link_change
+    ADD CONSTRAINT consent_link_change_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES public.auth_user(id);
+
+
+--
+-- Name: consent_link_change consent_link_change_link_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_link_change
+    ADD CONSTRAINT consent_link_change_link_id_fkey FOREIGN KEY (link_id) REFERENCES public.consent_link(link_id);
+
+
+--
+-- Name: consent_link_change consent_link_change_office_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_link_change
+    ADD CONSTRAINT consent_link_change_office_id_fkey FOREIGN KEY (office_id) REFERENCES public.office(office_id);
+
+
+--
 -- Name: consent_link consent_link_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -13483,6 +13586,12 @@ ALTER TABLE public.consent_artefact ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.consent_link ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: consent_link_change; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.consent_link_change ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: consent_purpose_grant; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -13882,6 +13991,17 @@ CREATE POLICY office_isolation ON public.consent_artefact USING (((current_setti
 --
 
 CREATE POLICY office_isolation ON public.consent_link USING (((current_setting('app.office'::text, true) = 'all'::text) OR (office_id = ( SELECT o.office_id
+   FROM public.office o
+  WHERE ((o.office_code)::text = current_setting('app.office'::text, true)))))) WITH CHECK (((current_setting('app.office'::text, true) = 'all'::text) OR (office_id = ( SELECT o.office_id
+   FROM public.office o
+  WHERE ((o.office_code)::text = current_setting('app.office'::text, true))))));
+
+
+--
+-- Name: consent_link_change office_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY office_isolation ON public.consent_link_change USING (((current_setting('app.office'::text, true) = 'all'::text) OR (office_id = ( SELECT o.office_id
    FROM public.office o
   WHERE ((o.office_code)::text = current_setting('app.office'::text, true)))))) WITH CHECK (((current_setting('app.office'::text, true) = 'all'::text) OR (office_id = ( SELECT o.office_id
    FROM public.office o
@@ -14473,5 +14593,5 @@ ALTER TABLE public.template_version_purpose ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 4WdIPmYWahK0CB6FKkLpLB2XFtJcseIcQa3cGzHv77lQcelmL4f3PzskIuFPQxL
+\unrestrict 3afkQjbfvWo1fW6l6dWPLvTqM37QEK5TtYgf9HQfL872PXuJGsCbAgZTpHzNYDZ
 

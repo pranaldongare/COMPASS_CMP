@@ -95,6 +95,9 @@ processor's link read across both offices on purpose (`across_offices`): the
 sweep finds both offices' cohorts, and what is asked of a person or a
 processor is theirs whichever office's project it is - the query names them.
 
+`consent_link_change` (0077) is policed by office too: a change of a link's terms
+is the link's office's.
+
 `legal_hold` is policed by office since migration 0055: it carries
 `office_id` (the asset's project's office, or the placing officer's for a hold
 on a person), with row level security forced, and `list_holds()` and

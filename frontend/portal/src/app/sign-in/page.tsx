@@ -29,8 +29,9 @@ import { z } from "zod";
 import { AuthLayout } from "@/components/layout/auth-layout";
 import { ReportIncidentLink } from "@/components/layout/report-incident-link";
 import { AuthPageGate } from "@/components/security";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input } from "@/components/ui/primitives";
-import { requestOtp, verifyOtp } from "@/features/auth";
+import { checkEmployee, requestOtp, verifyOtp, type EmployeeCheck } from "@/features/auth";
 import { handOverContact, useHandedOverContact } from "@/features/auth/contact-handover";
 import { config } from "@/lib/config";
 import { ApiError } from "@/lib/errors";
@@ -52,7 +53,10 @@ export default function SignInPage() {
       aside={
         <>
           New user?{" "}
-          <Link href="/sign-up" className="font-medium text-accent-text underline underline-offset-2">
+          <Link
+            href="/sign-up"
+            className="font-medium text-accent-text underline underline-offset-2"
+          >
             Register
           </Link>
         </>
@@ -146,7 +150,37 @@ function SubjectForm() {
     if (arrivedWith && !form.getValues("contact")) form.setValue("contact", arrivedWith);
   }, [arrivedWith, form]);
 
+  // An address on the organisation's domains is checked before its code
+  // (2026-11-30), and the answer said in a dialog. Nobody is refused: the
+  // dialog's button carries on as for anyone.
+  const [checked, setChecked] = React.useState<{
+    values: OtpRequestForm;
+    answer: EmployeeCheck;
+  } | null>(null);
+
   const onSubmit = form.handleSubmit(async (values) => {
+    setFailed(null);
+    if (values.contact.includes("@")) {
+      let answer: EmployeeCheck;
+      try {
+        answer = await checkEmployee(values.contact.trim());
+      } catch {
+        // Unreachable or busy: said as a check that could not be made.
+        answer = {
+          result: "failed",
+          message:
+            "We could not check your employment just now. You can still sign in, or register, as anyone else does - with a code.",
+        };
+      }
+      if (answer.result !== "not_checked") {
+        setChecked({ values, answer });
+        return;
+      }
+    }
+    await send(values);
+  });
+
+  async function send(values: OtpRequestForm) {
     setFailed(null);
     try {
       await requestOtp(values);
@@ -168,7 +202,7 @@ function SubjectForm() {
     }
     setContact(values.contact);
     setSent(true);
-  });
+  }
 
   if (sent) {
     return (
@@ -193,6 +227,17 @@ function SubjectForm() {
     // browser would perform a native GET submission, putting the contact in
     // the URL, the access log and the next Referer header.
     <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
+      {checked && (
+        <EmployeeCheckDialog
+          answer={checked.answer}
+          onContinue={async () => {
+            const values = checked.values;
+            setChecked(null);
+            await send(values);
+          }}
+          onCancel={() => setChecked(null)}
+        />
+      )}
       {failed && <Alert tone="danger">{failed}</Alert>}
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Sign in with</legend>
@@ -302,5 +347,57 @@ function SubjectVerifyForm({ contact, next }: { contact: string; next: string | 
         Verify
       </Button>
     </form>
+  );
+}
+
+/**
+ * What the organisation said about a company address, before its code.
+ * Verified: the code is sent on. Not verified, or no answer: said plainly,
+ * and she carries on as anyone does - signing in, or registering - by code.
+ */
+function EmployeeCheckDialog({
+  answer,
+  onContinue,
+  onCancel,
+}: {
+  answer: EmployeeCheck;
+  onContinue: () => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [busy, setBusy] = React.useState(false);
+  const verified = answer.result === "active";
+  return (
+    <Dialog open onOpenChange={(open) => !open && onCancel()}>
+      <DialogContent
+        title={
+          verified
+            ? "Verification successful"
+            : answer.result === "inactive"
+              ? "Verification failed"
+              : "We could not verify you just now"
+        }
+      >
+        <Alert tone={verified ? "success" : "warning"}>{answer.message}</Alert>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onCancel}>
+            {verified ? "Cancel" : "Use another address"}
+          </Button>
+          <Button
+            variant="primary"
+            loading={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await onContinue();
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {verified ? "Send my code" : "Continue"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,7 +1,7 @@
 {
   "commit": "1757d5069ba723f260c88c45419c1286261a127f",
-  "documented_operations": 462,
-  "registered_business_and_system_operations": 465,
+  "documented_operations": 465,
+  "registered_business_and_system_operations": 468,
   "verification": "Static source review, not a live authorization penetration test. Network-level and deployment policy are outside this snapshot.",
   "endpoints": [
     {
@@ -19337,6 +19337,124 @@
         "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/public/retention_links.py",
         "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/retention/links.py"
       ]
+    },
+    {
+      "module": "consent",
+      "method": "POST",
+      "path": "/links/{link_uuid}/terms",
+      "summary": "Change a link's expiry or use limit, keeping its URL",
+      "function": "change_link_terms",
+      "operation_id": "change_link_terms_links__link_uuid__terms_post",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "RequireResource(link, write)",
+      "resolved_gate": "RequireResource(link, write)",
+      "route_roles": [
+        "dco",
+        "dco_admin",
+        "dpo",
+        "rco"
+      ],
+      "inline_role_checks": [],
+      "resource": "link",
+      "write_gate": true,
+      "access": {
+        "dpo": "ALL",
+        "admin": "NO",
+        "dco": "SCOPED",
+        "dco_admin": "SCOPED",
+        "rco": "SCOPED",
+        "rnd_user": "NO",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "NO",
+        "hr_user": "SCOPED"
+      },
+      "conditions": [
+        "A link's expiry (later or sooner) and use limit, changed in place - its URL stays (0077, 2026-11-30). Write on resource link: the DPO across offices; a DCO, DCO Admin, RCO or HR PoC on the links in their scope (link_by_uuid applies the project scope); Legal reads only. A revoked link cannot be changed (409); a link that ran out is renewed only for an active site of an approved project; the limit cannot fall below the uses made; a reason is required and kept sealed on consent_link_change, the trail marking only that one was given (ADR 0015)."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/consents.py",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/consent/service.py"
+      ]
+    },
+    {
+      "module": "consent",
+      "method": "GET",
+      "path": "/links/{link_uuid}/changes",
+      "summary": "Every change to a link's expiry or use limit",
+      "function": "link_changes",
+      "operation_id": "link_changes_links__link_uuid__changes_get",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "LinkReader",
+      "resolved_gate": "RequireResource(link, write=False)",
+      "route_roles": [
+        "dco",
+        "dco_admin",
+        "dpo",
+        "rco"
+      ],
+      "inline_role_checks": [],
+      "resource": "link",
+      "write_gate": false,
+      "access": {
+        "dpo": "ALL",
+        "admin": "NO",
+        "dco": "SCOPED",
+        "dco_admin": "SCOPED",
+        "rco": "SCOPED",
+        "rnd_user": "NO",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "ALL",
+        "hr_user": "SCOPED"
+      },
+      "conditions": [
+        "Every change to a link's terms, newest first: who, when, before and after, and the reason (sealed; opened in the browser). Read on resource link, in the reader's project scope (0077)."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/consents.py",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/db/repositories/consent.py"
+      ]
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/auth/employee-check",
+      "summary": "Before a portal code: is this an active employee?",
+      "function": "employee_check_before_code",
+      "operation_id": "employee_check_before_code_auth_employee_check_post",
+      "in_openapi": true,
+      "authentication": "No session required",
+      "anonymous": "YES",
+      "gate": "Public; no session dependency",
+      "resolved_gate": "Public; no session dependency",
+      "route_roles": [],
+      "inline_role_checks": [],
+      "resource": "",
+      "write_gate": false,
+      "access": {
+        "dpo": "PUBLIC",
+        "admin": "PUBLIC",
+        "dco": "PUBLIC",
+        "dco_admin": "PUBLIC",
+        "rco": "PUBLIC",
+        "rnd_user": "PUBLIC",
+        "data_subject": "PUBLIC",
+        "breach_holder": "PUBLIC",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Public: the portal asks before sending a code to an address on the organisation's domains, and shows the answer (2026-11-30, the product owner, who accepted that it tells whoever types an address whether the organisation lists it as a current employee). Nobody is refused. Rate limited per address (employee_precheck, 5 an hour) and per caller (employee_precheck_ip, 30 an hour). The answer is kept on an account the address belongs to and on the trail (flow portal_before_code, result only, never the address). Through the relay (allow-listed)."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/auth.py",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/employees/check.py"
+      ]
     }
   ],
   "amended": [
@@ -19569,6 +19687,11 @@
       "on": "2026-11-30",
       "commit": "Analytics drill-down and register filters, uncommitted",
       "note": "No operation added and no guard changed. Filters added to existing operations: GET /requests gains from, to and date (received or closed); GET /projects gains from and to (registered); GET /collections gains q, project, gap, from and to (collected); GET /analytics/audit-reports/{key} gains event (one of the report's), role and q, and its entries name and link their record as the audit trail does (entity_href only for a role that may open it). GET /analytics/inventory rows carry their purpose, processor and source uuids."
+    },
+    {
+      "on": "2026-11-30",
+      "commit": "Consent link terms (0077) and the portal's employee check before the code, uncommitted",
+      "note": "3 operations added: POST /links/{link_uuid}/terms (link, write), GET /links/{link_uuid}/changes (link, read), POST /auth/employee-check (public, rate limited). POST /links/{link_uuid}/remint takes an optional body with the replacement's expires_at and max_uses; GET /links gains expiring (days). No existing guard changed. Evidence links point at HEAD."
     }
   ]
 }

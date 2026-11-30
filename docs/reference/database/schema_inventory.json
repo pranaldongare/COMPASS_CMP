@@ -1,6 +1,6 @@
 {
-  "commit": "90761e538feb61b87504fa3e401415942d027d9c",
-  "migration_head": "0076",
+  "commit": "28ac4664fd331491241dc312a85926119693b92f",
+  "migration_head": "0077",
   "migrations": [
     {
       "revision": "0001",
@@ -301,6 +301,10 @@
     {
       "revision": "0076",
       "source": "backend/api/migrations/versions/0076_retention_reviews.py"
+    },
+    {
+      "revision": "0077",
+      "source": "backend/api/migrations/versions/0077_consent_link_changes.py"
     }
   ],
   "postgres_version": "16.15",
@@ -494,6 +498,11 @@
       "name": "consent_link",
       "kind": "r",
       "comment": null
+    },
+    {
+      "name": "consent_link_change",
+      "kind": "r",
+      "comment": "A consent link's expiry or use limit changed in place, keeping its URL; the reason sealed"
     },
     {
       "name": "consent_purpose_grant",
@@ -4274,6 +4283,114 @@
       "not_null": true,
       "default_value": "'otp'::character varying",
       "comment": "How the link signs a person in: sso through the organisation (employees) or otp by a code (ADR 0034)"
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "change_id",
+      "position": 1,
+      "type": "integer",
+      "not_null": true,
+      "default_value": "nextval('consent_link_change_change_id_seq'::regclass)",
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "change_uuid",
+      "position": 2,
+      "type": "uuid",
+      "not_null": true,
+      "default_value": "gen_random_uuid()",
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "link_id",
+      "position": 3,
+      "type": "integer",
+      "not_null": true,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "changed_by",
+      "position": 4,
+      "type": "integer",
+      "not_null": true,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "changed_at",
+      "position": 5,
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_value": "now()",
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "renewed",
+      "position": 6,
+      "type": "boolean",
+      "not_null": true,
+      "default_value": "false",
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "expires_before",
+      "position": 7,
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "expires_after",
+      "position": 8,
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "max_uses_before",
+      "position": 9,
+      "type": "integer",
+      "not_null": false,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "max_uses_after",
+      "position": 10,
+      "type": "integer",
+      "not_null": false,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "reason",
+      "position": 11,
+      "type": "text",
+      "not_null": true,
+      "default_value": null,
+      "comment": null
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "office_id",
+      "position": 12,
+      "type": "integer",
+      "not_null": true,
+      "default_value": null,
+      "comment": null
     },
     {
       "table_name": "consent_purpose_grant",
@@ -14948,6 +15065,87 @@
       "initially_deferred": false
     },
     {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_change_uuid_key",
+      "kind": "u",
+      "definition": "UNIQUE (change_uuid)",
+      "columns": [
+        "change_uuid"
+      ],
+      "referenced_table": null,
+      "referenced_columns": [],
+      "delete_action": " ",
+      "update_action": " ",
+      "deferrable": false,
+      "initially_deferred": false
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_changed_by_fkey",
+      "kind": "f",
+      "definition": "FOREIGN KEY (changed_by) REFERENCES auth_user(id)",
+      "columns": [
+        "changed_by"
+      ],
+      "referenced_table": "auth_user",
+      "referenced_columns": [
+        "id"
+      ],
+      "delete_action": "a",
+      "update_action": "a",
+      "deferrable": false,
+      "initially_deferred": false
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_link_id_fkey",
+      "kind": "f",
+      "definition": "FOREIGN KEY (link_id) REFERENCES consent_link(link_id)",
+      "columns": [
+        "link_id"
+      ],
+      "referenced_table": "consent_link",
+      "referenced_columns": [
+        "link_id"
+      ],
+      "delete_action": "a",
+      "update_action": "a",
+      "deferrable": false,
+      "initially_deferred": false
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_office_id_fkey",
+      "kind": "f",
+      "definition": "FOREIGN KEY (office_id) REFERENCES office(office_id)",
+      "columns": [
+        "office_id"
+      ],
+      "referenced_table": "office",
+      "referenced_columns": [
+        "office_id"
+      ],
+      "delete_action": "a",
+      "update_action": "a",
+      "deferrable": false,
+      "initially_deferred": false
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (change_id)",
+      "columns": [
+        "change_id"
+      ],
+      "referenced_table": null,
+      "referenced_columns": [],
+      "delete_action": " ",
+      "update_action": " ",
+      "deferrable": false,
+      "initially_deferred": false
+    },
+    {
       "table_name": "consent_purpose_grant",
       "name": "consent_purpose_grant_consent_id_fkey",
       "kind": "f",
@@ -22096,6 +22294,21 @@
       "definition": "CREATE INDEX idx_link_site ON public.consent_link USING btree (site_id) WHERE (status = 'active'::link_status)"
     },
     {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_change_uuid_key",
+      "definition": "CREATE UNIQUE INDEX consent_link_change_change_uuid_key ON public.consent_link_change USING btree (change_uuid)"
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "consent_link_change_pkey",
+      "definition": "CREATE UNIQUE INDEX consent_link_change_pkey ON public.consent_link_change USING btree (change_id)"
+    },
+    {
+      "table_name": "consent_link_change",
+      "name": "idx_consent_link_change_link",
+      "definition": "CREATE INDEX idx_consent_link_change_link ON public.consent_link_change USING btree (link_id, changed_at)"
+    },
+    {
       "table_name": "consent_purpose_grant",
       "name": "consent_purpose_grant_consent_id_purpose_id_key",
       "definition": "CREATE UNIQUE INDEX consent_purpose_grant_consent_id_purpose_id_key ON public.consent_purpose_grant USING btree (consent_id, purpose_id)"
@@ -24081,6 +24294,9 @@
       "name": "consent_artefact_consent_id_seq"
     },
     {
+      "name": "consent_link_change_change_id_seq"
+    },
+    {
       "name": "consent_link_link_id_seq"
     },
     {
@@ -24393,11 +24609,11 @@
     }
   ],
   "counts": {
-    "application_tables": 95,
+    "application_tables": 96,
     "metadata_tables": 1,
     "views": 1,
-    "table_columns": 1108,
-    "foreign_keys": 269,
+    "table_columns": 1120,
+    "foreign_keys": 272,
     "enums": 39,
     "triggers": 84,
     "checks": 177

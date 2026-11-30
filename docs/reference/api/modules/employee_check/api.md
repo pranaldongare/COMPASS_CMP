@@ -32,7 +32,7 @@ No request body.
 
 | Status | Description | Content type | Schema |
 |---:|---|---|---|
-| `200` | Successful Response | `application/json` | [`EmployeeCheckOut`](#schema-employeecheckout) |
+| `200` | Successful Response | `application/json` | [`cmp__api__routers__v1__employee_check__EmployeeCheckOut`](#schema-cmp_api_routers_v1_employee_check_employeecheckout) |
 
 **Example `200` `application/json` response:**
 
@@ -89,7 +89,7 @@ Request body required: **yes**.
 
 | Status | Description | Content type | Schema |
 |---:|---|---|---|
-| `200` | Successful Response | `application/json` | [`EmployeeCheckOut`](#schema-employeecheckout) |
+| `200` | Successful Response | `application/json` | [`cmp__api__routers__v1__employee_check__EmployeeCheckOut`](#schema-cmp_api_routers_v1_employee_check_employeecheckout) |
 | `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
 
 **Example `200` `application/json` response:**
@@ -329,20 +329,6 @@ Request body required: **yes**.
 | `enabled` | `boolean` | No | default: `False` | — |
 | `allow_other_domains` | `boolean` | No | default: `True` | — |
 
-<a id="schema-employeecheckout"></a>
-#### `EmployeeCheckOut`
-
-| Field | Type | Required | Validation | Description |
-|---|---|---:|---|---|
-| `base_url` | `string` or `null` | Yes | — | — |
-| `api_key_set` | `boolean` | Yes | — | — |
-| `api_key_header` | `string` | Yes | — | — |
-| `enabled` | `boolean` | Yes | — | — |
-| `allow_other_domains` | `boolean` | Yes | — | — |
-| `domains` | array of [`DomainOut`](#schema-domainout) | Yes | — | — |
-| `updated_at` | `string` or `null` | Yes | format: `date-time` | — |
-| `updated_by_name` | `string` or `null` | Yes | — | — |
-
 <a id="schema-httpvalidationerror"></a>
 #### `HTTPValidationError`
 
@@ -366,14 +352,19 @@ Request body required: **yes**.
 | `message` | `string` | Yes | — | — |
 | `on_company_domain` | `boolean` | Yes | — | — |
 
-<a id="schema-domainout"></a>
-#### `DomainOut`
+<a id="schema-cmp_api_routers_v1_employee_check_employeecheckout"></a>
+#### `cmp__api__routers__v1__employee_check__EmployeeCheckOut`
 
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
-| `domain` | `string` | Yes | — | — |
-| `added_at` | `string` | Yes | format: `date-time` | — |
-| `added_by_name` | `string` or `null` | Yes | — | — |
+| `base_url` | `string` or `null` | Yes | — | — |
+| `api_key_set` | `boolean` | Yes | — | — |
+| `api_key_header` | `string` | Yes | — | — |
+| `enabled` | `boolean` | Yes | — | — |
+| `allow_other_domains` | `boolean` | Yes | — | — |
+| `domains` | array of [`DomainOut`](#schema-domainout) | Yes | — | — |
+| `updated_at` | `string` or `null` | Yes | format: `date-time` | — |
+| `updated_by_name` | `string` or `null` | Yes | — | — |
 
 <a id="schema-validationerror"></a>
 #### `ValidationError`
@@ -385,3 +376,12 @@ Request body required: **yes**.
 | `type` | `string` | Yes | — | — |
 | `input` | `object` | No | — | — |
 | `ctx` | `object` | No | — | — |
+
+<a id="schema-domainout"></a>
+#### `DomainOut`
+
+| Field | Type | Required | Validation | Description |
+|---|---|---:|---|---|
+| `domain` | `string` | Yes | — | — |
+| `added_at` | `string` | Yes | format: `date-time` | — |
+| `added_by_name` | `string` or `null` | Yes | — | — |

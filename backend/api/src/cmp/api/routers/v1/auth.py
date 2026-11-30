@@ -229,6 +229,50 @@ async def register(body: RegisterBody) -> dict[str, Any]:
     }
 
 
+class EmployeeCheckBody(Schema):
+    email: EmailStr
+
+
+class EmployeeCheckOut(Out):
+    #: active | inactive | failed | not_checked (switched off, or not a company address)
+    result: str
+    #: What to show; None when nothing was checked.
+    message: str | None
+
+
+@router.post(
+    "/employee-check",
+    response_model=EmployeeCheckOut,
+    summary="Before a portal code: is this an active employee?",
+)
+async def employee_check_before_code(body: EmployeeCheckBody, request: Request) -> dict[str, Any]:
+    """Asked by the portal before it sends a code to an address on the
+    organisation's domains, so the person is told the answer (2026-11-30).
+    Nobody is refused: the portal then carries on as for anyone. Rate limited
+    per address and per caller - the answer says whether the organisation
+    lists an address as a current employee."""
+    from cmp.auth.rate_limit import service as ratelimit
+    from cmp.domain.employees import check
+
+    email = str(body.email).strip().lower()
+    await ratelimit.enforce(
+        "employee_precheck_ip",
+        request.client.host if request.client else "unknown",
+        limit=30,
+        window_s=3600,
+        message="Too many checks from here. Try again later.",
+    )
+    await ratelimit.enforce(
+        "employee_precheck",
+        ratelimit.contact_key(email),
+        limit=5,
+        window_s=3600,
+        message="Too many checks for this address. Try again later.",
+    )
+    async with transaction() as conn:
+        return await check.before_code(conn, email)
+
+
 @router.post("/otp/request", response_model=Acknowledged, summary="Data-subject sign-in code")
 async def otp_request(body: OtpRequestBody) -> dict[str, Any]:
     async with transaction() as conn:

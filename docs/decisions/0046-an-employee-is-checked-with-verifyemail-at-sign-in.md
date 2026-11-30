@@ -107,3 +107,34 @@ DataVault's address is. Their answers to the questions this raised:
   (today it is refused at sign-in; the administrator deactivates it).
 - Asking again during a long session; today it is asked at sign-in only.
 - Removing `allow_other_domains` altogether before production.
+
+## Amendment (2026-11-30): the portal checks before the code, and says so
+
+The product owner asked that a person signing in to the portal with a work
+address be told whether the organisation verified them, before the code is
+sent - "verification successful", or "verification failed" and the normal
+path. So decision 6 changes:
+
+- **Before the code.** On the portal's sign-in, an email on the organisation's
+  domains is asked about first (`POST /auth/employee-check`, public, through
+  the relay and on its allow-list) and the answer shown in a dialog:
+  *Verification successful* (then *Send my code*), *Verification failed*
+  (VerifyEmail says not active), or *We could not verify you just now* (no
+  answer). Nobody is refused: every answer carries on as anyone does -
+  signing in, or registering - with a code. An address the check does not
+  cover (switched off, another domain) goes straight to its code, with no
+  dialog.
+- **What it tells.** The answer says whether the organisation lists an
+  address as a current employee, to whoever types it. The product owner chose
+  this knowing it; the route is rate limited per address (five an hour) and
+  per caller (thirty an hour) for that reason, and says nothing about whether
+  an account exists.
+- **Kept as before.** An account the address belongs to keeps the answer
+  (`employment_status`), and the trail has `employee.checked` or
+  `employee.check_failed` with flow `portal_before_code` - never the address.
+  The worker's check after sign-in skips an account answered within the last
+  ten minutes, so VerifyEmail is not asked twice for one sign-in.
+- **Unchanged.** The console still checks at sign-in and refuses a leaver;
+  employee-only links still refuse a person last found not active; a former
+  employee still keeps every right on the portal.
+

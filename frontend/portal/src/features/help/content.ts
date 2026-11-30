@@ -76,6 +76,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "list",
         items: [
           "A code works for ten minutes. If we have no account for the mobile or email you type, we say so and take you to [[Register]].",
+          "Signing in with your work email? We first ask the organisation whether you are a current employee and tell you: [[Verification successful]] - click [[Send my code]] - or [[Verification failed]], or that we could not check just now. Either way you carry on and sign in, or register, with a code as anyone does: a former employee keeps every right over their consents.",
           "You are signed out after 30 minutes without activity. [[Sign out]] is at the bottom of the menu.",
           "If we do not yet have your date of birth, we ask for it before you give a new consent. You can still withdraw a consent or make a request without it.",
         ],

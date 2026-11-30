@@ -140,6 +140,10 @@ ENCRYPTED_FIELDS: dict[str, dict[str, DataType]] = {
     "retention_review": {
         "close_note": DataType.FREE_TEXT,
     },
+    # Why a consent link's expiry or use limit changed (0077).
+    "consent_link_change": {
+        "reason": DataType.FREE_TEXT,
+    },
     "rights_ticket_message": {
         "body": DataType.FREE_TEXT,
         "evidence_name": DataType.FILE_NAME,

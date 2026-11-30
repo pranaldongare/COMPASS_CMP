@@ -926,8 +926,100 @@ async def _link_in_scope(conn: Conn, link_uuid: str, *, role: Any, user_id: int)
     return link
 
 
+#: Not given: the link's own value is kept.
+_KEEP: Any = object()
+
+
+async def change_link_terms(
+    conn: Conn,
+    link_uuid: str,
+    *,
+    expires_at: datetime,
+    max_uses: Any = _KEEP,
+    reason: str,
+    role: Any,
+    actor_id: int,
+) -> dict[str, Any]:
+    """Move a link's expiry - later or sooner - and its use limit, keeping its
+    URL (2026-11-30). A link that has run out is renewed this way, so the
+    address already handed out works again; a revoked one is not, because
+    revoking is for a link that must stop. The reason, and the terms before
+    and after, are on the trail."""
+    link = await _link_in_scope(conn, link_uuid, role=role, user_id=actor_id)
+    if link["status"] == "revoked":
+        raise Conflict(
+            "A revoked link stays revoked. Make a new one from its site.", code="link_revoked"
+        )
+    if expires_at <= datetime.now(UTC):
+        raise ValidationFailed("Choose a date and time in the future.", field="expires_at")
+    note = (reason or "").strip()
+    if not note:
+        raise ValidationFailed("Say why the terms change.", field="reason")
+    uses = link["max_uses"] if max_uses is _KEEP else max_uses
+    if uses is not None and uses < int(link["use_count"] or 0):
+        raise ValidationFailed(
+            f"The link has been used {link['use_count']} times already: the limit cannot be "
+            "lower than that.",
+            field="max_uses",
+        )
+    if link["status"] == "expired":
+        # Renewing puts a link back in front of people: only where a new one
+        # could be made - a live site, an approved project.
+        site = await project_repo.site_by_uuid(
+            conn, str(link["site_uuid"]), role=role, user_id=actor_id
+        )
+        if not site or site["status"] != "active":
+            raise Conflict(
+                "Its site is not active, so the link cannot be renewed.", code="site_inactive"
+            )
+        if site["project_status"] != "approved":
+            raise Conflict(
+                "Its project is not approved, so the link cannot be renewed.",
+                code="project_not_approved",
+            )
+    changed = await repo.set_link_terms(
+        conn, int(link["link_id"]), expires_at=expires_at, max_uses=uses
+    )
+    if changed is None:
+        raise Conflict("That link can no longer be changed.", code="link_not_active")
+    await audit.record(
+        conn,
+        event=Event.LINK_TERMS_CHANGED,
+        entity_type="consent_link",
+        entity_id=int(link["link_id"]),
+        detail={
+            "site": str(link["site_uuid"]),
+            "renewed": link["status"] == "expired",
+            "expires_before": link["expires_at"].isoformat(),
+            "expires_after": expires_at.isoformat(),
+            "max_uses_before": link["max_uses"],
+            "max_uses_after": uses,
+            # The words are on the change, sealed (ADR 0015).
+            "reason_given": True,
+        },
+    )
+    await repo.add_link_change(
+        conn,
+        link_id=int(link["link_id"]),
+        changed_by=actor_id,
+        renewed=link["status"] == "expired",
+        expires_before=link["expires_at"],
+        expires_after=expires_at,
+        max_uses_before=link["max_uses"],
+        max_uses_after=uses,
+        reason=note,
+    )
+    return {**link, **changed}
+
+
 async def replace_link(
-    conn: Conn, link_uuid: str, *, role: Any, actor_id: int
+    conn: Conn,
+    link_uuid: str,
+    *,
+    role: Any,
+    actor_id: int,
+    expires_at: datetime | None = None,
+    max_uses: Any = _KEEP,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Revoke a live link and mint its replacement, in one transaction.
 
@@ -935,6 +1027,9 @@ async def replace_link(
     would leave a site with no way to collect; a mint without the revoke would
     leave two live links for one site, and the older one is exactly the one
     nobody is tracking. The old link stays in the register as `revoked`.
+
+    The replacement keeps the old link's expiry and use limit unless new ones
+    are given (2026-11-30).
     """
     link = await _link_in_scope(conn, link_uuid, role=role, user_id=actor_id)
     revoked = await repo.revoke_link(conn, link["link_id"], actor_id)
@@ -947,10 +1042,9 @@ async def replace_link(
     fresh = await create_link(
         conn,
         site_uuid=str(link["site_uuid"]),
-        # The replacement inherits the original's terms. Re-deciding them here
-        # would make this a different operation wearing the same name.
-        expires_at=link["expires_at"],
-        max_uses=link["max_uses"],
+        # The original's terms, unless the person replacing it chose new ones.
+        expires_at=expires_at or link["expires_at"],
+        max_uses=link["max_uses"] if max_uses is _KEEP else max_uses,
         actor_id=actor_id,
         role=role,
         audience_mode=str(link.get("audience_mode") or "otp"),

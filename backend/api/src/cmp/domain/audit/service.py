@@ -258,6 +258,8 @@ class Event:
 
     # consent
     LINK_CREATED = "link.created"
+    #: A link's expiry or use limit changed in place, keeping its URL (2026-11-30).
+    LINK_TERMS_CHANGED = "link.terms_changed"
     LINK_REVOKED = "link.revoked"
     LINK_OPENED = "link.opened"
     SUBJECT_REGISTERED = "subject.registered"

@@ -7,6 +7,20 @@ as a release yet.
 
 ## [Unreleased]
 
+### Added (2026-11-30, migration 0077)
+- **Change a consent link's expiry, keeping its URL.** *Change expiry* on a
+  live link moves the date it stops working - later or sooner - and its use
+  limit, with a required reason; *Renew (same URL)* brings back a link that
+  has run out. A revoked link cannot be. Each change is kept
+  (`consent_link_change`, the reason sealed) and listed under *Earlier
+  changes*. *Replace* may give the new link its own expiry and use limit.
+  *Runs out* on *Consent links* lists live links ending within 7 or 30 days.
+- **The portal says whether a work address was verified.** Signing in with an
+  email on the organisation's domains, the person is told before the code is
+  sent: *Verification successful*, *Verification failed* (not a current
+  employee), or that the check could not be made - and carries on, signing in
+  or registering, as anyone does (ADR 0046, amended).
+
 ### Added (2026-11-30)
 - **Analytics drills down.** Every chart's title opens its figure; a slice,
   bar or row opens the register behind it, narrowed to that part and to the

@@ -32,6 +32,48 @@ router = APIRouter(tags=["consent"])
 consent_paging = Paging(repo.LIST_SORTS, "-affirmative_action_at")
 
 LinkReader = Annotated[Any, Depends(RequireResource("link"))]
+LinkWriter = Annotated[Any, Depends(RequireResource("link", write=True))]
+
+
+class LinkTermsIn(Schema):
+    """A link's new expiry and, when given, its use limit (`null`: no limit).
+    Left out, the limit stays as it is."""
+
+    expires_at: datetime
+    max_uses: Annotated[int | None, Field(default=None, ge=1, le=100_000)] = None
+    reason: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class RemintIn(Schema):
+    """Optional: the replacement's own expiry and use limit. Left out, the
+    replacement keeps the old link's."""
+
+    expires_at: datetime | None = None
+    max_uses: Annotated[int | None, Field(default=None, ge=1, le=100_000)] = None
+
+
+class LinkTermsOut(Out):
+    link_uuid: UUID
+    status: str
+    expires_at: datetime
+    max_uses: int | None
+    use_count: int
+
+
+class LinkChangeOut(Out):
+    change_uuid: UUID
+    changed_at: datetime
+    renewed: bool
+    expires_before: datetime
+    expires_after: datetime
+    max_uses_before: int | None
+    max_uses_after: int | None
+    #: Sealed; opened in the browser.
+    reason: str
+    #: Sealed.
+    changed_by_name: str | None
+
+
 ConsentReader = Annotated[Any, Depends(RequireResource("consent"))]
 #: Who may take a consent record away as a PDF (2026-10-15): those who read
 #: consents in full. Not the R&D User, whose consent access is the summary
@@ -203,6 +245,7 @@ async def list_all_links(
     page: Annotated[PageRequest, Depends(link_paging)],
     link_status: Annotated[str | None, Query(alias="status")] = None,
     project: Annotated[UUID | None, Query()] = None,
+    expiring: Annotated[int | None, Query(ge=1, le=365)] = None,
 ) -> dict[str, Any]:
     """Every consent link in scope, with its registration count.
 
@@ -210,7 +253,8 @@ async def list_all_links(
     who came through the link, including anyone who registered and abandoned
     before consenting, who leaves no artefact to trace.
     """
-    reject_unknown_filters(request, {"status", "project"})
+    # `expiring`: live and running out within that many days (2026-11-30).
+    reject_unknown_filters(request, {"status", "project", "expiring"})
     async with connection() as conn:
         items, cursor, total = await repo.list_all_links(
             conn,
@@ -219,6 +263,7 @@ async def list_all_links(
             user_id=principal.user_id,
             status=link_status,
             project_uuid=str(project) if project else None,
+            expiring_days=expiring,
         )
     return {"items": [with_url(i) for i in items], "next_cursor": cursor, "total": total}
 
@@ -385,8 +430,50 @@ async def link_stats(link_uuid: UUID, principal: LinkReader) -> dict[str, Any]:
         return await repo.link_stats(conn, link["link_id"])
 
 
+@router.post(
+    "/links/{link_uuid}/terms",
+    response_model=LinkTermsOut,
+    summary="Change a link's expiry or use limit, keeping its URL",
+)
+async def change_link_terms(
+    link_uuid: UUID, body: LinkTermsIn, principal: LinkWriter
+) -> dict[str, Any]:
+    """Later or sooner, with a reason. A link that has run out comes back with
+    the same URL; a revoked one cannot. The limit cannot fall below the uses
+    already made. Every change is kept, its reason sealed (0077)."""
+    from cmp.domain.consent.service import _KEEP
+
+    async with transaction() as conn:
+        return await consent_service.change_link_terms(
+            conn,
+            str(link_uuid),
+            expires_at=body.expires_at,
+            max_uses=body.max_uses if "max_uses" in body.model_fields_set else _KEEP,
+            reason=body.reason,
+            role=principal.role,
+            actor_id=principal.user_id,
+        )
+
+
+@router.get(
+    "/links/{link_uuid}/changes",
+    response_model=list[LinkChangeOut],
+    summary="Every change to a link's expiry or use limit",
+)
+async def link_changes(link_uuid: UUID, principal: LinkReader) -> list[dict[str, Any]]:
+    async with connection() as conn:
+        link = await repo.link_by_uuid(
+            conn, str(link_uuid), role=principal.role, user_id=principal.user_id
+        )
+        if not link:
+            raise NotFound("Consent link")
+        return await repo.link_changes(conn, int(link["link_id"]))
+
+
 @router.post("/links/{link_uuid}/remint", summary="Replace a link with a fresh one")
-async def remint_link(link_uuid: UUID, principal: LinkReader) -> dict[str, Any]:
+async def remint_link(
+    link_uuid: UUID, principal: LinkReader, body: RemintIn | None = None
+) -> dict[str, Any]:
     """Revoke this link and mint a replacement for the same site.
 
     This predates 0011, when the token genuinely could not be shown twice: the
@@ -406,8 +493,16 @@ async def remint_link(link_uuid: UUID, principal: LinkReader) -> dict[str, Any]:
     still point at it, and the record still says when it stopped working.
     """
     async with transaction() as conn:
+        from cmp.domain.consent.service import _KEEP
+
+        terms = body or RemintIn()
         link, fresh = await consent_service.replace_link(
-            conn, str(link_uuid), role=principal.role, actor_id=principal.user_id
+            conn,
+            str(link_uuid),
+            role=principal.role,
+            actor_id=principal.user_id,
+            expires_at=terms.expires_at,
+            max_uses=terms.max_uses if "max_uses" in terms.model_fields_set else _KEEP,
         )
 
     return {

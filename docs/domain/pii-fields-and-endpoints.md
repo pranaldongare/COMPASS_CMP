@@ -93,18 +93,19 @@ hash and no email is written
 rows from before that change stand as written, because the trail is
 hash-chained and cannot be rewritten.
 
-## 2. API endpoints that carry PII — 341 endpoints in 32 modules
+## 2. API endpoints that carry PII — 344 endpoints in 32 modules
 
 Every GET, POST, PUT, PATCH and DELETE whose request or response includes a
 personal field. *In* is what the caller sends (body, path and query); *out* is
 what a 2xx response returns. The response carries the value **as stored** — a
-sealed column comes back as `SE::…` and the portal decrypts it. 45 of
+sealed column comes back as `SE::…` and the portal decrypts it. 46 of
 these need no session; they are marked **public**.
 
-### Authentication (`/auth`) — 12 endpoints
+### Authentication (`/auth`) — 13 endpoints
 
 | Method | Endpoint | PII in (request) | PII out (response) |
 |---|---|---|---|
+| POST | `/auth/employee-check` **public** | `email` | — |
 | POST | `/auth/login` **public** | `login`, `password` | `mfa_required`, `user_uuid` |
 | GET | `/auth/me` | — | `account_role`, `dob`, `email`, `email_verified_at`, `full_name`, `is_minor`, `mfa_verified`, `mobile`, `mobile_verified_at`, `person_type`, `role`, `secondary_email`, `secondary_email_verified_at`, `session_expires_at` |
 | POST | `/auth/mfa/verify` | `code` | — |
@@ -334,7 +335,7 @@ these need no session; they are marked **public**.
 | POST | `/tickets/{holder_uuid}/messages` | `body`, `evidence` | `author_name`, `body`, `brief`, `consent_at`, `consent_notice_code`, `consent_notice_version`, `consent_project`, `consent_purposes`, `consent_uuid`, `evidence_hash`, `evidence_name`, `instruction`, `other_subjects`, `return_evidence_hash`, `return_evidence_name`, `return_summary`, `sent_back_reason`, `subject_name` |
 | POST | `/tickets/{holder_uuid}/return` | `evidence` | `brief`, `consent_at`, `consent_notice_code`, `consent_notice_version`, `consent_project`, `consent_purposes`, `consent_uuid`, `instruction`, `return_evidence_hash`, `return_evidence_name`, `return_summary`, `sent_back_reason`, `subject_name` |
 
-### Consents and links — 10 endpoints
+### Consents and links — 12 endpoints
 
 | Method | Endpoint | PII in (request) | PII out (response) |
 |---|---|---|---|
@@ -345,7 +346,9 @@ these need no session; they are marked **public**.
 | GET | `/consents/{consent_uuid}/record` | `consent_uuid` | — |
 | GET | `/links` | — | `registrations`, `url_path` |
 | GET | `/links/{link_uuid}` | — | `url_path` |
+| GET | `/links/{link_uuid}/changes` | — | `changed_by_name`, `reason` |
 | GET | `/links/{link_uuid}/stats` | — | `consents`, `registrations`, `withdrawals` |
+| POST | `/links/{link_uuid}/terms` | `reason` | — |
 | GET | `/projects/{project_uuid}/consents` | — | `action_type`, `affirmative_action_at`, `consent_no`, `consent_status`, `consent_uuid`, `granted_count`, `is_withdrawal`, `person_no`, `refused_count`, `served_at`, `subject_email`, `subject_mobile`, `subject_name`, `subject_uuid` |
 | GET | `/projects/{project_uuid}/links` | — | `url_path` |
 

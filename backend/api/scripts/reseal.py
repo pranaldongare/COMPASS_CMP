@@ -70,6 +70,7 @@ PRIMARY_KEY = {
     "breach_upload": "upload_id",
     "retention_review": "review_id",
     "retention_action": "action_id",
+    "consent_link_change": "change_id",
     "incident_report": "report_id",
     "message_copy": "copy_id",
     "office": "office_id",

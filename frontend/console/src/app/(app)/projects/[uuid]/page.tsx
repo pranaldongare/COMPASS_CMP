@@ -19,6 +19,7 @@ import {
   FileStack,
   History as HistoryIcon,
   Info,
+  CalendarClock,
   Link2,
   MapPin,
   ScrollText,
@@ -82,6 +83,7 @@ import { useNotices } from "@/features/notices";
 import {
   CopyLinkButton,
   ProjectConsents,
+  LinkTermsDialog,
   ReplaceLinkDialog,
 } from "@/features/consent/components";
 import {
@@ -179,6 +181,7 @@ export default function ProjectDetailPage() {
   const [assigning, setAssigning] = React.useState<SiteWithOwner | null>(null);
   const [namingDco, setNamingDco] = React.useState<SiteWithOwner | null>(null);
   const [replacing, setReplacing] = React.useState<ConsentLink | null>(null);
+  const [changing, setChanging] = React.useState<ConsentLink | null>(null);
 
   const [tab, setTab, hash] = useHashTab(TABS, "overview", SECTIONS);
   const loaded = Boolean(project.data);
@@ -789,6 +792,15 @@ export default function ProjectDetailPage() {
                               <Link2 className="size-4" />
                               Replace link
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setChanging(activeLinkFor(site.site_uuid)!)}
+                              title="Move the date it stops working, or its use limit. The URL stays the same."
+                            >
+                              <CalendarClock className="size-4" />
+                              Change expiry
+                            </Button>
                           </>
                         ) : (
                           <Button
@@ -1016,6 +1028,7 @@ export default function ProjectDetailPage() {
       />
       <AssignSiteDcoDialog site={namingDco} onClose={() => setNamingDco(null)} />
       <ReplaceLinkDialog link={replacing} onClose={() => setReplacing(null)} />
+      <LinkTermsDialog link={changing} onClose={() => setChanging(null)} />
     </>
   );
 }

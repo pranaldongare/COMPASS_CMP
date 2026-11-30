@@ -99,3 +99,67 @@ async def test_the_settings_are_the_administrators_and_a_leaver_cannot_sign_in(
     )
     assert domain not in [d["domain"] for d in left.json()]
     await call(http, "PUT", PATH, session=admin, json={"base_url": None, "enabled": False})
+
+
+def down() -> httpx.MockTransport:
+    def answer(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, text="busy")
+
+    return httpx.MockTransport(answer)
+
+
+async def test_the_portal_checks_a_company_address_before_its_code(
+    http: httpx.AsyncClient, session_for: SessionFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-11-30: the portal asks before sending a code and says the answer;
+    nobody is refused. An address on no company domain is not asked about."""
+    from tests.http.conftest import fresh
+
+    admin = await session_for("admin")
+    domain = f"precheck-{fresh()}.example"
+    await call(
+        http,
+        "PUT",
+        PATH,
+        session=admin,
+        json={"base_url": "https://verify.test/api", "api_key": KEY, "enabled": True},
+    )
+    await call(http, "POST", f"{PATH}/domains", session=admin, expect=201, json={"domain": domain})
+    try:
+        monkeypatch.setattr(check, "transport", stand_in(active=True))
+        ok = await call(http, "POST", "/auth/employee-check", json={"email": f"asha@{domain}"})
+        assert ok.json()["result"] == "active" and "Verified" in ok.json()["message"]
+
+        monkeypatch.setattr(check, "transport", stand_in(active=False))
+        left = await call(http, "POST", "/auth/employee-check", json={"email": f"ravi@{domain}"})
+        assert left.json()["result"] == "inactive"
+        assert "could not verify" in left.json()["message"]
+
+        monkeypatch.setattr(check, "transport", down())
+        failed = await call(http, "POST", "/auth/employee-check", json={"email": f"mira@{domain}"})
+        assert failed.json()["result"] == "failed"
+        assert "just now" in failed.json()["message"]
+
+        other = await call(
+            http, "POST", "/auth/employee-check", json={"email": "someone@elsewhere.example"}
+        )
+        assert other.json() == {"result": "not_checked", "message": None}
+
+        for _ in range(5):
+            await call(http, "POST", "/auth/employee-check", json={"email": f"x@{domain}"})
+        await call(
+            http,
+            "POST",
+            "/auth/employee-check",
+            json={"email": f"x@{domain}"},
+            expect=429,
+        )
+    finally:
+        await call(
+            http,
+            "DELETE",
+            f"{PATH}/domains/{domain}",
+            template=f"{PATH}/domains/{{domain}}",
+            session=admin,
+        )
+        await call(http, "PUT", PATH, session=admin, json={"base_url": None, "enabled": False})

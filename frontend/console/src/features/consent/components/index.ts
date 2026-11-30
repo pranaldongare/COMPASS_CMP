@@ -11,3 +11,4 @@ export {
   useCanDownloadRecords,
 } from "@/features/consent/components/consent-record";
 export { ConsentRecordsById } from "@/features/consent/components/records-by-id";
+export { LinkTermsDialog } from "@/features/consent/components/link-terms";

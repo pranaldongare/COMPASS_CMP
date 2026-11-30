@@ -34,6 +34,10 @@ def check_account(user_uuid: str) -> dict[str, Any]:
             if found is None:
                 return {"skipped": "not asked"}
             user_id, email, link = found
+            # Just asked, before the code was sent: that answer stands.
+            async with connection() as conn:
+                if await check.recently_checked(conn, user_id):
+                    return {"skipped": "asked before the code"}
             answer = await check.ask(link, email)
             async with transaction() as conn:
                 await check.record(conn, user_id=user_id, flow=check.PORTAL, answer=answer)

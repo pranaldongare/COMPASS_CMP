@@ -54,6 +54,8 @@ _DOMAIN = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0
 #: The flows an answer is recorded for.
 CONSOLE = "console_sign_in"
 PORTAL = "portal_sign_in"
+#: The portal's check before a code is sent (2026-11-30, the product owner).
+PORTAL_BEFORE = "portal_before_code"
 TEST = "administrator_test"
 
 #: For tests: the transport every call is made over (None: the network).
@@ -431,6 +433,61 @@ async def portal_subject(conn: Conn, user_uuid: str) -> tuple[int, str, Link] | 
         if isinstance(email, str) and on_domains(email, found.domains):
             return int(user["id"]), email, found.link
     return None
+
+
+#: What the portal says for each result, before the code is sent.
+PORTAL_SAYS = {
+    "active": (
+        "Verified: the organisation lists you as a current employee. We will send your code now."
+    ),
+    "inactive": (
+        "We could not verify you as a current employee. You can still sign in, or register, "
+        "as anyone else does - with a code."
+    ),
+    "failed": (
+        "We could not check your employment just now. You can still sign in, or register, "
+        "as anyone else does - with a code."
+    ),
+}
+
+#: How recent an answer the worker trusts after a portal sign-in, rather than
+#: asking VerifyEmail again.
+RECENT_S = 600
+
+
+async def before_code(conn: Conn, email: str) -> Row:
+    """The portal's check before a code is sent (2026-11-30): an address on
+    the organisation's domains is asked about first, and the answer shown.
+    `not_checked` - switched off, or not a company address - shows nothing.
+    Nobody is refused: whatever the answer, the person continues as anyone
+    else does. An account the address belongs to keeps the answer; the trail
+    has the flow and the result, never the address.
+
+    The product owner chose this knowing that it tells whoever types an
+    address whether the organisation lists it as a current employee; the
+    route is rate limited per address and per caller for that reason."""
+    from cmp.db.repositories import users as user_repo
+
+    found = await settings_for_sign_in(conn)
+    if found.link is None or not on_domains(email, found.domains):
+        return {"result": "not_checked", "message": None}
+    answer = await ask(found.link, email)
+    user = await user_repo.by_email(conn, email)
+    if user is not None:
+        await record(conn, user_id=int(user["id"]), flow=PORTAL_BEFORE, answer=answer)
+    result = answer.result if answer.result in PORTAL_SAYS else "failed"
+    return {"result": result, "message": PORTAL_SAYS[result]}
+
+
+async def recently_checked(conn: Conn, user_id: int) -> bool:
+    """An answer had within `RECENT_S`: the worker need not ask again."""
+    row = await repo.employment(conn, user_id)
+    if not row or row["employment_checked_at"] is None or row["employment_status"] is None:
+        return False
+    from datetime import UTC, datetime
+
+    age = (datetime.now(UTC) - row["employment_checked_at"]).total_seconds()
+    return bool(age < RECENT_S)
 
 
 async def refuses_employee_link(conn: Conn, user_id: int) -> bool:

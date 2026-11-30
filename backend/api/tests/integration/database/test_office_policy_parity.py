@@ -43,6 +43,8 @@ OWN = {
     "retention_review",
     "retention_review_person",
     "retention_action",
+    # 0077: a consent link's change of terms, the link's office's.
+    "consent_link_change",
     "report_schedule",
 }
 
