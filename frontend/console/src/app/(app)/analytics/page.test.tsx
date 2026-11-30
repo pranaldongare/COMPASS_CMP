@@ -575,3 +575,61 @@ describe("settings", () => {
     );
   });
 });
+
+describe("finding and drilling into figures (2026-11-30)", () => {
+  it("shows only the figures off target, and finds one by its words", async () => {
+    serve(MANAGEMENT, [
+      figure(),
+      figure({
+        key: "rights.received",
+        title: "Requests received",
+        unit: "count",
+        kind: "count",
+        target: null,
+        amber: null,
+        status: null,
+        value: 40,
+      }),
+    ]);
+    const { user } = render(<AnalyticsPage />);
+    expect(await screen.findByText("Requests received")).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("Show"), "off_target");
+    expect(screen.queryByText("Requests received")).not.toBeInTheDocument();
+    expect(screen.getByText("Requests answered on time")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show every figure" }));
+    expect(await screen.findByText("Requests received")).toBeInTheDocument();
+  });
+
+  it("opens the register narrowed to a slice of the requests received, for the period", async () => {
+    me = makeMe({ role: "management", nav: ["analytics", "requests"], writes: [] });
+    serve(MANAGEMENT, [
+      figure({
+        key: "rights.received",
+        title: "Requests received",
+        unit: "count",
+        kind: "count",
+        target: null,
+        amber: null,
+        status: null,
+        value: 40,
+        breakdown: [
+          { key: "erasure", label: "Erasure", value: 25, suppressed: false },
+          { key: "access", label: "Access", value: 15, suppressed: false },
+        ],
+      }),
+    ]);
+    render(<AnalyticsPage />);
+    const slice = await screen.findByRole("link", { name: /Erasure/ });
+    expect(slice).toHaveAttribute(
+      "href",
+      "/requests?from=2026-11-01&to=2026-11-30&type=erasure",
+    );
+    // The chart's title opens the figure itself.
+    expect(screen.getByRole("link", { name: /What people asked for/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/analytics/figure/rights.received"),
+    );
+  });
+});

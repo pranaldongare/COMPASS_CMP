@@ -44,6 +44,10 @@ export interface RequestFilters extends ListFilters {
   due_soon?: boolean;
   /** Open and in the shared intake, claimed by no office yet (0055). */
   intake?: boolean;
+  /** Received (or, with `date: "closed"`, closed) on or after; ISO. */
+  from?: string;
+  to?: string;
+  date?: "received" | "closed";
 }
 
 export function listRequests(filters: RequestFilters = {}): Promise<Page<RightsRequestRow>> {

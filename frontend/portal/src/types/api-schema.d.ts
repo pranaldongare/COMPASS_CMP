@@ -2812,7 +2812,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Projects */
+        /**
+         * List Projects
+         * @description `from`/`to` bound the date registered, so a figure on Analytics opens
+         *     the projects it counted (2026-11-30).
+         */
         get: operations["list_projects_projects_get"];
         put?: never;
         /** Create Project */
@@ -4268,7 +4272,9 @@ export interface paths {
          *
          *     The failure mode this exists for is 500 declared and 480 mapped. Surfacing
          *     the gap here means nobody has to open each collection to find the one with
-         *     twenty assets in an unlawful state.
+         *     twenty assets in an unlawful state. `q` (reference, project, source or
+         *     site), `project`, `gap` (only those with assets unaccounted for) and
+         *     `from`/`to` (the day collected) narrow the list (2026-11-30).
          */
         get: operations["list_all_collections_collections_get"];
         put?: never;
@@ -4691,6 +4697,8 @@ export interface paths {
          *
          *     `due_soon` is open and due within seven days - the window the dashboard counts.
          *     `intake` is open and in the shared intake, claimed by no office yet (0055).
+         *     `from`/`to` bound the date received - or closed, with `date=closed` - so a
+         *     figure on Analytics opens the requests it counted (2026-11-30).
          */
         get: operations["list_requests_requests_get"];
         put?: never;
@@ -7616,7 +7624,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One ready-made audit report */
+        /**
+         * One ready-made audit report
+         * @description `event` (one of the report's), `role` (who did it) and `q` (the words
+         *     of the entry) narrow the entries; the summary keeps every event and role
+         *     of the period, so a bar names what a click narrows to (2026-11-30).
+         */
         get: operations["get_audit_report_analytics_audit_reports__key__get"];
         put?: never;
         post?: never;
@@ -8376,6 +8389,14 @@ export interface components {
             detail?: {
                 [key: string]: unknown;
             } | null;
+            /** Entity Uuid */
+            entity_uuid?: string | null;
+            /** Entity Label */
+            entity_label?: string | null;
+            /** Entity Noun */
+            entity_noun?: string | null;
+            /** Entity Href */
+            entity_href?: string | null;
         };
         /** AuditSummary */
         AuditSummary: {
@@ -21766,6 +21787,8 @@ export interface operations {
             query?: {
                 status?: string | null;
                 q?: string | null;
+                from?: string | null;
+                to?: string | null;
                 limit?: number | null;
                 cursor?: string | null;
                 sort?: string | null;
@@ -24616,6 +24639,11 @@ export interface operations {
     list_all_collections_collections_get: {
         parameters: {
             query?: {
+                q?: string | null;
+                project?: string | null;
+                gap?: boolean;
+                from?: string | null;
+                to?: string | null;
                 limit?: number | null;
                 cursor?: string | null;
                 sort?: string | null;
@@ -25349,6 +25377,9 @@ export interface operations {
                 unread?: boolean;
                 due_soon?: boolean;
                 intake?: boolean;
+                from?: string | null;
+                to?: string | null;
+                date?: "received" | "closed";
                 limit?: number | null;
                 cursor?: string | null;
                 sort?: string | null;
@@ -31017,6 +31048,9 @@ export interface operations {
                 start?: string | null;
                 /** @description custom: the first or last day, India time */
                 end?: string | null;
+                event?: string | null;
+                role?: string | null;
+                q?: string | null;
                 limit?: number | null;
                 cursor?: string | null;
                 sort?: string | null;

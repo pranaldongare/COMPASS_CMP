@@ -7,6 +7,29 @@ as a release yet.
 
 ## [Unreleased]
 
+### Added (2026-11-30)
+- **Analytics drills down.** Every chart's title opens its figure; a slice,
+  bar or row opens the register behind it, narrowed to that part and to the
+  period counted (Rights requests, Breaches, Consents, Projects, Retention,
+  Consent links, the audit trail), or else the figure broken down that way.
+  The office-by-office table, *Your work*'s projects, a figure page's
+  breakdown and its *Open the register* link do the same. Retention has a
+  lead chart and a register link.
+- **Find and filter in Analytics:** search a tab's figures and show only
+  those off target; audit reports by event, role and words, with the bars
+  narrowing the entries and each entry linking to its record; the record of
+  processing by words and status, each row opening its record; reports by
+  words, kind, status, format and how made; targets by words, group and
+  changed.
+- **Date filters on the registers** Analytics opens: Rights requests (date
+  received, or closed) with a search box, Breaches (date noticed), Projects
+  (date registered), Collections (day collected).
+- **Filters where there were none:** Retention (words, kind, status, waiting
+  on an answer), Retention actions (to answer, overdue, answered; kind;
+  reference), My tasks (words, kind, overdue, unread - and the tiles set
+  them), Collections (words, project, unaccounted assets, days),
+  Notifications (words, what about, when).
+
 ### Added (2026-11-26, migration 0076, ADR 0047)
 - **Retention reviews.** When consents for a purpose are about to run out, or
   their data must go - counted from the consent's end, withdrawal or expiry -

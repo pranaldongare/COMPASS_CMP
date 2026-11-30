@@ -8,6 +8,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   Alert,
@@ -33,6 +39,7 @@ import {
   myActions,
   retentionKeys,
   said,
+  type RetentionAction,
   type RetentionAnswer,
   uploadEvidence,
 } from "@/features/retention/api";
@@ -139,10 +146,37 @@ function Opened({ uuid }: { uuid: string }) {
 }
 
 export default function RetentionActionsPage() {
+  // The filters are in the address, read with useSearchParams: Next wants a
+  // boundary for that.
+  return (
+    <React.Suspense fallback={null}>
+      <RetentionActionsPageView />
+    </React.Suspense>
+  );
+}
+
+function RetentionActionsPageView() {
   const mine = useQuery({ queryKey: retentionKeys.mine, queryFn: myActions });
   const [picked, setPicked] = React.useState<string | null>(null);
-  const first = mine.data?.find((a) => a.status === "open" || a.status === "sent_back");
-  const current = picked ?? first?.action_uuid ?? mine.data?.[0]?.action_uuid ?? null;
+  // Narrowing (2026-11-30), in the address: what is still to answer, the kind,
+  // and the review's reference.
+  const [show, setShow] = useFilterParam("show", "todo");
+  const [kind, setKind] = useFilterParam("kind");
+  const [q, setQ] = useFilterParam("q");
+  const todo = (a: RetentionAction) => a.status === "open" || a.status === "sent_back";
+  const list = (mine.data ?? []).filter((a) => {
+    if (show === "todo" && !todo(a)) return false;
+    if (show === "done" && todo(a)) return false;
+    if (show === "overdue" && !(todo(a) && a.overdue)) return false;
+    if (kind && a.review_kind !== kind) return false;
+    return !q || a.reference.toLowerCase().includes(q.toLowerCase());
+  });
+  const first = list.find(todo);
+  const current =
+    (picked && list.some((a) => a.action_uuid === picked) ? picked : null) ??
+    first?.action_uuid ??
+    list[0]?.action_uuid ??
+    null;
   return (
     <>
       <PageHeader title="Retention actions" />
@@ -157,33 +191,68 @@ export default function RetentionActionsPage() {
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <ul className="space-y-2" aria-label="Your retention actions">
-            {mine.data.map((a) => (
-              <li key={a.action_uuid}>
-                <button
-                  type="button"
-                  aria-current={current === a.action_uuid}
-                  onClick={() => setPicked(a.action_uuid)}
-                  className={cn(
-                    "bg-bg-raised w-full rounded-lg border p-3 text-left text-sm",
-                    current === a.action_uuid ? "border-accent-border" : "border-border",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs">{a.reference}</span>
-                    <Badge tone={actionTone(a.status, a.overdue)} dot>
-                      {a.overdue && (a.status === "open" || a.status === "sent_back")
-                        ? "Overdue"
-                        : ACTION_LABEL[a.status]}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-text-muted">
-                    {KIND_LABEL[a.review_kind]} · answer by {formatDate(a.due_at)}
-                  </p>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-3">
+            <FilterBar>
+              <FilterSelect
+                label="Show"
+                value={show}
+                onChange={(v) => setShow(v || "all")}
+                allLabel={null}
+                options={[
+                  { value: "todo", label: "To answer" },
+                  { value: "overdue", label: "Overdue" },
+                  { value: "done", label: "Answered" },
+                  { value: "all", label: "All" },
+                ]}
+              />
+              <FilterSelect
+                label="Kind"
+                value={kind}
+                onChange={setKind}
+                allLabel="Both kinds"
+                options={[
+                  { value: "validity", label: KIND_LABEL.validity },
+                  { value: "retention", label: KIND_LABEL.retention },
+                ]}
+              />
+              <SearchBox
+                label="Reference"
+                value={q}
+                placeholder="RET-, VAL-"
+                onSubmit={setQ}
+              />
+            </FilterBar>
+            {list.length === 0 && (
+              <p className="text-sm text-text-muted">Nothing here matches.</p>
+            )}
+            <ul className="space-y-2" aria-label="Your retention actions">
+              {list.map((a) => (
+                <li key={a.action_uuid}>
+                  <button
+                    type="button"
+                    aria-current={current === a.action_uuid}
+                    onClick={() => setPicked(a.action_uuid)}
+                    className={cn(
+                      "bg-bg-raised w-full rounded-lg border p-3 text-left text-sm",
+                      current === a.action_uuid ? "border-accent-border" : "border-border",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs">{a.reference}</span>
+                      <Badge tone={actionTone(a.status, a.overdue)} dot>
+                        {a.overdue && (a.status === "open" || a.status === "sent_back")
+                          ? "Overdue"
+                          : ACTION_LABEL[a.status]}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-text-muted">
+                      {KIND_LABEL[a.review_kind]} · answer by {formatDate(a.due_at)}
+                    </p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
           {current && <Opened key={current} uuid={current} />}
         </div>
       )}

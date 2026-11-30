@@ -20,8 +20,10 @@ import * as React from "react";
 
 import {
   FilterBar,
+  FilterDate,
   FilterSelect,
   ResourceList,
+  SearchBox,
   useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
@@ -29,7 +31,11 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Button, Mono, Td, Tr, PersonCell } from "@/components/ui/primitives";
-import { REQUEST_TYPE_COPY, RequestStatusBadge, RequestTypeBadge } from "@/features/rights/components/copy";
+import {
+  REQUEST_TYPE_COPY,
+  RequestStatusBadge,
+  RequestTypeBadge,
+} from "@/features/rights/components/copy";
 import { UnreadBadge } from "@/components/data-display/thread";
 import { LogRequestForm } from "@/features/rights/components/log-request-form";
 import { ClaimButton } from "@/features/rights/components/office-card";
@@ -58,6 +64,11 @@ function RequestsPageView() {
   const clock = overdue ? "overdue" : dueSoon ? "due_soon" : "";
   const [unread, setUnread] = useFilterParam("unread");
   const [intake, setIntake] = useFilterParam("intake");
+  // Words, and a period - as a figure on Analytics counts them (2026-11-30).
+  const [q, setQ] = useFilterParam("q");
+  const [from, setFrom] = useFilterParam("from");
+  const [to, setTo] = useFilterParam("to");
+  const [dated, setDated] = useFilterParam("date");
   const [logging, setLogging] = React.useState(false);
 
   const query = useRequests({
@@ -67,6 +78,11 @@ function RequestsPageView() {
     due_soon: dueSoon ? true : undefined,
     unread: unread ? true : undefined,
     intake: intake ? true : undefined,
+    q: q || undefined,
+    // Whole days, India time: from the start of the first to the end of the last.
+    from: from ? `${from}T00:00:00+05:30` : undefined,
+    to: to ? `${to}T23:59:59.999+05:30` : undefined,
+    date: dated === "closed" ? "closed" : undefined,
     cursor: stack.cursor,
     limit: 25,
   });
@@ -93,6 +109,16 @@ function RequestsPageView() {
       />
 
       <FilterBar>
+        <SearchBox
+          label="Search"
+          value={q}
+          instant={false}
+          placeholder="Reference, a name, or a whole email or mobile"
+          onSubmit={(term) => {
+            setQ(term);
+            stack.reset();
+          }}
+        />
         <FilterSelect
           label="Status"
           value={status}
@@ -100,7 +126,10 @@ function RequestsPageView() {
             setStatus(v);
             stack.reset();
           }}
-          options={RIGHTS_REQUEST_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
+          options={RIGHTS_REQUEST_STATUSES.map((s) => ({
+            value: s,
+            label: STATUS_LABELS[s],
+          }))}
           allLabel="All statuses"
         />
         <FilterSelect
@@ -110,7 +139,10 @@ function RequestsPageView() {
             setType(v);
             stack.reset();
           }}
-          options={RIGHTS_REQUEST_TYPES_TAKEN.map((t) => ({ value: t, label: REQUEST_TYPE_COPY[t].label }))}
+          options={RIGHTS_REQUEST_TYPES_TAKEN.map((t) => ({
+            value: t,
+            label: REQUEST_TYPE_COPY[t].label,
+          }))}
           allLabel="All kinds"
         />
         <FilterSelect
@@ -149,6 +181,34 @@ function RequestsPageView() {
             allLabel="Mine and the intake"
           />
         )}
+        <FilterSelect
+          label="Dated by"
+          value={dated}
+          onChange={(v) => {
+            setDated(v);
+            stack.reset();
+          }}
+          options={[{ value: "closed", label: "Date closed" }]}
+          allLabel="Date received"
+        />
+        <FilterDate
+          label="From"
+          value={from}
+          max={to || undefined}
+          onChange={(v) => {
+            setFrom(v);
+            stack.reset();
+          }}
+        />
+        <FilterDate
+          label="To"
+          value={to}
+          min={from || undefined}
+          onChange={(v) => {
+            setTo(v);
+            stack.reset();
+          }}
+        />
       </FilterBar>
 
       <ResourceList<RightsRequestRow>
@@ -159,7 +219,10 @@ function RequestsPageView() {
         keyOf={(r) => r.request_uuid}
         empty={{
           illustration: <EmptyRecords />,
-          title: status || type || clock || unread || intake ? "No requests match" : "No requests yet",
+          title:
+            status || type || clock || unread || intake || q || from || to
+              ? "No requests match"
+              : "No requests yet",
           description: isAdmin
             ? "A grievance escalated away from the DPO appears here."
             : "A request made from the dashboard, the notice link or an email you log appears here with its clock.",
@@ -168,21 +231,29 @@ function RequestsPageView() {
           <Tr className={cn(r.clock.overdue && "bg-danger-subtle/40")}>
             <Td>
               <span className="inline-flex flex-wrap items-center gap-2">
-                <Link href={`/requests/${r.request_uuid}`} className="font-medium text-text hover:text-accent-text hover:underline">
+                <Link
+                  href={`/requests/${r.request_uuid}`}
+                  className="font-medium text-text hover:text-accent-text hover:underline"
+                >
                   <Mono>{r.reference}</Mono>
                 </Link>
                 <UnreadBadge count={r.threads_unread} />
               </span>
               {r.about_dpo && (
-                <p className="mt-0.5 text-2xs font-semibold uppercase tracking-wide text-warning-text">about the office</p>
+                <p className="mt-0.5 text-2xs font-semibold tracking-wide text-warning-text uppercase">
+                  about the office
+                </p>
               )}
               {r.office === null && (
-                <p className="mt-0.5 flex items-center gap-2 text-2xs font-semibold uppercase tracking-wide text-accent-text">
+                <p className="mt-0.5 flex items-center gap-2 text-2xs font-semibold tracking-wide text-accent-text uppercase">
                   shared intake <ClaimButton request={r} />
                 </p>
               )}
               {r.consent_uuid && (
-                <p className="mt-0.5 text-2xs font-semibold uppercase tracking-wide text-accent-text" title={r.consent_project ?? undefined}>
+                <p
+                  className="mt-0.5 text-2xs font-semibold tracking-wide text-accent-text uppercase"
+                  title={r.consent_project ?? undefined}
+                >
                   one consent{r.consent_project ? ` · ${r.consent_project}` : ""}
                 </p>
               )}
@@ -190,7 +261,11 @@ function RequestsPageView() {
             <Td>
               <PersonCell
                 label={r.subject_name ?? r.submitted_name ?? "?"}
-                name={<span className="text-sm">{r.subject_name ?? r.submitted_name ?? "Unmatched contact"}</span>}
+                name={
+                  <span className="text-sm">
+                    {r.subject_name ?? r.submitted_name ?? "Unmatched contact"}
+                  </span>
+                }
                 secondary={r.submitted_contact}
               />
             </Td>
@@ -205,9 +280,20 @@ function RequestsPageView() {
                 )}
               </div>
             </Td>
-            <Td className="whitespace-nowrap text-text-muted">{formatDateTime(r.received_at)}</Td>
+            <Td className="whitespace-nowrap text-text-muted">
+              {formatDateTime(r.received_at)}
+            </Td>
             <Td className="whitespace-nowrap">
-              <span className={cn("tabular", r.clock.overdue ? "font-medium text-danger-text" : r.clock.at_risk ? "text-warning-text" : "text-text-muted")}>
+              <span
+                className={cn(
+                  "tabular",
+                  r.clock.overdue
+                    ? "font-medium text-danger-text"
+                    : r.clock.at_risk
+                      ? "text-warning-text"
+                      : "text-text-muted",
+                )}
+              >
                 {formatDate(r.due_at)}
               </span>
               {r.status !== "closed" && (

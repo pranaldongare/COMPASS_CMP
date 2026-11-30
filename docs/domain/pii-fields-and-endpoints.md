@@ -491,7 +491,7 @@ these need no session; they are marked **public**.
 
 | Method | Endpoint | PII in (request) | PII out (response) |
 |---|---|---|---|
-| GET | `/analytics/audit-reports/{key}` | — | `actor_name`, `actor_role`, `actor_uuid`, `subject_name`, `subject_uuid` |
+| GET | `/analytics/audit-reports/{key}` | `role` | `actor_name`, `actor_role`, `actor_uuid`, `subject_name`, `subject_uuid` |
 | GET | `/analytics/catalogue` | — | `role` |
 | GET | `/analytics/settings` | — | `updated_by_name` |
 | PUT | `/analytics/settings/threshold` | — | `updated_by_name` |

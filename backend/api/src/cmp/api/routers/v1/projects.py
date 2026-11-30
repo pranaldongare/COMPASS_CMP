@@ -260,8 +260,12 @@ async def list_projects(
     page: Annotated[PageRequest, Depends(project_paging)],
     project_status: Annotated[str | None, Query(alias="status")] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
+    created_from: Annotated[datetime | None, Query(alias="from")] = None,
+    created_to: Annotated[datetime | None, Query(alias="to")] = None,
 ) -> dict[str, Any]:
-    reject_unknown_filters(request, {"status", "q"})
+    """`from`/`to` bound the date registered, so a figure on Analytics opens
+    the projects it counted (2026-11-30)."""
+    reject_unknown_filters(request, {"status", "q", "from", "to"})
     async with connection() as conn:
         items, cursor, total = await repo.list_projects(
             conn,
@@ -270,6 +274,8 @@ async def list_projects(
             user_id=principal.user_id,
             project_status=project_status,
             q=q,
+            created_from=created_from,
+            created_to=created_to,
         )
     return {"items": items, "next_cursor": cursor, "total": total}
 

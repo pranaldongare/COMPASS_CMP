@@ -14,7 +14,7 @@ import { API, server } from "@/test/server";
 vi.mock("next/navigation", () => ({
   usePathname: () => "/retention",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(""),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
 const toast = vi.hoisted(() => ({

@@ -13,6 +13,12 @@
 import { CalendarClock, Download, FilePlus2, Pause, Play, Trash2 } from "lucide-react";
 import * as React from "react";
 
+import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import { useConfirm } from "@/components/ui/confirm";
 import {
   Alert,
@@ -143,6 +149,12 @@ function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: b
   const { ask, dialog } = useConfirm();
   const [busy, setBusy] = React.useState<string | null>(null);
   const kindTitle = (k: string) => catalogue.reports.find((r) => r.key === k)?.title ?? k;
+  // Find a report (2026-11-30): words, its kind, its state, its format, how made.
+  const [find, setFind] = useFilterParam("report_q");
+  const [kind, setKind] = useFilterParam("report_kind");
+  const [state, setState] = useFilterParam("report_status");
+  const [format, setFormat] = useFilterParam("report_format");
+  const [made, setMade] = useFilterParam("report_made");
 
   async function download(r: Report) {
     setBusy(r.report_uuid);
@@ -196,8 +208,8 @@ function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: b
       </CardBody>
     );
   }
-  const rows = reports.data ?? [];
-  if (rows.length === 0) {
+  const all = reports.data ?? [];
+  if (all.length === 0) {
     return (
       <EmptyState
         title="No reports yet"
@@ -205,92 +217,157 @@ function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: b
       />
     );
   }
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = all.filter((r) => {
+    if (kind && r.kind !== kind) return false;
+    if (state && r.status !== state) return false;
+    if (format && r.format !== format) return false;
+    if (made === "schedule" && !r.schedule_uuid) return false;
+    if (made === "asked" && r.schedule_uuid) return false;
+    if (!words.length) return true;
+    const hay =
+      `${r.title} ${kindTitle(r.kind)} ${r.requested_by_name ?? ""}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  const kinds = [...new Set(all.map((r) => r.kind))];
+  const formats = [...new Set(all.map((r) => r.format))];
   return (
     <>
-      <Table aria-label="Reports">
-        <thead>
-          <tr>
-            <Th>Report</Th>
-            <Th>Format</Th>
-            <Th>Status</Th>
-            <Th>Asked for by</Th>
-            <Th>Made</Th>
-            <Th className="text-right">Size</Th>
-            <Th>
-              <span className="sr-only">Actions</span>
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const s = STATUS[r.status] ?? { label: r.status, tone: "info" as const };
-            return (
-              <Tr key={r.report_uuid}>
-                <Td>
-                  <p className="font-medium text-text">{r.title}</p>
-                  <p className="text-xs text-text-subtle">
-                    {kindTitle(r.kind)}
-                    {r.office && <> · {officeLabel(r.office)}</>}
-                  </p>
-                </Td>
-                <Td>{FORMAT_LABEL[r.format] ?? r.format}</Td>
-                <Td>
-                  <Badge tone={s.tone} dot>
-                    {s.label}
-                  </Badge>
-                  {r.status === "failed" && r.error && (
-                    <p className="mt-1 max-w-56 text-xs text-danger-text">{r.error}</p>
-                  )}
-                </Td>
-                <Td>
-                  {r.schedule_uuid ? (
-                    <span className="inline-flex items-center gap-1 text-text-muted">
-                      <CalendarClock className="size-3.5" aria-hidden="true" />A schedule
-                    </span>
-                  ) : (
-                    <>
-                      <p>{r.requested_by_name ?? "—"}</p>
-                      <p className="text-xs text-text-subtle">
-                        {roleTitle(r.requested_role)}
-                      </p>
-                    </>
-                  )}
-                </Td>
-                <Td className="whitespace-nowrap">{formatDateTime(r.created_at)}</Td>
-                <Td className="tabular text-right whitespace-nowrap">
-                  {r.file_bytes !== null ? formatBytes(r.file_bytes) : "—"}
-                </Td>
-                <Td>
-                  <div className="flex justify-end gap-1.5">
-                    {r.status === "ready" && (
-                      <Button
-                        size="sm"
-                        onClick={() => download(r)}
-                        loading={busy === r.report_uuid}
-                        aria-label={`Download ${r.title}`}
-                      >
-                        <Download className="size-4" aria-hidden="true" />
-                        Download
-                      </Button>
+      <div className="border-b border-border px-4 py-3">
+        <FilterBar>
+          <SearchBox
+            label="Search"
+            value={find}
+            placeholder="A title, or who asked"
+            onSubmit={setFind}
+          />
+          <FilterSelect
+            label="Kind"
+            value={kind}
+            onChange={setKind}
+            allLabel="Every kind"
+            options={kinds.map((k) => ({ value: k, label: kindTitle(k) }))}
+          />
+          <FilterSelect
+            label="Status"
+            value={state}
+            onChange={setState}
+            allLabel="Any status"
+            options={Object.entries(STATUS).map(([value, v]) => ({
+              value,
+              label: v.label,
+            }))}
+          />
+          <FilterSelect
+            label="Format"
+            value={format}
+            onChange={setFormat}
+            allLabel="Any format"
+            options={formats.map((f) => ({ value: f, label: f.toUpperCase() }))}
+          />
+          <FilterSelect
+            label="Made"
+            value={made}
+            onChange={setMade}
+            allLabel="Asked for or scheduled"
+            options={[
+              { value: "asked", label: "Asked for" },
+              { value: "schedule", label: "By a schedule" },
+            ]}
+          />
+        </FilterBar>
+      </div>
+      {rows.length === 0 ? (
+        <EmptyState
+          title="No report matches"
+          description="Try other words, or clear a filter."
+        />
+      ) : (
+        <Table aria-label="Reports">
+          <thead>
+            <tr>
+              <Th>Report</Th>
+              <Th>Format</Th>
+              <Th>Status</Th>
+              <Th>Asked for by</Th>
+              <Th>Made</Th>
+              <Th className="text-right">Size</Th>
+              <Th>
+                <span className="sr-only">Actions</span>
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const s = STATUS[r.status] ?? { label: r.status, tone: "info" as const };
+              return (
+                <Tr key={r.report_uuid}>
+                  <Td>
+                    <p className="font-medium text-text">{r.title}</p>
+                    <p className="text-xs text-text-subtle">
+                      {kindTitle(r.kind)}
+                      {r.office && <> · {officeLabel(r.office)}</>}
+                    </p>
+                  </Td>
+                  <Td>{FORMAT_LABEL[r.format] ?? r.format}</Td>
+                  <Td>
+                    <Badge tone={s.tone} dot>
+                      {s.label}
+                    </Badge>
+                    {r.status === "failed" && r.error && (
+                      <p className="mt-1 max-w-56 text-xs text-danger-text">{r.error}</p>
                     )}
-                    {canWrite && (
-                      <Button
-                        size="sm"
-                        variant="subtle"
-                        onClick={() => drop(r)}
-                        aria-label={`Delete ${r.title}`}
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                        Delete
-                      </Button>
+                  </Td>
+                  <Td>
+                    {r.schedule_uuid ? (
+                      <span className="inline-flex items-center gap-1 text-text-muted">
+                        <CalendarClock className="size-3.5" aria-hidden="true" />A schedule
+                      </span>
+                    ) : (
+                      <>
+                        <p>{r.requested_by_name ?? "—"}</p>
+                        <p className="text-xs text-text-subtle">
+                          {roleTitle(r.requested_role)}
+                        </p>
+                      </>
                     )}
-                  </div>
-                </Td>
-              </Tr>
-            );
-          })}
-        </tbody>
-      </Table>
+                  </Td>
+                  <Td className="whitespace-nowrap">{formatDateTime(r.created_at)}</Td>
+                  <Td className="tabular text-right whitespace-nowrap">
+                    {r.file_bytes !== null ? formatBytes(r.file_bytes) : "—"}
+                  </Td>
+                  <Td>
+                    <div className="flex justify-end gap-1.5">
+                      {r.status === "ready" && (
+                        <Button
+                          size="sm"
+                          onClick={() => download(r)}
+                          loading={busy === r.report_uuid}
+                          aria-label={`Download ${r.title}`}
+                        >
+                          <Download className="size-4" aria-hidden="true" />
+                          Download
+                        </Button>
+                      )}
+                      {canWrite && (
+                        <Button
+                          size="sm"
+                          variant="subtle"
+                          onClick={() => drop(r)}
+                          aria-label={`Delete ${r.title}`}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          Delete
+                        </Button>
+                      )}
+                    </div>
+                  </Td>
+                </Tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      )}
       {dialog}
     </>
   );

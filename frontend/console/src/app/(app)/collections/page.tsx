@@ -11,23 +11,60 @@
  */
 "use client";
 
-import {
-  AlertTriangle,
-} from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
-import { ResourceList, useCursorStack } from "@/components/data-display/resource-list";
+import {
+  FilterBar,
+  FilterDate,
+  FilterToggle,
+  ResourceList,
+  SearchBox,
+  useCursorStack,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Alert, Td, Tr } from "@/components/ui/primitives";
 import { useAllCollections } from "@/features/exchange";
+import { ProjectFilter } from "@/features/projects/components/project-filter";
 import type { CollectionListRow } from "@/types";
 import { formatDate } from "@/lib/format";
 
 export default function CollectionsPage() {
+  // The filters are in the address, read with useSearchParams: Next wants a
+  // boundary for that.
+  return (
+    <React.Suspense fallback={null}>
+      <CollectionsPageView />
+    </React.Suspense>
+  );
+}
+
+function CollectionsPageView() {
   const stack = useCursorStack();
-  const query = useAllCollections({ cursor: stack.cursor, limit: 25 });
+  // Narrowing (2026-11-30), in the address: words, a project, only those with
+  // a gap, and the days collected.
+  const [q, setQ] = useFilterParam("q");
+  const [project, setProject] = useFilterParam("project");
+  const [gap, setGap] = useFilterParam("gap");
+  const [from, setFrom] = useFilterParam("from");
+  const [to, setTo] = useFilterParam("to");
+  const narrowed = Boolean(q || project || gap || from || to);
+  const query = useAllCollections({
+    q: q || undefined,
+    project: project || undefined,
+    gap: gap ? true : undefined,
+    from: from || undefined,
+    to: to || undefined,
+    cursor: stack.cursor,
+    limit: 25,
+  });
+  const set = (apply: () => void) => {
+    apply();
+    stack.reset();
+  };
 
   const withGaps = (query.data?.items ?? []).filter((c) => c.unaccounted > 0);
 
@@ -41,12 +78,40 @@ export default function CollectionsPage() {
       {withGaps.length > 0 && (
         <Alert tone="warning" title="Unaccounted assets on this page" className="mb-4">
           <p>
-            {withGaps.length} collection(s) declare more assets than the platform has
-            mapped to a subject. Those assets are held without a recorded lawful
-            basis until the gap is reconciled.
+            {withGaps.length} collection(s) declare more assets than the platform has mapped
+            to a subject. Those assets are held without a recorded lawful basis until the
+            gap is reconciled.
           </p>
         </Alert>
       )}
+
+      <FilterBar>
+        <SearchBox
+          label="Search"
+          value={q}
+          instant={false}
+          placeholder="Reference, project, source or site"
+          onSubmit={(term) => set(() => setQ(term))}
+        />
+        <ProjectFilter value={project} onChange={(v) => set(() => setProject(v))} />
+        <FilterToggle
+          label="Assets unaccounted for"
+          checked={Boolean(gap)}
+          onChange={(on) => set(() => setGap(on ? "1" : ""))}
+        />
+        <FilterDate
+          label="Collected from"
+          value={from}
+          max={to || undefined}
+          onChange={(v) => set(() => setFrom(v))}
+        />
+        <FilterDate
+          label="Collected to"
+          value={to}
+          min={from || undefined}
+          onChange={(v) => set(() => setTo(v))}
+        />
+      </FilterBar>
 
       <ResourceList<CollectionListRow>
         query={query}
@@ -56,7 +121,7 @@ export default function CollectionsPage() {
         keyOf={(c) => c.collection_uuid}
         empty={{
           illustration: <EmptyRecords />,
-          title: "No collections yet",
+          title: narrowed ? "No collections match" : "No collections yet",
           description:
             "A collection appears when a manifest is imported, or when an R&D user records a direct collection.",
         }}

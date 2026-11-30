@@ -12,6 +12,13 @@ import { Pencil, RotateCcw } from "lucide-react";
 import * as React from "react";
 
 import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
+
+import {
   Alert,
   Badge,
   Button,
@@ -58,6 +65,10 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
   const [editing, setEditing] = React.useState<string | null>(null);
   const reset = useResetTarget();
   const toast = useToast();
+  // Find a target (2026-11-30): words, its group, only those changed.
+  const [find, setFind] = useFilterParam("target_q");
+  const [group, setGroup] = useFilterParam("target_group");
+  const [changed, setChanged] = useFilterParam("target_changed");
 
   if (settings.isLoading) return <Skeleton className="h-60" />;
   if (settings.isError) {
@@ -68,6 +79,14 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
     );
   }
   const data = settings.data!;
+  const groups = [...new Set(data.targets.map((t) => t.group))];
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const targets = data.targets.filter((t) => {
+    if (group && t.group !== group) return false;
+    if (changed && !t.customised) return false;
+    const hay = `${t.title} ${t.group}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
 
   async function backToDefault(t: MetricTarget) {
     try {
@@ -94,6 +113,30 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
             A figure is On target at its target, Watch between the target and the amber
             line, and Off target beyond it. Leave the amber line empty to have none.
           </p>
+          <div className="mt-3">
+            <FilterBar>
+              <SearchBox
+                label="Search"
+                value={find}
+                placeholder="A figure"
+                onSubmit={setFind}
+              />
+              <FilterSelect
+                label="Group"
+                value={group}
+                onChange={setGroup}
+                allLabel="Every group"
+                options={groups.map((g) => ({ value: g, label: g }))}
+              />
+              <FilterSelect
+                label="Changed"
+                value={changed}
+                onChange={setChanged}
+                allLabel="Default or changed"
+                options={[{ value: "1", label: "Changed from the default" }]}
+              />
+            </FilterBar>
+          </div>
         </CardHeader>
         <Table aria-label="Targets">
           <thead>
@@ -109,7 +152,14 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
             </tr>
           </thead>
           <tbody>
-            {data.targets.map((t) =>
+            {targets.length === 0 && (
+              <Tr>
+                <Td colSpan={6} className="text-sm text-text-muted">
+                  No target matches.
+                </Td>
+              </Tr>
+            )}
+            {targets.map((t) =>
               editing === t.key ? (
                 <TargetEditRow key={t.key} target={t} onDone={() => setEditing(null)} />
               ) : (

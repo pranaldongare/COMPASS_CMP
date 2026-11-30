@@ -19,11 +19,16 @@
  */
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 
 import { cn } from "@/lib/format";
 
 /** The categorical series, in order. */
+/** How a part of a chart reads when it opens something: the register, or the figure. */
+export const DRILL =
+  "rounded-sm underline-offset-2 hover:text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-focus";
+
 export const CAT = [
   "var(--cat-1)",
   "var(--cat-2)",
@@ -47,6 +52,7 @@ export function ChartCard({
   footnote,
   children,
   className,
+  href,
 }: {
   title: string;
   subtitle?: React.ReactNode;
@@ -56,6 +62,8 @@ export function ChartCard({
   footnote?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** The figure's own page: the title opens it. */
+  href?: string;
 }) {
   const id = React.useId();
   const [view, setView] = React.useState<"chart" | "table">("chart");
@@ -70,7 +78,16 @@ export function ChartCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 id={`${id}-t`} className="font-semibold text-text">
-            {title}
+            {href ? (
+              <Link href={href} className={DRILL} title="Open the figure">
+                {title}
+                <span aria-hidden="true" className="ml-1 text-text-subtle">
+                  ›
+                </span>
+              </Link>
+            ) : (
+              title
+            )}
           </h3>
           {subtitle && <p className="mt-0.5 text-sm text-text-muted">{subtitle}</p>}
         </div>
@@ -148,6 +165,7 @@ export interface LegendItem {
   color: string;
   /** Shown after the name: "130", "41%". */
   text?: string;
+  href?: string | null;
 }
 
 export function Legend({ items, className }: { items: LegendItem[]; className?: string }) {
@@ -160,7 +178,13 @@ export function Legend({ items, className }: { items: LegendItem[]; className?: 
             style={{ background: i.color }}
             aria-hidden="true"
           />
-          {i.label}
+          {i.href ? (
+            <Link href={i.href} className={DRILL}>
+              {i.label}
+            </Link>
+          ) : (
+            i.label
+          )}
           {i.text && <span className="tabular font-semibold text-text">{i.text}</span>}
         </li>
       ))}
@@ -379,6 +403,8 @@ export interface Part {
   color: string;
   /** "130", or "< 5" when withheld. */
   text: string;
+  /** Where the part opens: the register narrowed to it. */
+  href?: string | null;
 }
 
 /**
@@ -477,7 +503,14 @@ export function Donut({
           );
           return (
             <li key={p.key}>
-              {onPick ? (
+              {p.href ? (
+                <Link
+                  href={p.href}
+                  className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-2 text-left hover:bg-bg-subtle focus-visible:outline-2 focus-visible:outline-focus"
+                >
+                  {body}
+                </Link>
+              ) : onPick ? (
                 <button
                   type="button"
                   onClick={() => onPick(p.key)}
@@ -543,6 +576,7 @@ export function SegmentBar({
           label: p.label,
           color: p.color,
           text: p.text,
+          href: p.href,
         }))}
       />
     </div>
@@ -562,6 +596,7 @@ export interface MeterRow {
   detail?: string;
   /** A status badge, already built. */
   badge?: React.ReactNode;
+  href?: string | null;
 }
 
 /**
@@ -584,7 +619,13 @@ export function MeterList({
       {rows.map((r) => (
         <li key={r.key} className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-            <span className="font-medium text-text">{r.label}</span>
+            {r.href ? (
+              <Link href={r.href} className={cn("font-medium text-text", DRILL)}>
+                {r.label}
+              </Link>
+            ) : (
+              <span className="font-medium text-text">{r.label}</span>
+            )}
             <span className="inline-flex items-center gap-2">
               <span className="tabular font-semibold text-text">{r.text}</span>
               {r.detail && <span className="text-xs text-text-muted">{r.detail}</span>}
@@ -625,6 +666,7 @@ export interface FunnelStep {
   text: string;
   /** Said between this step and the one before: "91% saw the notice". */
   between?: string;
+  href?: string | null;
 }
 
 /** A sequence that narrows: each step a bar against the first, and the share
@@ -643,7 +685,13 @@ export function Funnel({ steps, label }: { steps: FunnelStep[]; label: string })
             </p>
           )}
           <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="font-medium text-text">{s.label}</span>
+            {s.href ? (
+              <Link href={s.href} className={cn("font-medium text-text", DRILL)}>
+                {s.label}
+              </Link>
+            ) : (
+              <span className="font-medium text-text">{s.label}</span>
+            )}
             <span className="tabular font-semibold text-text">{s.text}</span>
           </div>
           <div className="mt-1 h-5 rounded bg-[var(--viz-track)]" aria-hidden="true">

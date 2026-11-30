@@ -54,7 +54,14 @@ export function getInventory(office?: string): Promise<Inventory> {
 
 export function getAuditReport(
   key: string,
-  params: PeriodParams & { cursor?: string; limit?: number },
+  params: PeriodParams & {
+    cursor?: string;
+    limit?: number;
+    /** One of the report's events, a role, some words (2026-11-30). */
+    event?: string;
+    role?: string;
+    q?: string;
+  },
 ): Promise<AuditReport> {
   return apiGet<AuditReport>(
     `/analytics/audit-reports/${encodeURIComponent(key)}${queryString({ ...params })}`,

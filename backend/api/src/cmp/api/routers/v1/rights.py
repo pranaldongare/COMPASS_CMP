@@ -900,14 +900,20 @@ async def list_requests(
     unread: Annotated[bool, Query()] = False,
     due_soon: Annotated[bool, Query()] = False,
     intake: Annotated[bool, Query()] = False,
+    date_from: Annotated[datetime | None, Query(alias="from")] = None,
+    date_to: Annotated[datetime | None, Query(alias="to")] = None,
+    date_field: Annotated[Literal["received", "closed"], Query(alias="date")] = "received",
 ) -> dict[str, Any]:
     """The register. Soonest due is the sort that matters; newest first is the default.
 
     `due_soon` is open and due within seven days - the window the dashboard counts.
     `intake` is open and in the shared intake, claimed by no office yet (0055).
+    `from`/`to` bound the date received - or closed, with `date=closed` - so a
+    figure on Analytics opens the requests it counted (2026-11-30).
     """
     reject_unknown_filters(
-        request, ("type", "status", "overdue", "q", "unread", "due_soon", "intake")
+        request,
+        ("type", "status", "overdue", "q", "unread", "due_soon", "intake", "from", "to", "date"),
     )
     async with connection() as conn:
         items, cursor, total = await repo.list_requests(
@@ -922,6 +928,9 @@ async def list_requests(
             unread=unread,
             due_soon=due_soon,
             intake=intake,
+            date_from=date_from,
+            date_to=date_to,
+            date_field=date_field,
         )
     return {"items": [_with_clock(r) for r in items], "next_cursor": cursor, "total": total}
 

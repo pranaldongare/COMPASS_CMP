@@ -30,6 +30,7 @@ from cmp.core.pagination import PageRequest
 from cmp.core.permissions import can_read
 from cmp.db.pool import connection, transaction
 from cmp.db.repositories import audit as audit_repo
+from cmp.db.repositories import entities as entity_repo
 from cmp.domain.analytics import periods, reports, service
 from cmp.domain.analytics.service import Reader
 from cmp.schemas.common import Acknowledged, Out, Schema
@@ -219,6 +220,12 @@ class AuditRowOut(Out):
     subject_uuid: UUID | None = None
     subject_name: str | None = None
     detail: dict[str, Any] | None = None
+    #: The record the entry is about, named and linked as on the audit trail
+    #: (2026-11-30): its link only when the reader's role may open it.
+    entity_uuid: UUID | None = None
+    entity_label: str | None = None
+    entity_noun: str | None = None
+    entity_href: str | None = None
 
 
 class AuditReportOut(Out):
@@ -370,11 +377,25 @@ async def get_audit_report(
     period: PeriodQ = "last_30_days",
     start: DayQ = None,
     end: DayQ = None,
+    event: Annotated[str | None, Query(max_length=64)] = None,
+    role: Annotated[str | None, Query(max_length=24)] = None,
+    q: Annotated[str | None, Query(max_length=120)] = None,
 ) -> dict[str, Any]:
+    """`event` (one of the report's), `role` (who did it) and `q` (the words
+    of the entry) narrow the entries; the summary keeps every event and role
+    of the period, so a bar names what a click narrows to (2026-11-30)."""
     async with connection() as conn:
         out = await service.audit_report(
-            conn, _reader(principal), key, period=_period(period, start, end), page=page
+            conn,
+            _reader(principal),
+            key,
+            period=_period(period, start, end),
+            page=page,
+            event=event,
+            role=role,
+            q=q,
         )
+        out["items"] = await entity_repo.attach(conn, out["items"], reader_role=principal.role)
     return out
 
 

@@ -7,7 +7,7 @@ is separate and repeatable. Regenerating to re-download would write duplicate
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -159,16 +159,31 @@ async def list_all_exports(
 async def list_all_collections(
     principal: CollectionReader,
     page: Annotated[PageRequest, Depends(collection_paging)],
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    project: Annotated[UUID | None, Query()] = None,
+    gap: Annotated[bool, Query()] = False,
+    collected_from: Annotated[date | None, Query(alias="from")] = None,
+    collected_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> dict[str, Any]:
     """`unaccounted` is declared minus mapped, carried in the list itself.
 
     The failure mode this exists for is 500 declared and 480 mapped. Surfacing
     the gap here means nobody has to open each collection to find the one with
-    twenty assets in an unlawful state.
+    twenty assets in an unlawful state. `q` (reference, project, source or
+    site), `project`, `gap` (only those with assets unaccounted for) and
+    `from`/`to` (the day collected) narrow the list (2026-11-30).
     """
     async with connection() as conn:
         items, cursor, total = await repo.list_all_collections(
-            conn, page, role=principal.role, user_id=principal.user_id
+            conn,
+            page,
+            role=principal.role,
+            user_id=principal.user_id,
+            q=q,
+            project_uuid=str(project) if project else None,
+            gap=gap,
+            collected_from=collected_from,
+            collected_to=collected_to,
         )
     return {"items": items, "next_cursor": cursor, "total": total}
 

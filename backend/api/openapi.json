@@ -7544,6 +7544,7 @@
           "projects"
         ],
         "summary": "List Projects",
+        "description": "`from`/`to` bound the date registered, so a figure on Analytics opens\nthe projects it counted (2026-11-30).",
         "operationId": "list_projects_projects_get",
         "parameters": [
           {
@@ -7577,6 +7578,40 @@
                 }
               ],
               "title": "Q"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
             }
           },
           {
@@ -12400,9 +12435,87 @@
           "exchange"
         ],
         "summary": "All collections, with their reconciliation gap",
-        "description": "`unaccounted` is declared minus mapped, carried in the list itself.\n\nThe failure mode this exists for is 500 declared and 480 mapped. Surfacing\nthe gap here means nobody has to open each collection to find the one with\ntwenty assets in an unlawful state.",
+        "description": "`unaccounted` is declared minus mapped, carried in the list itself.\n\nThe failure mode this exists for is 500 declared and 480 mapped. Surfacing\nthe gap here means nobody has to open each collection to find the one with\ntwenty assets in an unlawful state. `q` (reference, project, source or\nsite), `project`, `gap` (only those with assets unaccounted for) and\n`from`/`to` (the day collected) narrow the list (2026-11-30).",
         "operationId": "list_all_collections_collections_get",
         "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project"
+            }
+          },
+          {
+            "name": "gap",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Gap"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
           {
             "name": "limit",
             "in": "query",
@@ -13546,7 +13659,7 @@
           "rights"
         ],
         "summary": "Every request in scope",
-        "description": "The register. Soonest due is the sort that matters; newest first is the default.\n\n`due_soon` is open and due within seven days - the window the dashboard counts.\n`intake` is open and in the shared intake, claimed by no office yet (0055).",
+        "description": "The register. Soonest due is the sort that matters; newest first is the default.\n\n`due_soon` is open and due within seven days - the window the dashboard counts.\n`intake` is open and in the shared intake, claimed by no office yet (0055).\n`from`/`to` bound the date received - or closed, with `date=closed` - so a\nfigure on Analytics opens the requests it counted (2026-11-30).",
         "operationId": "list_requests_requests_get",
         "parameters": [
           {
@@ -13636,6 +13749,54 @@
               "type": "boolean",
               "default": false,
               "title": "Intake"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "received",
+                "closed"
+              ],
+              "type": "string",
+              "default": "received",
+              "title": "Date"
             }
           },
           {
@@ -22929,6 +23090,7 @@
           "analytics"
         ],
         "summary": "One ready-made audit report",
+        "description": "`event` (one of the report's), `role` (who did it) and `q` (the words\nof the entry) narrow the entries; the summary keeps every event and role\nof the period, so a bar names what a click narrows to (2026-11-30).",
         "operationId": "get_audit_report_analytics_audit_reports__key__get",
         "parameters": [
           {
@@ -22990,6 +23152,57 @@
               "title": "End"
             },
             "description": "custom: the first or last day, India time"
+          },
+          {
+            "name": "event",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 24
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
           },
           {
             "name": "limit",
@@ -25092,6 +25305,51 @@
               }
             ],
             "title": "Detail"
+          },
+          "entity_uuid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Uuid"
+          },
+          "entity_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Label"
+          },
+          "entity_noun": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Noun"
+          },
+          "entity_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Href"
           }
         },
         "type": "object",

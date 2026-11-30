@@ -500,8 +500,14 @@ async def audit_report(
     *,
     period: Period,
     page: PageRequest,
+    event: str | None = None,
+    role: str | None = None,
+    q: str | None = None,
 ) -> dict[str, Any]:
-    """One ready-made audit report: its rows, a page at a time, and its shape."""
+    """One ready-made audit report: its rows, a page at a time, and its shape.
+    `event`, `role` and `q` narrow the rows; the shape is the whole period's."""
+    import dataclasses
+
     from cmp.db.repositories import audit as audit_repo
 
     if reader.role not in cat.AUDIT_READERS:
@@ -515,7 +521,15 @@ async def audit_report(
         date_to=period.end,
         office=reader.office,
     )
-    items, next_cursor, total = await audit_repo.search(conn, page, filters)
+    if event is not None and event not in spec.events:
+        raise ValidationFailed("That event is not in this report.", field="event")
+    narrowed = dataclasses.replace(
+        filters,
+        event_type=event,
+        actor_role=role or None,
+        q=(q or "").strip() or None,
+    )
+    items, next_cursor, total = await audit_repo.search(conn, page, narrowed)
     shape = await audit_repo.summary(conn, filters, days=min(period.days, 400))
     return {
         "key": spec.key,

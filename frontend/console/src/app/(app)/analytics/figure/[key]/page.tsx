@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { useFilterParam } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { sectionsFor } from "@/components/layout/nav";
 import { Alert, Button, Skeleton } from "@/components/ui/primitives";
@@ -31,6 +32,7 @@ import {
 } from "@/features/analytics/components/toolbar";
 import {
   ChartCard,
+  DRILL,
   LineChart,
   MeterList,
   Segmented,
@@ -46,6 +48,7 @@ import {
   targetText,
   withheldText,
 } from "@/features/analytics/format";
+import { useDrill } from "@/features/analytics/drill";
 import { overviewHref, registerFor } from "@/features/analytics/links";
 import { useCatalogue, useFigures } from "@/features/analytics/queries";
 import { canSee } from "@/lib/permissions";
@@ -118,7 +121,9 @@ function FigureDetail({ catalogue, info }: { catalogue: Catalogue; info: MetricI
   const dims = info.dims.filter(
     (d) => d !== "office" || (catalogue.may_choose_office && !office),
   );
-  const [dim, setDim] = React.useState(dims[0]);
+  // In the address, so a chart's part can open the figure broken down its way.
+  const [dimParam, setDim] = useFilterParam("dim", dims[0] ?? "");
+  const dim = dims.includes(dimParam) ? dimParam : dims[0];
   const split = useFigures(
     { ...base, keys, dim, compare: false, trend: false },
     period !== null && Boolean(dim),
@@ -134,6 +139,8 @@ function FigureDetail({ catalogue, info }: { catalogue: Catalogue; info: MetricI
     : undefined;
   const threshold = main.data?.threshold ?? 1;
   const register = registerFor(info.key);
+  // The register narrowed to what this figure counted, for its dates.
+  const drill = useDrill(main.data, filters, info.section);
   // The register's page as the sidebar has it - only for a role given it.
   const registerPage =
     register && canSee(me, register.nav)
@@ -213,6 +220,7 @@ function FigureDetail({ catalogue, info }: { catalogue: Catalogue; info: MetricI
 
             {dims.length > 0 && dim && (
               <BreakdownCard
+                hrefOf={(part) => drill.register(info.key, dim, part)}
                 fig={split.data?.metrics.find((m) => m.key === info.key)}
                 num={
                   info.numerator
@@ -269,7 +277,7 @@ function FigureDetail({ catalogue, info }: { catalogue: Catalogue; info: MetricI
               </dl>
               {register && registerPage && (
                 <Link
-                  href={registerPage.href}
+                  href={drill.register(info.key) ?? registerPage.href}
                   className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-text hover:bg-surface-hover"
                 >
                   Open {register.label}
@@ -541,6 +549,7 @@ function TrendCard({
 }
 
 function BreakdownCard({
+  hrefOf,
   fig,
   num,
   den,
@@ -551,6 +560,8 @@ function BreakdownCard({
   catalogue,
   threshold,
 }: {
+  /** The register narrowed to one row, or null. */
+  hrefOf: (part: string | null) => string | null;
   fig?: Figure;
   num?: Figure;
   den?: Figure;
@@ -606,7 +617,15 @@ function BreakdownCard({
           <tbody>
             {ordered.map((p) => (
               <tr key={p.key ?? p.label} className="border-b border-border last:border-0">
-                <td className="py-2 pr-2">{p.label}</td>
+                <td className="py-2 pr-2">
+                  {hrefOf(p.key) ? (
+                    <Link href={hrefOf(p.key)!} className={DRILL}>
+                      {p.label}
+                    </Link>
+                  ) : (
+                    p.label
+                  )}
+                </td>
                 <td className="tabular px-2 py-2 text-right">
                   {shownValue(p.value, p.suppressed, fig?.unit ?? "count", threshold)}
                 </td>
@@ -634,6 +653,7 @@ function BreakdownCard({
             text: shownValue(p.value, p.suppressed, "percent", threshold),
             detail: xOfY(numBy.get(p.key), denBy.get(p.key), threshold) ?? undefined,
             badge: <RagBadge status={statusOf(fig, p.suppressed ? null : p.value)} />,
+            href: hrefOf(p.key),
           }))}
         />
       ) : (
@@ -646,6 +666,7 @@ function BreakdownCard({
             value: p.suppressed ? null : p.value,
             text: shownValue(p.value, p.suppressed, fig.unit, threshold),
             withheld: p.suppressed,
+            href: hrefOf(p.key),
           }))}
         />
       )}

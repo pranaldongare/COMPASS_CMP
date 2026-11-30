@@ -19,8 +19,10 @@
  */
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 
+import { DRILL } from "@/features/analytics/components/viz";
 import { cn } from "@/lib/format";
 
 /* =============================================================== trend line */
@@ -197,6 +199,11 @@ export function TrendLine({
 export interface BarItem {
   key: string;
   label: string;
+  /** Where the bar opens: the register narrowed to it. */
+  href?: string | null;
+  /** Or what choosing it does on the page: narrow the list below. */
+  onSelect?: () => void;
+  selected?: boolean;
   value: number | null;
   /** The value as shown at the bar's tip: "1,204", "92%", "< 5". */
   text: string;
@@ -232,9 +239,33 @@ export function BreakdownBars({
           key={item.key}
           className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-2 text-xs"
         >
-          <span className="truncate text-text-muted" title={item.label}>
-            {item.label}
-          </span>
+          {item.onSelect ? (
+            <button
+              type="button"
+              aria-pressed={item.selected ?? false}
+              onClick={item.onSelect}
+              className={cn(
+                "truncate text-left",
+                item.selected ? "font-semibold text-accent-text" : "text-text-muted",
+                DRILL,
+              )}
+              title={item.label}
+            >
+              {item.label}
+            </button>
+          ) : item.href ? (
+            <Link
+              href={item.href}
+              className={cn("truncate text-text-muted", DRILL)}
+              title={item.label}
+            >
+              {item.label}
+            </Link>
+          ) : (
+            <span className="truncate text-text-muted" title={item.label}>
+              {item.label}
+            </span>
+          )}
           <span
             className="h-2 overflow-hidden rounded-full bg-[var(--viz-track)]"
             aria-hidden="true"

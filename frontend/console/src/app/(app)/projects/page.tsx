@@ -18,6 +18,7 @@ import { useHere, withFrom } from "@/lib/navigation/return-to";
 import { ActiveFilters } from "@/components/data-display/active-filters";
 import {
   FilterBar,
+  FilterDate,
   FilterSelect,
   SearchBox,
   useFilterParam,
@@ -53,6 +54,9 @@ function ProjectsPageView() {
   // elsewhere - or pressing Back - lands on the results rather than on
   // everything.
   const [query, setQuery] = useFilterParam("q");
+  // When it was registered (2026-11-30).
+  const [from, setFrom] = useFilterParam("from");
+  const [to, setTo] = useFilterParam("to");
 
   // The cursor stack: each entry is the cursor that produced that page, so
   // "Back" is a pop rather than a recomputation.
@@ -70,6 +74,8 @@ function ProjectsPageView() {
   const { data, isLoading, isFetching, error } = useProjects({
     status: status || undefined,
     q: query || undefined,
+    from: from ? `${from}T00:00:00+05:30` : undefined,
+    to: to ? `${to}T23:59:59.999+05:30` : undefined,
     cursor,
     limit: 25,
   });
@@ -115,6 +121,24 @@ function ProjectsPageView() {
           onChange={changeStatus}
           allLabel="All statuses"
           options={enums?.project_status ?? []}
+        />
+        <FilterDate
+          label="Registered from"
+          value={from}
+          max={to || undefined}
+          onChange={(v) => {
+            setFrom(v);
+            setCursors([undefined]);
+          }}
+        />
+        <FilterDate
+          label="Registered to"
+          value={to}
+          min={from || undefined}
+          onChange={(v) => {
+            setTo(v);
+            setCursors([undefined]);
+          }}
         />
       </FilterBar>
 

@@ -289,6 +289,10 @@ No request body.
 - **Operation ID:** `get_audit_report_analytics_audit_reports__key__get`
 - **Access:** Role-controlled `analytics` operation. See [`../../roles/README.md`](../../roles/README.md).
 
+`event` (one of the report's), `role` (who did it) and `q` (the words
+of the entry) narrow the entries; the summary keeps every event and role
+of the period, so a bar names what a click narrows to (2026-11-30).
+
 ### Validation
 
 | Parameter | Location | Required | Type | Constraints | Description |
@@ -297,6 +301,9 @@ No request body.
 | `period` | query | No | `string` | default: `last_30_days` | A preset: last_7_days, last_30_days, this_month, last_month, this_quarter, last_quarter, this_year, last_year, this_fy, last_fy, custom |
 | `start` | query | No | `string` or `null` | format: `date` | custom: the first or last day, India time |
 | `end` | query | No | `string` or `null` | format: `date` | custom: the first or last day, India time |
+| `event` | query | No | `string` or `null` | max length: `64` | — |
+| `role` | query | No | `string` or `null` | max length: `24` | — |
+| `q` | query | No | `string` or `null` | max length: `120` | — |
 | `limit` | query | No | `integer` or `null` | minimum: `1`; maximum: `200` | — |
 | `cursor` | query | No | `string` or `null` | max length: `512` | — |
 | `sort` | query | No | `string` or `null` | max length: `64` | — |
@@ -341,7 +348,11 @@ No request body.
       "actor_role": "…",
       "subject_uuid": "…",
       "subject_name": "…",
-      "detail": "…"
+      "detail": "…",
+      "entity_uuid": "…",
+      "entity_label": "…",
+      "entity_noun": "…",
+      "entity_href": "…"
     }
   ],
   "next_cursor": "string",
@@ -758,6 +769,10 @@ Request body required: **yes**.
 | `subject_uuid` | `string` or `null` | No | format: `uuid` | — |
 | `subject_name` | `string` or `null` | No | — | — |
 | `detail` | `object` or `null` | No | — | — |
+| `entity_uuid` | `string` or `null` | No | format: `uuid` | — |
+| `entity_label` | `string` or `null` | No | — | — |
+| `entity_noun` | `string` or `null` | No | — | — |
+| `entity_href` | `string` or `null` | No | — | — |
 
 <a id="schema-metricinfo"></a>
 #### `MetricInfo`

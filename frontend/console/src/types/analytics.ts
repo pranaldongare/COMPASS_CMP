@@ -188,6 +188,11 @@ export interface AuditReportRow {
   subject_uuid?: Uuid | null;
   subject_name?: string | null;
   detail?: Record<string, unknown> | null;
+  /** The record it is about, as the audit trail names and links it. */
+  entity_uuid?: Uuid | null;
+  entity_label?: string | null;
+  entity_noun?: string | null;
+  entity_href?: string | null;
 }
 
 export interface AuditReportCount {

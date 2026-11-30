@@ -12,25 +12,72 @@
 import { ChevronRight } from "lucide-react";
 import * as React from "react";
 
-import { PageHeader } from "@/components/layout/app-shell";
-import { AuditDetailDialog, EntityRef, eventSentence } from "@/components/data-display/audit-detail";
-import { EmptyQueue } from "@/components/ui/graphics";
 import {
-  Alert,
-  Card,
-  CardBody,
-  EmptyState,
-  Skeleton,
-} from "@/components/ui/primitives";
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
+import { PageHeader } from "@/components/layout/app-shell";
+import {
+  AuditDetailDialog,
+  EntityRef,
+  eventSentence,
+} from "@/components/data-display/audit-detail";
+import { EmptyQueue } from "@/components/ui/graphics";
+import { Alert, Card, CardBody, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { useNotifications } from "@/features/notifications";
 import type { AuditEntry } from "@/types";
 import { formatDateTime, formatRelative, humanise } from "@/lib/format";
 
+const DAY = 24 * 3600 * 1000;
+const WITHIN: Record<string, { label: string; ms: number }> = {
+  day: { label: "The last 24 hours", ms: DAY },
+  week: { label: "The last 7 days", ms: 7 * DAY },
+  month: { label: "The last 30 days", ms: 30 * DAY },
+};
+
 export default function NotificationsPage() {
+  // The filters are in the address, read with useSearchParams: Next wants a
+  // boundary for that.
+  return (
+    <React.Suspense fallback={null}>
+      <NotificationsPageView />
+    </React.Suspense>
+  );
+}
+
+function NotificationsPageView() {
   const query = useNotifications();
   const [open, setOpen] = React.useState<AuditEntry | null>(null);
 
-  const items = query.data?.items ?? [];
+  // Narrowing (2026-11-30), in the address: words, what it was about, when.
+  const [q, setQ] = useFilterParam("q");
+  const [group, setGroup] = useFilterParam("about");
+  const [within, setWithin] = useFilterParam("within");
+  const everything = query.data?.items ?? [];
+  const groupOf = (e: AuditEntry) => e.event_type.split(".")[0];
+  const groups = [...new Set(everything.map(groupOf))].sort();
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const since = WITHIN[within]?.ms;
+  // Measured from when the list was fetched, so the filter stays pure.
+  const now = query.dataUpdatedAt;
+  const items = everything.filter((e) => {
+    if (group && groupOf(e) !== group) return false;
+    if (since && now - new Date(e.occurred_at).getTime() > since) return false;
+    if (!words.length) return true;
+    const hay = [
+      eventSentence(e),
+      e.event_type,
+      e.entity_label ?? "",
+      e.actor_name ?? "",
+      e.subject_name ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  const narrowed = Boolean(q || group || within);
 
   return (
     <>
@@ -55,12 +102,46 @@ export default function NotificationsPage() {
         </Card>
       )}
 
+      {everything.length > 0 && (
+        <div className="mb-4">
+          <FilterBar>
+            <SearchBox
+              label="Search"
+              value={q}
+              placeholder="A reference, a name, an event"
+              onSubmit={setQ}
+            />
+            <FilterSelect
+              label="About"
+              value={group}
+              onChange={setGroup}
+              allLabel="Everything"
+              options={groups.map((g) => ({ value: g, label: humanise(g) }))}
+            />
+            <FilterSelect
+              label="When"
+              value={within}
+              onChange={setWithin}
+              allLabel="Any time"
+              options={Object.entries(WITHIN).map(([value, w]) => ({
+                value,
+                label: w.label,
+              }))}
+            />
+          </FilterBar>
+        </div>
+      )}
+
       {query.data && items.length === 0 && (
         <Card>
           <EmptyState
             illustration={<EmptyQueue />}
-            title="Nothing to report"
-            description="Events that concern you will appear here as they happen."
+            title={narrowed ? "Nothing matches" : "Nothing to report"}
+            description={
+              narrowed
+                ? "Try other words, or clear a filter."
+                : "Events that concern you will appear here as they happen."
+            }
           />
         </Card>
       )}
@@ -90,7 +171,8 @@ export default function NotificationsPage() {
                     </span>
                   </div>
 
-                  {eventSentence(item) !== humanise(item.event_type.replace(/\./g, " ")) && (
+                  {eventSentence(item) !==
+                    humanise(item.event_type.replace(/\./g, " ")) && (
                     <p className="mt-1 text-sm leading-relaxed text-text-muted">
                       {eventSentence(item)}
                     </p>

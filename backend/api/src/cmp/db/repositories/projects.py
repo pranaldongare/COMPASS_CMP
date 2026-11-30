@@ -18,6 +18,7 @@ A caller outside scope gets no row, which surfaces as 404. That is deliberate:
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from cmp.core.errors import Conflict
@@ -466,10 +467,18 @@ async def list_projects(
     user_id: int,
     project_status: str | None = None,
     q: str | None = None,
+    created_from: datetime | None = None,
+    created_to: datetime | None = None,
 ) -> tuple[list[Row], str | None, int]:
     pred, scope_params = scope_predicate(role, user_id)
     where = [pred]
     params: list[Any] = [*scope_params]
+    if created_from is not None:
+        where.append("p.created_at >= %s")
+        params.append(created_from)
+    if created_to is not None:
+        where.append("p.created_at < %s")
+        params.append(created_to)
 
     if project_status:
         where.append("p.project_status = %s::project_status")

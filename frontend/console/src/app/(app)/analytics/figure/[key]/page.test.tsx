@@ -196,12 +196,12 @@ describe("a figure's page", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("offers the register to an officer who has it", async () => {
+  it("offers the register to an officer who has it, for the period counted", async () => {
     me = makeMe({ role: "dpo", nav: ["analytics", "requests"], writes: [] });
     render(<FigurePage />);
-    expect(
-      await screen.findByRole("link", { name: /Open Rights requests/ }),
-    ).toHaveAttribute("href", "/requests");
+    const link = await screen.findByRole("link", { name: /Open Rights requests/ });
+    // The register opens on the requests the figure counted: the same dates.
+    expect(link.getAttribute("href")).toMatch(/^\/requests(\?.*from=\d{4}-\d{2}-\d{2}.*)?$/);
   });
 
   it("says plainly when the figure is not the reader's", async () => {

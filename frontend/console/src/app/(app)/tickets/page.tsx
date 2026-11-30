@@ -28,6 +28,13 @@ import { AlertTriangle, CheckCircle2, Clock, Inbox, MessageSquareReply, Send, Sh
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FilterBar,
+  FilterSelect,
+  FilterToggle,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { FileInput } from "@/components/forms";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -47,7 +54,7 @@ import {
   Textarea,
 } from "@/components/ui/primitives";
 import { ConsentScope } from "@/features/rights/components/consent-scope";
-import { RequestTypeBadge, dueCopy } from "@/features/rights/components/copy";
+import { REQUEST_TYPE_COPY, RequestTypeBadge, dueCopy } from "@/features/rights/components/copy";
 import { myMessageAttachmentUrl } from "@/features/rights/api";
 import { BREACH_TICKETS_ANCHOR, HolderHome } from "@/features/breach/components/holder-home";
 import { BreachTicketCard } from "@/features/breach/components/my-breach-tickets";
@@ -89,7 +96,24 @@ function TicketsInner() {
   const wantedBreach = params.get("breach_ticket");
   const breachOpen = (breach.data ?? []).filter((t) => t.state === "issued" || t.state === "returned");
   const breachDone = (breach.data ?? []).filter((t) => !breachOpen.includes(t));
-  const all = tickets.data ?? [];
+  // Narrowing (2026-11-30), in the address: words, the kind of request, only
+  // the late ones, only those with an unread message. The tiles set them too.
+  const [q, setQ] = useFilterParam("q");
+  const [kind, setKind] = useFilterParam("kind");
+  const [late, setLate] = useFilterParam("overdue");
+  const [unreadOnly, setUnreadOnly] = useFilterParam("unread");
+  const narrowed = Boolean(q || kind || late || unreadOnly);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const everything = tickets.data ?? [];
+  const kinds = [...new Set(everything.map((t) => t.request_type))];
+  const all = everything.filter((t) => {
+    if (kind && t.request_type !== kind) return false;
+    if (late && !t.overdue) return false;
+    if (unreadOnly && t.unread_for_holder === 0) return false;
+    if (!words.length) return true;
+    const hay = `${t.reference} ${t.label} ${t.subject_name ?? ""}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
   // To do first, the most pressing at the top: overdue, then soonest due.
   const todo = all
     .filter((t) => TO_DO.includes(t.state))
@@ -101,7 +125,7 @@ function TicketsInner() {
     const d = dueCopy(t.due_at, true);
     return !t.overdue && d !== null && d.days <= 7;
   }).length;
-  const unread = all.reduce((n, t) => n + t.unread_for_holder, 0);
+  const unread = everything.reduce((n, t) => n + t.unread_for_holder, 0);
 
   return (
     <>
@@ -138,16 +162,57 @@ function TicketsInner() {
         </Alert>
       )}
 
-      {all.length > 0 && (
+      {everything.length > 0 && (
         <div className="mb-6 grid gap-3 sm:grid-cols-4" data-testid="ticket-summary">
           <Stat label="To do" value={todo.length} tone="neutral" />
-          <Stat label="Overdue" value={overdue} tone={overdue ? "danger" : "neutral"} />
+          <Stat
+            label="Overdue"
+            value={overdue}
+            tone={overdue ? "danger" : "neutral"}
+            pressed={Boolean(late)}
+            onPick={() => setLate(late ? "" : "1")}
+          />
           <Stat label="Due within 7 days" value={soon} tone={soon ? "warning" : "neutral"} />
-          <Stat label="Unread from the Privacy Office" value={unread} tone={unread ? "warning" : "neutral"} />
+          <Stat
+            label="Unread from the Privacy Office"
+            value={unread}
+            tone={unread ? "warning" : "neutral"}
+            pressed={Boolean(unreadOnly)}
+            onPick={() => setUnreadOnly(unreadOnly ? "" : "1")}
+          />
         </div>
       )}
 
-      {tickets.data && all.length === 0 && (breach.data?.length ?? 0) === 0 && (
+      {everything.length > 0 && (
+        <div className="mb-6">
+          <FilterBar>
+            <SearchBox
+              label="Search"
+              value={q}
+              placeholder="Reference, holder or person"
+              onSubmit={setQ}
+            />
+            <FilterSelect
+              label="Kind"
+              value={kind}
+              onChange={setKind}
+              allLabel="Every kind"
+              options={kinds.map((k) => ({ value: k, label: REQUEST_TYPE_COPY[k]?.label ?? k }))}
+            />
+            <FilterToggle label="Overdue only" checked={Boolean(late)} onChange={(on) => setLate(on ? "1" : "")} />
+            <FilterToggle
+              label="Unread messages"
+              checked={Boolean(unreadOnly)}
+              onChange={(on) => setUnreadOnly(on ? "1" : "")}
+            />
+          </FilterBar>
+          {narrowed && all.length === 0 && (
+            <p className="mt-3 text-sm text-text-muted">No ticket matches. Try other words, or clear a filter.</p>
+          )}
+        </div>
+      )}
+
+      {tickets.data && everything.length === 0 && (breach.data?.length ?? 0) === 0 && (
         <Card>
           <EmptyState
             illustration={<EmptyQueue />}
@@ -197,13 +262,37 @@ function Group({ icon, title, tickets, wanted }: { icon: React.ReactNode; title:
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone: "neutral" | "warning" | "danger" }) {
+function Stat({
+  label,
+  value,
+  tone,
+  pressed,
+  onPick,
+}: {
+  label: string;
+  value: number;
+  tone: "neutral" | "warning" | "danger";
+  /** A tile that narrows the list below to what it counts. */
+  pressed?: boolean;
+  onPick?: () => void;
+}) {
   const colour = tone === "danger" ? "text-danger-text" : tone === "warning" ? "text-warning-text" : "text-text";
-  return (
-    <div className="rounded-lg border border-border bg-surface px-4 py-3">
+  const body = (
+    <>
       <p className={`text-2xl font-semibold tabular-nums ${colour}`}>{value}</p>
       <p className="text-xs text-text-muted">{label}</p>
-    </div>
+    </>
+  );
+  if (!onPick) return <div className="rounded-lg border border-border bg-surface px-4 py-3">{body}</div>;
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed ?? false}
+      onClick={onPick}
+      className={`rounded-lg border bg-surface px-4 py-3 text-left hover:border-accent-border focus-visible:outline-2 focus-visible:outline-focus ${pressed ? "border-accent-border ring-2 ring-accent-subtle" : "border-border"}`}
+    >
+      {body}
+    </button>
   );
 }
 

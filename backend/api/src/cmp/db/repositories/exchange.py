@@ -855,7 +855,16 @@ async def list_all_exports(
 
 
 async def list_all_collections(
-    conn: Conn, req: PageRequest, *, role: Role | str, user_id: int
+    conn: Conn,
+    req: PageRequest,
+    *,
+    role: Role | str,
+    user_id: int,
+    q: str | None = None,
+    project_uuid: str | None = None,
+    gap: bool = False,
+    collected_from: date | None = None,
+    collected_to: date | None = None,
 ) -> tuple[list[Row], str | None, int]:
     """Every collection this caller may see, with its reconciliation gap.
 
@@ -864,6 +873,32 @@ async def list_all_collections(
     one with twenty assets in an unlawful state.
     """
     pred, sparams = _scope("collection", role, user_id)
+    # Narrowing (2026-11-30): words, a project, the ones with a gap, a period.
+    where = [pred]
+    params: list[Any] = [*sparams]
+    if q and q.strip():
+        like = f"%{q.strip()}%"
+        where.append(
+            "(c.source_collection_ref ILIKE %s OR p.project_name ILIKE %s"
+            " OR ds.name ILIKE %s OR s.site_label ILIKE %s)"
+        )
+        params += [like, like, like, like]
+    if project_uuid:
+        where.append("p.project_uuid = %s")
+        params.append(project_uuid)
+    if gap:
+        where.append(
+            "c.declared_asset_count >"
+            " (SELECT count(*) FROM data_asset a WHERE a.collection_id = c.collection_id)"
+        )
+    if collected_from is not None:
+        where.append("c.collected_on >= %s")
+        params.append(collected_from)
+    if collected_to is not None:
+        where.append("c.collected_on <= %s")
+        params.append(collected_to)
+    pred = " AND ".join(where)
+    sparams = params
     keyset, kparams = keyset_clause(req, alias="c", id_column="collection_id")
     base = """
         FROM collection c

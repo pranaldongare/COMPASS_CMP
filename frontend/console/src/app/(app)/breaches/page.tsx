@@ -34,7 +34,13 @@ import { AlarmClock, Inbox, Plus, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import { FilterBar, FilterSelect, SearchBox, useFilterParam } from "@/components/data-display/resource-list";
+import {
+  FilterBar,
+  FilterDate,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { StatTile } from "@/components/ui/charts";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -57,7 +63,10 @@ import {
   clockText,
   locationText,
 } from "@/features/breach/components/copy";
-import { DismissedReportsButton, IntakeCard } from "@/features/breach/components/intake-card";
+import {
+  DismissedReportsButton,
+  IntakeCard,
+} from "@/features/breach/components/intake-card";
 import { listIncidentReports } from "@/features/breach/api";
 import { RecordBreachForm } from "@/features/breach/components/record-breach";
 import { useBreaches } from "@/features/breach/queries";
@@ -76,12 +85,15 @@ const FILTERS = ["q", "validation", "clock", "activity", "tickets", "new", "sort
 /** How long an incident is "new" in a register: from when it was logged
  *  there, or reassigned to this office, while nobody has validated it. */
 const NEW_FOR = 24 * HOUR;
-const arrivedHere = (b: BreachSummary) => new Date(b.transferred_at ?? b.recorded_at).getTime();
+const arrivedHere = (b: BreachSummary) =>
+  new Date(b.transferred_at ?? b.recorded_at).getTime();
 const isNew = (b: BreachSummary, now: number) =>
   b.status === "open" && b.determination === "pending" && now - arrivedHere(b) <= NEW_FOR;
 
-const outstanding = (b: BreachSummary) => b.obligations.filter((d) => d.state === "outstanding");
-const isLate = (b: BreachSummary) => outstanding(b).some((d) => d.clock.overdue || d.clock.past_target);
+const outstanding = (b: BreachSummary) =>
+  b.obligations.filter((d) => d.state === "outstanding");
+const isLate = (b: BreachSummary) =>
+  outstanding(b).some((d) => d.clock.overdue || d.clock.past_target);
 /** Seconds to the soonest outstanding due time; a late one is negative. */
 const soonest = (b: BreachSummary): number | null => {
   const left = outstanding(b)
@@ -91,7 +103,13 @@ const soonest = (b: BreachSummary): number | null => {
 };
 
 function matches(b: BreachSummary, term: string): boolean {
-  const haystack = [b.reference, b.incident_reference, b.breach_reference, b.title, locationText(b.location)]
+  const haystack = [
+    b.reference,
+    b.incident_reference,
+    b.breach_reference,
+    b.title,
+    locationText(b.location),
+  ]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -110,6 +128,9 @@ function BreachesPageView() {
   const [tickets, setTickets] = useFilterParam("tickets");
   const [fresh, setFresh] = useFilterParam("new");
   const [sort, setSort] = useFilterParam("sort");
+  // When it was noticed - the date Analytics counts incidents by (2026-11-30).
+  const [from, setFrom] = useFilterParam("from");
+  const [to, setTo] = useFilterParam("to");
   const [recording, setRecording] = React.useState(false);
   const query = useBreaches(status === "all" ? undefined : (status as BreachStatus));
 
@@ -134,17 +155,35 @@ function BreachesPageView() {
     })
     .filter((b) => !fresh || isNew(b, now))
     .filter((b) => {
+      // Whole days, India time, as the figures are counted.
+      const at = new Date(b.detected_at).getTime();
+      if (from && at < new Date(`${from}T00:00:00+05:30`).getTime()) return false;
+      if (to && at > new Date(`${to}T23:59:59.999+05:30`).getTime()) return false;
+      return true;
+    })
+    .filter((b) => {
       if (tickets === "open") return b.tickets_open > 0;
       if (tickets === "overdue") return b.tickets_overdue > 0;
       return true;
     });
   if (sort === "activity") {
-    rows.sort((a, b) => new Date(b.last_activity_at).getTime() - new Date(a.last_activity_at).getTime());
+    rows.sort(
+      (a, b) =>
+        new Date(b.last_activity_at).getTime() - new Date(a.last_activity_at).getTime(),
+    );
   } else if (sort === "due") {
     // Late first, then soonest due; nothing due last, in the server's order.
-    rows.sort((a, b) => (soonest(a) ?? Number.POSITIVE_INFINITY) - (soonest(b) ?? Number.POSITIVE_INFINITY));
+    rows.sort(
+      (a, b) =>
+        (soonest(a) ?? Number.POSITIVE_INFINITY) - (soonest(b) ?? Number.POSITIVE_INFINITY),
+    );
   }
-  const narrowed = FILTERS.some((name) => name !== "sort" && { q, validation, clock, activity, tickets, new: fresh }[name]);
+  const narrowed =
+    Boolean(from || to) ||
+    FILTERS.some(
+      (name) =>
+        name !== "sort" && { q, validation, clock, activity, tickets, new: fresh }[name],
+    );
   function clear() {
     setQ("");
     setValidation("");
@@ -152,6 +191,8 @@ function BreachesPageView() {
     setActivity("");
     setTickets("");
     setFresh("");
+    setFrom("");
+    setTo("");
   }
 
   // The first page of the waiting reports, the query the card below runs: the
@@ -259,7 +300,10 @@ function BreachesPageView() {
           value={activity}
           onChange={setActivity}
           allLabel="Any time"
-          options={Object.entries(ACTIVITY).map(([value, a]) => ({ value, label: a.label }))}
+          options={Object.entries(ACTIVITY).map(([value, a]) => ({
+            value,
+            label: a.label,
+          }))}
         />
         <FilterSelect
           label="Tickets"
@@ -287,6 +331,18 @@ function BreachesPageView() {
           onChange={setFresh}
           allLabel="Any"
           options={[{ value: "1", label: "New in the last 24 hours" }]}
+        />
+        <FilterDate
+          label="Noticed from"
+          value={from}
+          max={to || undefined}
+          onChange={setFrom}
+        />
+        <FilterDate
+          label="Noticed to"
+          value={to}
+          min={from || undefined}
+          onChange={setTo}
         />
         {narrowed && (
           <Button variant="ghost" onClick={clear}>
@@ -328,7 +384,9 @@ function BreachesPageView() {
           )}
           <Card>
             <Table>
-              <caption className="sr-only">Incidents and breaches, with every outstanding duty</caption>
+              <caption className="sr-only">
+                Incidents and breaches, with every outstanding duty
+              </caption>
               <thead>
                 <tr>
                   <Th>Reference</Th>
@@ -348,7 +406,10 @@ function BreachesPageView() {
                   return (
                     <Tr
                       key={b.breach_uuid}
-                      className={cn(late && "bg-danger-subtle/40", unread && "font-semibold")}
+                      className={cn(
+                        late && "bg-danger-subtle/40",
+                        unread && "font-semibold",
+                      )}
                       data-new={unread || undefined}
                     >
                       <Td>
@@ -378,9 +439,12 @@ function BreachesPageView() {
                         )}
                         {/* A recorded breach is quoted by its BR; the INC it was
                             logged as stays findable beside it. */}
-                        {b.breach_reference && b.incident_reference !== b.breach_reference && (
-                          <span className="block text-xs text-text-subtle">logged as {b.incident_reference}</span>
-                        )}
+                        {b.breach_reference &&
+                          b.incident_reference !== b.breach_reference && (
+                            <span className="block text-xs text-text-subtle">
+                              logged as {b.incident_reference}
+                            </span>
+                          )}
                         <span className="block text-sm">{b.title}</span>
                         <BreachStatusBadge status={b.status} />
                       </Td>
@@ -399,7 +463,9 @@ function BreachesPageView() {
                                 <span
                                   className={cn(
                                     "block text-xs",
-                                    d.clock.overdue || d.clock.past_target ? "text-danger-text" : "text-text-muted",
+                                    d.clock.overdue || d.clock.past_target
+                                      ? "text-danger-text"
+                                      : "text-text-muted",
                                   )}
                                 >
                                   {clockText(d.state, d.clock)}
@@ -453,7 +519,13 @@ function BreachesPageView() {
 }
 
 /** Open, closed or all: the one filter the API applies. Open by default. */
-function StatusSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function StatusSelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <FilterSelect
       label="Show"

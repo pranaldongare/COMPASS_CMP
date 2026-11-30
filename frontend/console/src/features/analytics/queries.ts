@@ -58,7 +58,13 @@ export function useInventory(office: string | undefined, enabled = true) {
 
 export function useAuditReport(
   key: string,
-  params: PeriodParams & { cursor?: string; limit?: number },
+  params: PeriodParams & {
+    cursor?: string;
+    limit?: number;
+    event?: string;
+    role?: string;
+    q?: string;
+  },
   enabled = true,
 ) {
   return useQuery<AuditReport, ApiError>({

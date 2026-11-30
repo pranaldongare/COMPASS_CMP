@@ -19564,6 +19564,11 @@
       "on": "2026-11-26",
       "commit": "Proof on a retention answer (ADR 0047), uncommitted",
       "note": "4 operations added, module retention: POST /retention-actions/{action_uuid}/evidence and GET of it (retention_action, OWN), POST /retention-links/{token}/evidence (public, by the link's hour), GET /retention/reviews/{review_uuid}/actions/{action_uuid}/evidence (retention, the officers). No existing guard changed. Evidence links point at HEAD."
+    },
+    {
+      "on": "2026-11-30",
+      "commit": "Analytics drill-down and register filters, uncommitted",
+      "note": "No operation added and no guard changed. Filters added to existing operations: GET /requests gains from, to and date (received or closed); GET /projects gains from and to (registered); GET /collections gains q, project, gap, from and to (collected); GET /analytics/audit-reports/{key} gains event (one of the report's), role and q, and its entries name and link their record as the audit trail does (entity_href only for a role that may open it). GET /analytics/inventory rows carry their purpose, processor and source uuids."
     }
   ]
 }

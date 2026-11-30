@@ -59,6 +59,9 @@ export interface CollectionOwner {
 export interface ProjectFilters extends Record<string, unknown> {
   status?: string;
   q?: string;
+  /** Registered on or after / on or before; ISO. */
+  from?: string;
+  to?: string;
   limit?: number;
   cursor?: string;
   sort?: string;

@@ -116,12 +116,19 @@ No request body.
 
 The failure mode this exists for is 500 declared and 480 mapped. Surfacing
 the gap here means nobody has to open each collection to find the one with
-twenty assets in an unlawful state.
+twenty assets in an unlawful state. `q` (reference, project, source or
+site), `project`, `gap` (only those with assets unaccounted for) and
+`from`/`to` (the day collected) narrow the list (2026-11-30).
 
 ### Validation
 
 | Parameter | Location | Required | Type | Constraints | Description |
 |---|---|---:|---|---|---|
+| `q` | query | No | `string` or `null` | max length: `120` | — |
+| `project` | query | No | `string` or `null` | format: `uuid` | — |
+| `gap` | query | No | `boolean` | default: `False` | — |
+| `from` | query | No | `string` or `null` | format: `date` | — |
+| `to` | query | No | `string` or `null` | format: `date` | — |
 | `limit` | query | No | `integer` or `null` | minimum: `1`; maximum: `200` | — |
 | `cursor` | query | No | `string` or `null` | max length: `512` | — |
 | `sort` | query | No | `string` or `null` | max length: `64` | — |

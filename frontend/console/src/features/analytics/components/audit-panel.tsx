@@ -8,7 +8,14 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 
-import { FilterBar, FilterSelect } from "@/components/data-display/resource-list";
+import Link from "next/link";
+
+import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import {
   Alert,
   Button,
@@ -37,6 +44,21 @@ import type { AuditReportSummary, Catalogue } from "@/types";
 
 const PAGE = 25;
 
+/** Who did it: every staff role, and the system's own work has none. */
+const ROLES = [
+  "dpo",
+  "legal",
+  "admin",
+  "rnd_user",
+  "dco_admin",
+  "dco",
+  "rco",
+  "hr_user",
+  "management",
+  "breach_holder",
+  "data_subject",
+];
+
 export function AuditPanel({
   catalogue,
   filters,
@@ -47,11 +69,17 @@ export function AuditPanel({
   onMade: () => void;
 }) {
   const reports = catalogue.audit_reports;
-  const [key, setKey] = React.useState(reports[0]?.key ?? "");
+  // The report and what narrows it, in the address (2026-11-30): a link
+  // opens the same entries, and a bar clicked below narrows to its event or role.
+  const [keyParam, setKey] = useFilterParam("report", reports[0]?.key ?? "");
+  const key = reports.some((r) => r.key === keyParam) ? keyParam : (reports[0]?.key ?? "");
+  const [event, setEvent] = useFilterParam("audit_event");
+  const [role, setRole] = useFilterParam("audit_role");
+  const [q, setQ] = useFilterParam("audit_q");
   const period = periodParams(filters);
   // Cursor paging: the cursors of the pages before this one, kept for one
-  // report and one period - choosing another starts again at the newest.
-  const question = `${key}|${JSON.stringify(period)}`;
+  // question - choosing another starts again at the newest.
+  const question = `${key}|${JSON.stringify(period)}|${event}|${role}|${q}`;
   const [paging, setPaging] = React.useState<{
     of: string;
     stack: string[];
@@ -72,7 +100,14 @@ export function AuditPanel({
 
   const query = useAuditReport(
     key,
-    { ...(period ?? { period: "last_30_days" }), cursor, limit: PAGE },
+    {
+      ...(period ?? { period: "last_30_days" }),
+      cursor,
+      limit: PAGE,
+      event: event || undefined,
+      role: role || undefined,
+      q: q || undefined,
+    },
     period !== null,
   );
   const vocabulary = useAuditVocabulary();
@@ -92,9 +127,37 @@ export function AuditPanel({
         <FilterSelect
           label="Audit report"
           value={key}
-          onChange={(v) => v && setKey(v)}
+          onChange={(v) => {
+            if (!v) return;
+            setKey(v);
+            setEvent("");
+          }}
           options={reports.map((r) => ({ value: r.key, label: r.title }))}
           allLabel={null}
+        />
+        <FilterSelect
+          label="Event"
+          value={event}
+          onChange={setEvent}
+          options={(query.data?.events ?? []).map((e) => ({
+            value: e,
+            label: eventLabel(e),
+          }))}
+          allLabel="Every event"
+        />
+        <FilterSelect
+          label="Role"
+          value={role}
+          onChange={setRole}
+          options={ROLES.map((r) => ({ value: r, label: roleTitle(r) }))}
+          allLabel="Anyone"
+        />
+        <SearchBox
+          label="Search"
+          value={q}
+          instant={false}
+          placeholder="A reference, a name, a reason"
+          onSubmit={setQ}
         />
       </FilterBar>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -139,6 +202,8 @@ export function AuditPanel({
                     label: eventLabel(r.key),
                     value: r.count,
                     text: r.count.toLocaleString("en-IN"),
+                    selected: event === r.key,
+                    onSelect: () => setEvent(event === r.key ? "" : r.key),
                   }))}
                 />
               </CardBody>
@@ -155,6 +220,8 @@ export function AuditPanel({
                     label: roleTitle(r.key),
                     value: r.count,
                     text: r.count.toLocaleString("en-IN"),
+                    selected: role === r.key,
+                    onSelect: () => setRole(role === r.key ? "" : r.key),
                   }))}
                 />
               </CardBody>
@@ -188,8 +255,18 @@ export function AuditPanel({
                       <Td>{row.actor_name ?? (row.actor_uuid ? "—" : "System")}</Td>
                       <Td>{roleTitle(row.actor_role)}</Td>
                       <Td>
-                        {row.subject_name ??
-                          (row.entity_type ? humanise(row.entity_type) : "—")}
+                        {row.entity_href ? (
+                          <Link
+                            href={row.entity_href}
+                            className="text-accent-text hover:underline"
+                          >
+                            {row.entity_label ?? row.entity_noun ?? "Open"}
+                          </Link>
+                        ) : (
+                          (row.subject_name ??
+                          row.entity_label ??
+                          (row.entity_type ? humanise(row.entity_type) : "—"))
+                        )}
                       </Td>
                     </Tr>
                   ))}

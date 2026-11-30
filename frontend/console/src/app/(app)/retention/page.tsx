@@ -32,7 +32,6 @@ import {
   EmptyState,
   Field,
   Input,
-  Select,
   Skeleton,
   Table,
   TableSkeleton,
@@ -40,6 +39,13 @@ import {
   Th,
   Tr,
 } from "@/components/ui/primitives";
+import {
+  FilterBar,
+  FilterSelect,
+  FilterToggle,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import {
   KIND_LABEL,
@@ -123,8 +129,12 @@ function Tiles({
 function Register() {
   const toast = useToast();
   const client = useQueryClient();
-  const [kind, setKind] = React.useState("");
-  const [status, setStatus] = React.useState("");
+  // In the address (2026-11-30): a figure on Analytics opens the register
+  // narrowed to its kind and status, and a narrowed list is a link to send.
+  const [kind, setKind] = useFilterParam("kind");
+  const [status, setStatus] = useFilterParam("status");
+  const [q, setQ] = useFilterParam("q");
+  const [late, setLate] = useFilterParam("late");
   const all = useQuery({
     queryKey: retentionKeys.reviews(kind, ""),
     queryFn: () => listReviews(kind, ""),
@@ -140,23 +150,53 @@ function Register() {
     },
     onError: (err) => toast.error("Not done", said(err, "Try again in a moment.")),
   });
-  const rows = (all.data ?? []).filter((r) => !status || r.status === status);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = (all.data ?? []).filter((r) => {
+    if (status && r.status !== status) return false;
+    if (late && !(r.actions_to_review > 0 || r.actions_open > 0)) return false;
+    if (!words.length) return true;
+    const hay =
+      `${r.reference} ${r.project_name} ${r.purpose_code} ${r.purpose_name}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
 
   return (
     <div className="space-y-4">
       {all.data && <Tiles reviews={all.data} status={status} onPick={setStatus} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="w-56">
-          <Field label="Kind">
-            {(props) => (
-              <Select {...props} value={kind} onChange={(e) => setKind(e.target.value)}>
-                <option value="">Both kinds</option>
-                <option value="validity">{KIND_LABEL.validity}</option>
-                <option value="retention">{KIND_LABEL.retention}</option>
-              </Select>
-            )}
-          </Field>
-        </div>
+        <FilterBar>
+          <SearchBox
+            label="Search"
+            value={q}
+            placeholder="Reference, project or purpose"
+            onSubmit={setQ}
+          />
+          <FilterSelect
+            label="Kind"
+            value={kind}
+            onChange={setKind}
+            allLabel="Both kinds"
+            options={[
+              { value: "validity", label: KIND_LABEL.validity },
+              { value: "retention", label: KIND_LABEL.retention },
+            ]}
+          />
+          <FilterSelect
+            label="Status"
+            value={status}
+            onChange={setStatus}
+            allLabel="Any status"
+            options={(Object.keys(STATUS_LABEL) as ReviewStatus[]).map((v) => ({
+              value: v,
+              label: STATUS_LABEL[v],
+            }))}
+          />
+          <FilterToggle
+            label="Waiting on an answer"
+            checked={Boolean(late)}
+            onChange={(on) => setLate(on ? "1" : "")}
+          />
+        </FilterBar>
         <Button
           variant="secondary"
           onClick={() => refresh.mutate()}
@@ -180,7 +220,9 @@ function Register() {
         ) : rows.length === 0 ? (
           <CardBody>
             <EmptyState
-              title="Nothing is running out"
+              title={
+                q || kind || status || late ? "No review matches" : "Nothing is running out"
+              }
               description="A review appears here when consents for a purpose are about to run out, or their data must go."
             />
           </CardBody>
@@ -396,6 +438,16 @@ function Settings() {
 const TABS = ["reviews", "settings"] as const;
 
 export default function RetentionPage() {
+  // The filters are in the address, read with useSearchParams: Next wants a
+  // boundary for that.
+  return (
+    <React.Suspense fallback={null}>
+      <RetentionPageView />
+    </React.Suspense>
+  );
+}
+
+function RetentionPageView() {
   const [tab, setTab] = useHashTab(TABS, "reviews");
   return (
     <>

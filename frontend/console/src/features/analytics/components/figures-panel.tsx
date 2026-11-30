@@ -12,7 +12,13 @@
 
 import * as React from "react";
 
-import { Alert, Skeleton } from "@/components/ui/primitives";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+  useFilterParam,
+} from "@/components/data-display/resource-list";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
 import { AttentionStrip, FigureCard } from "@/features/analytics/components/figure-card";
 import { HealthBoard } from "@/features/analytics/components/health-board";
 import {
@@ -25,6 +31,7 @@ import {
   type AnalyticsFilters,
 } from "@/features/analytics/components/toolbar";
 import { officeLabel } from "@/features/analytics/format";
+import { useDrill } from "@/features/analytics/drill";
 import { figureHref } from "@/features/analytics/links";
 import { useFigures } from "@/features/analytics/queries";
 import type { Catalogue, Figure } from "@/types";
@@ -49,10 +56,23 @@ export function FiguresPanel({
   const base = { ...(period ?? { period: "this_month" }), office };
   const query = useFigures({ section, ...base, compare: filters.compare }, period !== null);
 
+  // Find a figure, or only those off target (2026-11-30), in the address.
+  const [find, setFind] = useFilterParam("find");
+  const [show, setShow] = useFilterParam("show");
+  const narrowed = Boolean(find || show);
   const groups = React.useMemo(() => {
     const order: string[] = [];
     const by = new Map<string, Figure[]>();
-    for (const f of query.data?.metrics ?? []) {
+    const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+    const keep = (f: Figure) => {
+      if (show === "off_target" && f.status !== "amber" && f.status !== "red") return false;
+      if (show === "red" && f.status !== "red") return false;
+      if (show === "targeted" && f.target === null) return false;
+      if (!words.length) return true;
+      const hay = `${f.title} ${f.definition ?? ""} ${f.group}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    };
+    for (const f of (query.data?.metrics ?? []).filter(keep)) {
       if (!by.has(f.group)) {
         order.push(f.group);
         by.set(f.group, []);
@@ -60,8 +80,9 @@ export function FiguresPanel({
       by.get(f.group)!.push(f);
     }
     return order.map((g) => ({ group: g, items: by.get(g)! }));
-  }, [query.data]);
+  }, [query.data, find, show]);
 
+  const drill = useDrill(query.data, filters, section);
   const hrefOf = React.useCallback(
     (key: string) => figureHref(key, filters, section),
     [filters, section],
@@ -92,6 +113,7 @@ export function FiguresPanel({
     base,
     data,
     bothOffices: catalogue.may_choose_office && !office,
+    drill,
   };
 
   return (
@@ -102,7 +124,40 @@ export function FiguresPanel({
         {data.previous && filters.compare && <> · compared with {data.previous.label}</>}
       </p>
 
-      {section === "health" && <HealthBoard data={data} hrefOf={hrefOf} />}
+      {section !== "quality" && (
+        <FilterBar>
+          <SearchBox
+            label="Find a figure"
+            value={find}
+            placeholder="Overdue, consent, erasure…"
+            onSubmit={setFind}
+          />
+          <FilterSelect
+            label="Show"
+            value={show}
+            onChange={setShow}
+            allLabel="Every figure"
+            options={[
+              { value: "off_target", label: "Off target (amber or red)" },
+              { value: "red", label: "Red only" },
+              { value: "targeted", label: "With a target" },
+            ]}
+          />
+          {narrowed && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setFind("");
+                setShow("");
+              }}
+            >
+              Show every figure
+            </Button>
+          )}
+        </FilterBar>
+      )}
+
+      {section === "health" && !narrowed && <HealthBoard data={data} hrefOf={hrefOf} />}
       {section !== "quality" && (
         <AttentionStrip figures={data.metrics} threshold={data.threshold} hrefOf={hrefOf} />
       )}
@@ -124,18 +179,21 @@ export function FiguresPanel({
 
       {groups.length === 0 && (
         <p className="text-sm text-text-muted">
-          There are no figures in this section for your role.
+          {narrowed
+            ? "No figure matches. Try other words, or show every figure."
+            : "There are no figures in this section for your role."}
         </p>
       )}
 
-      {section === "management" && ctx.bothOffices && (
+      {section === "management" && ctx.bothOffices && !narrowed && (
         <div className="grid gap-4 lg:grid-cols-2">
           <OfficeComparison ctx={ctx} />
         </div>
       )}
 
       {groups.map(({ group, items }) => {
-        const charts = chartsFor(section, group);
+        // A search is for figures: the charts come back with every figure.
+        const charts = narrowed ? [] : chartsFor(section, group);
         return (
           <section
             key={group}

@@ -391,10 +391,21 @@ async def list_requests(
     unread: bool = False,
     due_soon: bool = False,
     intake: bool = False,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    date_field: str = "received",
 ) -> tuple[list[Row], str | None, int]:
     pred, sparams = scope_predicate(role, user_id)
     where = [pred]
     params: list[Any] = [*sparams]
+    # A period, as Analytics counts it (2026-11-30): received, or closed.
+    column = {"received": "r.received_at", "closed": "r.closed_at"}[date_field]
+    if date_from is not None:
+        where.append(f"{column} >= %s")
+        params.append(date_from)
+    if date_to is not None:
+        where.append(f"{column} < %s")
+        params.append(date_to)
 
     if request_type:
         where.append("r.request_type = %s::rights_request_type")

@@ -191,12 +191,17 @@ No request body.
 - **Operation ID:** `list_projects_projects_get`
 - **Access:** Role-controlled `projects` operation. See [`../../roles/README.md`](../../roles/README.md).
 
+`from`/`to` bound the date registered, so a figure on Analytics opens
+the projects it counted (2026-11-30).
+
 ### Validation
 
 | Parameter | Location | Required | Type | Constraints | Description |
 |---|---|---:|---|---|---|
 | `status` | query | No | `string` or `null` | — | — |
 | `q` | query | No | `string` or `null` | max length: `100` | — |
+| `from` | query | No | `string` or `null` | format: `date-time` | — |
+| `to` | query | No | `string` or `null` | format: `date-time` | — |
 | `limit` | query | No | `integer` or `null` | minimum: `1`; maximum: `200` | — |
 | `cursor` | query | No | `string` or `null` | max length: `512` | — |
 | `sort` | query | No | `string` or `null` | max length: `64` | — |

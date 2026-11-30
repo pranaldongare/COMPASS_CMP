@@ -9,6 +9,7 @@
  */
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 
 import { RagBadge } from "@/features/analytics/components/figure-tile";
@@ -16,6 +17,7 @@ import { BreakdownBars } from "@/features/analytics/components/charts";
 import {
   CAT,
   ChartCard,
+  DRILL,
   Donut,
   Funnel,
   Legend,
@@ -31,6 +33,7 @@ import {
   shownValue,
   statusOf,
 } from "@/features/analytics/format";
+import type { Drill } from "@/features/analytics/drill";
 import { useFigures } from "@/features/analytics/queries";
 import type { Figure, Figures, FiguresParams } from "@/types";
 
@@ -41,6 +44,8 @@ export interface ChartContext {
   data: Figures;
   /** Management choosing both offices: the office split is offered. */
   bothOffices: boolean;
+  /** Where a chart's title and its parts lead. */
+  drill: Drill;
 }
 
 function byKey(data: Figures | undefined, key: string): Figure | undefined {
@@ -103,6 +108,15 @@ function Table({
   );
 }
 
+/** A register link narrowed to one status more, or null. */
+function withStatus(href: string | null, status: string): string | null {
+  if (!href) return null;
+  const [path, query = ""] = href.split("?");
+  const q = new URLSearchParams(query);
+  q.set("status", status);
+  return `${path}?${q.toString()}`;
+}
+
 /** Up to five parts, the rest folded into "Other". */
 function toParts(
   fig: Figure | undefined,
@@ -149,11 +163,16 @@ export function RightsByMonth({ ctx }: { ctx: ChartContext }) {
     };
   });
   const series = [
-    { label: "Closed on time", color: CAT[0] },
-    { label: "Closed late", color: CAT[1] },
+    {
+      label: "Closed on time",
+      color: CAT[0],
+      href: ctx.drill.figure("rights.closed_on_time"),
+    },
+    { label: "Closed late", color: CAT[1], href: ctx.drill.part("rights.closed") },
   ];
   return (
     <ChartCard
+      href={ctx.drill.figure("rights.closed")}
       title="Rights requests closed"
       subtitle={`On time and late, by ${ctx.data.grain ?? "period"} closed`}
       table={
@@ -190,7 +209,10 @@ export function RequestMix({ ctx }: { ctx: ChartContext }) {
   );
   if (!byKey(ctx.data, "rights.received") || q.isError) return null;
   const fig = byKey(q.data, "rights.received");
-  const parts = toParts(fig, ctx.data.threshold);
+  const parts = toParts(fig, ctx.data.threshold).map((p) => ({
+    ...p,
+    href: ctx.drill.part("rights.received", dim, p.key),
+  }));
   const names: Record<string, string> = {
     type: "Type",
     channel: "Channel",
@@ -198,6 +220,7 @@ export function RequestMix({ ctx }: { ctx: ChartContext }) {
   };
   return (
     <ChartCard
+      href={ctx.drill.figure("rights.received", dim)}
       title="What people asked for"
       subtitle={`Requests received, by ${names[dim].toLowerCase()}`}
       actions={
@@ -253,10 +276,12 @@ export function DutyMeters({ ctx }: { ctx: ChartContext }) {
       detail:
         d && o && !d.suppressed && !o.suppressed ? `${o.value} of ${d.value}` : undefined,
       badge: rate ? <RagBadge status={statusOf(rate, value)} /> : null,
+      href: ctx.drill.part("breach.duty_on_time_rate", "duty", p.key),
     };
   });
   return (
     <ChartCard
+      href={ctx.drill.figure("breach.duty_on_time_rate", "duty")}
       title="Breach duties met on time"
       subtitle="Each duty's share done inside its deadline · the line is the target"
       table={
@@ -304,11 +329,17 @@ export function ConsentFunnel({ ctx }: { ctx: ChartContext }) {
     );
   };
   const steps = [
-    { label: "Consent links opened", value: opened, text: t(keys[0]) },
+    {
+      label: "Consent links opened",
+      value: opened,
+      text: t(keys[0]),
+      href: ctx.drill.part(keys[0]),
+    },
     {
       label: "Notices shown",
       value: shown,
       text: t(keys[1]),
+      href: ctx.drill.figure(keys[1]),
       between: share(shown, opened)
         ? `${share(shown, opened)} of those who opened a link saw the notice`
         : "More notices shown than links opened: some were read on the portal directly",
@@ -317,6 +348,7 @@ export function ConsentFunnel({ ctx }: { ctx: ChartContext }) {
       label: "Consents given",
       value: given,
       text: t(keys[2]),
+      href: ctx.drill.part(keys[2]),
       between: share(given, shown)
         ? `${share(given, shown)} gave consent, in full or in part`
         : undefined,
@@ -325,6 +357,7 @@ export function ConsentFunnel({ ctx }: { ctx: ChartContext }) {
       label: "Withdrawals",
       value: withdrawn,
       text: t(keys[3]),
+      href: ctx.drill.part(keys[3]),
       between: share(withdrawn, given)
         ? `${share(withdrawn, given)} later withdrew`
         : undefined,
@@ -332,6 +365,7 @@ export function ConsentFunnel({ ctx }: { ctx: ChartContext }) {
   ];
   return (
     <ChartCard
+      href={ctx.drill.figure("consent.given")}
       title="From link to consent"
       subtitle="Each step, and the share carried from the step before"
       table={
@@ -367,12 +401,14 @@ export function ConsentOutcomes({ ctx }: { ctx: ChartContext }) {
       value: full,
       color: "var(--viz-1)",
       text: formatValue(full, "count"),
+      href: withStatus(ctx.drill.register("consent.given"), "consented"),
     },
     {
       key: "partial",
       label: "Given in part",
       value: partial,
       color: "var(--viz-2)",
+      href: ctx.drill.part("consent.partial"),
       text: shownValue(partial, f("consent.partial")?.suppressed ?? false, "count", th),
     },
     {
@@ -380,6 +416,7 @@ export function ConsentOutcomes({ ctx }: { ctx: ChartContext }) {
       label: "Declined",
       value: val("funnel.declined"),
       color: "var(--viz-neutral)",
+      href: ctx.drill.part("funnel.declined"),
       text: shownValue(
         val("funnel.declined"),
         f("funnel.declined")?.suppressed ?? false,
@@ -392,6 +429,7 @@ export function ConsentOutcomes({ ctx }: { ctx: ChartContext }) {
       label: "Withdrawn",
       value: val("consent.withdrawn"),
       color: "var(--viz-3)",
+      href: ctx.drill.part("consent.withdrawn"),
       text: shownValue(
         val("consent.withdrawn"),
         f("consent.withdrawn")?.suppressed ?? false,
@@ -402,6 +440,7 @@ export function ConsentOutcomes({ ctx }: { ctx: ChartContext }) {
   ];
   return (
     <ChartCard
+      href={ctx.drill.figure("consent.given")}
       title="How people answered the notice"
       subtitle="Decisions in the period. Declining is a person's choice, so it is grey, not red."
       table={
@@ -445,9 +484,11 @@ export function RankedSplit({
     value: p.suppressed ? null : p.value,
     text: shownValue(p.value, p.suppressed, fig?.unit ?? "count", ctx.data.threshold),
     withheld: p.suppressed,
+    href: ctx.drill.part(metric, dim, p.key),
   }));
   return (
     <ChartCard
+      href={ctx.drill.figure(metric, dim)}
       title={title}
       subtitle={subtitle}
       table={
@@ -530,7 +571,11 @@ export function OfficeComparison({ ctx }: { ctx: ChartContext }) {
             <tbody>
               {rows.map((m) => (
                 <tr key={m.key} className="border-b border-border last:border-0">
-                  <td className="py-2.5 pr-3">{m.title}</td>
+                  <td className="py-2.5 pr-3">
+                    <Link href={ctx.drill.figure(m.key, "office")} className={DRILL}>
+                      {m.title}
+                    </Link>
+                  </td>
                   <td className="tabular px-2 py-2.5 text-right">{cell(m, "rnd")}</td>
                   <td className="tabular px-2 py-2.5 text-right">{cell(m, "hr")}</td>
                   <td className="py-2.5 pl-3" aria-hidden="true">
@@ -571,6 +616,7 @@ export function SignInFailures({ ctx }: { ctx: ChartContext }) {
   }));
   return (
     <ChartCard
+      href={ctx.drill.figure("health.sign_in_failures")}
       title="Failed sign-ins"
       subtitle={`Wrong passwords and codes, by ${ctx.data.grain ?? "period"}`}
       table={
@@ -603,9 +649,11 @@ export function CodeSuccessByFlow({ ctx }: { ctx: ChartContext }) {
     badge: rate ? (
       <RagBadge status={statusOf(rate, p.suppressed ? null : p.value)} />
     ) : null,
+    href: ctx.drill.part("health.otp_success_rate", "flow", p.key),
   }));
   return (
     <ChartCard
+      href={ctx.drill.figure("health.otp_success_rate", "flow")}
       title="Codes entered correctly"
       subtitle="Share of one-time codes sent that were then entered, by flow"
       table={
@@ -655,6 +703,7 @@ export function MyProjects({ ctx }: { ctx: ChartContext }) {
   });
   return (
     <ChartCard
+      href={ctx.drill.figure("mine.consents_given", "project")}
       title="Your projects"
       subtitle="Consents, withdrawals and links opened, project by project"
       className="lg:col-span-2"
@@ -691,7 +740,14 @@ export function MyProjects({ ctx }: { ctx: ChartContext }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.name} className="border-b border-border last:border-0">
-                  <td className="py-2.5 pr-3 font-medium">{r.name}</td>
+                  <td className="py-2.5 pr-3 font-medium">
+                    <Link
+                      href={ctx.drill.part("mine.projects", "project", r.name)}
+                      className={DRILL}
+                    >
+                      {r.name}
+                    </Link>
+                  </td>
                   <td className="tabular px-2 py-2.5 text-right">{r.opened}</td>
                   <td className="tabular px-2 py-2.5 text-right">{r.given}</td>
                   <td className="tabular px-2 py-2.5 text-right">{r.withdrawn}</td>
@@ -746,6 +802,8 @@ export function chartsFor(
       return [ProjectsByStatus];
     case "management/Third parties":
       return [HoldersOverdue];
+    case "management/Retention":
+      return [RetentionByKind];
     case "analytics/Notice delivery":
       return [DeliveryByChannel];
     case "analytics/HR track":
@@ -813,6 +871,17 @@ function QueueDepth({ ctx }: { ctx: ChartContext }) {
       dim="queue"
       title="Work waiting in each queue"
       subtitle="Now, as the workers see it"
+    />
+  );
+}
+function RetentionByKind({ ctx }: { ctx: ChartContext }) {
+  return (
+    <RankedSplit
+      ctx={ctx}
+      metric="retention.reviews_opened"
+      dim="kind"
+      title="Retention reviews opened"
+      subtitle="Consents running out, and data that must go"
     />
   );
 }

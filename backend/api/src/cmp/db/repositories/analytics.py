@@ -421,7 +421,8 @@ async def inventory(conn: Conn, *, office: str | None) -> dict[str, list[Row]]:
     clause, params = ("TRUE", []) if office is None else ("o.office_code = %s", [office])
     purposes = await fetch_all(
         conn,
-        f"""SELECT pu.purpose_code, pu.name, pu.status::text AS status,
+        f"""SELECT pu.purpose_uuid::text AS purpose_uuid, pu.purpose_code, pu.name,
+                   pu.status::text AS status,
                    pu.lawful_basis::text AS lawful_basis, pu.data_categories,
                    pu.retention_period::text AS retention_period,
                    pu.retention_basis::text AS retention_basis,
@@ -433,13 +434,15 @@ async def inventory(conn: Conn, *, office: str | None) -> dict[str, list[Row]]:
     )
     processors = await fetch_all(
         conn,
-        """SELECT x.legal_name, x.type::text AS type, x.status::text AS status, x.is_in_house,
+        """SELECT x.processor_uuid::text AS processor_uuid, x.legal_name, x.type::text AS type,
+                  x.status::text AS status, x.is_in_house,
                   x.location_country, x.security_confirmed_at, x.contract_ref
              FROM processor x ORDER BY x.legal_name""",
     )
     sources = await fetch_all(
         conn,
-        """SELECT s.source_code, s.name, s.status::text AS status,
+        """SELECT s.source_uuid::text AS source_uuid, s.source_code, s.name,
+                  s.status::text AS status,
                   s.source_role::text AS source_role, s.exchange_mode::text AS exchange_mode,
                   x.legal_name AS processor
              FROM data_source s LEFT JOIN processor x ON x.processor_id = s.processor_id
