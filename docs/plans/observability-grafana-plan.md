@@ -135,6 +135,35 @@ is emitted with a stable `event` field, at a stable level, and add any that
 are missing. Loki labels: `service`, `host`, `level` only; the event name
 stays in the line, queried with LogQL, so labels stay few.
 
+### 5.6 Sign-in to Grafana through the console (decided)
+
+Grafana's free edition accepts a signed token (its JWT sign-in). The console
+issues one; Grafana trusts nothing else.
+
+1. **Open monitoring**, on the console for the administrator role only.
+2. The API (`POST /auth/monitoring-token`) checks the session: signed in,
+   second factor passed, account active, role `admin`. Anyone else: 403.
+3. It returns a token signed with a key of its own (RS256, not the session
+   key), valid 60 seconds, for one use (its `jti` kept in Redis until
+   expiry), carrying the email, the name and the role `Admin`; audience
+   `grafana`.
+4. The browser opens Grafana with it; Grafana checks it against the API's
+   public key (`/auth/monitoring-jwks`, readable by the monitoring server
+   only), creates the user on first use, and starts its own session.
+5. Grafana's session lasts at most 12 hours, then the console is asked again.
+
+Each token issued is on the audit trail (`auth.monitoring_token_issued`).
+The signing key is a setting kept like the other secrets, with a rotation
+note in the runbook: the JWKS lists the old and new key for a day.
+
+**Leavers.** The administrator role is never asked about by VerifyEmail
+(ADR 0046: so that an outage cannot lock the platform out). An administrator
+who leaves loses Grafana when their console account is deactivated: no new
+token is issued, and the Grafana session they hold ends within 12 hours. The
+runbook's leaver step also removes the user in Grafana at once.
+
+About 3-4 days, added to phase 2.
+
 ## 6. Logs
 
 - Alloy reads journald for each unit (`cmp-api`, `cmp-worker`,
@@ -154,8 +183,8 @@ stays in the line, queried with LogQL, so labels stay few.
 |---|---|
 | No personal data in a metric | Labels are route templates, task names, queue names, status codes and fixed reasons. A test scrapes each `/metrics` after a sign-in, a consent and a rights request, and fails on an email address, mobile number, token or UUID pattern |
 | No personal data in a log | Already the logging rule (monitoring.md, "What is deliberately not logged"). The Alloy allowlist is a second barrier, and a check runs the same patterns over a day of staging logs before go-live |
-| Sign-in to Grafana | To be decided (section 11, question 3). Either way: no anonymous access, no sign-up, and one break-glass admin account kept sealed |
-| Who gets in | The operations team and the platform's developers on call, as Viewer; two named Editors who change dashboards; one Admin. Not management, not the Privacy Office: their figures are in the console |
+| Sign-in to Grafana | Through the console (decided, section 5.6). Grafana's login form, anonymous access and sign-up are off; one break-glass admin account kept sealed, for when the console is down |
+| Who gets in | **The console's administrator role only** (decided), as Grafana Admin. Nobody else: not management, not the Privacy Office, whose figures are in the console |
 | Network | Grafana, Prometheus, Loki and Alertmanager on the monitoring server only, behind TLS on the internal network. Exporters listen on loopback or accept the monitoring server only |
 | Flower | Stays on loopback with basic auth; Grafana covers what the team used it for, so it becomes a debugging tool only |
 | Licence | Grafana, Loki and Alloy are AGPLv3, Prometheus and the exporters Apache 2.0. Used unmodified, inside, as tools; Legal to confirm (section 11) |
@@ -219,11 +248,11 @@ Plus a log explorer view with saved searches for each alert's event.
 |---|---|---|
 | **0. Decide** | Section 11's questions answered; monitoring server and SSO client requested | 1 week (elapsed, mostly waiting) |
 | **1. Stack** | Install Prometheus, Alertmanager, Loki, Grafana on the monitoring server, Alloy on each server, exporters; SSO; TLS; systemd units and configuration in `ops/` | 4-5 days |
-| **2. Code** | 5.1-5.5 with tests; `/metrics` restricted; personal-data scan tests | 4-5 days |
+| **2. Code** | 5.1-5.6 with tests; `/metrics` restricted; personal-data scan tests; the console sign-in to Grafana | 7-9 days |
 | **3. Dashboards and alerts** | The five dashboards; the alert rules of section 8 as files; email routes; runbook links; the CloudWatch data source and an AWS dashboard (4.1) | 5-6 days |
 | **4. Tune and hand over** | Two weeks on staging, then production: thresholds tuned, false alarms removed, a fire drill (stop the key service, stop beat), operations docs and runbook updated, an ADR | 2 weeks elapsed, about 3 days of work |
 
-Total: about 3.5 weeks of work, 5 weeks elapsed with the waiting.
+Total: about 4 weeks of work, 5-6 weeks elapsed with the waiting.
 
 ## 11. Decisions (2026-12-01)
 
@@ -231,28 +260,10 @@ Total: about 3.5 weeks of work, 5 weeks elapsed with the waiting.
 |---|---|---|
 | 1 | Where it runs | **A new monitoring server** inside the network |
 | 2 | Paging | **Email.** Two addresses: one for pages, one for tickets, with `[PAGE]` / `[TICKET]` in the subject so a phone's mail rule can ring for pages. Alertmanager repeats an unresolved page every 30 min. Sent through the organisation's SMTP relay, not the platform's own mail settings, so a platform mail failure does not silence its own alert. A dead-man's alert (always firing) mails once a day: if it stops, the monitoring itself is down |
-| 3 | Sign-in to Grafana | **Open**, see below |
+| 3 | Sign-in to Grafana | **Through the console**, for the **administrator role only**, as Grafana Admin (5.6). Grafana's own accounts were considered and set aside: no second factor, no leaver check |
 | 4 | Retention | **30 days** for metrics and logs |
 | 5 | AWS side | **Shown in Grafana** through the CloudWatch data source (4.1) |
 | 6 | Licence | **Allowed**; another team already runs it |
-
-### Question 3, still open: how people sign in to Grafana
-
-Grafana has its own logins; it does not use the console's. Choose one:
-
-- **a. The organisation's SSO (recommended).** The same identity provider
-  the employee consent links will use (ADR 0034). The IT team registers
-  Grafana as an application and gives a client ID and secret; Grafana's
-  free edition maps a group in the provider to its role (`Viewer`,
-  `Editor`, `Admin`). Leavers lose access when IT disables them, and the
-  provider's own second factor applies. Needs: the provider's name, and
-  three groups created (for example `cmp-monitoring-viewers`, `-editors`,
-  `-admins`).
-- **b. Grafana's own accounts.** Created by hand by the Grafana admin, with
-  passwords kept in Grafana. Works on day one, but the free edition has no
-  second factor of its own, and leavers must be removed by hand.
-- **c. LDAP / Active Directory directly.** Grafana's free edition can check
-  passwords against AD and map AD groups to roles. No second factor.
 
 ## 12. Later: option B, if wanted
 
