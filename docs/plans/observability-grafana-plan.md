@@ -191,7 +191,7 @@ About 3-4 days, added to phase 2.
 
 ## 8. Alerts
 
-Mapped from monitoring.md. **Page** means the on-call person is reached at
+Mapped from monitoring.md. **Page** means the pages address is mailed at
 once; **ticket** means email to the team, worked the same day.
 
 | Alert | Source | Level |
@@ -246,8 +246,8 @@ Plus a log explorer view with saved searches for each alert's event.
 
 | Phase | What | Estimate |
 |---|---|---|
-| **0. Decide** | Section 11's questions answered; monitoring server and SSO client requested | 1 week (elapsed, mostly waiting) |
-| **1. Stack** | Install Prometheus, Alertmanager, Loki, Grafana on the monitoring server, Alloy on each server, exporters; SSO; TLS; systemd units and configuration in `ops/` | 4-5 days |
+| **0. Decide** | Monitoring server requested; alert email addresses and the SMTP relay agreed | 1 week (elapsed, mostly waiting) |
+| **1. Stack** | Install Prometheus, Alertmanager, Loki, Grafana on the monitoring server, Alloy on each server, exporters; Grafana JWT sign-in settings; TLS; systemd units and configuration in `ops/` | 4-5 days |
 | **2. Code** | 5.1-5.6 with tests; `/metrics` restricted; personal-data scan tests; the console sign-in to Grafana | 7-9 days |
 | **3. Dashboards and alerts** | The five dashboards; the alert rules of section 8 as files; email routes; runbook links; the CloudWatch data source and an AWS dashboard (4.1) | 5-6 days |
 | **4. Tune and hand over** | Two weeks on staging, then production: thresholds tuned, false alarms removed, a fire drill (stop the key service, stop beat), operations docs and runbook updated, an ADR | 2 weeks elapsed, about 3 days of work |
