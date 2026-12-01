@@ -3,7 +3,8 @@
 - Status: proposed, not started (2026-12-01); decisions of 2026-12-01 in section 11
 - Scope: the servers and services inside the organisation's network
 - Not in scope: compliance figures (they stay in the console's Analytics,
-  ADR 0045); the portal and bridge on AWS, which keep CloudWatch
+  ADR 0045). The portal and bridge on AWS keep CloudWatch for their alarms;
+  Grafana reads it (4.1)
 
 ## 1. Why
 
@@ -22,8 +23,8 @@ metrics, logs, dashboards and alerts. It changes no screen in the console.
 
 - **The console's Analytics section stays as it is**, including the
   administrator's Health tab and the Platform health report. Grafana is the
-  live, detailed view for operations; the console stays the record for the
-  administrator, who will not have a Grafana login.
+  live, detailed view for operations; the console's tab stays the summary
+  the administrator reads there, and the source of the Platform health report.
 - **No compliance counts in Prometheus** (overdue requests, breach duties
   late). That is option B, to decide later; section 12 says what it would add.
 - **No personal data in the monitoring stack.** Section 7 says how that is
@@ -187,7 +188,7 @@ About 3-4 days, added to phase 2.
 | Who gets in | **The console's administrator role only** (decided), as Grafana Admin. Nobody else: not management, not the Privacy Office, whose figures are in the console |
 | Network | Grafana, Prometheus, Loki and Alertmanager on the monitoring server only, behind TLS on the internal network. Exporters listen on loopback or accept the monitoring server only |
 | Flower | Stays on loopback with basic auth; Grafana covers what the team used it for, so it becomes a debugging tool only |
-| Licence | Grafana, Loki and Alloy are AGPLv3, Prometheus and the exporters Apache 2.0. Used unmodified, inside, as tools; Legal to confirm (section 11) |
+| Licence | Grafana, Loki and Alloy are AGPLv3, Prometheus and the exporters Apache 2.0. Used unmodified, inside, as tools; allowed (section 11) |
 
 ## 8. Alerts
 
