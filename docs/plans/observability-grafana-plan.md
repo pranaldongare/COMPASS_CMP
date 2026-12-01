@@ -1,6 +1,6 @@
 # Plan: technical monitoring with Grafana (option A)
 
-- Status: proposed, not started (2026-12-01)
+- Status: proposed, not started (2026-12-01); decisions of 2026-12-01 in section 11
 - Scope: the servers and services inside the organisation's network
 - Not in scope: compliance figures (they stay in the console's Analytics,
   ADR 0045); the portal and bridge on AWS, which keep CloudWatch
@@ -37,10 +37,10 @@ metrics, logs, dashboards and alerts. It changes no screen in the console.
 | Component | Role | Where it runs |
 |---|---|---|
 | **Prometheus** | Scrapes metrics every 30 s, keeps them 30 days, evaluates metric alert rules | Monitoring server |
-| **Alertmanager** | Groups, silences and routes alerts: email first, then the on-call channel the team chooses | Monitoring server |
+| **Alertmanager** | Groups, silences and routes alerts by email (decided): pages and tickets go to separate addresses, with `[PAGE]` or `[TICKET]` in the subject | Monitoring server |
 | **Loki** | Stores the JSON logs, keeps them 30 days, evaluates log alert rules | Monitoring server |
 | **Grafana Alloy** | On every server: reads journald and ships logs to Loki; runs the node exporter built in. (Promtail, the older agent, is deprecated in favour of Alloy) | Every application server |
-| **Grafana (OSS)** | Dashboards and alert views; data sources Prometheus and Loki | Monitoring server |
+| **Grafana (OSS)** | Dashboards and alert views; data sources Prometheus, Loki and Amazon CloudWatch (for the AWS side, section 4.1) | Monitoring server |
 | **Exporters** | See section 4 | Beside what they watch |
 
 One monitoring server inside the network is enough for this platform's
@@ -68,6 +68,29 @@ releases, and recorded in the operations docs.
 | **Servers** | Alloy's node exporter | CPU, memory, disk, the upload volume filling |
 | **Consoles** (Next.js) | Probe of the sign-in page | Up, and how long it takes |
 | **Email and SMS** | From the logs (section 6) | Refusals and failures by transport |
+
+### 4.1 The AWS side, in Grafana (decided)
+
+The portal, the bridge and the relay's SQS queues and S3 bucket stay
+monitored by CloudWatch, as their deployment documents say. Grafana reads
+CloudWatch through its built-in CloudWatch data source, so one screen shows
+both sides:
+
+- **Read-only.** An IAM role allowed only `cloudwatch:GetMetricData`,
+  `cloudwatch:ListMetrics`, `logs:StartQuery`, `logs:GetQueryResults`,
+  `logs:DescribeLogGroups` and `tag:GetResources`, on this account and
+  region.
+- **No stored key.** The monitoring server takes the role through IAM Roles
+  Anywhere with its own certificate, as the collector already does; the
+  credential lasts an hour and renews itself.
+- **Outbound only**, through the egress proxy, to the `monitoring`, `logs`
+  and `tagging` endpoints of ap-south-1. Nothing on AWS connects in.
+- **What it shows:** the load balancer's requests, errors and latency; the
+  portal servers' CPU and memory; the synthetic sign-in check; the SQS queue
+  depth and age of the oldest message; the portal's and bridge's logs. Alarms
+  on the AWS side stay in CloudWatch, and also mail the same addresses.
+
+About 2 days, added to phase 3.
 
 ## 5. Changes in the code
 
@@ -131,7 +154,7 @@ stays in the line, queried with LogQL, so labels stay few.
 |---|---|
 | No personal data in a metric | Labels are route templates, task names, queue names, status codes and fixed reasons. A test scrapes each `/metrics` after a sign-in, a consent and a rights request, and fails on an email address, mobile number, token or UUID pattern |
 | No personal data in a log | Already the logging rule (monitoring.md, "What is deliberately not logged"). The Alloy allowlist is a second barrier, and a check runs the same patterns over a day of staging logs before go-live |
-| Sign-in to Grafana | The organisation's SSO (generic OAuth/OIDC, as the employee sign-in uses, ADR 0034). No anonymous access, no local accounts except one break-glass admin kept sealed |
+| Sign-in to Grafana | To be decided (section 11, question 3). Either way: no anonymous access, no sign-up, and one break-glass admin account kept sealed |
 | Who gets in | The operations team and the platform's developers on call, as Viewer; two named Editors who change dashboards; one Admin. Not management, not the Privacy Office: their figures are in the console |
 | Network | Grafana, Prometheus, Loki and Alertmanager on the monitoring server only, behind TLS on the internal network. Exporters listen on loopback or accept the monitoring server only |
 | Flower | Stays on loopback with basic auth; Grafana covers what the team used it for, so it becomes a debugging tool only |
@@ -197,27 +220,39 @@ Plus a log explorer view with saved searches for each alert's event.
 | **0. Decide** | Section 11's questions answered; monitoring server and SSO client requested | 1 week (elapsed, mostly waiting) |
 | **1. Stack** | Install Prometheus, Alertmanager, Loki, Grafana on the monitoring server, Alloy on each server, exporters; SSO; TLS; systemd units and configuration in `ops/` | 4-5 days |
 | **2. Code** | 5.1-5.5 with tests; `/metrics` restricted; personal-data scan tests | 4-5 days |
-| **3. Dashboards and alerts** | The five dashboards; the alert rules of section 8 as files; routes to email and the on-call channel; runbook links | 3-4 days |
+| **3. Dashboards and alerts** | The five dashboards; the alert rules of section 8 as files; email routes; runbook links; the CloudWatch data source and an AWS dashboard (4.1) | 5-6 days |
 | **4. Tune and hand over** | Two weeks on staging, then production: thresholds tuned, false alarms removed, a fire drill (stop the key service, stop beat), operations docs and runbook updated, an ADR | 2 weeks elapsed, about 3 days of work |
 
-Total: about 3 weeks of work, 4-5 weeks elapsed with the waiting.
+Total: about 3.5 weeks of work, 5 weeks elapsed with the waiting.
 
-## 11. Questions to settle before starting
+## 11. Decisions (2026-12-01)
 
-1. **Where it runs.** A new monitoring server inside the network, or a
-   shared monitoring platform the organisation already runs (then we only
-   add exporters, dashboards and rules)?
-2. **Paging.** Which channel for pages: email only, or an on-call tool
-   (PagerDuty, Opsgenie, Teams or Slack webhook)? Who is on call?
-3. **SSO.** Which identity provider issues Grafana's client, and which
-   groups map to Viewer, Editor and Admin?
-4. **Retention.** 30 days for metrics and logs, or longer for logs (policy
-   or audit may ask)? Longer means more disk, not more work.
-5. **AWS side.** Leave the portal and bridge on CloudWatch only, or add
-   Grafana's CloudWatch data source (read-only IAM role, outbound from the
-   monitoring server) so one screen shows both?
-6. **Licence.** Legal to confirm AGPLv3 tools used unmodified, inside, are
-   acceptable.
+| # | Question | Decision |
+|---|---|---|
+| 1 | Where it runs | **A new monitoring server** inside the network |
+| 2 | Paging | **Email.** Two addresses: one for pages, one for tickets, with `[PAGE]` / `[TICKET]` in the subject so a phone's mail rule can ring for pages. Alertmanager repeats an unresolved page every 30 min. Sent through the organisation's SMTP relay, not the platform's own mail settings, so a platform mail failure does not silence its own alert. A dead-man's alert (always firing) mails once a day: if it stops, the monitoring itself is down |
+| 3 | Sign-in to Grafana | **Open**, see below |
+| 4 | Retention | **30 days** for metrics and logs |
+| 5 | AWS side | **Shown in Grafana** through the CloudWatch data source (4.1) |
+| 6 | Licence | **Allowed**; another team already runs it |
+
+### Question 3, still open: how people sign in to Grafana
+
+Grafana has its own logins; it does not use the console's. Choose one:
+
+- **a. The organisation's SSO (recommended).** The same identity provider
+  the employee consent links will use (ADR 0034). The IT team registers
+  Grafana as an application and gives a client ID and secret; Grafana's
+  free edition maps a group in the provider to its role (`Viewer`,
+  `Editor`, `Admin`). Leavers lose access when IT disables them, and the
+  provider's own second factor applies. Needs: the provider's name, and
+  three groups created (for example `cmp-monitoring-viewers`, `-editors`,
+  `-admins`).
+- **b. Grafana's own accounts.** Created by hand by the Grafana admin, with
+  passwords kept in Grafana. Works on day one, but the free edition has no
+  second factor of its own, and leavers must be removed by hand.
+- **c. LDAP / Active Directory directly.** Grafana's free edition can check
+  passwords against AD and map AD groups to roles. No second factor.
 
 ## 12. Later: option B, if wanted
 
