@@ -1,0 +1,21 @@
+# /etc/systemd/system/cmp-api.service - what the monitoring needs of the API
+# unit (COMPASS CMP, 2026-12-02). The API's own deployment document owns the
+# rest of this file; the two lines marked MONITORING are the additions.
+[Unit]
+Description=COMPASS CMP API
+After=network-online.target
+
+[Service]
+User=cmp
+Group=cmp
+WorkingDirectory=/opt/compass/backend/api
+# MONITORING: one counter file per worker, read together at each scrape.
+# On tmpfs, emptied by gunicorn at start (gunicorn.conf.py).
+Environment=PROMETHEUS_MULTIPROC_DIR=/run/cmp-api/prometheus
+RuntimeDirectory=cmp-api
+# MONITORING: gunicorn.conf.py, which clears the directory and marks dead workers.
+ExecStart=/opt/compass/backend/api/.venv/bin/gunicorn -c gunicorn.conf.py cmp.main:app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -48,6 +48,8 @@ Environment=AWS_PROFILE=cmp-relay-collector
 Environment=AWS_SHARED_CREDENTIALS_FILE=/dev/null
 # Not on EC2: never wait on the instance metadata service.
 Environment=AWS_EC2_METADATA_DISABLED=true
+# Metrics for Grafana Alloy on this machine, on 127.0.0.1 only (2026-12-02).
+Environment=RELAY_METRICS_PORT=9464
 ExecStart=/opt/compass/relay/.venv/bin/python -m cmp_relay.collector
 Restart=always
 RestartSec=3

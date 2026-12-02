@@ -13,6 +13,11 @@ from typing import Any
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
+
+# Imported before any test sets PROMETHEUS_MULTIPROC_DIR: the client picks
+# single- or multi-process counters once, at its first import, for the whole
+# process - the suite's API included.
+from prometheus_client import multiprocess
 from pydantic import ValidationError
 
 from cmp.core.config import Settings
@@ -83,8 +88,6 @@ def test_gunicorn_empties_the_metrics_directory_and_forgets_dead_workers(
     assert os.listdir(target) == []
 
     marked: list[int] = []
-    from prometheus_client import multiprocess
-
     monkeypatch.setattr(multiprocess, "mark_process_dead", marked.append)
     conf.child_exit(None, SimpleNamespace(pid=4242))
     assert marked == [4242]

@@ -216,4 +216,8 @@ def _log_task_failure(
     )
 
 
+# How each task ended, counted for the monitoring (2026-12-02). Imported for
+# its signal handlers; it names tasks only, never their arguments.
+from cmp.tasks import monitoring as _monitoring  # noqa: E402, F401
+
 __all__ = ["celery_app"]

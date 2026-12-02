@@ -1,0 +1,133 @@
+// Grafana Alloy on an application server (COMPASS CMP, 2026-12-02).
+//
+// Scrapes, over loopback, every platform service on this machine, and ships
+// their journald logs - masked first - to the monitoring server. Delete the
+// scrape blocks for services that do not run here (the key service, the
+// collector), or their target will show as down.
+//
+// Environment (/etc/default/alloy): MONITORING_HOST, ENVIRONMENT.
+
+// ----------------------------------------------------------------- shipping
+
+prometheus.remote_write "monitoring" {
+  endpoint {
+    url = "https://" + sys.env("MONITORING_HOST") + ":9090/api/v1/write"
+    tls_config {
+      ca_file = "/etc/alloy/monitoring-ca.pem"
+    }
+  }
+  external_labels = {
+    environment = sys.env("ENVIRONMENT"),
+  }
+}
+
+loki.write "monitoring" {
+  endpoint {
+    url = "https://" + sys.env("MONITORING_HOST") + ":3100/loki/api/v1/push"
+    tls_config {
+      ca_file = "/etc/alloy/monitoring-ca.pem"
+    }
+  }
+}
+
+// ----------------------------------------------------------------- this machine
+
+prometheus.exporter.unix "node" { }
+
+prometheus.scrape "node" {
+  targets         = prometheus.exporter.unix.node.targets
+  job_name        = "node"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// ----------------------------------------------------------------- the platform
+
+// The API's /metrics answers METRICS_ALLOWED_IPS (default loopback) only.
+prometheus.scrape "cmp_api" {
+  targets         = [{"__address__" = "127.0.0.1:8000", "service" = "cmp-api"}]
+  job_name        = "cmp-api"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// The background work: python -m cmp.tasks.monitoring (cmp-task-exporter.service).
+prometheus.scrape "cmp_tasks" {
+  targets         = [{"__address__" = "127.0.0.1:9808", "service" = "cmp-task-exporter"}]
+  job_name        = "cmp-tasks"
+  scrape_interval = "30s"
+  scrape_timeout  = "10s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// The key service: DKMS_METRICS_ALLOWED_IPS, default loopback.
+prometheus.scrape "cmp_dkms" {
+  targets         = [{"__address__" = "127.0.0.1:32688", "service" = "cmp-dkms"}]
+  job_name        = "cmp-dkms"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// The relay collector, on RELAY_METRICS_PORT (127.0.0.1 only).
+prometheus.scrape "cmp_collector" {
+  targets         = [{"__address__" = "127.0.0.1:9464", "service" = "cmp-collector"}]
+  job_name        = "cmp-collector"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// ----------------------------------------------------------------- logs
+
+loki.relabel "journal" {
+  forward_to = []
+
+  // The platform's units only: cmp-api, cmp-worker, cmp-beat, cmp-dkms,
+  // cmp-collector, cmp-task-exporter, compass-console, compass-portal.
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "(cmp|compass)-[a-z-]+\\.service"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "(.+)\\.service"
+    target_label  = "service"
+  }
+}
+
+loki.source.journal "platform" {
+  relabel_rules = loki.relabel.journal.rules
+  labels        = {host = constants.hostname}
+  max_age       = "12h"
+  forward_to    = [loki.process.mask.receiver]
+}
+
+// A second barrier behind the logging rule (nothing personal is logged):
+// anything shaped like an address, a mobile, a token or ciphertext is masked
+// before it leaves this machine.
+loki.process "mask" {
+  stage.replace {
+    expression = "([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+    replace    = "[email]"
+  }
+  stage.replace {
+    expression = "(\\+?91[6-9][0-9]{9})"
+    replace    = "[mobile]"
+  }
+  stage.replace {
+    expression = "(eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,})"
+    replace    = "[token]"
+  }
+  stage.replace {
+    expression = "(SE::[A-Za-z0-9+/=:_-]{8,})"
+    replace    = "[sealed]"
+  }
+  // The level becomes a label; everything else stays in the line.
+  stage.json {
+    expressions = {level = "level"}
+  }
+  stage.labels {
+    values = {level = ""}
+  }
+  forward_to = [loki.write.monitoring.receiver]
+}

@@ -1,0 +1,59 @@
+# Alertmanager (COMPASS CMP, 2026-12-02): email only (decided 2026-12-01).
+#
+# Two addresses: pages (somebody now; repeated every 30 minutes until
+# resolved) and tickets (the same working day). The subject starts [PAGE] or
+# [TICKET] so a phone's mail rule can ring for pages. Mail goes through the
+# organisation's SMTP relay - never the platform's own mail settings, so a
+# platform mail failure cannot silence its own alert.
+#
+# Replace the three CHANGE-ME values; the relay password, if any, goes in
+# /etc/alertmanager/smtp_password (mode 0600), never in this file.
+
+global:
+  smtp_smarthost: "CHANGE-ME-smtp-relay.internal:587"
+  smtp_from: "CHANGE-ME-cmp-monitoring@organisation.example"
+  smtp_require_tls: true
+  # smtp_auth_username: "cmp-monitoring"
+  # smtp_auth_password_file: /etc/alertmanager/smtp_password
+  resolve_timeout: 5m
+
+templates:
+  - /etc/alertmanager/templates/*.tmpl
+
+route:
+  receiver: tickets
+  group_by: ["alertname", "service", "instance"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    - matchers: ['severity="page"']
+      receiver: pages
+      group_wait: 10s
+      repeat_interval: 30m
+    - matchers: ['severity="watchdog"']
+      receiver: tickets
+      group_by: ["alertname"]
+      repeat_interval: 24h
+
+# A page silences the matching ticket for the same thing.
+inhibit_rules:
+  - source_matchers: ['severity="page"']
+    target_matchers: ['severity="ticket"']
+    equal: ["instance"]
+
+receivers:
+  - name: pages
+    email_configs:
+      - to: "CHANGE-ME-cmp-pages@organisation.example"
+        send_resolved: true
+        headers:
+          Subject: '{{ template "cmp.subject.page" . }}'
+        html: '{{ template "cmp.body" . }}'
+  - name: tickets
+    email_configs:
+      - to: "CHANGE-ME-cmp-tickets@organisation.example"
+        send_resolved: true
+        headers:
+          Subject: '{{ template "cmp.subject.ticket" . }}'
+        html: '{{ template "cmp.body" . }}'

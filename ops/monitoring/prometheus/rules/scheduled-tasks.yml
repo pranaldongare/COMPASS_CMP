@@ -1,0 +1,69 @@
+# The scheduled sweeps (COMPASS CMP, 2026-12-02): each must succeed within its
+# period, from cmp_task_last_success_timestamp_seconds (cmp.tasks.monitoring).
+# "Absent" covers a task that has never succeeded since the counts began.
+
+groups:
+  - name: cmp-scheduled-tasks
+    rules:
+      - alert: BreachDutyAlertsNotRunning
+        expr: |
+          (time() - cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.alert_breach_duties"} > 900)
+          or absent(cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.alert_breach_duties"})
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Breach duty alerts have not run for 15 minutes"
+          description: "No DPO is emailed that a breach duty is about to fall due or is overdue. Statutory clocks are running unwatched."
+          runbook: "docs/operations/monitoring.md#what-to-alert-on"
+
+      - alert: IncidentEscalationNotRunning
+        expr: |
+          (time() - cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.escalate_incident_reports"} > 300)
+          or absent(cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.escalate_incident_reports"})
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Unclaimed incident reports are not being escalated"
+          description: "A public report nobody claims in 30 minutes is not mailed to management while this is down."
+
+      - alert: AuditChainCheckNotRun
+        expr: |
+          (time() - cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.verify_audit_chain"} > 26 * 3600)
+          or absent(cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.verify_audit_chain"})
+        for: 30m
+        labels: {severity: page}
+        annotations:
+          summary: "The audit trail's nightly check has not run in 26 hours"
+
+      - alert: NightlySweepNotRun
+        expr: |
+          time() - cmp_task_last_success_timestamp_seconds{task=~"cmp.maintenance.(sweep_rights_requests|retention_reviews|apply_retention_lapse)"} > 26 * 3600
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.task }} has not succeeded in 26 hours"
+          description: "Its clocks (rights reminders, erasure retries, retention reviews) are running unwatched."
+
+      - alert: ConsentLinksNotExpiring
+        expr: |
+          time() - cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.expire_consent_links"} > 3600
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Consent links have not been expired for an hour"
+
+      - alert: DataVaultConsentChangesStalled
+        expr: |
+          time() - cmp_task_last_success_timestamp_seconds{task="cmp.datavault.deliver_consent_changes"} > 900
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Consent changes are not being delivered to DataVault"
+
+      - alert: ReportSchedulesNotRunning
+        expr: |
+          time() - cmp_task_last_success_timestamp_seconds{task="cmp.reports.run_schedules"} > 3 * 3600
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Scheduled reports have not run for 3 hours"

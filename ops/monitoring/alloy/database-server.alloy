@@ -1,0 +1,104 @@
+// Grafana Alloy on the database and Redis server (COMPASS CMP, 2026-12-02).
+//
+// PostgreSQL and Redis exporters run inside Alloy, against this machine over
+// loopback. The PostgreSQL user is the read-only `cmp_monitoring`
+// (postgres-monitoring-role.sql); its DSN is in /etc/alloy/postgres.dsn
+// (mode 0600, owner alloy). Environment: MONITORING_HOST, ENVIRONMENT.
+
+prometheus.remote_write "monitoring" {
+  endpoint {
+    url = "https://" + sys.env("MONITORING_HOST") + ":9090/api/v1/write"
+    tls_config {
+      ca_file = "/etc/alloy/monitoring-ca.pem"
+    }
+  }
+  external_labels = {
+    environment = sys.env("ENVIRONMENT"),
+  }
+}
+
+loki.write "monitoring" {
+  endpoint {
+    url = "https://" + sys.env("MONITORING_HOST") + ":3100/loki/api/v1/push"
+    tls_config {
+      ca_file = "/etc/alloy/monitoring-ca.pem"
+    }
+  }
+}
+
+prometheus.exporter.unix "node" { }
+
+prometheus.scrape "node" {
+  targets    = prometheus.exporter.unix.node.targets
+  job_name   = "node"
+  forward_to = [prometheus.remote_write.monitoring.receiver]
+}
+
+local.file "postgres_dsn" {
+  filename  = "/etc/alloy/postgres.dsn"
+  is_secret = true
+}
+
+prometheus.exporter.postgres "cmp" {
+  data_source_names = [local.file.postgres_dsn.content]
+  autodiscovery {
+    enabled            = true
+    database_allowlist = ["cmp"]
+  }
+}
+
+prometheus.scrape "postgres" {
+  targets    = prometheus.exporter.postgres.cmp.targets
+  job_name   = "postgres"
+  forward_to = [prometheus.remote_write.monitoring.receiver]
+}
+
+prometheus.exporter.redis "cmp" {
+  redis_addr          = "127.0.0.1:6379"
+  redis_password_file = "/etc/alloy/redis.password"
+}
+
+prometheus.scrape "redis" {
+  targets    = prometheus.exporter.redis.cmp.targets
+  job_name   = "redis"
+  forward_to = [prometheus.remote_write.monitoring.receiver]
+}
+
+// PostgreSQL and Redis write to journald; their lines carry no record data,
+// but they go through the same masks.
+loki.relabel "journal" {
+  forward_to = []
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "(postgresql.*|redis.*)\\.service"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "(.+)\\.service"
+    target_label  = "service"
+  }
+}
+
+loki.source.journal "stores" {
+  relabel_rules = loki.relabel.journal.rules
+  labels        = {host = constants.hostname}
+  max_age       = "12h"
+  forward_to    = [loki.process.mask.receiver]
+}
+
+loki.process "mask" {
+  stage.replace {
+    expression = "([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+    replace    = "[email]"
+  }
+  stage.replace {
+    expression = "(\\+?91[6-9][0-9]{9})"
+    replace    = "[mobile]"
+  }
+  stage.replace {
+    expression = "(SE::[A-Za-z0-9+/=:_-]{8,})"
+    replace    = "[sealed]"
+  }
+  forward_to = [loki.write.monitoring.receiver]
+}

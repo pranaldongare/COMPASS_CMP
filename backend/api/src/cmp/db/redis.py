@@ -52,6 +52,10 @@ K_NOTICE_SERVED: Final = "nsrv"
 K_HOLDER_TICKET: Final = "hts"
 #: An outside holder's hour on a retention action after the code (ADR 0047).
 K_RETENTION_LINK: Final = "rtl"
+#: The background work's own counts for the monitoring (2026-12-02): how many
+#: times each task ended which way, its time, its last success. Task names
+#: only - never an argument (`cmp.tasks.monitoring`).
+K_MONITOR: Final = "mon"
 
 
 async def open_redis() -> Redis:

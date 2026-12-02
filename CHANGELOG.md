@@ -7,6 +7,31 @@ as a release yet.
 
 ## [Unreleased]
 
+### Added (2026-12-02): technical monitoring (ADR 0048)
+- **Grafana, opened from the console.** The administrator, and only the
+  administrator, has **Monitoring** in the console. **Open monitoring** signs them in
+  to Grafana with a one-minute token. Grafana has no passwords of its own and keeps
+  nothing personal. Each opening is on the audit trail
+  (`auth.monitoring_token_issued`) and in the security events report.
+- **Metrics only the monitoring reads.**
+  - **API:** `/metrics` now counts every gunicorn worker (`gunicorn.conf.py`,
+    `PROMETHEUS_MULTIPROC_DIR`). It answers `METRICS_ALLOWED_IPS` only, never
+    through a proxy.
+  - **Key service:** a new `/metrics` with call counts, latency and batch sizes,
+    never a value.
+  - **Relay collector:** how each message ended and how long it waited, on
+    loopback (`RELAY_METRICS_PORT`).
+  - **Background work:** counted by task name in Redis, and served by
+    `python -m cmp.tasks.monitoring` with the queue depths and the workers
+    answering.
+- **The stack, in `ops/monitoring`.**
+  - Prometheus, Loki, Alertmanager and Grafana configuration.
+  - 40 alert rules from `docs/operations/monitoring.md`, mailed as `[PAGE]`
+    or `[TICKET]`, with `promtool` tests.
+  - Seven dashboards, including the portal on AWS through CloudWatch.
+  - Grafana Alloy configs that mask personal data out of log lines.
+  - systemd units and a setup guide.
+
 ### Added (2026-11-30, migration 0077)
 - **Change a consent link's expiry, keeping its URL.** *Change expiry* on a
   live link moves the date it stops working - later or sooner - and its use

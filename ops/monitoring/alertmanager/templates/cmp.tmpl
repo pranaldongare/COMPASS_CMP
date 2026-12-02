@@ -1,0 +1,30 @@
+{{/* COMPASS CMP alert mail (2026-12-02). No personal data reaches an alert:
+     labels are service, instance, task and queue names only. */}}
+
+{{ define "cmp.subject.page" -}}
+[PAGE]{{ if eq .Status "resolved" }} RESOLVED{{ end }} COMPASS CMP: {{ .CommonLabels.alertname }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }}){{ end }}
+{{- end }}
+
+{{ define "cmp.subject.ticket" -}}
+[TICKET]{{ if eq .Status "resolved" }} RESOLVED{{ end }} COMPASS CMP: {{ .CommonLabels.alertname }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }}){{ end }}
+{{- end }}
+
+{{ define "cmp.body" -}}
+<html><body style="font-family: Calibri, Arial, sans-serif; color: #1f2a37">
+<h2 style="color: {{ if eq .Status "resolved" }}#0E7C7B{{ else }}#B5483A{{ end }}">
+  {{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ .CommonLabels.alertname }}
+</h2>
+{{ range .Alerts }}
+<div style="border-left: 4px solid #132A4A; padding: 4px 12px; margin: 12px 0">
+  <p><b>{{ .Annotations.summary }}</b></p>
+  {{ if .Annotations.description }}<p>{{ .Annotations.description }}</p>{{ end }}
+  <p style="color: #6C7A89; font-size: 13px">
+    Since {{ .StartsAt.Format "2006-01-02 15:04 MST" }}
+    {{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "severity") }} · {{ .Name }}={{ .Value }}{{ end }}{{ end }}
+  </p>
+  {{ if .Annotations.runbook }}<p>Runbook: {{ .Annotations.runbook }}</p>{{ end }}
+</div>
+{{ end }}
+<p style="color: #6C7A89; font-size: 12px">Open Grafana from the console: Monitoring, Open monitoring.</p>
+</body></html>
+{{- end }}

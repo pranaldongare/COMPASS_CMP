@@ -1,0 +1,24 @@
+# /etc/systemd/system/alertmanager.service - monitoring server (COMPASS CMP)
+[Unit]
+Description=Alertmanager (COMPASS CMP monitoring)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=alertmanager
+Group=alertmanager
+ExecStart=/usr/local/bin/alertmanager \
+  --config.file=/etc/alertmanager/alertmanager.yml \
+  --storage.path=/var/lib/alertmanager \
+  --web.listen-address=127.0.0.1:9093 \
+  --cluster.listen-address=
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/alertmanager
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

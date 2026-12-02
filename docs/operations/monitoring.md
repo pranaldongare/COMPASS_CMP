@@ -10,6 +10,39 @@ it through four hundred signatures. A client-supplied `X-Request-ID` is honoured
 so a caller can correlate across systems — sanitised and bounded first, because it
 reaches a log line.
 
+## The monitoring stack (2026-12-02)
+
+Prometheus, Loki, Alertmanager and Grafana on a monitoring server, with Grafana Alloy
+on every server ([ADR 0048](../decisions/0048-technical-monitoring-with-prometheus-loki-and-grafana.md)).
+The configuration, and how to set it up, is in [ops/monitoring](../../ops/monitoring/README.md).
+
+- **Where each signal below alerts.** Most are rules in
+  `ops/monitoring/prometheus/rules/`, on metrics, or in
+  `ops/monitoring/loki/rules/fake/cmp-logs.yml`, on the log events named here. They
+  are mailed `[PAGE]` (somebody now) or `[TICKET]` (the same day).
+- **Not alerts.** The record-level signals stay on the officers' dashboards:
+  - breach duties overdue;
+  - breach tickets past their date;
+  - reports from the public link nobody claimed.
+
+  Making them alerts is option B in the plan.
+- **Grafana.** The administrator opens it from the console (**Monitoring**, **Open
+  monitoring**). It holds no person's record.
+- **The background work** is counted by task name in every worker
+  (`cmp.tasks.monitoring`). `python -m cmp.tasks.monitoring` serves the counts, the
+  queue depths and the workers answering. Its `cmp_task_last_success_timestamp_seconds`
+  is what says a scheduled sweep has stopped.
+
+| Dashboard | Shows |
+|---|---|
+| Platform overview | Each service up or down, requests, errors, sign-in codes waiting, alerts firing |
+| API | By route and status, latency percentiles, slowest routes, routes answering 5xx, error log |
+| Background work | Each scheduled sweep's time since its last success against its period, queues, workers, failures, run time |
+| Key service and relay | DKMS calls, refusals, latency, batch sizes; the collector's messages, reasons, time on the queue, clock offset |
+| Data stores and servers | PostgreSQL, Redis, CPU, memory, disks |
+| Portal on AWS | The load balancer, the relay queue's oldest message, the sign-in canary (CloudWatch) |
+| Logs | Saved searches for every alerting event; search by service and text |
+
 ## What to alert on
 
 | Signal | Means |
@@ -68,6 +101,13 @@ Prometheus at `/metrics`, if the instrumentator is installed. Untemplated
 handlers are excluded, which is what keeps a consent token out of a metric label
 — an unbounded label set is both a memory leak and a credential in a scrape
 endpoint.
+
+Only `METRICS_ALLOWED_IPS` may read it (default loopback, where Alloy scrapes
+it), from the socket; a request through a proxy is a 404. Under gunicorn, set
+`PROMETHEUS_MULTIPROC_DIR` and start with `gunicorn.conf.py`, or each scrape
+reads one worker at random. The key service has the same at `/metrics`
+(`DKMS_METRICS_ALLOWED_IPS`); the relay collector serves on
+`127.0.0.1:$RELAY_METRICS_PORT`.
 
 ## The task monitor
 

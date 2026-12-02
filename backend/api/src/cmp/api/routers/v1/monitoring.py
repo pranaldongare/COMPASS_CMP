@@ -22,11 +22,10 @@ from fastapi import APIRouter, Depends
 
 from cmp.api.dependencies import MonitoringUser
 from cmp.api.dependencies.monitoring_address import require_monitoring_address
+from cmp.auth.authentication import monitoring
 from cmp.core.errors import ServiceUnavailable
 from cmp.core.logging import get_logger
 from cmp.db.pool import transaction
-from cmp.domain.audit import service as audit
-from cmp.domain.audit.service import Event
 from cmp.infrastructure import monitoring_token
 from cmp.schemas.common import Out
 
@@ -58,25 +57,9 @@ async def monitoring_status(principal: MonitoringUser) -> dict[str, Any]:
     summary="Open Grafana: a one-minute token for this administrator",
 )
 async def monitoring_open(principal: MonitoringUser) -> dict[str, Any]:
-    if not monitoring_token.enabled():
-        raise ServiceUnavailable(
-            "Monitoring is not set up: GRAFANA_URL and MONITORING_TOKEN_PRIVATE_KEY are needed."
-        )
-    try:
-        token, jti, expires = monitoring_token.mint(principal.uuid)
-    except monitoring_token.MonitoringKeyInvalid as exc:
-        log.error("monitoring.key_invalid")
-        raise ServiceUnavailable("Monitoring's signing key is not usable.") from exc
     async with transaction() as conn:
-        await audit.record(
-            conn,
-            event=Event.MONITORING_TOKEN_ISSUED,
-            entity_type="auth_user",
-            entity_id=principal.user_id,
-            subject_user_id=principal.user_id,
-            detail={"token_id": jti},
-        )
-    return {"url": monitoring_token.grafana_login_url(token), "expires_at": expires}
+        url, expires = await monitoring.open_grafana(conn, principal)
+    return {"url": url, "expires_at": expires}
 
 
 @jwks_router.get(

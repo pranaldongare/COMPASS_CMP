@@ -1,0 +1,23 @@
+# /etc/systemd/system/cmp-task-exporter.service - a worker server (COMPASS CMP)
+#
+# Serves the background work's counts (cmp.tasks.monitoring) on loopback for
+# the Alloy on this machine. One per deployment is enough: the counts are in
+# Redis, shared by every worker. Same virtualenv and .env as the worker.
+[Unit]
+Description=COMPASS CMP task exporter (monitoring)
+After=network-online.target cmp-worker.service
+
+[Service]
+User=cmp
+Group=cmp
+WorkingDirectory=/opt/compass/backend/api
+Environment=CMP_EXPORTER_BIND=127.0.0.1:9808
+ExecStart=/opt/compass/backend/api/.venv/bin/python -m cmp.tasks.monitoring
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

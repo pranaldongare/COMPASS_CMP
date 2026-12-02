@@ -1,0 +1,66 @@
+# Servers, PostgreSQL and Redis (COMPASS CMP, 2026-12-02).
+
+groups:
+  - name: cmp-infrastructure
+    rules:
+      - alert: RedisMemoryNearLimit
+        expr: redis_memory_used_bytes / (redis_memory_max_bytes > 0) > 0.85
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Redis memory above 85% of maxmemory"
+          description: "Redis runs noeviction: at the limit it refuses writes and sign-in fails with 503."
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Redis is down"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "PostgreSQL is not answering the exporter"
+
+      - alert: PostgresConnectionsHigh
+        expr: |
+          sum by (instance) (pg_stat_activity_count)
+            / on (instance) pg_settings_max_connections > 0.8
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "PostgreSQL connections above 80% of max_connections"
+
+      - alert: PostgresReplicationLag
+        expr: pg_replication_lag_seconds > 60
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "The replica is {{ $value | humanizeDuration }} behind"
+
+      - alert: DiskFillingUp
+        expr: |
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 0.2
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.mountpoint }} on {{ $labels.instance }} is over 80% full"
+          description: "On the upload volume, approval proofs, manifests and exports will start failing to save."
+
+      - alert: MemoryPressure
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.9
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.instance }} memory above 90%"
+
+      - alert: CpuSaturated
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[10m])) > 0.9
+        for: 20m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.instance }} CPU above 90% for 20 minutes"

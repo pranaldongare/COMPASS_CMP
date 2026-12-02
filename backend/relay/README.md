@@ -588,6 +588,7 @@ shared ones included, with their local values.
 | `RELAY_REPLY_QUEUE_URLS` | collector | required | Every reply queue, comma-separated (stack output `ReplyQueueUrls`). |
 | `RELAY_WORKERS` | collector | `8` | Requests handled at once. |
 | `RELAY_WRITE_BUDGET_S` | collector | `18` | A write starts only with this many seconds left. Must stay well under `RELAY_DEADLINE_S`. |
+| `RELAY_METRICS_PORT` | collector | `0` | Prometheus metrics on `127.0.0.1` at this port (how each message ended, why, how long it waited; never an id, path or body), for Grafana Alloy on the same machine. `0`: off. See `ops/monitoring`. |
 
 AWS credentials come from the standard chain:
 

@@ -1,0 +1,57 @@
+// Grafana Alloy on the monitoring server (COMPASS CMP, 2026-12-02).
+//
+// This machine's own metrics, and the probes: is each service answering, as
+// a person would reach it. Change the addresses to this deployment's.
+
+prometheus.remote_write "local" {
+  endpoint {
+    url = "https://" + sys.env("MONITORING_HOST") + ":9090/api/v1/write"
+    tls_config {
+      ca_file = "/etc/alloy/monitoring-ca.pem"
+    }
+  }
+  external_labels = {
+    environment = sys.env("ENVIRONMENT"),
+  }
+}
+
+prometheus.exporter.unix "node" { }
+
+prometheus.scrape "node" {
+  targets    = prometheus.exporter.unix.node.targets
+  job_name   = "node"
+  forward_to = [prometheus.remote_write.local.receiver]
+}
+
+prometheus.exporter.blackbox "probes" {
+  config = "{ modules: { http_2xx: { prober: http, timeout: 5s, http: { preferred_ip_protocol: ip4, valid_status_codes: [200] } } } }"
+
+  // /ready: database, Redis, storage and the key service, as the API sees them.
+  target {
+    name    = "api-ready"
+    address = "https://CHANGE-ME-api.internal/ready"
+    module  = "http_2xx"
+    labels  = {probe = "api-ready"}
+  }
+  // The key service's own health.
+  target {
+    name    = "dkms-health"
+    address = "http://CHANGE-ME-dkms.internal:32688/health"
+    module  = "http_2xx"
+    labels  = {probe = "dkms-health"}
+  }
+  // The staff console's sign-in page.
+  target {
+    name    = "console-sign-in"
+    address = "https://CHANGE-ME-console.internal/sign-in"
+    module  = "http_2xx"
+    labels  = {probe = "console-sign-in"}
+  }
+}
+
+prometheus.scrape "probes" {
+  targets         = prometheus.exporter.blackbox.probes.targets
+  job_name        = "probes"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.local.receiver]
+}

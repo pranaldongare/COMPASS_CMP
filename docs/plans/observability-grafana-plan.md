@@ -1,6 +1,6 @@
 # Plan: technical monitoring with Grafana (option A)
 
-- Status: proposed, not started (2026-12-01); decisions of 2026-12-01 in section 11
+- Status: **implemented in the repository** (2026-12-02, branch `feature/monitoring-grafana`, ADR 0048); installing it on servers is phases 1 and 4. Decisions of 2026-12-01 in section 11; what changed in building it, section 14
 - Scope: the servers and services inside the organisation's network
 - Not in scope: compliance figures (they stay in the console's Analytics,
   ADR 0045). The portal and bridge on AWS keep CloudWatch for their alarms;
@@ -283,3 +283,39 @@ console stays where the figures are read and reported.
   multiprocess directory).
 - A new ADR: technical monitoring with Prometheus, Loki and Grafana; no
   personal data in it; compliance figures stay in the console.
+
+## 14. As built (2026-12-02)
+
+What the implementation changed from the plan above, and why:
+
+- **Alloy scrapes everything, on loopback.** Prometheus does not scrape the
+  servers; Alloy on each server scrapes its own services and writes to
+  Prometheus. So no service listens beyond 127.0.0.1 for metrics, and
+  `METRICS_ALLOWED_IPS` stays at its default. The PostgreSQL, Redis, node and
+  blackbox exporters are Alloy's built-in ones, not separate binaries.
+- **Our own task exporter instead of `celery-exporter`.** The workers count each
+  task's ending into Redis by name (`cmp.tasks.monitoring`), and
+  `python -m cmp.tasks.monitoring` serves the counts. The counts survive restarts,
+  every worker shares them, and nothing third-party is installed. The scheduled
+  sweeps' alerts read `cmp_task_last_success_timestamp_seconds`.
+- **The token is valid for 60 seconds, not "one use".** Grafana's JWT sign-in
+  cannot mark a token spent. Its id is on the audit trail instead.
+- **The sign-in path is `/monitoring/token` and `/monitoring/jwks`**, not
+  `/auth/...`. Grafana reads the public key from a file
+  (`python -m cmp.infrastructure.monitoring_token`), so it needs no network path
+  to the API. The endpoint remains for a deployment that prefers it.
+- **The token names nobody.** The Grafana login is the account's uuid; there is no
+  email or name in it.
+- **The SQS queue's oldest message** is a CloudWatch alarm on the AWS side, shown on
+  the Portal on AWS dashboard. Prometheus cannot read CloudWatch.
+- **40 alert rules:** 29 on metrics and 11 on log events. Seven dashboards: the plan's
+  five, plus the Portal on AWS and Logs.
+- **What was checked here:**
+  - every Prometheus rule and the Prometheus config, with `promtool` (unit tests
+    included);
+  - the Alertmanager config, with `amtool`;
+  - the Alloy files, with Alloy's parser;
+  - every dashboard query, with `promtool`;
+  - the LogQL rules, with Loki's parser.
+
+  Not run here: the stack itself on servers (phase 1), and real alerts (phase 4).

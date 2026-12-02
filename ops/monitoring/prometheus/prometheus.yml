@@ -1,0 +1,47 @@
+# Prometheus on the monitoring server (COMPASS CMP, 2026-12-02).
+#
+# Every application metric arrives by remote write from Grafana Alloy on each
+# server: Alloy scrapes the services on its own machine over loopback, so no
+# service listens beyond 127.0.0.1 for metrics. Prometheus scrapes only the
+# monitoring stack itself.
+#
+# Start with --web.enable-remote-write-receiver (systemd/prometheus.service).
+
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    platform: compass-cmp
+    environment: production   # change on staging
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:9093"]
+
+# Prometheus and Loki take TLS (web-config.yml, loki.yml), so their own
+# scrapes use it too, by the name on the monitoring server's certificate.
+scrape_configs:
+  - job_name: prometheus
+    scheme: https
+    tls_config:
+      ca_file: /etc/prometheus/tls/ca.pem
+      server_name: CHANGE-ME-monitoring.internal
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["127.0.0.1:9093"]
+  - job_name: loki
+    scheme: https
+    tls_config:
+      ca_file: /etc/prometheus/tls/ca.pem
+      server_name: CHANGE-ME-monitoring.internal
+    static_configs:
+      - targets: ["127.0.0.1:3100"]
+  - job_name: grafana
+    static_configs:
+      - targets: ["127.0.0.1:3000"]

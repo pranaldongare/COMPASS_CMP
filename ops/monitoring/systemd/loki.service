@@ -1,0 +1,19 @@
+# /etc/systemd/system/loki.service - monitoring server (COMPASS CMP)
+[Unit]
+Description=Loki (COMPASS CMP monitoring)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=loki
+Group=loki
+ExecStart=/usr/local/bin/loki -config.file=/etc/loki/loki.yml
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/loki
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

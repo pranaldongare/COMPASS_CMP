@@ -1,0 +1,51 @@
+# Data sources (COMPASS CMP, 2026-12-02). All read-only.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: cmp-prometheus
+    type: prometheus
+    access: proxy
+    url: https://CHANGE-ME-monitoring.internal:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 30s
+      tlsAuthWithCACert: true
+    secureJsonData:
+      tlsCACert: $__file{/etc/grafana/tls/ca.pem}
+
+  - name: Loki
+    uid: cmp-loki
+    type: loki
+    access: proxy
+    url: https://CHANGE-ME-monitoring.internal:3100
+    editable: false
+    jsonData:
+      maxLines: 1000
+      tlsAuthWithCACert: true
+    secureJsonData:
+      tlsCACert: $__file{/etc/grafana/tls/ca.pem}
+
+  - name: Alertmanager
+    uid: cmp-alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://127.0.0.1:9093
+    editable: false
+    jsonData:
+      implementation: prometheus
+      handleGrafanaManagedAlerts: false
+
+  # The portal and bridge on AWS (decided 2026-12-01). Read-only IAM role,
+  # taken through IAM Roles Anywhere: the grafana user's ~/.aws/config names a
+  # credential_process (aws_signing_helper) with this server's certificate.
+  # Outbound through the egress proxy to monitoring, logs and tagging in
+  # ap-south-1 (HTTPS_PROXY in grafana-server's environment).
+  - name: CloudWatch
+    uid: cmp-cloudwatch
+    type: cloudwatch
+    editable: false
+    jsonData:
+      authType: default
+      defaultRegion: ap-south-1

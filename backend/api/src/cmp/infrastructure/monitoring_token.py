@@ -132,3 +132,21 @@ def mint(user_uuid: str, *, now: datetime | None = None) -> tuple[str, str, date
 def grafana_login_url(token: str) -> str:
     """Where the browser goes: Grafana takes the token from `auth_token`."""
     return f"{settings.grafana_url}/?auth_token={token}"
+
+
+def main() -> None:
+    """Print the JWKS for Grafana's `jwk_set_file`:
+
+    python -m cmp.infrastructure.monitoring_token > /etc/grafana/cmp-jwks.json
+    """
+    import json
+    import sys
+
+    keys = jwks()
+    if not keys["keys"]:
+        sys.exit("MONITORING_TOKEN_PRIVATE_KEY is not set: there is no key to publish.")
+    sys.stdout.write(json.dumps(keys, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

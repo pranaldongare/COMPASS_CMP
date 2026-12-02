@@ -1,0 +1,80 @@
+# Alerts from the platform's log events (COMPASS CMP, 2026-12-02), evaluated
+# by Loki's ruler and sent to the same Alertmanager. Each names an event the
+# code logs (structlog, the `event` field), from docs/operations/monitoring.md.
+# `fake` is Loki's tenant when auth_enabled is false.
+
+groups:
+  - name: cmp-log-events
+    interval: 1m
+    rules:
+      - alert: AuditChainBroken
+        expr: sum(count_over_time({service="cmp-worker"} |= "audit.chain_broken" [10m])) > 0
+        labels: {severity: page}
+        annotations:
+          summary: "The audit trail's hash chain does not verify"
+          description: "Investigate immediately: the trail has been tampered with or corrupted. Treat as a page, not a ticket."
+          runbook: "docs/operations/monitoring.md#what-to-alert-on"
+
+      - alert: SmsNotConfigured
+        expr: sum(count_over_time({service="cmp-worker"} |= "sms.not_configured" [10m])) > 0
+        labels: {severity: page}
+        annotations:
+          summary: "SMS has no usable AWS credentials: no text leaves"
+
+      - alert: SmsRefused
+        expr: sum(count_over_time({service="cmp-worker"} |~ "sms.gateway_(refused|tls_failed)" [15m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "The SMS gateway refused messages or its TLS failed"
+
+      - alert: SmsGatewayStruggling
+        expr: sum(count_over_time({service="cmp-worker"} |~ "sms.gateway_(busy|timeout|unreachable)" [15m])) > 20
+        labels: {severity: ticket}
+        annotations:
+          summary: "The SMS gateway is busy, slow or unreachable (a steady stream)"
+
+      - alert: MessagesNotSent
+        expr: |
+          sum(count_over_time({service=~"cmp-(api|worker)"} |~ "message.not_sent|notification.batch_partial|after_commit.hook_failed|task.dispatch_failed" [15m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "Messages were due and did not go"
+
+      - alert: KeyServiceErrors
+        expr: sum(count_over_time({service=~"cmp-(api|worker)"} |~ "dkms.(refused|error)" [15m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "The key service refused a batch or answered an error"
+
+      - alert: LoginLockoutsRising
+        expr: sum(count_over_time({service="cmp-api"} |= "auth.login_locked_out" [15m])) > 10
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 10 accounts locked out in 15 minutes: credential stuffing?"
+
+      - alert: AccessDeniedRising
+        expr: sum(count_over_time({service="cmp-api"} |= "auth.access_denied" [15m])) > 50
+        labels: {severity: ticket}
+        annotations:
+          summary: "Many requests refused (403): probing, or a permission change broke a workflow"
+
+      - alert: ErasureFailingRepeatedly
+        expr: sum(count_over_time({service="cmp-worker"} |= "rights.erasure_failed" [24h])) > 3
+        labels: {severity: ticket}
+        annotations:
+          summary: "An erasure store keeps failing"
+          runbook: "docs/operations/runbook.md#an-erasure-is-not-finishing"
+
+      - alert: BreachMailProblems
+        expr: |
+          sum(count_over_time({service=~"cmp-(api|worker)"} |~ "breach.notice_failed|breach.report_unrecorded|breach_settings.nobody_to_tell" [30m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "A breach notice or board report did not go, or nobody was told of a board-list change"
+          runbook: "docs/operations/runbook.md#a-report-did-not-reach-the-organisations-board"
+
+      - alert: UploadPathEscape
+        expr: sum(count_over_time({service="cmp-api"} |= "upload.path_escape" [15m])) > 0
+        labels: {severity: ticket, team: security}
+        annotations:
+          summary: "A traversal attempt, or a corrupted file reference"

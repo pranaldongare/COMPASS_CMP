@@ -1,0 +1,26 @@
+# /etc/systemd/system/prometheus.service - monitoring server (COMPASS CMP)
+[Unit]
+Description=Prometheus (COMPASS CMP monitoring)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --web.config.file=/etc/prometheus/web-config.yml \
+  --storage.tsdb.path=/var/lib/prometheus \
+  --storage.tsdb.retention.time=30d \
+  --web.listen-address=0.0.0.0:9090 \
+  --web.enable-remote-write-receiver
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/prometheus
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

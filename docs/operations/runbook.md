@@ -673,6 +673,34 @@ service. So, before running them against a database with sealed rows in it:
    while every row is hashed. Run them in a maintenance window, with the API
    and worker stopped.
 
+## Monitoring: Grafana will not open, or an alert needs reading
+
+- **"Monitoring is not set up"** on the console's Monitoring page: `GRAFANA_URL` or
+  `MONITORING_TOKEN_PRIVATE_KEY` is empty on the API. Both are needed.
+- **Grafana answers "invalid JWT"** after **Open monitoring**:
+  - Grafana's `/etc/grafana/cmp-jwks.json` does not hold the API's current public
+    key. Rewrite it with `python -m cmp.infrastructure.monitoring_token` and
+    restart Grafana.
+  - Otherwise, the two servers' clocks differ by more than a few seconds: the token
+    lasts 60.
+- **An administrator has left.**
+  - Deactivate their console account first, so no new token is issued.
+  - Delete their user in Grafana (Administration, Users).
+  - A Grafana session they still hold ends within 12 hours.
+- **The console is down and Grafana is needed:**
+  1. Set `GF_AUTH_DISABLE_LOGIN_FORM=false` in grafana-server's environment and
+     restart.
+  2. Sign in as the sealed `admin`.
+  3. Undo the setting afterwards. The use is in Grafana's log.
+- **A `[PAGE]` mail.** It names the alert, and its runbook line when it has one.
+  The **Platform overview** dashboard says what else is down. The **Logs**
+  dashboard's saved searches find the event.
+- **The daily `Watchdog` mail stopped.** Prometheus, Alertmanager or the mail relay
+  is down: until it is fixed, nothing alerts.
+- **`/metrics` answers 404 to the monitoring.** The scraper is not in
+  `METRICS_ALLOWED_IPS`, or it came through a proxy. Alloy scrapes over loopback
+  on the same machine, which the default allows.
+
 ## Disk is filling
 
 - `uploads`: proofs, notice documents, ticket attachments and response
