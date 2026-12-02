@@ -14,6 +14,7 @@ scrapes it and forwards to Prometheus. Unset or 0: off.
 
 from __future__ import annotations
 
+import logging
 from typing import Final
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, start_http_server
@@ -108,7 +109,19 @@ def receive_failed() -> None:
     RECEIVE_FAILED.inc()
 
 
-def serve(port: int) -> None:
-    """Expose the metrics on loopback. Port 0: nothing is opened."""
-    if port:
+def serve(port: int) -> bool:
+    """Expose the metrics on loopback. Port 0: nothing is opened.
+
+    A port that cannot be opened (taken by something else) is logged and the
+    collector carries on: the metrics are for watching it, never a reason for
+    public requests to stop being collected."""
+    if not port:
+        return False
+    try:
         start_http_server(port, addr="127.0.0.1", registry=REGISTRY)
+    except OSError as exc:
+        logging.getLogger("cmp_relay.collector").warning(
+            "relay.metrics_unavailable port=%s error=%s", port, type(exc).__name__
+        )
+        return False
+    return True

@@ -795,7 +795,7 @@ case(
     test_data=["Account: dco@cmp.local (Arun Shetty)", "Search word: export"],
     steps=[
         {"action": f"Open {CONSOLE}/sign-in and click 'Read the help manual' under the form ('New here, or stuck?').",
-         "expected": "The page 'COMPASS CMP Manual' opens without signing in, with a search box, an 'Every role' choice, '26 sections', a numbered 'Table of contents' and a 'Sign in' button at the top right."},
+         "expected": "The page 'SPARC Manual' opens without signing in, with a search box, an 'Every role' choice, '26 sections', a numbered 'Table of contents' and a 'Sign in' button at the top right."},
         {"action": "In the table of contents click '16 Rights requests'.",
          "expected": "The page scrolls to section 16 'Rights requests', whose badges read 'DPO' and 'Administrator'. Its numbered steps show the screen's own words in grey label boxes, for example 'Confirm classification'."},
         {"action": "Type 'export' in 'Search the manual'.",

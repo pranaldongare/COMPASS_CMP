@@ -7,6 +7,24 @@ as a release yet.
 
 ## [Unreleased]
 
+### Changed (2026-12-02): the platform is SPARC (ADR 0049)
+- **SPARC replaces COMPASS** in everything people see:
+  - the console and portal: name, logo lockup (now in one colour), browser tabs and help;
+  - emails and SMS: through the default `ORGANISATION_NAME`;
+  - PDFs: metadata and the consent record's header;
+  - the import template's sample row, and the API and key service's titles;
+  - Grafana's dashboards and folder, and the alert emails.
+- **Also renamed:** the documentation.
+- **Unchanged:** internal names (the repository, code packages, the database,
+  service names, install paths) and the relay's CloudFormation descriptions, which
+  AWS would otherwise replace.
+- **A configurable brand typeface, off until set,** so the organisation's licensed
+  font (Samsung's) can be added at deployment without a code change:
+  - **console and portal:** `BRAND_FONT_FAMILY` with its files in
+    `public/fonts/brand/`, never committed;
+  - **emails:** `BRAND_FONT_FAMILY`;
+  - **PDFs:** `PDF_FONT_REGULAR` and `PDF_FONT_BOLD`.
+
 ### Added (2026-12-02): technical monitoring (ADR 0048)
 - **Grafana, opened from the console.** The administrator, and only the
   administrator, has **Monitoring** in the console. **Open monitoring** signs them in
@@ -659,7 +677,7 @@ as a release yet.
   office no longer reads requests in the shared intake (found by the UAT
   run). Migration 0056.
 - **Sign-in as "Light split"** (2026-10-11, chosen from three designs): the
-  left 7/12 has COMPASS at the top left, the app's name as a kicker, the
+  left 7/12 has SPARC at the top left, the app's name as a kicker, the
   headline on two lines, the line under it, the dotted world map, and three
   cards saying what the app keeps (config `pitch.highlights`); the right 5/12
   is a soft panel with the form on a floating white card - fields with an
@@ -728,7 +746,7 @@ as a release yet.
 - **Pill filters and buttons** (2026-10-10, chosen from three styles):
   every list filter is a rounded pill with a small icon disc (picked from
   its label); a filter that is set turns blue and gains an x that clears
-  it; the search is a pill too. Buttons are pills: the primary a COMPASS
+  it; the search is a pill too. Buttons are pills: the primary a SPARC
   blue gradient with a soft glow, secondary white, ghost tinting blue on
   hover, danger a soft red that fills on hover.
 - **Clean-lines tables** (2026-10-10, chosen from three table styles): every
@@ -746,7 +764,7 @@ as a release yet.
   blue glow at the foot; the Settings menu is a card (the circle and
   "Settings"). "Jump to page" is no longer a box in the sidebar or the phone bar -
   Ctrl/Cmd K still opens it. The blue rails are gone.
-- **One COMPASS on sign-in** (2026-10-10): the map panel no longer repeats
+- **One SPARC on sign-in** (2026-10-10): the map panel no longer repeats
   the product name - the logo over the form says it once, on every screen
   size. The panel opens with what the product is for (the pitch heading and
   line), then the map, then the tags.
@@ -804,9 +822,9 @@ as a release yet.
   sentence case - instead of small capitals. Supersedes the indigo sidebar
   below.
 - **Indigo frame** (2026-10-10): the top bar and sidebar are an indigo
-  gradient that deepens into COMPASS blue, with a soft violet and cyan light
+  gradient that deepens into SPARC blue, with a soft violet and cyan light
   and a faint dot grid on the sidebar; the current page is a white pill. The
-  top bar shows only COMPASS (no "Consent Management" line) and the account
+  top bar shows only SPARC (no "Consent Management" line) and the account
   menu is just the initials circle. Same in both themes; console and portal.
   Supersedes the plain frame below.
 - **Plain frame** (2026-10-10): the top bar and sidebar have no colour of
@@ -814,7 +832,7 @@ as a release yet.
   flush; the current page is a soft grey pill with bold text and a blue icon.
   Supersedes the deep-blue and navy versions below.
 - **Deep-blue frame, square** (2026-10-10): the top bar and sidebar are
-  COMPASS deep blue (the sign-in panel's #0e3a6b) instead of navy, flush to
+  SPARC deep blue (the sign-in panel's #0e3a6b) instead of navy, flush to
   the edges with no rounded corners; the current page is a white pill with
   blue text.
 - **Navy top bar** (2026-10-10), console and portal: a dark rounded bar
@@ -832,14 +850,14 @@ as a release yet.
   tile; record tabs are pills in a tray. People in the Users, Consents and
   Rights requests registers have initials avatars; lists end with "Showing
   26-50 of 312" and the page number. The portal gets the same shell and the
-  COMPASS lockup, and My consents no longer opens on one line per nominee
+  SPARC lockup, and My consents no longer opens on one line per nominee
   action: they are one summary line, and the strip shows three lines until
   asked for more.
 - **Console redesign, first pass** (2026-10-10,
-  [implementation plan](docs/frontend/implementation-plan.md)). One COMPASS
+  [implementation plan](docs/frontend/implementation-plan.md)). One SPARC
   blue from sign-in to every page (no indigo gradient), the Inter font served
   from the site, solid primary buttons and 36 px fields; a white header with
-  the COMPASS lockup and a solid sidebar footer. Filters in one compact row
+  the SPARC lockup and a solid sidebar footer. Filters in one compact row
   with the label inside each control, blue once set. Registers with fewer
   columns, one line per cell and one ⋯ menu per row (Data sources, Users,
   Processors, Purposes, Consent links). Dashboards open with four figures per
@@ -849,10 +867,10 @@ as a release yet.
   button; small links meet the 24 px target). Shared parts reach the portal
   too.
 - **Sign-in screens restyled** (2026-10-10), console and portal alike: a
-  deep-blue brand panel with the product name (COMPASS, or
-  `NEXT_PUBLIC_PRODUCT_NAME`), a picture of records flowing into the COMPASS
+  deep-blue brand panel with the product name (SPARC, or
+  `NEXT_PUBLIC_PRODUCT_NAME`), a picture of records flowing into the SPARC
   rose and out through a locked shield, and the app's tags at its foot; a
-  white form side under the COMPASS logo, with taller rounded fields carrying
+  white form side under the SPARC logo, with taller rounded fields carrying
   an icon, a centred blue button, the way to the other door beside the title
   (*New user? Register* / *Already have an account? Sign in* on the portal),
   and a *Need Help?* button. Mobile and email sit side by side on sign-up.

@@ -1,4 +1,4 @@
-// Grafana Alloy on the database and Redis server (COMPASS CMP, 2026-12-02).
+// Grafana Alloy on the database and Redis server (SPARC, 2026-12-02).
 //
 // PostgreSQL and Redis exporters run inside Alloy, against this machine over
 // loopback. The PostgreSQL user is the read-only `cmp_monitoring`

@@ -1,10 +1,10 @@
-# /etc/systemd/system/cmp-task-exporter.service - a worker server (COMPASS CMP)
+# /etc/systemd/system/cmp-task-exporter.service - a worker server (SPARC)
 #
 # Serves the background work's counts (cmp.tasks.monitoring) on loopback for
 # the Alloy on this machine. One per deployment is enough: the counts are in
 # Redis, shared by every worker. Same virtualenv and .env as the worker.
 [Unit]
-Description=COMPASS CMP task exporter (monitoring)
+Description=SPARC task exporter (monitoring)
 After=network-online.target cmp-worker.service
 
 [Service]

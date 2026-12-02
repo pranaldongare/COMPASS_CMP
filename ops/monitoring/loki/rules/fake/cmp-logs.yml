@@ -1,4 +1,4 @@
-# Alerts from the platform's log events (COMPASS CMP, 2026-12-02), evaluated
+# Alerts from the platform's log events (SPARC, 2026-12-02), evaluated
 # by Loki's ruler and sent to the same Alertmanager. Each names an event the
 # code logs (structlog, the `event` field), from docs/operations/monitoring.md.
 # `fake` is Loki's tenant when auth_enabled is false.

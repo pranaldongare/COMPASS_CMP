@@ -6,7 +6,7 @@ good frontend has) and [summary.md](summary.md) (where the two apps stand and
 why the UI looks unfinished).
 
 **Goal:** a console and portal that look like one polished product - calm,
-modern enterprise SaaS in the COMPASS blue - without changing how anything
+modern enterprise SaaS in the SPARC blue - without changing how anything
 works. Every change is visual or structural on the frontend; the API, the
 permissions and the data stay as they are.
 
@@ -54,7 +54,7 @@ generous but purposeful spacing, quiet tables, and a summary before every list.
 
 | Quality | What it means on screen |
 |---|---|
-| **One brand** | COMPASS logo and blue from sign-in to every page; no indigo gradient |
+| **One brand** | SPARC logo and blue from sign-in to every page; no indigo gradient |
 | **Calm** | Neutral greys, one accent colour, colour reserved for status and action |
 | **Content first** | Title, one line, data. Filters compact; legal detail in help |
 | **Clear hierarchy** | Weight, size and colour separate primary from secondary text |
@@ -230,7 +230,7 @@ Files: `components/layout/app-shell.tsx`, `nav.ts`, `user-menu.tsx`,
 
 **Header (64 px, white, bottom border):**
 
-- Left: COMPASS logo (shield + two-tone wordmark) with the app name small
+- Left: SPARC logo (shield + two-tone wordmark) with the app name small
   under it - the same lockup as sign-in. Then breadcrumbs.
 - Centre/right: ⌘K search field (console), help, notifications bell with a
   count dot, user button (avatar, name, role chip) opening the user menu.
@@ -366,7 +366,7 @@ baselines refreshed. Sizes: S ≈ 1 day, M ≈ 2-4 days, L ≈ a week.
 - [ ] Radius, shadow, motion tokens in `tokens.css`.
 - [ ] `Button`, `Input`, styled native `Select`, `Card`, `Badge` restyled.
 - [ ] Header logo lockup = sign-in lockup.
-- **Done when:** every screen is blue COMPASS, no gradient buttons, both
+- **Done when:** every screen is blue SPARC, no gradient buttons, both
   themes checked.
 
 ### Phase 2: Core components (M)
@@ -482,7 +482,7 @@ every screen within about a week.
 
 ## 13. Definition of done
 
-- [ ] COMPASS blue and logo on every screen of both apps; no indigo
+- [ ] SPARC blue and logo on every screen of both apps; no indigo
       gradient left
 - [ ] Every list: one-line header, one-row filters with chips, quiet table
       with ⋯ menus, no wrapping at 1440 px

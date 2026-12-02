@@ -1,4 +1,4 @@
-// Grafana Alloy on the monitoring server (COMPASS CMP, 2026-12-02).
+// Grafana Alloy on the monitoring server (SPARC, 2026-12-02).
 //
 // This machine's own metrics, and the probes: is each service answering, as
 // a person would reach it. Change the addresses to this deployment's.

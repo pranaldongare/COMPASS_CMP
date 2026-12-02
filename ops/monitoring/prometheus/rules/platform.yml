@@ -1,4 +1,4 @@
-# The platform's services (COMPASS CMP, 2026-12-02). Mapped from
+# The platform's services (SPARC, 2026-12-02). Mapped from
 # docs/operations/monitoring.md. severity: page = mailed to the pages address
 # at once and every 30 minutes until resolved; ticket = mailed to the team,
 # dealt with the same day. Thresholds are first guesses, tuned in phase 4.

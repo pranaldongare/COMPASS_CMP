@@ -1,4 +1,4 @@
-"""Write the COMPASS CMP Grafana dashboards (2026-12-02).
+"""Write the SPARC Grafana dashboards (2026-12-02).
 
     python3 ops/monitoring/grafana/build_dashboards.py
 
@@ -179,7 +179,7 @@ def dashboard(uid: str, title: str, panels: list[dict[str, Any]], **extra: Any) 
     return {
         "uid": uid,
         "title": title,
-        "tags": ["compass-cmp"],
+        "tags": ["sparc"],
         "timezone": "browser",
         "schemaVersion": 39,
         "version": 1,
@@ -190,9 +190,9 @@ def dashboard(uid: str, title: str, panels: list[dict[str, Any]], **extra: Any) 
         "links": [
             {
                 "type": "dashboards",
-                "tags": ["compass-cmp"],
+                "tags": ["sparc"],
                 "asDropdown": True,
-                "title": "COMPASS CMP",
+                "title": "SPARC",
                 "includeVars": False,
                 "keepTime": True,
             }
@@ -252,7 +252,7 @@ def overview() -> dict[str, Any]:
                     "stateFilter": {"firing": True, "pending": True},
                     "alertInstanceLabelFilter": "", "datasource": "Alertmanager"},
     })
-    return dashboard("cmp-overview", "COMPASS CMP · Platform overview", p)
+    return dashboard("cmp-overview", "SPARC · Platform overview", p)
 
 
 # --------------------------------------------------------------------- 2
@@ -284,7 +284,7 @@ def api() -> dict[str, Any]:
               f'sort_desc(sum by (handler, status) (increase(http_requests_total{{{job},status=~"5.."}}[1h])) > 0)', w=24),
         logs(L, "API errors and warnings", '{service="cmp-api", level=~"error|warning"}'),
     ]
-    return dashboard("cmp-api", "COMPASS CMP · API", p)
+    return dashboard("cmp-api", "SPARC · API", p)
 
 
 # --------------------------------------------------------------------- 3
@@ -330,7 +330,7 @@ def background() -> dict[str, Any]:
               unit="s", w=24),
         logs(L, "Worker errors and warnings", '{service=~"cmp-(worker|beat)", level=~"error|warning"}'),
     ]
-    return dashboard("cmp-background", "COMPASS CMP · Background work", p)
+    return dashboard("cmp-background", "SPARC · Background work", p)
 
 
 # --------------------------------------------------------------------- 4
@@ -366,7 +366,7 @@ def keyservice_relay() -> dict[str, Any]:
         series(L, "Clock offset against AWS", [("max(relay_collector_clock_offset_seconds)", "offset")], unit="s"),
         logs(L, "Collector warnings", '{service="cmp-collector", level=~"error|warning"}'),
     ]
-    return dashboard("cmp-keyservice-relay", "COMPASS CMP · Key service and relay", p)
+    return dashboard("cmp-keyservice-relay", "SPARC · Key service and relay", p)
 
 
 # --------------------------------------------------------------------- 5
@@ -406,7 +406,7 @@ def stores_servers() -> dict[str, Any]:
               '/ node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}',
               unit="percentunit", w=24),
     ]
-    return dashboard("cmp-stores-servers", "COMPASS CMP · Data stores and servers", p)
+    return dashboard("cmp-stores-servers", "SPARC · Data stores and servers", p)
 
 
 # --------------------------------------------------------------------- 6
@@ -451,7 +451,7 @@ def aws() -> dict[str, Any]:
         cw_series(L, "Canary success", [cw("CloudWatchSynthetics", "SuccessPercent", {"CanaryName": "*"}, "Average")], unit="percent"),
         cw_series(L, "Portal servers CPU", [cw("AWS/EC2", "CPUUtilization", {"AutoScalingGroupName": "*"}, "Average")], unit="percent"),
     ]
-    return dashboard("cmp-aws", "COMPASS CMP · Portal on AWS", p, variables=variables)
+    return dashboard("cmp-aws", "SPARC · Portal on AWS", p, variables=variables)
 
 
 def logs_explorer() -> dict[str, Any]:
@@ -471,7 +471,7 @@ def logs_explorer() -> dict[str, Any]:
         row(L, "Search"),
         logs(L, "Lines", '{service=~"$service"} |= "$search"', h=16),
     ]
-    return dashboard("cmp-logs", "COMPASS CMP · Logs", p, variables=[services, search])
+    return dashboard("cmp-logs", "SPARC · Logs", p, variables=[services, search])
 
 
 def main() -> None:

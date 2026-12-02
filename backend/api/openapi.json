@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Consent Management Platform",
-    "description": "\nConsent Management Platform.\n\nConventions that apply to every endpoint:\n\n* **Identifiers are uuids.** Integer primary keys never appear in a URL, a\n  response body, an export or a log. The one exception is `/c/{token}`, which\n  carries a capability rather than a reference.\n* **Lists are cursor-paginated.** `?limit=&cursor=&sort=`. Offset pagination\n  skips or repeats rows when the underlying set changes between pages.\n* **Unknown filters are rejected**, never ignored.\n* **403 means visible but not permitted.** Anything outside your scope is 404 -\n  a 403 would confirm it exists.\n",
+    "title": "SPARC",
+    "description": "\nSPARC, the consent management platform.\n\nConventions that apply to every endpoint:\n\n* **Identifiers are uuids.** Integer primary keys never appear in a URL, a\n  response body, an export or a log. The one exception is `/c/{token}`, which\n  carries a capability rather than a reference.\n* **Lists are cursor-paginated.** `?limit=&cursor=&sort=`. Offset pagination\n  skips or repeats rows when the underlying set changes between pages.\n* **Unknown filters are rejected**, never ignored.\n* **403 means visible but not permitted.** Anything outside your scope is 404 -\n  a 403 would confirm it exists.\n",
     "contact": {
       "name": "Privacy Office",
       "email": "privacy@example.org"

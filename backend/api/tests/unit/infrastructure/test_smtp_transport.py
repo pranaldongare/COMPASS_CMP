@@ -116,7 +116,7 @@ def test_a_plain_relay_without_a_login_only_sends() -> None:
 def test_the_message_names_its_sender_and_is_marked_automatic() -> None:
     send(transport(port=25))
     [message] = FakeServer.made[0].sent
-    assert message["From"] == "COMPASS Privacy Office <privacy@corp.example>"
+    assert message["From"] == "SPARC Privacy Office <privacy@corp.example>"
     assert message["To"] == "asha.rao@corp.example"
     assert message["Subject"] == "Your code"
     assert message["Auto-Submitted"] == "auto-generated"
@@ -125,7 +125,7 @@ def test_the_message_names_its_sender_and_is_marked_automatic() -> None:
     assert message.get_content_type() == "multipart/alternative"
     text = message.get_body(preferencelist=("plain",)).get_content()
     page = message.get_body(preferencelist=("html",)).get_content()
-    assert text.startswith("482913 is your code.") and "COMPASS Privacy Office" in text
+    assert text.startswith("482913 is your code.") and "SPARC Privacy Office" in text
     assert "<h1" in page and "Your code" in page and "Privacy Office" in page
 
 
@@ -195,7 +195,7 @@ def test_the_five_settings_build_the_transport(monkeypatch: pytest.MonkeyPatch) 
     built.send(to="asha.rao@corp.example", subject="s", body="b")
     [server] = FakeServer.made
     assert (server.host, server.port, server.calls) == ("relay.corp.example", 25, ["send", "quit"])
-    assert server.sent[0]["From"] == "COMPASS Privacy Office <privacy@corp.example>"
+    assert server.sent[0]["From"] == "SPARC Privacy Office <privacy@corp.example>"
 
 
 def test_without_a_server_email_goes_to_the_outbox() -> None:

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cmp-relay-bridge"
 version = "0.1.0"
-description = "COMPASS public-ingress relay: the bridge, beside the portal on AWS"
+description = "SPARC public-ingress relay: the bridge, beside the portal on AWS"
 requires-python = ">=3.12"
 dynamic = ["dependencies"]
 

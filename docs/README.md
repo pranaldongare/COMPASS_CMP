@@ -1,6 +1,6 @@
 # Documentation map
 
-Everything written about COMPASS CMP, and where to start depending on what
+Everything written about SPARC, and where to start depending on what
 you need. **Every document is in this tree.** The one exception is a
 `README.md` per service, which holds a single thing: how to run that service.
 

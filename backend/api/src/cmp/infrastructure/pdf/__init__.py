@@ -127,9 +127,16 @@ class Document:
 # ---------------------------------------------------------------- render
 @cache
 def _font_files() -> tuple[tuple[str, str, Path], ...]:
+    # The brand typeface when the deployment provides its files
+    # (PDF_FONT_REGULAR, PDF_FONT_BOLD - checked at startup); Noto otherwise.
+    # The Indian scripts are Noto's either way, as fallbacks glyph by glyph.
+    from cmp.core.config import settings
+
+    regular = settings.pdf_font_regular.strip()
+    bold = settings.pdf_font_bold.strip()
     files = [
-        (_BASE, "", FONTS / "NotoSans-Regular.ttf"),
-        (_BASE, "B", FONTS / "NotoSans-Bold.ttf"),
+        (_BASE, "", Path(regular) if regular else FONTS / "NotoSans-Regular.ttf"),
+        (_BASE, "B", Path(bold) if bold else FONTS / "NotoSans-Bold.ttf"),
     ]
     files += [(f"{_BASE}{s}", "", FONTS / f"NotoSans{s}-Regular.ttf") for s in _SCRIPTS]
     missing = [str(p) for _, _, p in files if not p.is_file()]
@@ -304,8 +311,8 @@ def render(doc: Document) -> bytes:
     pdf = _Pdf(doc)
     pdf.set_title(doc.title)
     pdf.set_subject(doc.subject or doc.title)
-    pdf.set_creator("COMPASS Consent Management Platform")
-    pdf.set_producer("COMPASS CMP")
+    pdf.set_creator("SPARC")
+    pdf.set_producer("SPARC")
     if doc.keywords:
         pdf.set_keywords(", ".join(doc.keywords))
     pdf.set_lang("en")

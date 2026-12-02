@@ -1,4 +1,4 @@
-# Prometheus on the monitoring server (COMPASS CMP, 2026-12-02).
+# Prometheus on the monitoring server (SPARC, 2026-12-02).
 #
 # Every application metric arrives by remote write from Grafana Alloy on each
 # server: Alloy scrapes the services on its own machine over loopback, so no
@@ -11,7 +11,7 @@ global:
   scrape_interval: 30s
   evaluation_interval: 30s
   external_labels:
-    platform: compass-cmp
+    platform: sparc
     environment: production   # change on staging
 
 rule_files:

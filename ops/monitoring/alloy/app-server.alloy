@@ -1,4 +1,4 @@
-// Grafana Alloy on an application server (COMPASS CMP, 2026-12-02).
+// Grafana Alloy on an application server (SPARC, 2026-12-02).
 //
 // Scrapes, over loopback, every platform service on this machine, and ships
 // their journald logs - masked first - to the monitoring server. Delete the

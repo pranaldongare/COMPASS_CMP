@@ -4,7 +4,7 @@
 > portals; see [docs/README.md](../README.md) for the current documentation and
 > [history/README.md](README.md) for what changed.
 
-# COMPASS — Low-Level Design
+# SPARC — Low-Level Design
 
 Consent Management Platform for the Digital Personal Data Protection Act, 2023.
 

@@ -47,8 +47,8 @@ def kept(monkeypatch: Any) -> _List:
 @pytest.mark.parametrize(
     ("channel", "text"),
     [
-        ("email", "123456 is your COMPASS sign-in code\nYour sign-in code is:\n\n    123456\n"),
-        ("sms", "COMPASS: 123456 confirms this mobile number. Enter it to finish signing up."),
+        ("email", "123456 is your SPARC sign-in code\nYour sign-in code is:\n\n    123456\n"),
+        ("sms", "SPARC: 123456 confirms this mobile number. Enter it to finish signing up."),
         ("email", "Your verification code is 123456 for request RR-2026-000042."),
     ],
 )
@@ -82,7 +82,7 @@ def test_a_message_with_no_code_keeps_nothing(kept: _List) -> None:
 def test_nothing_is_kept_unless_asked(monkeypatch: Any) -> None:
     monkeypatch.setattr("cmp.core.config.settings.dev_show_codes", False)
     monkeypatch.setattr(devcodes, "_redis", lambda: pytest.fail("touched Redis while off"))
-    devcodes.record(channel="sms", to="+919876543210", text="COMPASS: 123456 confirms")
+    devcodes.record(channel="sms", to="+919876543210", text="SPARC: 123456 confirms")
 
 
 @pytest.mark.parametrize("environment", ["staging", "production"])
@@ -156,7 +156,7 @@ def test_a_code_is_kept_with_the_tab_whose_request_caused_it(kept: _List) -> Non
     from cmp.core.context import RequestContext, use_context
 
     with use_context(RequestContext(request_id="r", extra={devcodes.CONTEXT_KEY: TAB})):
-        devcodes.record(channel="sms", to="+919876543210", text="COMPASS: 123456 confirms")
+        devcodes.record(channel="sms", to="+919876543210", text="SPARC: 123456 confirms")
     assert json.loads(kept.items[0])["client"] == TAB
 
 

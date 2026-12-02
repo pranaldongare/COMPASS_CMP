@@ -1211,7 +1211,7 @@
     "steps": [
       {
         "action": "Open http://localhost:3000/sign-in and click 'Read the help manual' under the form ('New here, or stuck?').",
-        "expected": "The page 'COMPASS CMP Manual' opens without signing in, with a search box, an 'Every role' choice, '26 sections', a numbered 'Table of contents' and a 'Sign in' button at the top right."
+        "expected": "The page 'SPARC Manual' opens without signing in, with a search box, an 'Every role' choice, '26 sections', a numbered 'Table of contents' and a 'Sign in' button at the top right."
       },
       {
         "action": "In the table of contents click '16 Rights requests'.",

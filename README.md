@@ -1,4 +1,4 @@
-# COMPASS CMP
+# SPARC
 
 A consent management platform built to India's **Digital Personal Data
 Protection Act 2023** and the DPDP Rules 2025: notices, purpose-by-purpose

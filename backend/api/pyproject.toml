@@ -1,7 +1,7 @@
 [project]
 name = "cmp-backend"
 version = "0.1.0"
-description = "Consent Management Platform — DPDP Act 2023 / DPDP Rules 2025 consent backend"
+description = "SPARC: consent management — DPDP Act 2023 / DPDP Rules 2025 consent backend"
 requires-python = ">=3.12,<3.13"
 # The dependencies are not listed here. They are in requirements.txt, pinned
 # to exact versions, and setuptools reads that file at install time - so there

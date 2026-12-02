@@ -257,7 +257,7 @@ export function HelpManual({
   initialRole = "",
   contact,
 }: {
-  /** The product name for the heading, e.g. "COMPASS CMP". */
+  /** The product name for the heading, e.g. "SPARC". */
   product: string;
   intro: string;
   sections: HelpSection[];

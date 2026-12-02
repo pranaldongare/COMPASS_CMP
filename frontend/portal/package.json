@@ -68,7 +68,7 @@
     "typescript": "^5",
     "vitest": "^4.1.11"
   },
-  "description": "Consent Management Platform - the data principal's portal: consent flow, sign-up, rights, own records",
+  "description": "SPARC - the data principal's portal: consent flow, sign-up, rights, own records",
   "lint-staged": {
     "*.{ts,tsx}": [
       "eslint --fix",

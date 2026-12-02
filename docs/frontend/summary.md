@@ -18,7 +18,7 @@ falls short. The app reads as a wall of grey text in white boxes: every page
 opens with a long legal sentence and a tall filter panel built from the
 browser's own dropdowns; tables are wide, wrap their text, and repeat three
 text buttons on every row; dashboards are lists of numbers with no visual
-summary; and the new blue COMPASS sign-in hands over to an indigo app called
+summary; and the new blue SPARC sign-in hands over to an indigo app called
 "Consent Management Platform", so the product changes colour and name at the
 door. None of this needs a rewrite: it is a design-system and
 component-level fix, done in the order in section 5.
@@ -109,7 +109,7 @@ those are the same gaps that make the UI look unfinished.
 
 ### 3.1 Two brands
 
-- The sign-in screens are the new **blue COMPASS** design. Inside, the header
+- The sign-in screens are the new **blue SPARC** design. Inside, the header
   says **"Consent Management Platform"** in an **indigo/purple gradient**
   (logo tile, primary buttons, the portal's Your rights banner). The product
   appears to change name and colour after signing in.
@@ -162,7 +162,7 @@ those are the same gaps that make the UI look unfinished.
 
 ## 4. Principles for the redesign
 
-1. **One brand.** COMPASS, in the sign-in blue, from the sign-in screen to
+1. **One brand.** SPARC, in the sign-in blue, from the sign-in screen to
    every page.
 2. **Content first.** Title, one short line, then the data. Filters compact
    and collapsible.
@@ -180,10 +180,10 @@ Sizes: **S** ≈ a day, **M** ≈ 2–4 days, **L** ≈ a week.
 
 ### Step 1: One brand and colour system (S)
 
-- [ ] Change the primary colour tokens from indigo to the COMPASS blue
+- [ ] Change the primary colour tokens from indigo to the SPARC blue
       (`#2f72bb`, hover `#255f9f`, dark-mode `#7fb3e8`) in `themes.css`.
 - [ ] Solid primary buttons instead of the indigo gradient.
-- [ ] Header: the COMPASS logo (shield + wordmark) with the app name under it,
+- [ ] Header: the SPARC logo (shield + wordmark) with the app name under it,
       as on the sign-in screen.
 - [ ] Portal *Your rights* banner in the same blue.
 - [ ] Slightly darker page background so white cards stand out.

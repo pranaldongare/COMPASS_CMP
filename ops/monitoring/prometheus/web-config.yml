@@ -1,5 +1,5 @@
 # /etc/prometheus/web-config.yml - TLS for remote write from the servers'
-# Alloy and for Grafana (COMPASS CMP, 2026-12-02). The certificate is the
+# Alloy and for Grafana (SPARC, 2026-12-02). The certificate is the
 # monitoring server's, from the organisation's internal CA; Alloy trusts it
 # through /etc/alloy/monitoring-ca.pem.
 tls_server_config:

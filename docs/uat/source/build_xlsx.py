@@ -81,7 +81,7 @@ ws.title = "Read Me"
 ws.column_dimensions["A"].width = 26
 ws.column_dimensions["B"].width = 110
 rows = [
-    ("COMPASS CMP - User Acceptance Testing", None),
+    ("SPARC - User Acceptance Testing", None),
     ("Build under test", "Branch sprint-3/breach-and-correction, commit 833b58f - 8 October 2026 (pack version 1.6)"),
     ("Retired case IDs", "RGT-19 (a correction nobody carried out cannot close as Complete) - correction is no longer a kind of rights request. Other IDs keep their numbers."),
     ("Read first", "COMPASS-CMP-UAT-Runbook-and-Test-Cases.docx, Part A (the runbook). It explains the system, the accounts, the test outbox for one-time codes, and how to record results."),

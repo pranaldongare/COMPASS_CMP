@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The COMPASS lockup: the shield and the two-tone name. */
+/** The SPARC lockup: the shield and the name. */
 function Lockup({ compact = false }: { compact?: boolean }) {
   return (
     <Link
@@ -166,8 +166,8 @@ function Lockup({ compact = false }: { compact?: boolean }) {
     >
       <BrandMark className="size-7 shrink-0 text-accent-text" />
       <span className={cn("block text-lg leading-none font-bold tracking-tight", compact && "lg:hidden")}>
-        <span className="text-accent-text">{config.productName.slice(0, 3)}</span>
-        <span className="text-text-muted">{config.productName.slice(3)}</span>
+        {/* One colour: the two-tone split suited COMPASS (COM|PASS), not SPARC. */}
+        <span className="text-accent-text">{config.productName}</span>
       </span>
     </Link>
   );

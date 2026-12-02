@@ -1,6 +1,6 @@
 # System overview
 
-COMPASS CMP is a consent management platform built to India's **Digital
+SPARC is a consent management platform built to India's **Digital
 Personal Data Protection Act 2023** and the DPDP Rules 2025. A data fiduciary
 registers the projects it collects personal data for, states their purposes,
 publishes notices, collects consent purpose by purpose at named sites, records

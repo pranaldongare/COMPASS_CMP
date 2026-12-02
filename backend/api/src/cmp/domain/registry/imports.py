@@ -166,7 +166,7 @@ _SAMPLE_PROCESSORS: tuple[tuple[Any, ...], ...] = (
     ("Pune Gait Research Labs Pvt Ltd", "lab", "MSA-2026-PGR-001", date(2026, 9, 15), "No", "IN"),
     ("Hyderabad Voice Data Services LLP", "lab", "MSA-2026-HVD-014", date(2026, 8, 28), "No", "IN"),
     ("LabelWorks Annotation Tool", "tool", "DPA-2026-LW-007", date(2026, 9, 2), "No", "SG"),
-    ("COMPASS In-house Sensor Lab", "lab", "INT-2026-ISL-001", date(2026, 10, 1), "Yes", "IN"),
+    ("SPARC In-house Sensor Lab", "lab", "INT-2026-ISL-001", date(2026, 10, 1), "Yes", "IN"),
     ("Bengaluru Field Survey Partners", "other", "MSA-2026-BFS-021", date(2026, 7, 30), "No", "IN"),
 )
 
@@ -213,7 +213,7 @@ _SAMPLE_SOURCES: tuple[tuple[Any, ...], ...] = (
         "both",
         "api",
         "Employee badge ID",
-        "COMPASS In-house Sensor Lab",
+        "SPARC In-house Sensor Lab",
         "sensor_reading, location",
     ),
     ("SRC-HR-MASTER", "HR master directory", "identity", "api", "Employee ID", "", ""),

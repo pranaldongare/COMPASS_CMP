@@ -1,8 +1,8 @@
 # /etc/systemd/system/cmp-api.service - what the monitoring needs of the API
-# unit (COMPASS CMP, 2026-12-02). The API's own deployment document owns the
+# unit (SPARC, 2026-12-02). The API's own deployment document owns the
 # rest of this file; the two lines marked MONITORING are the additions.
 [Unit]
-Description=COMPASS CMP API
+Description=SPARC API
 After=network-online.target
 
 [Service]

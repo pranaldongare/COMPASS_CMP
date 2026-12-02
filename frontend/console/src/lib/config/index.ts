@@ -37,7 +37,7 @@ export const config = {
 
   /** The product's name, on the sign-in screens' brand panel and logo. The
    *  app's own name (`appName`) is the line under it. */
-  productName: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "COMPASS",
+  productName: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "SPARC",
 
   /** The sign-in panel: what this console is for, in a line or two. */
   pitch: {

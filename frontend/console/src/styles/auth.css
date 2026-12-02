@@ -108,7 +108,7 @@
 }
 
 /* The product's blue on the logo and the submit button - the theme's accent
-   since the whole product turned COMPASS blue (2026-10-10). */
+   since the whole product turned SPARC blue (2026-10-10). */
 .auth-logo-strong {
   color: var(--accent-text);
 }

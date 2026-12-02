@@ -572,7 +572,7 @@ def write_dots(inv: dict[str, Any]) -> None:
         (source / f"{module}.dot").write_text(
             graph(
                 inv,
-                f"COMPASS / {module.upper()}",
+                f"SPARC / {module.upper()}",
                 f"Migration {head} / full module tables with outgoing references / source {commit}",
                 body,
             )
@@ -593,7 +593,7 @@ def write_dots(inv: dict[str, Any]) -> None:
     (source / "complete_schema.dot").write_text(
         graph(
             inv,
-            "COMPASS / COMPLETE SCHEMA",
+            "SPARC / COMPLETE SCHEMA",
             f"Migration {head} / {inv['counts']['application_tables']} tables / "
             f"{inv['counts']['foreign_keys']} foreign keys / source {commit}",
             body,
@@ -626,7 +626,7 @@ def write_dots(inv: dict[str, Any]) -> None:
     (source / "schema_overview.dot").write_text(
         graph(
             inv,
-            "COMPASS / RELATIONSHIPS",
+            "SPARC / RELATIONSHIPS",
             f"Migration {head} / {len(drawn)} tables and views / source {commit}",
             cards + links,
         )
@@ -649,7 +649,7 @@ def write_dots(inv: dict[str, Any]) -> None:
     (source / "enums.dot").write_text(
         graph(
             inv,
-            "COMPASS / ENUMERATED TYPES",
+            "SPARC / ENUMERATED TYPES",
             f"Migration {head} / {len(inv['enums'])} types / source {commit}",
             ["graph [rankdir=TB];", *nodes],
         )

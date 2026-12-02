@@ -29,7 +29,7 @@ from cmp.core.logging import configure_logging, get_logger
 log = get_logger("cmp.bootstrap")
 
 DESCRIPTION = """
-Consent Management Platform.
+SPARC, the consent management platform.
 
 Conventions that apply to every endpoint:
 
@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
     configure_logging()
 
     app = FastAPI(
-        title="Consent Management Platform",
+        title="SPARC",
         description=DESCRIPTION,
         version=settings.version,
         lifespan=lifespan,

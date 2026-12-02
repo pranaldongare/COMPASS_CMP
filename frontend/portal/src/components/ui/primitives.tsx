@@ -33,7 +33,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Pills (2026-10-10, the pill-chip style). The primary is a COMPASS
+        // Pills (2026-10-10, the pill-chip style). The primary is a SPARC
         // blue gradient with a soft glow - reserved for the single primary
         // action on a screen; two of these and neither leads.
         primary:

@@ -1,6 +1,6 @@
-# /etc/systemd/system/loki.service - monitoring server (COMPASS CMP)
+# /etc/systemd/system/loki.service - monitoring server (SPARC)
 [Unit]
-Description=Loki (COMPASS CMP monitoring)
+Description=Loki (SPARC monitoring)
 After=network-online.target
 Wants=network-online.target
 

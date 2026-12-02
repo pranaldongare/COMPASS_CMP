@@ -9,7 +9,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(36 2806)">
 <title>Schema</title>
 <polygon fill="#f7fafc" stroke="none" points="-36,36 -36,-2806 1964.14,-2806 1964.14,36 -36,36"/>
-<text xml:space="preserve" text-anchor="start" x="8" y="-2740" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="30.00" fill="#142c44">COMPASS / RIGHTS</text>
+<text xml:space="preserve" text-anchor="start" x="8" y="-2740" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="30.00" fill="#142c44">SPARC / RIGHTS</text>
 <text xml:space="preserve" text-anchor="start" x="8" y="-2724.4" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#526477">Migration 0049 / full module tables with outgoing references / source c59d9da</text>
 <text xml:space="preserve" text-anchor="start" x="8" y="-2698.2" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">FK arrow: child column to referenced key &#160;&#160;| &#160;&#160;Solid = required FK; dashed = nullable FK; dotted = view dependency</text>
 <text xml:space="preserve" text-anchor="start" x="13.43" y="-2686.2" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">PK = primary key; FK = foreign key; UQ = member of unique constraint (possibly composite); ? = nullable column</text>

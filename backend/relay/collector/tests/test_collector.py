@@ -1532,3 +1532,14 @@ def test_metrics_are_served_on_loopback_only_when_asked(
     collector_metrics.serve(port)
     with urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=5) as r:
         assert b"relay_collector_messages_total" in r.read()
+
+
+def test_a_metrics_port_that_is_taken_never_stops_the_collector() -> None:
+    import socket
+
+    from cmp_relay import collector_metrics
+
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        assert collector_metrics.serve(busy.getsockname()[1]) is False

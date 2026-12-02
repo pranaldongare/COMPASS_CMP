@@ -11,9 +11,9 @@ Audit asked for the consent a data principal gave to be shown as a PDF, and
 for those PDFs to be kept in a downstream system. The consent register can
 already prove a consent on screen, through the artefact, its grants, the
 hash of the notice text and the server's timestamps. What it could not do was
-hand that proof to somebody who keeps it outside COMPASS.
+hand that proof to somebody who keeps it outside SPARC.
 
-A PDF in another system's store is a copy that COMPASS cannot reach. An
+A PDF in another system's store is a copy that SPARC cannot reach. An
 erasure under [ADR 0019](0019-erasure-reaches-every-store-but-the-record.md)
 reaches every store the platform holds, and this would not be one of them.
 So whatever personal data the PDF carries has to be decided once, on purpose.
@@ -26,7 +26,7 @@ are required.
   The mobile when she has one, else the email, masked: `+91******3210`,
   `a***@example.org`. Asked on 2026-10-15, the product owner chose the name and
   masked contact over a pseudonymous ID alone, so a reader can see whose record
-  it is without COMPASS. Nothing else about her is included: no date of birth,
+  it is without SPARC. Nothing else about her is included: no date of birth,
   no second contact, no network address. The page says so.
 - **The record stands alone.** It holds:
   - the decision per purpose (granted, refused, or withdrawn by this record);
@@ -69,7 +69,7 @@ are required.
 
 ## Consequences
 
-- Each PDF that leaves COMPASS carries a name and a partial contact that a
+- Each PDF that leaves SPARC carries a name and a partial contact that a
   later erasure cannot reach. The downstream store's retention and access
   rules now govern that copy. They should be agreed with whoever runs it.
 - Four runtime dependencies are added: `fpdf2` (LGPL-3.0), `uharfbuzz`

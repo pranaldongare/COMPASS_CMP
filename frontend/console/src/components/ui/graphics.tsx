@@ -266,7 +266,7 @@ export function EmptyProjects() {
 
 /**
  * The sign-in panel's picture (2026-10-10): records flowing along circuit
- * traces into the COMPASS rose, held inside rings, with a locked shield on the
+ * traces into the rose, held inside rings, with a locked shield on the
  * far side - what comes in is recorded, and what goes out is guarded. Drawn in
  * white on the blue panel; purely decorative.
  */

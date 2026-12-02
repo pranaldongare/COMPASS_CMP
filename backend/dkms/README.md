@@ -1,4 +1,4 @@
-# COMPASS DKMS
+# SPARC DKMS
 
 Bulk field encryption and decryption for personal data, and the keyed hashes
 that let a sealed column still be looked up. A separate service, on its own

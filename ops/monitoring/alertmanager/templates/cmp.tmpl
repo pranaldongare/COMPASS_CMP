@@ -1,12 +1,12 @@
-{{/* COMPASS CMP alert mail (2026-12-02). No personal data reaches an alert:
+{{/* SPARC alert mail (2026-12-02). No personal data reaches an alert:
      labels are service, instance, task and queue names only. */}}
 
 {{ define "cmp.subject.page" -}}
-[PAGE]{{ if eq .Status "resolved" }} RESOLVED{{ end }} COMPASS CMP: {{ .CommonLabels.alertname }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }}){{ end }}
+[PAGE]{{ if eq .Status "resolved" }} RESOLVED{{ end }} SPARC: {{ .CommonLabels.alertname }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }}){{ end }}
 {{- end }}
 
 {{ define "cmp.subject.ticket" -}}
-[TICKET]{{ if eq .Status "resolved" }} RESOLVED{{ end }} COMPASS CMP: {{ .CommonLabels.alertname }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }}){{ end }}
+[TICKET]{{ if eq .Status "resolved" }} RESOLVED{{ end }} SPARC: {{ .CommonLabels.alertname }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }}){{ end }}
 {{- end }}
 
 {{ define "cmp.body" -}}

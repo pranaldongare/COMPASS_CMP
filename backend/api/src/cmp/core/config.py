@@ -368,7 +368,18 @@ class Settings(BaseSettings):
 
     # ---------------------------------------------------------------- external
     #: How the organisation names itself in messages ({organisation}).
-    organisation_name: str = "COMPASS"
+    organisation_name: str = "SPARC"
+    #: The brand typeface (2026-12-02). BRAND_FONT_FAMILY names it first in the
+    #: font list of every email - a reader whose computer has it sees it; the
+    #: rest see the system font as before. PDF_FONT_REGULAR and PDF_FONT_BOLD are
+    #: its TrueType or OpenType files (.ttf/.otf, not .woff2) for the PDFs the
+    #: platform makes - reports, certificates, consent records; both or neither,
+    #: and they must exist, or startup stops. Unset: Noto Sans, as before. The
+    #: Indian scripts stay Noto's either way. The consoles have their own
+    #: setting (public/fonts/brand/README.md).
+    brand_font_family: str = ""
+    pdf_font_regular: str = ""
+    pdf_font_bold: str = ""
     #: SENDER_EMAIL: the address every email comes from. (The older name
     #: NOTIFICATION_EMAIL_FROM is read too.)
     notification_email_from: str = Field(
@@ -489,6 +500,30 @@ class Settings(BaseSettings):
                 raise ValueError(f"not an address or network: {item[:60]!r}") from exc
             out.append(item)
         return tuple(out)
+
+    @field_validator("brand_font_family")
+    @classmethod
+    def _font_family(cls, v: str) -> str:
+        v = v.strip()
+        if v and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,63}", v):
+            raise ValueError(
+                "BRAND_FONT_FAMILY must be a plain font family name, such as SamsungOne"
+            )
+        return v
+
+    @model_validator(mode="after")
+    def _pdf_fonts_exist(self) -> Settings:
+        regular, bold = self.pdf_font_regular.strip(), self.pdf_font_bold.strip()
+        if bool(regular) != bool(bold):
+            raise ValueError("PDF_FONT_REGULAR and PDF_FONT_BOLD are set together, or neither")
+        for name, value in (("PDF_FONT_REGULAR", regular), ("PDF_FONT_BOLD", bold)):
+            if value:
+                path = Path(value)
+                if not path.is_file():
+                    raise ValueError(f"{name}: no such file: {value}")
+                if path.suffix.lower() not in (".ttf", ".otf"):
+                    raise ValueError(f"{name} must be a .ttf or .otf file")
+        return self
 
     @field_validator("grafana_url")
     @classmethod

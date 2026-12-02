@@ -1,4 +1,4 @@
-# Loki on the monitoring server (COMPASS CMP, 2026-12-02): one process,
+# Loki on the monitoring server (SPARC, 2026-12-02): one process,
 # files on local disk, 30 days, then deleted.
 
 auth_enabled: false

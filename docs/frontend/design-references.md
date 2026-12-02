@@ -10,7 +10,7 @@ repository**: each is credited, and its title links to the original shot,
 where the full work, its licence and its author are. If a picture does not
 load (offline, or the designer removed it), the link still says what it was.
 Nothing here is to be copied as-is; the notes say what *pattern* to take, in
-COMPASS's own blue and components.
+SPARC's own blue and components.
 
 **Offline copies.** The same 25 images are saved, numbered as in the source
 page, in `docs/frontend/design-references/` on the machine that pulled them
@@ -26,7 +26,7 @@ republish. Anyone else can pull their own copy from the links below.
 2. [Dashboards, tables and app screens](#2-dashboards-tables-and-app-screens) - most useful for the console
 3. [Tools and editors](#3-tools-and-editors)
 4. [Marketing, branding and pricing](#4-marketing-branding-and-pricing) - for a public site, not the console
-5. [From reference to COMPASS](#5-from-reference-to-compass)
+5. [From reference to SPARC](#5-from-reference-to-compass)
 
 ---
 
@@ -35,7 +35,7 @@ republish. Anyone else can pull their own copy from the links below.
 From the app screens in section 2 (the risk register, the ERP receivables,
 the guest list, the promotions list and the healthcare dashboard):
 
-| Pattern | What it looks like | COMPASS today |
+| Pattern | What it looks like | SPARC today |
 |---|---|---|
 | **Page on a soft grey, content in white panels** | A light grey canvas; the sidebar and the main area are white rounded panels | Done (Phase 1) |
 | **Title + one line + one primary action** | "Accounts Receivables" with *Import/Export* and one dark primary button top right | Done (one-line descriptions) |
@@ -63,7 +63,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Azmir Sheikh](https://dribbble.com/uiazmir13) ·
 [view on Dribbble](https://dribbble.com/shots/26825997-Software-design-Risk-Assessment)
 
-**Take for COMPASS** - the closest match to our domain:
+**Take for SPARC** - the closest match to our domain:
 - A person's record with **tabs across the top** (Overview, Check List,
   **Consent**, Support Plan, **Risk Assessment**, Meeting Notes, Files): the
   shape for a request, breach or consent record.
@@ -83,7 +83,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Azmir Sheikh](https://dribbble.com/uiazmir13) ·
 [view on Dribbble](https://dribbble.com/shots/26994786-Dashboard-UI)
 
-**Take for COMPASS:**
+**Take for SPARC:**
 - **Chart card above the table** with a legend of coloured dots and values
   (0-30, 31-60, 61-90 …): exactly the shape for *requests by age against the
   90-day clock*.
@@ -104,7 +104,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Fixoria Studio](https://dribbble.com/fixoriastudio) (designer: Salim Era) ·
 [view on Dribbble](https://dribbble.com/shots/25358841-Hotel-Guest-List-UI-SaaS-Software)
 
-**Take for COMPASS:**
+**Take for SPARC:**
 - **Page icon tile + title + "Auto-updates in 2 min"** - a small freshness
   line under the title.
 - Filters as **chip dropdowns** (*All Staff ▾ · Status ▾ · Monthly ▾*) plus a
@@ -124,7 +124,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Fixoria Studio](https://dribbble.com/fixoriastudio) (designer: Salim Era) ·
 [view on Dribbble](https://dribbble.com/shots/25358817-SaaS-Software-Promotions-UI)
 
-**Take for COMPASS:**
+**Take for SPARC:**
 - **Three KPI cards with a sparkline** each (Total, Revenue, Engagement rate,
   "last 365 days").
 - **Segmented tabs** for the list's state (*Active · Upcoming · Ended*)
@@ -140,7 +140,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Phenomenon Studio](https://dribbble.com/phenomenonstudio) ·
 [view on Dribbble](https://dribbble.com/shots/27695351-Healthcare-Dashboard-Web-App-Lably)
 
-**Take for COMPASS** - a sensitive-data dashboard done calmly:
+**Take for SPARC** - a sensitive-data dashboard done calmly:
 - Greeting + one line, a **period picker (*This week ▾*)** and one dark
   primary action.
 - Four **KPI cards with an icon in the corner**, the alarming one in red
@@ -160,7 +160,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Musemind](https://dribbble.com/musemindagency) ·
 [view on Dribbble](https://dribbble.com/shots/25987491-Golf-Dashboard-Design-Athlete-Analytics-Dashboard-UI-UX)
 
-**Take for COMPASS:**
+**Take for SPARC:**
 - **List-detail layout**: a searchable list of people on the left (avatar,
   name, a small tag), the selected one opens on the right without leaving the
   page.
@@ -175,7 +175,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Phenomenon Studio](https://dribbble.com/phenomenonstudio) ·
 [view on Dribbble](https://dribbble.com/shots/27741608-Web-App-Design-for-Robot-Builder-Kinetiq)
 
-**Take for COMPASS:**
+**Take for SPARC:**
 - **Three-column workspace**: components on the left in collapsible groups
   with counts (*Head [3]*), the work in the middle, checks on the right with
   *OK* states.
@@ -193,7 +193,7 @@ the guest list, the promotions list and the healthcare dashboard):
 **By** [Phenomenon Studio](https://dribbble.com/phenomenonstudio) ·
 [view on Dribbble](https://dribbble.com/shots/27729741-Enterprise-Software-Onboarding-Web-App-ZeBeyond)
 
-**Take for COMPASS:** a focused **message card** with a headline, three
+**Take for SPARC:** a focused **message card** with a headline, three
 check-marked benefits and one full-width action, for empty states and
 "what this is for" panels.
 
@@ -204,7 +204,7 @@ check-marked benefits and one full-width action, for empty states and
 **By** [Phenomenon Studio](https://dribbble.com/phenomenonstudio) ·
 [view on Dribbble](https://dribbble.com/shots/27602379-Engineering-Software-Web-App-Design-ZeBeyond)
 
-**Take for COMPASS:**
+**Take for SPARC:**
 - **A stepper form with a live summary**: questions on the left as **chip
   choices** (*Just me · 2-3 people · 4+ people*), a summary card on the right
   that updates as you answer, and a step indicator (*Step 3 of 3*) at the top.
@@ -218,7 +218,7 @@ check-marked benefits and one full-width action, for empty states and
 **By** [Phenomenon Studio](https://dribbble.com/phenomenonstudio) ·
 [view on Dribbble](https://dribbble.com/shots/26523370-RoomSketch-Interior-Design-SaaS-Web-App)
 
-**Take for COMPASS:** floating **popover cards** anchored to a point, with an
+**Take for SPARC:** floating **popover cards** anchored to a point, with an
 image, a title, a short line and two actions: the shape for a quick preview
 of a record from a list.
 
@@ -281,7 +281,7 @@ Delete* in red), labelled sliders with their value in a small box, and
 
 ## 4. Marketing, branding and pricing
 
-Websites and brand work, not application screens. Useful only if COMPASS gets
+Websites and brand work, not application screens. Useful only if SPARC gets
 a public product page; the console and portal should not borrow their hero
 photography or large display type.
 
@@ -298,12 +298,12 @@ photography or large display type.
 
 ---
 
-## 5. From reference to COMPASS
+## 5. From reference to SPARC
 
 What these references add to the [implementation plan](implementation-plan.md),
 in the order it would be built:
 
-| # | Add to COMPASS | From | Plan phase |
+| # | Add to SPARC | From | Plan phase |
 |---|---|---|---|
 | 1 | **Sparklines in the KPI cards** (30-day trend under each figure) | Promotions UI | 6 Dashboards |
 | 2 | **Status as segmented tabs** on lists with few states (Projects, Notices, Breaches: *Open · Closed · All*) | Promotions UI, Risk Assessment | 4 Filters |
@@ -318,6 +318,6 @@ in the order it would be built:
 | 11 | **Quick-look popover** from a list row | RoomSketch | 2 Components (Sheet) |
 | 12 | **Dark-mode check** against the developer-tools references | Musemind, Nasir Uddin | 9 Polish |
 
-Rules when borrowing: COMPASS blue rather than the references' greens and
+Rules when borrowing: SPARC blue rather than the references' greens and
 oranges; no stock or hero photography in the apps; every new pattern built
 from our tokens and Radix components, and checked with axe.

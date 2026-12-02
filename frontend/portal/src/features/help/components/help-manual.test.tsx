@@ -43,7 +43,7 @@ const ROLES = [
 function renderManual(initialRole = "") {
   return render(
     <HelpManual
-      product="COMPASS CMP"
+      product="SPARC"
       intro="How to use it."
       sections={SECTIONS}
       roles={ROLES}

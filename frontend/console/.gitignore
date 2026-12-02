@@ -53,3 +53,8 @@ next-env.d.ts
 e2e/.auth/
 test-results/
 playwright-report/
+
+# The brand typeface: licensed files, supplied at deployment (public/fonts/brand/README.md)
+/public/fonts/brand/*
+!/public/fonts/brand/README.md
+!/public/fonts/brand/fonts.css.example

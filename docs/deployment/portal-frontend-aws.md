@@ -202,7 +202,7 @@ once per environment** (staging and production each get their own build).
 | `NEXT_PUBLIC_STAFF_PORTAL_URL` | **build** | yes | `https://console.example.org` | `next build` refuses to run without it and warns on localhost or `http` (`src/lib/config/deployment.ts`) |
 | `API_ORIGIN` | **build** | yes | `https://api.internal.example.org` or `http://<internal-api-alb>:80` | The `/api` rewrite target. **Verified 2026-10-14: the value is written into the build output; a different value at `next start` is ignored.** Unset, it defaults to `http://127.0.0.1:8000` |
 | `NEXT_PUBLIC_APP_NAME` | build | no | `Consent Portal` | |
-| `NEXT_PUBLIC_PRODUCT_NAME` | build | no | `COMPASS` | |
+| `NEXT_PUBLIC_PRODUCT_NAME` | build | no | `SPARC` | |
 | `NEXT_PUBLIC_CSRF_HEADER`, `NEXT_PUBLIC_CSRF_COOKIE` | build | no | `X-CSRF-Token`, `cmp_csrf` | Must match the API's `CSRF_HEADER_NAME`, `CSRF_COOKIE_NAME` |
 | `NEXT_PUBLIC_SESSION_COOKIE` | build | no | `cmp_session` | Must match the API's `COOKIE_NAME` |
 | `NEXT_PUBLIC_TICKET_COOKIE` | build | no | `cmp_ticket` | Must match the API's `HOLDER_TICKET_COOKIE` |
@@ -596,7 +596,7 @@ exit 1
 ```ini
 # /etc/systemd/system/compass-portal.service (baked into the AMI)
 [Unit]
-Description=COMPASS data-principal portal (Next.js)
+Description=SPARC data-principal portal (Next.js)
 After=network-online.target
 Wants=network-online.target
 

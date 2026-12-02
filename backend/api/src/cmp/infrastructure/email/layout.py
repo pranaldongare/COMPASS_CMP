@@ -36,6 +36,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Final
 
+from cmp.core.config import settings
+
 # The look chosen on 2026-11-17 (wireframe C): centred, a soft green accent,
 # a round badge over the title, a pill button, a quiet footer.
 BRAND: Final = "#0f9f8f"
@@ -53,9 +55,19 @@ FOOT: Final = "#f5f8fb"
 #: report, a digest - is read, so its text is set from the left.
 CENTRED_UP_TO: Final = 600
 
-FONT: Final = (
+SYSTEM_FONT: Final = (
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
 )
+
+
+def _font() -> str:
+    """The brand typeface first when one is named (BRAND_FONT_FAMILY): a reader
+    who has it installed sees it, everyone else the system font."""
+    family = settings.brand_font_family
+    return f"'{family}', {SYSTEM_FONT}" if family else SYSTEM_FONT
+
+
+FONT: Final = _font()
 
 _CODE = re.compile(r"^\s*(\d{6})\s*$")
 _URL = re.compile(r"https?://[^\s<>\"']+[^\s<>\"'.,;:!?)\]]")

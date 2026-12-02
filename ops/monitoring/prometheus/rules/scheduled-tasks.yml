@@ -1,4 +1,4 @@
-# The scheduled sweeps (COMPASS CMP, 2026-12-02): each must succeed within its
+# The scheduled sweeps (SPARC, 2026-12-02): each must succeed within its
 # period, from cmp_task_last_success_timestamp_seconds (cmp.tasks.monitoring).
 # "Absent" covers a task that has never succeeded since the counts began.
 

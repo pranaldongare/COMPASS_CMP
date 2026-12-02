@@ -151,7 +151,7 @@ class TestSnsIsCheckedInAnyEnvironment:
         with pytest.raises(ValueError, match="SMS_SNS_SENDER_ID"):
             self._local(sms_sns_sender_id=sender)
 
-    @pytest.mark.parametrize("sender", ["COMPASS", "CMP-1", "Compass2026"])
+    @pytest.mark.parametrize("sender", ["SPARC", "CMP-1", "Sparc2026"])
     def test_a_sender_id_sns_takes_boots(self, sender: str) -> None:
         assert self._local(sms_sns_sender_id=sender).sms_sns_sender_id == sender
 

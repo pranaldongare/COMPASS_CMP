@@ -46,7 +46,7 @@ function Help() {
       />
       <main id="main">
         <HelpManual
-          product="COMPASS CMP"
+          product="SPARC"
           intro={INTRO}
           sections={SECTIONS}
           roles={ROLES}

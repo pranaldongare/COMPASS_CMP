@@ -61,7 +61,7 @@ def test_headings_bullets_and_small_print() -> None:
 
 def test_the_page_has_its_header_footer_and_a_preheader_without_the_code() -> None:
     page = render_html(
-        subject="482913 is your code", body="Your code is:\n\n    482913\n", organisation="COMPASS"
+        subject="482913 is your code", body="Your code is:\n\n    482913\n", organisation="SPARC"
     )
     assert "Privacy Office" in page and "consent management platform" in page
     preheader = page.split("display:none")[1].split("</div>")[0]
@@ -133,12 +133,12 @@ def test_words_cannot_close_their_own_quotation() -> None:
 
 def test_the_plain_text_part_and_the_preheader_carry_no_marks() -> None:
     body = "Before.\n\n" + quoted("Their words.\nhttp://203.0.113.9/payload.exe") + "\n\nAfter."
-    text = render_text(body=body, organisation="COMPASS")
+    text = render_text(body=body, organisation="SPARC")
     assert "\x02" not in text and "\x03" not in text
     assert text.startswith(
         "Before.\n\nTheir words.\nhttp://203.0.113.9/payload.exe\n\nAfter.\n\n--\n"
     )
-    page = render_html(subject="A report", body=body, organisation="COMPASS")
+    page = render_html(subject="A report", body=body, organisation="SPARC")
     assert "\x02" not in page and "\x03" not in page
     assert unmarked(body) == "Before.\n\nTheir words.\nhttp://203.0.113.9/payload.exe\n\nAfter."
 
@@ -162,13 +162,13 @@ def test_the_message_sent_and_the_local_outbox_carry_no_marks(tmp_path: Path) ->
 
 
 def test_the_plain_text_carries_the_same_footer() -> None:
-    text = render_text(body="Hello.\n", organisation="COMPASS")
-    assert text.startswith("Hello.") and "--\nCOMPASS Privacy Office" in text
+    text = render_text(body="Hello.\n", organisation="SPARC")
+    assert text.startswith("Hello.") and "--\nSPARC Privacy Office" in text
 
 
 def test_the_badge_and_label_follow_what_the_message_carries() -> None:
     def label(subject: str, body: str) -> str:
-        page = render_html(subject=subject, body=body, organisation="COMPASS")
+        page = render_html(subject=subject, body=body, organisation="SPARC")
         return next(w for w in ("Verification", "Action needed", "Notice") if f">{w}<" in page)
 
     assert label("Your code", "Your code is:\n\n482913\n\nIt expires soon.") == "Verification"
@@ -180,7 +180,7 @@ def test_the_badge_and_label_follow_what_the_message_carries() -> None:
 
 
 def test_a_short_message_is_centred_and_a_long_one_is_read_from_the_left() -> None:
-    short = render_html(subject="S", body="Hello.", organisation="COMPASS")
-    long = render_html(subject="S", body="A sentence to read. " * 60, organisation="COMPASS")
+    short = render_html(subject="S", body="Hello.", organisation="SPARC")
+    long = render_html(subject="S", body="A sentence to read. " * 60, organisation="SPARC")
     assert '<div style="text-align:center;">' in short
     assert '<div style="text-align:left;">' in long

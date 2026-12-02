@@ -145,14 +145,13 @@ export function AuthLayout({
   );
 }
 
-/** The product's lockup: the shield and the two-tone name. */
+/** The product's lockup: the shield and the name, in one colour. */
 function Lockup() {
   return (
     <div className="relative flex items-center gap-2.5">
       <BrandMark className="size-8 text-[#1f5c9e]" />
       <span className="text-[1.75rem] leading-none font-extrabold tracking-tight">
-        <span className="text-[#1f5c9e]">{config.productName.slice(0, 3)}</span>
-        <span className="text-[#5d6a7d]">{config.productName.slice(3)}</span>
+        <span className="text-[#1f5c9e]">{config.productName}</span>
       </span>
     </div>
   );

@@ -1,6 +1,6 @@
-# /etc/systemd/system/alertmanager.service - monitoring server (COMPASS CMP)
+# /etc/systemd/system/alertmanager.service - monitoring server (SPARC)
 [Unit]
-Description=Alertmanager (COMPASS CMP monitoring)
+Description=Alertmanager (SPARC monitoring)
 After=network-online.target
 Wants=network-online.target
 

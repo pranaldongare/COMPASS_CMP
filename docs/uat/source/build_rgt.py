@@ -839,7 +839,7 @@ case(
         {"action": "Click 'Send tickets', then 'Send the ticket'.",
          "expected": "'Ticket sent' appears. The row reads 'Waiting' and 'In the console · temporary login · not yet signed in · UAT Holder 01'."},
         {"action": "Ask the coordinator for the emails sent to uat.holder01@cmp.local.",
-         "expected": "One has the subject 'The COMPASS Privacy Office has asked for your help' (COMPASS is ORGANISATION_NAME, its default), a link to set a password, a code, and the line 'What the ticket is about is in the console only.' It names no request and no person."},
+         "expected": "One has the subject 'The SPARC Privacy Office has asked for your help' (SPARC is ORGANISATION_NAME, its default), a link to set a password, a code, and the line 'What the ticket is about is in the console only.' It names no request and no person."},
         {"action": "In Browser C open the link from that email. Type the code in 'Code' and UatPassw0rd!2026 in 'New password' and 'Confirm new password', and click 'Set the new password'.",
          "expected": "The page 'Set your password' reads 'Enter the code sent to uat.holder01@cmp.local and choose a password.' After the click 'Password changed' appears and the 'Sign in' page opens."},
         {"action": "Sign in as uat.holder01@cmp.local with the new password and the relayed code ('Verify and continue').",

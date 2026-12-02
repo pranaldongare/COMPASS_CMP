@@ -1,4 +1,4 @@
-**COMPASS CMP — review of refactor/frontend-architecture, completed 1 October 2026**
+**SPARC — review of refactor/frontend-architecture, completed 1 October 2026**
 
 The refactor has established a useful foundation: separate staff and principal applications, feature-owned network access, server-owned permissions, immutable consent evidence, and substantive automated checks. The next investment should be correctness at trust boundaries, truthful workflow outcomes, and reliable delivery. Several important paths currently look successful without establishing the outcome they promise.
 

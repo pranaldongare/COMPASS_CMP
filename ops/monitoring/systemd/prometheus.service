@@ -1,6 +1,6 @@
-# /etc/systemd/system/prometheus.service - monitoring server (COMPASS CMP)
+# /etc/systemd/system/prometheus.service - monitoring server (SPARC)
 [Unit]
-Description=Prometheus (COMPASS CMP monitoring)
+Description=Prometheus (SPARC monitoring)
 After=network-online.target
 Wants=network-online.target
 

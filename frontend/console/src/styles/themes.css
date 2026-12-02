@@ -38,7 +38,7 @@
   --border: oklch(91% 0.006 258);
   --border-strong: oklch(83% 0.010 258);
 
-  /* COMPASS blue (2026-10-10, replacing indigo): the colour of the sign-in
+  /* SPARC blue (2026-10-10, formerly COMPASS blue, replacing indigo): the colour of the sign-in
      panel, so the product is one colour from the door inwards. Distinguishable
      from every semantic colour below at each weight. */
   --accent: #2f72bb;

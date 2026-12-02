@@ -54,6 +54,7 @@ one stays and points forward.
 | [0046](0046-an-employee-is-checked-with-verifyemail-at-sign-in.md) | An employee is checked with VerifyEmail at sign-in | accepted |
 | [0047](0047-a-retention-review-asks-the-ones-responsible-and-proves-the-answer.md) | A retention review asks the ones responsible, and proves the answer | accepted |
 | [0048](0048-technical-monitoring-with-prometheus-loki-and-grafana.md) | Technical monitoring with Prometheus, Loki and Grafana; the administrator opens Grafana from the console | accepted |
+| [0049](0049-the-platform-is-called-sparc-and-its-typeface-is-configurable.md) | The platform is called SPARC; its typeface (Samsung's, at deployment) is configurable | accepted |
 
 ## Writing one
 

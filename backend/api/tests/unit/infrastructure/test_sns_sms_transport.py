@@ -82,11 +82,11 @@ class TestATextIsPublishedToThePhone:
                 "Message": BODY,
                 "MessageAttributes": {
                     **TRANSACTIONAL,
-                    "AWS.SNS.SMS.SenderID": {"DataType": "String", "StringValue": "COMPASS"},
+                    "AWS.SNS.SMS.SenderID": {"DataType": "String", "StringValue": "SPARC"},
                 },
             },
         )
-        assert _sns("COMPASS").send(to="+91 98765 43210", body=BODY)["delivered"] is True
+        assert _sns("SPARC").send(to="+91 98765 43210", body=BODY)["delivered"] is True
         stub.assert_no_pending_responses()
 
 

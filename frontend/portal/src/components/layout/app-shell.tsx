@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The COMPASS lockup, as on the sign-in screen and the console. */
+/** The SPARC lockup, as on the sign-in screen and the console. */
 function Lockup() {
   return (
     <Link
@@ -139,8 +139,8 @@ function Lockup() {
     >
       <BrandMark className="size-7 text-accent-text" />
       <span className="block text-lg leading-none font-bold tracking-tight">
-        <span className="text-accent-text">{config.productName.slice(0, 3)}</span>
-        <span className="text-text-muted">{config.productName.slice(3)}</span>
+        {/* One colour: the two-tone split suited COMPASS (COM|PASS), not SPARC. */}
+        <span className="text-accent-text">{config.productName}</span>
       </span>
     </Link>
   );

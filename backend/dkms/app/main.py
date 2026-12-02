@@ -75,7 +75,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="COMPASS DKMS",
+        title="SPARC DKMS",
         version="1.0.0",
         summary="Bulk field encryption and decryption for personal data",
         description=(

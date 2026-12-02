@@ -33,7 +33,7 @@ export const SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "COMPASS CMP records consent under the Digital Personal Data Protection Act 2023 and everything that follows from it: which studies may collect, what people were told, what they agreed to, who their data went to, and how their rights requests were answered. Everything anyone does is written to a tamper-evident audit trail.",
+        text: "SPARC records consent under the Digital Personal Data Protection Act 2023 and everything that follows from it: which studies may collect, what people were told, what they agreed to, who their data went to, and how their rights requests were answered. Everything anyone does is written to a tamper-evident audit trail.",
       },
       {
         kind: "terms",

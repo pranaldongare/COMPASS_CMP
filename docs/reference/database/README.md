@@ -1,4 +1,4 @@
-# COMPASS complete database schema
+# SPARC complete database schema
 
 The table reference, the enum reference, the inventory JSON and the Graphviz sources in `source/` are generated from the catalogue of a scratch database at migration **0069**, on 2026-11-12; `schema.sql` is a `pg_dump --schema-only --no-owner --no-privileges` of the same database. That database, `cmp_ref69`, was made empty and built by replaying the whole chain, so CHECK expressions print as a replay gives them (`ARRAY['yes'::character varying, ...]::text[]`) where the 0063 build, a restored copy of the development data, printed the restored form; the two mean the same thing, and that is most of the churn in that diff. There is no revision 0057 on this branch: it is the DataVault branch's. The committed SVGs still show **0049**: Graphviz was not installed when the rest was regenerated, so render them with `--render` (or `dot -Tsvg` on each source). Rebuild with `python3 docs/tools/generate-schema-docs.py --database <db>`, and `schema.sql` with `pg_dump --schema-only --no-owner --no-privileges <db>`. The notes on this page follow them by hand.
 

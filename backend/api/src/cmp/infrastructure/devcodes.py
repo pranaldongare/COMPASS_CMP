@@ -48,7 +48,7 @@ KEEP = 20
 TTL_S = 300
 
 #: The shapes the default templates put a code in: on its own line, after
-#: "code is", or at the start of an SMS or subject line ("COMPASS: 123456 is
+#: "code is", or at the start of an SMS or subject line ("SPARC: 123456 is
 #: your…"). A reference such as RR-2026-000042 is not six digits on its own.
 _CODE = re.compile(
     r"code is (\d{6})|^\s*(\d{6})\s*$|^(?:[^:\n]{1,60}: )?(\d{6}) (?:is your|confirms|signs)",

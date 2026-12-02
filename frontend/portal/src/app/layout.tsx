@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 
 import { Providers } from "@/providers";
+import { BRAND_FONT_CSS, brandFontFamily, brandFontStyle } from "@/lib/brand-font";
 import { config } from "@/lib/config";
 
 // Inter, served from this site (2026-10-10): no font request leaves it, so the
@@ -11,8 +12,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: config.appName,
-    template: `%s · ${config.appName}`,
+    // The product's name in every tab (SPARC, 2026-12-02); the app's own
+    // name after it on the first page.
+    default: `${config.productName} · ${config.appName}`,
+    template: `%s · ${config.productName}`,
   },
   description:
     "Consent management under the Digital Personal Data Protection Act 2023: " +
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
   // search index, and a preview card would leak project names into link unfurls.
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
-  applicationName: config.appName,
+  applicationName: config.productName,
   formatDetection: { telephone: false, email: false, address: false },
 };
 
@@ -45,10 +48,13 @@ export default async function RootLayout({
   // layout out of static rendering, which is correct: a nonce baked into a
   // cached page is a nonce an attacker knows.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // The brand typeface, when the deployment names one (lib/brand-font.ts).
+  const brandFont = brandFontFamily(process.env.BRAND_FONT_FAMILY);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning style={brandFontStyle(brandFont)}>
       <head>
+        {brandFont && <link rel="stylesheet" href={BRAND_FONT_CSS} />}
         {/* Applies the stored theme before first paint. Without it, a dark-mode
             user gets a white flash on every navigation. Inline and synchronous
             on purpose - a deferred script is too late to prevent the flash. */}

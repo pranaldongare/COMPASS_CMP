@@ -1,8 +1,8 @@
 {
   "uid": "cmp-background",
-  "title": "COMPASS CMP \u00b7 Background work",
+  "title": "SPARC \u00b7 Background work",
   "tags": [
-    "compass-cmp"
+    "sparc"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -18,10 +18,10 @@
     {
       "type": "dashboards",
       "tags": [
-        "compass-cmp"
+        "sparc"
       ],
       "asDropdown": true,
-      "title": "COMPASS CMP",
+      "title": "SPARC",
       "includeVars": false,
       "keepTime": true
     }

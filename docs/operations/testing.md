@@ -13,7 +13,7 @@ suite (its 58 are older). They change with every feature; the commands do not.
 | Backend HTTP | `backend/api/tests/http` | the ASGI app over HTTP, real datastores and key service; **commits** | 199 |
 | Key service | `backend/dkms/tests` | the service in-process; nothing else | 58 |
 | Portal unit | `src/**/*.test.ts*` in each portal | vitest with MSW | 761 console, 309 portal |
-| Browser | `e2e/` in each portal | the running stack in a real browser | on 2026-11-08: console `chromium` 147 with `setup` (146 pass, and 1 skips on development data with no draft notice carrying an unactivated purpose, `notice-review.spec.ts:95`), plus the two project-form specs, run apart, which fail on a development database with more processors than the form loads (`forms.spec.ts:22`, `routing.spec.ts:275`); portal 86 across `setup`, `chromium`, `mobile` and `localhost-cookies` (73 pass, 12 skip, and `consent-flow.spec.ts:183` fails on `mobile`, where the sign-in page has shown COMPASS alone since 2026-10-11); portal through the relay 15 |
+| Browser | `e2e/` in each portal | the running stack in a real browser | on 2026-11-08: console `chromium` 147 with `setup` (146 pass, and 1 skips on development data with no draft notice carrying an unactivated purpose, `notice-review.spec.ts:95`), plus the two project-form specs, run apart, which fail on a development database with more processors than the form loads (`forms.spec.ts:22`, `routing.spec.ts:275`); portal 86 across `setup`, `chromium`, `mobile` and `localhost-cookies` (73 pass, 12 skip, and `consent-flow.spec.ts:183` fails on `mobile`, where the sign-in page has shown SPARC alone since 2026-10-11); portal through the relay 15 |
 
 ### Which suites need the key service
 

@@ -228,7 +228,7 @@ class Junction:
 
 
 # ------------------------------------------------------------- shared pieces
-ORGANISATION = Variable("organisation", "The organisation's name (ORGANISATION_NAME).", "COMPASS")
+ORGANISATION = Variable("organisation", "The organisation's name (ORGANISATION_NAME).", "SPARC")
 PORTAL_URL = Variable(
     "portal_url", "The data principal's portal (PUBLIC_BASE_URL).", "https://portal.example.org"
 )

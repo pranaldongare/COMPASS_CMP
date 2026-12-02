@@ -369,7 +369,7 @@ def document(record: dict[str, Any], *, generated_at: datetime, issued_to: str) 
         Paragraph(
             "Only the name and one masked contact identify the person here. Date of birth, "
             "other contacts and the network address the decision came from are held by "
-            "COMPASS and deliberately left out.",
+            "SPARC and deliberately left out.",
             muted=True,
             size=8,
         ),
@@ -417,7 +417,7 @@ def document(record: dict[str, Any], *, generated_at: datetime, issued_to: str) 
             [
                 ("Generated", _when(generated_at)),
                 ("Issued to", issued_to),
-                ("Source", "The COMPASS consent register, which no one can edit."),
+                ("Source", "The SPARC consent register, which no one can edit."),
                 (
                     "Machine-readable copy",
                     "consent-record.json, attached to this PDF (open the attachments pane).",
@@ -429,7 +429,7 @@ def document(record: dict[str, Any], *, generated_at: datetime, issued_to: str) 
     return Document(
         title="Consent record",
         subtitle="A decision recorded under the Digital Personal Data Protection Act, 2023",
-        header=f"COMPASS · Consent record · {record['project']['name']}",
+        header=f"SPARC · Consent record · {record['project']['name']}",
         footer=f"Consent {record['consent_uuid']} · generated {generated_at:%Y-%m-%d %H:%M} UTC",
         subject=f"Consent record {record['consent_uuid']}",
         keywords=("consent", "DPDP", record["consent_uuid"], person["principal_uuid"]),

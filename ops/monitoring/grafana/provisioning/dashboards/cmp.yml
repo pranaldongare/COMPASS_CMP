@@ -1,13 +1,13 @@
-# Dashboards from files (COMPASS CMP, 2026-12-02): a change is a reviewed
+# Dashboards from files (SPARC, 2026-12-02): a change is a reviewed
 # change to ops/monitoring/grafana/dashboards/, not an edit in the browser.
 apiVersion: 1
 
 providers:
-  - name: compass-cmp
-    folder: COMPASS CMP
+  - name: sparc
+    folder: SPARC
     type: file
     disableDeletion: true
     allowUiUpdates: false
     updateIntervalSeconds: 60
     options:
-      path: /var/lib/grafana/dashboards/compass-cmp
+      path: /var/lib/grafana/dashboards/sparc

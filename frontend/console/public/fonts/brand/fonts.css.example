@@ -1,0 +1,28 @@
+/* The brand typeface's @font-face rules (SPARC, 2026-12-02).
+   Copy to fonts.css, put the files beside it, and set
+   BRAND_FONT_FAMILY=SamsungOne. Names and weights are examples: match them to
+   the files the organisation provides. */
+
+@font-face {
+  font-family: "SamsungOne";
+  src: url("./SamsungOne-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SamsungOne";
+  src: url("./SamsungOne-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SamsungOne";
+  src: url("./SamsungOne-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

@@ -1,4 +1,4 @@
-# Alertmanager (COMPASS CMP, 2026-12-02): email only (decided 2026-12-01).
+# Alertmanager (SPARC, 2026-12-02): email only (decided 2026-12-01).
 #
 # Two addresses: pages (somebody now; repeated every 30 minutes until
 # resolved) and tickets (the same working day). The subject starts [PAGE] or

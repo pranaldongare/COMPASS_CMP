@@ -1,4 +1,4 @@
--- The read-only role Alloy's PostgreSQL exporter signs in as (COMPASS CMP,
+-- The read-only role Alloy's PostgreSQL exporter signs in as (SPARC,
 -- 2026-12-02). pg_monitor reads statistics and settings - never a table's
 -- rows. Run once as a superuser; put the password in /etc/alloy/postgres.dsn:
 --   postgresql://cmp_monitoring:<password>@127.0.0.1:5432/cmp?sslmode=disable

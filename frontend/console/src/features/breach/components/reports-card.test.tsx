@@ -2269,8 +2269,8 @@ describe("NotifyBoardButton", () => {
 
 describe("the mail to the board, to copy", () => {
   const EMAIL = {
-    subject: "COMPASS: BR-2026-0007 - Report to the organisation's board",
-    body: "Dear members of the Board,\n\nI am writing on behalf of the COMPASS Privacy Office.\n\nRegards,\nPriya Menon\nData Protection Officer, COMPASS Privacy Office\n",
+    subject: "SPARC: BR-2026-0007 - Report to the organisation's board",
+    body: "Dear members of the Board,\n\nI am writing on behalf of the SPARC Privacy Office.\n\nRegards,\nPriya Menon\nData Protection Officer, COMPASS Privacy Office\n",
     attachment_name: "BR-2026-0007-org_board-v1.pdf",
   };
 

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cmp-relay-common"
 version = "0.1.0"
-description = "COMPASS public-ingress relay: the code the bridge and the collector both run"
+description = "SPARC public-ingress relay: the code the bridge and the collector both run"
 requires-python = ">=3.12"
 dynamic = ["dependencies"]
 
