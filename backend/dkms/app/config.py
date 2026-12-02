@@ -146,6 +146,25 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 32688
     cors_origins: str = ""  # no browser calls this directly; see .env.example
+    #: Who may read `/metrics`: the monitoring server's address or network,
+    #: comma-separated. Read from the socket, never a forwarded header.
+    metrics_allowed_ips: str = Field("127.0.0.1,::1", alias="DKMS_METRICS_ALLOWED_IPS")
+
+    @field_validator("metrics_allowed_ips")
+    @classmethod
+    def _networks(cls, v: str) -> str:
+        import ipaddress
+
+        for part in v.split(","):
+            if part.strip():
+                try:
+                    ipaddress.ip_network(part.strip(), strict=False)
+                except ValueError as exc:
+                    raise ValueError(
+                        "DKMS_METRICS_ALLOWED_IPS: not an address or network: "
+                        f"{part.strip()[:60]!r}"
+                    ) from exc
+        return v
 
     @field_validator("master_key")
     @classmethod

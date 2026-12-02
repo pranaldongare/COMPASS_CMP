@@ -30,6 +30,8 @@ from cmp.api.routers.v1.hr_categories import router as hr_categories_router
 from cmp.api.routers.v1.legal_holds import router as legal_holds_router
 from cmp.api.routers.v1.me import router as me_router
 from cmp.api.routers.v1.messages import router as messages_router
+from cmp.api.routers.v1.monitoring import jwks_router as monitoring_jwks_router
+from cmp.api.routers.v1.monitoring import router as monitoring_router
 from cmp.api.routers.v1.notice_templates import router as notice_templates_router
 from cmp.api.routers.v1.notices import router as notices_router
 from cmp.api.routers.v1.offices import router as offices_router
@@ -65,6 +67,8 @@ __all__ = [
     "legal_holds_router",
     "me_router",
     "messages_router",
+    "monitoring_jwks_router",
+    "monitoring_router",
     "notice_templates_router",
     "notices_router",
     "offices_router",

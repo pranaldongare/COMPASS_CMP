@@ -444,6 +444,12 @@ MATRIX: dict[str, dict[Role, Grant]] = {
     "employee_check": {
         Role.ADMIN: Grant(Scope.ALL, write=True),
     },
+    # Signing in to Grafana, the technical monitoring (2026-12-02): the
+    # administrator's alone, by the product owner's decision. Nothing in it is
+    # a record; it shows how the platform runs.
+    "monitoring": {
+        Role.ADMIN: Grant(Scope.ALL, write=True),
+    },
     # The address every link to the portal starts with (0072). Configuration,
     # like the one above: the administrator's alone. Everybody signed in is
     # told the address in use (`/auth/me`); only the administrator sets it.

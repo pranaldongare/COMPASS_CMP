@@ -1257,7 +1257,7 @@ AUDIT_REPORTS: Final[dict[str, AuditReport]] = {
             "Security events",
             "Sign-ins refused, accounts paused, codes refused, requests refused (403), sign-in "
             "through the organisation's SSO refused or in conflict, passwords changed or reset, "
-            "and breach notices opened by their link.",
+            "the monitoring opened by an administrator, and breach notices opened by their link.",
             (
                 "auth.login_failed",
                 "auth.login_locked_out",
@@ -1268,6 +1268,7 @@ AUDIT_REPORTS: Final[dict[str, AuditReport]] = {
                 "auth.sso_assertion_refused",
                 "auth.password_changed",
                 "auth.password_reset_completed",
+                "auth.monitoring_token_issued",
                 "breach_notice.opened",
             ),
         ),

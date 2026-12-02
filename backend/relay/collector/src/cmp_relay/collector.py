@@ -74,6 +74,7 @@ import httpx
 from botocore.exceptions import BotoCoreError, ClientError
 
 from cmp_relay import allowlist, logs, sealing, transport
+from cmp_relay import collector_metrics as metrics
 from cmp_relay.collector_config import CollectorSettings, collector_settings
 from cmp_relay.config import ConfigError
 from cmp_relay.envelope import (
@@ -380,6 +381,7 @@ class Collector:
             try:
                 batch = transport.receive(self._sqs, queue, max_messages=1)
             except Exception as exc:  # AWS, the network, the proxy: wait, then poll again
+                metrics.receive_failed()
                 logs.event(_log, "relay.receive_failed", logging.WARNING, error=type(exc).__name__)
                 stop.wait(ERROR_PAUSE_S)
                 continue
@@ -456,6 +458,16 @@ class Collector:
             raise
         finally:
             logs.event(_log, "relay.handled", note.level, **note.fields(started))
+            queued = note.extra.get("queued_ms")
+            metrics.observe(
+                outcome=note.outcome,
+                reason=note.reason,
+                status=note.status,
+                queued_ms=queued if isinstance(queued, int) else None,
+                handling_s=time.monotonic() - started,
+                offset_ms=self._clock.ms,
+                now=time.time(),
+            )
 
     def _handle(self, received: transport.Received, note: _Note) -> None:
         rid = received.request_id
@@ -844,6 +856,7 @@ def main() -> None:
     except ConfigError as exc:
         raise SystemExit(f"collector: {exc}") from exc
     sqs, s3 = transport.build_clients(settings.common, pool=settings.workers * 2 + 4)
+    metrics.serve(settings.metrics_port)
     collector = Collector(settings, sqs=sqs, s3=s3)
     stop = threading.Event()
 

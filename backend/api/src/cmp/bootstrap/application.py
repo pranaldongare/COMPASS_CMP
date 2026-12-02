@@ -77,8 +77,9 @@ def _install_metrics(app: FastAPI) -> None:
     """Prometheus metrics, if the dependency is present.
 
     Optional on purpose: an exporter that fails to import must not stop the API
-    from serving. `should_ignore_untemplated` is what keeps a consent token out
-    of a metric label — an unbounded label set is both a memory leak and, here,
+    from serving. Readable only from `METRICS_ALLOWED_IPS` (2026-12-02).
+    `should_ignore_untemplated` is what keeps a consent token out of a metric
+    label — an unbounded label set is both a memory leak and, here,
     a credential in a scrape endpoint.
     """
     try:
@@ -87,8 +88,21 @@ def _install_metrics(app: FastAPI) -> None:
         log.warning("metrics.unavailable")
         return
 
+    from fastapi import Depends
+
+    from cmp.api.dependencies.monitoring_address import require_monitoring_address
+
+    # Under gunicorn each worker process counts on its own; with
+    # PROMETHEUS_MULTIPROC_DIR set (gunicorn.conf.py) the instrumentator reads
+    # every worker's files at a scrape, so one scrape sees the whole API.
+    # The monitoring server alone may read it (METRICS_ALLOWED_IPS).
     Instrumentator(
         should_group_status_codes=False,
         should_ignore_untemplated=True,
-        excluded_handlers=["/metrics", "/health", "/ready"],
-    ).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
+        excluded_handlers=["/metrics", "/health", "/ready", "/auth/monitoring-jwks"],
+    ).instrument(app).expose(
+        app,
+        endpoint="/metrics",
+        include_in_schema=False,
+        dependencies=[Depends(require_monitoring_address)],
+    )

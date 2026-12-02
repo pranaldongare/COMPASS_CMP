@@ -208,6 +208,27 @@ class Settings(BaseSettings):
     #: characters in production; never the same value as any other secret.
     relay_ingress_key: SecretStr = SecretStr("")
 
+    # ------------------------------------------------------------ monitoring
+    #: METRICS_ALLOWED_IPS: the addresses (or networks, `10.0.5.0/28`) that may
+    #: read `/metrics` and `/auth/monitoring-jwks` - the monitoring server's.
+    #: Read from the socket, never from `X-Forwarded-For`; a request that came
+    #: through a proxy (it carries that header) is refused whatever its socket,
+    #: because a proxy on the same machine would otherwise look like loopback.
+    #: Everyone else is answered 404. Default: this machine only.
+    metrics_allowed_ips: Annotated[tuple[str, ...], NoDecode] = ("127.0.0.1", "::1")
+    #: GRAFANA_URL: where "Open monitoring" sends an administrator, such as
+    #: `https://grafana.internal.example`. Empty: monitoring sign-in is off and
+    #: the console shows no button.
+    grafana_url: str = ""
+    #: MONITORING_TOKEN_PRIVATE_KEY: an RSA private key (PEM, 2048+ bits) that
+    #: signs the one-minute token Grafana accepts (its JWT sign-in). Its own key,
+    #: never a session or sealing secret. Empty: monitoring sign-in is off.
+    monitoring_token_private_key: SecretStr = SecretStr("")
+    #: MONITORING_TOKEN_PREVIOUS_PUBLIC_KEY: during a rotation, the old key's
+    #: public half (PEM), still listed in the JWKS for a day so a token minted
+    #: just before the switch verifies. Empty otherwise.
+    monitoring_token_previous_public_key: str = ""
+
     #: Development only: show each one-time code the console transports write
     #: in a popup on the portal that asked for it, so signing in does not mean
     #: reading `var/outbox.log` - which, on a phone or a second machine opened
@@ -433,6 +454,7 @@ class Settings(BaseSettings):
         "dev_seed_logins",
         "email_cc_addresses",
         "email_redirect_to",
+        "metrics_allowed_ips",
         mode="before",
     )
     @classmethod
@@ -447,6 +469,33 @@ class Settings(BaseSettings):
         """
         if isinstance(v, str):
             return tuple(part.strip() for part in v.split(",") if part.strip())
+        return v
+
+    @field_validator("metrics_allowed_ips")
+    @classmethod
+    def _metrics_networks(cls, v: tuple[str, ...]) -> tuple[str, ...]:
+        """Each an address or a network; a typo fails at startup, not at the
+        first scrape that is refused."""
+        import ipaddress
+
+        out: list[str] = []
+        for raw in v:
+            item = raw.strip()
+            if not item:
+                continue
+            try:
+                ipaddress.ip_network(item, strict=False)
+            except ValueError as exc:
+                raise ValueError(f"not an address or network: {item[:60]!r}") from exc
+            out.append(item)
+        return tuple(out)
+
+    @field_validator("grafana_url")
+    @classmethod
+    def _grafana_url(cls, v: str) -> str:
+        v = v.strip().rstrip("/")
+        if v and not v.startswith(("https://", "http://")):
+            raise ValueError("GRAFANA_URL must be an http(s):// address, or empty")
         return v
 
     @field_validator("email_cc_addresses", "email_redirect_to")
@@ -585,6 +634,8 @@ class Settings(BaseSettings):
                 raise ValueError("BLIND_INDEX_KEY must be a real 32+ byte secret in production")
             # Whoever holds it is served opened personal values. Off (empty) is
             # allowed; a short one is a key somebody could guess.
+            if self.grafana_url and not self.grafana_url.startswith("https://"):
+                raise ValueError("GRAFANA_URL must be an https:// address in production")
             relay_key = self.relay_ingress_key.get_secret_value()
             if relay_key and len(relay_key) < 32:
                 raise ValueError(
@@ -627,6 +678,23 @@ class Settings(BaseSettings):
                     "SMS_SNS_SENDER_ID must be 3 to 11 letters, digits or hyphens, "
                     "with at least one letter; or empty"
                 )
+        return self
+
+    @model_validator(mode="after")
+    def _monitoring_key_usable(self) -> Settings:
+        """A signing key that does not load fails at startup, not at the first
+        administrator who opens the monitoring."""
+        pem = self.monitoring_token_private_key.get_secret_value()
+        if pem:
+            from cryptography.hazmat.primitives import serialization
+            from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
+
+            try:
+                key = serialization.load_pem_private_key(pem.encode(), password=None)
+            except (ValueError, TypeError) as exc:
+                raise ValueError("MONITORING_TOKEN_PRIVATE_KEY is not a PEM private key") from exc
+            if not isinstance(key, RSAPrivateKey) or key.key_size < 2048:
+                raise ValueError("MONITORING_TOKEN_PRIVATE_KEY must be an RSA key of 2048+ bits")
         return self
 
     @property

@@ -44,6 +44,9 @@ class CollectorSettings:
     reply_queue_urls: frozenset[str]
     workers: int
     write_budget_s: float
+    #: RELAY_METRICS_PORT: Prometheus metrics on 127.0.0.1 at this port, for the
+    #: agent on this machine to scrape. 0 (the default): off.
+    metrics_port: int = 0
 
 
 def collector_settings(env: Mapping[str, str] | None = None) -> CollectorSettings:
@@ -78,4 +81,5 @@ def collector_settings(env: Mapping[str, str] | None = None) -> CollectorSetting
         reply_queue_urls=replies,
         workers=get_int(env, "RELAY_WORKERS", 8, 1, 64),
         write_budget_s=get_float(env, "RELAY_WRITE_BUDGET_S", 18, 1, 600),
+        metrics_port=get_int(env, "RELAY_METRICS_PORT", 0, 0, 65535),
     )

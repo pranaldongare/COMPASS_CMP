@@ -65,6 +65,9 @@ ROUTERS: tuple[APIRouter, ...] = (
     v1.datavault_ticket_router,
     # VerifyEmail and the organisation's domains (ADR 0046).
     v1.employee_check_router,
+    # Grafana, the technical monitoring: the administrator signs in from here.
+    v1.monitoring_router,
+    v1.monitoring_jwks_router,
     v1.portal_address_router,
     # A team's own tickets on rights requests - the portal channel.
     v1.tickets_router,

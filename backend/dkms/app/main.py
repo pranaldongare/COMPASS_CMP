@@ -26,6 +26,8 @@ from app.config import get_settings
 from app.dkms.base import DkmsProvider
 from app.dkms.local import LocalAesProvider
 from app.engine import BulkEngine
+from app.metrics import MetricsMiddleware
+from app.metrics import router as metrics_router
 
 log = structlog.get_logger("dkms")
 
@@ -91,7 +93,9 @@ def create_app() -> FastAPI:
         allow_methods=["POST", "GET"],
         allow_headers=["Content-Type", "Authorization"],
     )
+    app.add_middleware(MetricsMiddleware)
     app.include_router(router)
+    app.include_router(metrics_router)
     return app
 
 

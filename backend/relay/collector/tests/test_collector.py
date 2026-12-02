@@ -1444,3 +1444,91 @@ def test_take_blob_reads_no_more_than_its_limit_whatever_the_object_says() -> No
     assert stream.read_bytes == 1024 * 1024 + 1
     assert stream.closed
     assert s3.deleted == ["req/swapped"]
+
+
+# ------------------------------------------------------------- metrics (2026-12-02)
+
+
+def _sample(name: str, labels: dict[str, str] | None = None) -> float:
+    from cmp_relay import collector_metrics
+
+    value = collector_metrics.REGISTRY.get_sample_value(name, labels or {})
+    return value or 0.0
+
+
+def test_metrics_count_how_messages_ended_and_name_nobody(world: World) -> None:
+    from prometheus_client import generate_latest
+
+    from cmp_relay import collector_metrics
+
+    executed = {"outcome": "executed", "reason": "none", "status_class": "2xx"}
+    refused = {"outcome": "refused", "reason": "not_found", "status_class": "4xx"}
+    dropped = {"outcome": "dropped", "reason": "bad_request_id", "status_class": "none"}
+    before = {
+        k: _sample("relay_collector_messages_total", v)
+        for k, v in (("e", executed), ("r", refused), ("d", dropped))
+    }
+    waited = _sample("relay_collector_queued_seconds_count")
+
+    world.send(path=f"/c/{TOKEN}")
+    world.send(method="GET", path="/admin/secret-route")
+    world.send(rid="x/../res/abc")
+    world.pump()
+
+    assert _sample("relay_collector_messages_total", executed) == before["e"] + 1
+    assert _sample("relay_collector_messages_total", refused) == before["r"] + 1
+    assert _sample("relay_collector_messages_total", dropped) == before["d"] + 1
+    assert _sample("relay_collector_queued_seconds_count") >= waited + 2
+    assert _sample("relay_collector_last_message_timestamp_seconds") > 0
+
+    text = generate_latest(collector_metrics.REGISTRY).decode()
+    for leak in (TOKEN, "/c/", "secret-route", "res/abc", CLIENT_IP, API):
+        assert leak not in text, leak
+
+
+def test_an_unknown_reason_or_outcome_cannot_grow_the_label_set() -> None:
+    from cmp_relay import collector_metrics
+
+    collector_metrics.observe(
+        outcome="something-new",
+        reason="whatever/the/api/said",
+        status=777,
+        queued_ms=None,
+        handling_s=0.01,
+        offset_ms=None,
+        now=1.0,
+    )
+    labels = {"outcome": "other", "reason": "other", "status_class": "other"}
+    assert _sample("relay_collector_messages_total", labels) >= 1
+
+
+def test_metrics_are_served_on_loopback_only_when_asked(
+    aws: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import socket
+    import urllib.request
+
+    from cmp_relay import collector_metrics
+
+    world = _world(aws, tmp_path)
+    assert world.settings.metrics_port == 0
+
+    served: list[tuple[int, str]] = []
+    monkeypatch.setattr(
+        collector_metrics,
+        "start_http_server",
+        lambda port, addr, registry: served.append((port, addr)),
+    )
+    collector_metrics.serve(0)
+    assert served == []
+    collector_metrics.serve(9464)
+    assert served == [(9464, "127.0.0.1")]
+
+    # And for real, on a free port: loopback answers.
+    monkeypatch.undo()
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    collector_metrics.serve(port)
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=5) as r:
+        assert b"relay_collector_messages_total" in r.read()

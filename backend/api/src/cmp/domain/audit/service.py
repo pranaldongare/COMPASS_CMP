@@ -161,6 +161,9 @@ class Event:
     #: claims: the account, the link, and for a conflict which account the
     #: asserted address already belongs to.
     SSO_SIGNED_IN = "auth.sso_signed_in"
+    #: An administrator opened the monitoring (Grafana) from the console
+    #: (2026-12-02). Detail: the token's id - never the token.
+    MONITORING_TOKEN_ISSUED = "auth.monitoring_token_issued"
     SSO_ACCOUNT_CREATED = "auth.sso_account_created"
     SSO_IDENTITY_CONFLICT = "auth.sso_identity_conflict"
     SSO_ASSERTION_REFUSED = "auth.sso_assertion_refused"

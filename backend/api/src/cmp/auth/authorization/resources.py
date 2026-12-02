@@ -66,6 +66,8 @@ DATAVAULT_CONNECTION: Final = "datavault_connection"
 PORTAL_ADDRESS: Final = "portal_address"
 #: VerifyEmail and the organisation's domains (0075): the administrator's.
 EMPLOYEE_CHECK: Final = "employee_check"
+#: Signing in to Grafana, the monitoring (2026-12-02): the administrator's.
+MONITORING: Final = "monitoring"
 #: Retention reviews (0076, ADR 0047): the officers' register, the settings,
 #: and each one's own actions.
 RETENTION: Final = "retention"
@@ -124,6 +126,7 @@ ALL: Final[frozenset[str]] = frozenset(
         DATAVAULT_CONNECTION,
         PORTAL_ADDRESS,
         EMPLOYEE_CHECK,
+        MONITORING,
         RETENTION,
         RETENTION_SETTING,
         RETENTION_ACTION,

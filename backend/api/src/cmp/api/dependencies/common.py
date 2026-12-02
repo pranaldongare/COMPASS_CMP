@@ -92,6 +92,8 @@ DataVaultConnectionWriter = Annotated[
 #: VerifyEmail and the organisation's domains (0075): the administrator's.
 EmployeeCheckReader = Annotated[Principal, Depends(RequireResource("employee_check"))]
 EmployeeCheckWriter = Annotated[Principal, Depends(RequireResource("employee_check", write=True))]
+#: Signing in to Grafana (2026-12-02): the administrator's.
+MonitoringUser = Annotated[Principal, Depends(RequireResource("monitoring", write=True))]
 #: Retention reviews (0076, ADR 0047).
 RetentionReader = Annotated[Principal, Depends(RequireResource("retention"))]
 RetentionWriter = Annotated[Principal, Depends(RequireResource("retention", write=True))]

@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from app.dkms.searchable import MIN_TERM
 from app.dkms.types import DataType
 from app.engine import AutoDecryptFailed, AutoDecryptUnsupported, BulkEngine, BulkFailed
+from app.metrics import observe_batch
 from app.schemas import (
     AutoDecryptRequest,
     AutoDecryptResponse,
@@ -37,7 +38,10 @@ def engine_of(request: Request) -> BulkEngine:
 Engine = Annotated[BulkEngine, Depends(engine_of)]
 
 
-def _guard(body: BulkRequest | HashRequest, engine: BulkEngine, limit: int) -> None:
+def _guard(
+    body: BulkRequest | HashRequest, engine: BulkEngine, limit: int, path: str = "other"
+) -> None:
+    observe_batch(path, len(body.data))
     if len(body.data) > limit:
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE,
@@ -58,7 +62,7 @@ async def encrypt_bulk(body: BulkRequest, request: Request, engine: Engine) -> B
     `skip_encrypted` is false, because encrypting twice is a data loss that
     decrypting once does not undo.
     """
-    _guard(body, engine, request.app.state.max_records)
+    _guard(body, engine, request.app.state.max_records, request.url.path)
     try:
         return await engine.run(body, encrypting=True)
     except BulkFailed as failed:
@@ -83,7 +87,7 @@ async def decrypt_bulk(body: BulkRequest, request: Request, engine: Engine) -> B
     bound into the ciphertext, so asking for the wrong one is refused rather
     than answered with rubbish.
     """
-    _guard(body, engine, request.app.state.max_records)
+    _guard(body, engine, request.app.state.max_records, request.url.path)
     try:
         return await engine.run(body, encrypting=False)
     except BulkFailed as failed:
@@ -173,7 +177,7 @@ async def hash_bulk(body: HashRequest, request: Request, engine: Engine) -> Hash
     the ciphertext and the hash together, which is the one moment both forms
     exist.
     """
-    _guard(body, engine, request.app.state.max_records)
+    _guard(body, engine, request.app.state.max_records, request.url.path)
     return engine.hash(body)
 
 
