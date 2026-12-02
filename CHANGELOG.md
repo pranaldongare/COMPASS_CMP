@@ -26,7 +26,7 @@ as a release yet.
     answering.
 - **The stack, in `ops/monitoring`.**
   - Prometheus, Loki, Alertmanager and Grafana configuration.
-  - 40 alert rules from `docs/operations/monitoring.md`, mailed as `[PAGE]`
+  - 42 alert rules from `docs/operations/monitoring.md`, mailed as `[PAGE]`
     or `[TICKET]`, with `promtool` tests.
   - Seven dashboards, including the portal on AWS through CloudWatch.
   - Grafana Alloy configs that mask personal data out of log lines.

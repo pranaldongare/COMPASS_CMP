@@ -67,3 +67,20 @@ groups:
         labels: {severity: ticket}
         annotations:
           summary: "Scheduled reports have not run for 3 hours"
+
+      - alert: UnmappedAssetCheckNotRunning
+        expr: |
+          time() - cmp_task_last_success_timestamp_seconds{task="cmp.maintenance.flag_unmapped_assets"} > 7 * 3600
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Assets with unmapped people have not been checked for 7 hours"
+          description: "Runs every 6 hours. Declared assets whose people are not mapped sit unflagged."
+
+      - alert: DataVaultConsentLapsesNotQueued
+        expr: |
+          time() - cmp_task_last_success_timestamp_seconds{task="cmp.datavault.queue_consent_lapses"} > 26 * 3600
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Consents that ran out have not been queued for DataVault in 26 hours"

@@ -308,7 +308,7 @@ What the implementation changed from the plan above, and why:
   email or name in it.
 - **The SQS queue's oldest message** is a CloudWatch alarm on the AWS side, shown on
   the Portal on AWS dashboard. Prometheus cannot read CloudWatch.
-- **40 alert rules:** 29 on metrics and 11 on log events. Seven dashboards: the plan's
+- **42 alert rules:** 31 on metrics and 11 on log events. Seven dashboards: the plan's
   five, plus the Portal on AWS and Logs.
 - **What was checked here:**
   - every Prometheus rule and the Prometheus config, with `promtool` (unit tests

@@ -299,6 +299,8 @@ SCHEDULED = (
     ("Retention lapse", "cmp.maintenance.apply_retention_lapse", 26 * 3600),
     ("Audit chain check", "cmp.maintenance.verify_audit_chain", 26 * 3600),
     ("Scheduled reports", "cmp.reports.run_schedules", 3 * 3600),
+    ("Unmapped assets check", "cmp.maintenance.flag_unmapped_assets", 7 * 3600),
+    ("DataVault consent lapses", "cmp.datavault.queue_consent_lapses", 26 * 3600),
 )
 
 

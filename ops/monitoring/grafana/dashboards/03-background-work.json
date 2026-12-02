@@ -649,12 +649,146 @@
       }
     },
     {
-      "type": "row",
-      "title": "Queues and workers",
+      "type": "stat",
+      "title": "Unmapped assets check",
+      "description": "cmp.maintenance.flag_unmapped_assets: expected at least every 420 minutes.",
       "id": 12,
       "gridPos": {
         "x": 0,
         "y": 10,
+        "w": 8,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cmp-prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cmp-prometheus"
+          },
+          "expr": "time() - max(cmp_task_last_success_timestamp_seconds{task=\"cmp.maintenance.flag_unmapped_assets\"})",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#0E7C7B"
+              },
+              {
+                "value": 20160.0,
+                "color": "#E8963A"
+              },
+              {
+                "value": 25200,
+                "color": "#B5483A"
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "DataVault consent lapses",
+      "description": "cmp.datavault.queue_consent_lapses: expected at least every 1560 minutes.",
+      "id": 13,
+      "gridPos": {
+        "x": 8,
+        "y": 10,
+        "w": 8,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cmp-prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cmp-prometheus"
+          },
+          "expr": "time() - max(cmp_task_last_success_timestamp_seconds{task=\"cmp.datavault.queue_consent_lapses\"})",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#0E7C7B"
+              },
+              {
+                "value": 74880.0,
+                "color": "#E8963A"
+              },
+              {
+                "value": 93600,
+                "color": "#B5483A"
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Queues and workers",
+      "id": 14,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
         "w": 24,
         "h": 1
       },
@@ -664,10 +798,10 @@
       "type": "timeseries",
       "title": "Queue depths",
       "description": "",
-      "id": 13,
+      "id": 15,
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 14,
         "w": 12,
         "h": 8
       },
@@ -719,10 +853,10 @@
       "type": "timeseries",
       "title": "Workers answering",
       "description": "",
-      "id": 14,
+      "id": 16,
       "gridPos": {
         "x": 12,
-        "y": 11,
+        "y": 14,
         "w": 12,
         "h": 8
       },
@@ -773,10 +907,10 @@
     {
       "type": "row",
       "title": "Tasks",
-      "id": 15,
+      "id": 17,
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 22,
         "w": 24,
         "h": 1
       },
@@ -786,10 +920,10 @@
       "type": "timeseries",
       "title": "Tasks ended per minute",
       "description": "",
-      "id": 16,
+      "id": 18,
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 23,
         "w": 12,
         "h": 8
       },
@@ -841,10 +975,10 @@
       "type": "timeseries",
       "title": "Failures and retries by task",
       "description": "",
-      "id": 17,
+      "id": 19,
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 23,
         "w": 12,
         "h": 8
       },
@@ -895,10 +1029,10 @@
     {
       "type": "table",
       "title": "Average run time (last hour)",
-      "id": 18,
+      "id": 20,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 31,
         "w": 24,
         "h": 8
       },
@@ -942,10 +1076,10 @@
     {
       "type": "logs",
       "title": "Worker errors and warnings",
-      "id": 19,
+      "id": 21,
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 39,
         "w": 24,
         "h": 10
       },
