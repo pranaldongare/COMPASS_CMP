@@ -47,6 +47,7 @@ export type NavKey =
   | "datavault"
   | "employee-check"
   | "portal-address"
+  | "monitoring"
   | "hr-activities"
   | "hr-categories"
   | "templates"

@@ -30,6 +30,7 @@ Navigation returned after sign-in: `tickets`, `training`, `notifications`, `prof
 | `link` | No | No | `none` | Denied |
 | `me` | No | No | `none` | Denied |
 | `message_template` | No | No | `none` | Denied |
+| `monitoring` | No | No | `none` | Denied |
 | `notice` | No | No | `none` | Denied |
 | `notice_template` | No | No | `none` | Denied |
 | `portal_address` | No | No | `none` | Denied |

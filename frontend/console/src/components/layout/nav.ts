@@ -9,6 +9,7 @@
  * name is not rendered anywhere.
  */
 import {
+  Activity,
   BadgeCheck,
   ChartColumn,
   Bell,
@@ -253,6 +254,15 @@ export const SECTIONS: NavSection[] = [
         label: "Portal address",
         icon: Globe,
         keywords: "portal address url ip domain link consent link starting host",
+      },
+      // Grafana, the technical monitoring (2026-12-02): the administrator's.
+      {
+        key: "monitoring",
+        href: "/monitoring",
+        label: "Monitoring",
+        icon: Activity,
+        keywords:
+          "grafana monitoring metrics alerts dashboards health servers prometheus logs",
       },
       {
         key: "audit",

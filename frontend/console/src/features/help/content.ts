@@ -812,6 +812,25 @@ export const SECTIONS: HelpSection[] = [
     ],
   },
   {
+    id: "monitoring",
+    title: "Monitoring",
+    summary:
+      "Grafana: dashboards and alerts on how the platform's services, queues and servers are running. For the administrator.",
+    roles: ["admin"],
+    blocks: [
+      {
+        kind: "list",
+        items: [
+          "[[Open monitoring]] opens Grafana in a new tab, signed in as you. Grafana takes no password of its own: the console vouches for you with a token that lasts one minute, and Grafana keeps you signed in for up to 12 hours.",
+          "It shows whether each service is up, errors and response times, the background work and its queues, the key service, the relay from the portal, the database, Redis, the servers' disks, and the portal on AWS. It never holds a person's record, name or address.",
+          "Alerts are emailed: an address for the ones that need somebody now, and one for the ones to deal with the same day.",
+          "If the page says [[Monitoring is not set up]], Grafana's address and the signing key have not been set on the API server yet.",
+          "Each time you open it is on the [[Audit trail]], in the security events report.",
+        ],
+      },
+    ],
+  },
+  {
     id: "datavault-connection",
     title: "DataVault connection",
     summary:

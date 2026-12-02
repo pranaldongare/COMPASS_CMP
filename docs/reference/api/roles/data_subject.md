@@ -30,6 +30,7 @@ Navigation returned after sign-in: `consents`, `requests`, `notifications`, `pro
 | `link` | No | No | `none` | Denied |
 | `me` | Yes | Yes | `own` | Own or addressed rows |
 | `message_template` | No | No | `none` | Denied |
+| `monitoring` | No | No | `none` | Denied |
 | `notice` | No | No | `none` | Denied |
 | `notice_template` | No | No | `none` | Denied |
 | `portal_address` | No | No | `none` | Denied |

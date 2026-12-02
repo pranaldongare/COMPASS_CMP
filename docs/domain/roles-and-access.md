@@ -58,6 +58,7 @@ denied: no wildcard, no inheritance.
 | breach_settings | all +w | all +w |  |  |  |  |  |  | all +w |  |  |
 | datavault_connection |  | all +w |  |  |  |  |  |  |  |  |  |
 | portal_address |  | all +w |  |  |  |  |  |  |  |  |  |
+| monitoring |  | all +w |  |  |  |  |  |  |  |  |  |
 | restricted_country | all +w | all |  |  |  |  |  |  |  |  |  |
 | notice_template | all +w |  |  |  |  |  |  |  | all +w |  |  |
 | hr_category |  | all |  |  |  |  |  |  | all +w | scoped |  |

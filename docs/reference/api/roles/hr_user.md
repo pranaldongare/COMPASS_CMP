@@ -30,6 +30,7 @@ Navigation returned after sign-in: `dashboard`, `analytics`, `hr-activities`, `h
 | `link` | Yes | Yes | `scoped` | Assigned project/organisational rows |
 | `me` | No | No | `none` | Denied |
 | `message_template` | No | No | `none` | Denied |
+| `monitoring` | No | No | `none` | Denied |
 | `notice` | Yes | No | `scoped` | Assigned project/organisational rows |
 | `notice_template` | No | No | `none` | Denied |
 | `portal_address` | No | No | `none` | Denied |

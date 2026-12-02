@@ -2,7 +2,7 @@
 
 ## What this role can do
 
-Navigation returned after sign-in: `dashboard`, `analytics`, `users`, `messages`, `processors`, `sources`, `requests`, `breach-settings`, `datavault`, `employee-check`, `portal-address`, `audit`, `delegate`, `retention-actions`, `tickets`, `training`, `notifications`, `profile`.
+Navigation returned after sign-in: `dashboard`, `analytics`, `users`, `messages`, `processors`, `sources`, `requests`, `breach-settings`, `datavault`, `employee-check`, `portal-address`, `monitoring`, `audit`, `delegate`, `retention-actions`, `tickets`, `training`, `notifications`, `profile`.
 
 ## Resource access
 
@@ -30,6 +30,7 @@ Navigation returned after sign-in: `dashboard`, `analytics`, `users`, `messages`
 | `link` | No | No | `none` | Denied |
 | `me` | No | No | `none` | Denied |
 | `message_template` | Yes | Yes | `all` | All rows |
+| `monitoring` | Yes | Yes | `all` | All rows |
 | `notice` | No | No | `none` | Denied |
 | `notice_template` | No | No | `none` | Denied |
 | `portal_address` | Yes | Yes | `all` | All rows |

@@ -742,6 +742,8 @@ NAV_BY_ROLE: dict[Role, tuple[str, ...]] = {
         "employee-check",
         # The address links to the portal start with (0072).
         "portal-address",
+        # Grafana, the technical monitoring (2026-12-02): opened from here.
+        "monitoring",
         "audit",
         "delegate",
         *_RETENTION_ACTIONS,

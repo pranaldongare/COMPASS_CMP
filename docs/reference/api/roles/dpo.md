@@ -30,6 +30,7 @@ Navigation returned after sign-in: `dashboard`, `analytics`, `projects`, `approv
 | `link` | Yes | Yes | `all` | All rows |
 | `me` | No | No | `none` | Denied |
 | `message_template` | Yes | Yes | `all` | All rows |
+| `monitoring` | No | No | `none` | Denied |
 | `notice` | Yes | Yes | `all` | All rows |
 | `notice_template` | Yes | Yes | `all` | All rows |
 | `portal_address` | No | No | `none` | Denied |

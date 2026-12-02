@@ -4090,7 +4090,7 @@
           "me"
         ],
         "summary": "What was recorded about this consent",
-        "description": "The audit trail for one consent, in her own words rather than the DPO's.\n\nThe same rows the DPO's audit trail shows and the same entity resolver, so\nthere is one record and two views of it rather than two records that can\ndisagree. What differs is the scope: only artefacts in *her* chain for this\nnotice, which `_own_consent` has already proved is hers.\n\n**Refused and withdrawn consents have trails too**, and this is the endpoint\nthat shows them. A decision to refuse is a decision the Act protects \u2014 s.6(1)\nrequires consent to be freely given, and \"freely\" is not demonstrable if the\nperson cannot see that their refusal was recorded, when, and against which\nnotice. A system that only evidences agreement is a system that quietly\ntreats refusal as an absence.",
+        "description": "The audit trail for one consent, in her own words rather than the DPO's.\n\nThe same rows the DPO's audit trail shows and the same entity resolver, so\nthere is one record and two views of it rather than two records that can\ndisagree. What differs is the scope: only artefacts in *her* chain for this\nnotice, which `_own_consent` has already proved is hers.\n\n**Refused and withdrawn consents have trails too**, and this is the endpoint\nthat shows them. A decision to refuse is a decision the Act protects — s.6(1)\nrequires consent to be freely given, and \"freely\" is not demonstrable if the\nperson cannot see that their refusal was recorded, when, and against which\nnotice. A system that only evidences agreement is a system that quietly\ntreats refusal as an absence.",
         "operationId": "my_consent_trail_me_consents__consent_uuid__trail_get",
         "parameters": [
           {
@@ -8108,7 +8108,7 @@
         "tags": [
           "projects"
         ],
-        "summary": "Draft only \u2014 replaces the set",
+        "summary": "Draft only — replaces the set",
         "description": "Change who will collect, while the project is still in draft.\n\nThe R&D User alone, and their own projects alone - row scope sees to the\nsecond half. Naming the collectors is the initiator's decision because it is\nthe one they are answerable for: the study is theirs, and the partners are\nthe ones they arranged. A DPO who disagreed with the choice returns the\nproject to draft and says so, which leaves a record; editing it silently\nwould not.\n\nNobody may after approval: the processors are what the DPO reviewed and what\nthe routing was decided from, so changing them would re-point an approved\nproject at a collector nobody approved.",
         "operationId": "set_project_processors_projects__project_uuid__processors_put",
         "parameters": [
@@ -8786,7 +8786,7 @@
           "projects"
         ],
         "summary": "Name who runs this site, overriding its source",
-        "description": "Override the owner a site inherits from its data source.\n\nAttaching a source picks the owner automatically and that is right almost\nevery time. This is the exception: cover, a handover, a partner who insists\non a named contact. Several sites on one project can each name a different\nperson.\n\n**It does not move the source.** The rig keeps its owner and every other\nproject collecting from it is untouched \u2014 which is the whole reason this is\na separate operation rather than a shortcut into `PUT /sources/{uuid}/owner`.\nThat endpoint moves everybody; this one moves one site.\n\nWho may call it follows the routing: a **DCO Admin** on third-party\ncollection, the **R&D owner** on in-house, and a **DPO** or **administrator**\nanywhere. A DCO is absent for the same reason as everywhere else \u2014 naming\nthemselves on somebody else's site is exactly what this must not enable.",
+        "description": "Override the owner a site inherits from its data source.\n\nAttaching a source picks the owner automatically and that is right almost\nevery time. This is the exception: cover, a handover, a partner who insists\non a named contact. Several sites on one project can each name a different\nperson.\n\n**It does not move the source.** The rig keeps its owner and every other\nproject collecting from it is untouched — which is the whole reason this is\na separate operation rather than a shortcut into `PUT /sources/{uuid}/owner`.\nThat endpoint moves everybody; this one moves one site.\n\nWho may call it follows the routing: a **DCO Admin** on third-party\ncollection, the **R&D owner** on in-house, and a **DPO** or **administrator**\nanywhere. A DCO is absent for the same reason as everywhere else — naming\nthemselves on somebody else's site is exactly what this must not enable.",
         "operationId": "assign_site_owner_sites__site_uuid__owner_put",
         "parameters": [
           {
@@ -21740,6 +21740,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Is monitoring sign-in set up",
+        "operationId": "monitoring_status_monitoring_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/token": {
+      "post": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Open Grafana: a one-minute token for this administrator",
+        "operationId": "monitoring_open_monitoring_token_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringTokenOut"
                 }
               }
             }
@@ -38703,6 +38745,38 @@
         ],
         "title": "MfaVerifyRequest"
       },
+      "MonitoringOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "MonitoringOut"
+      },
+      "MonitoringTokenOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "title": "MonitoringTokenOut"
+      },
       "MyBreachNoticeOut": {
         "properties": {
           "notice_uuid": {
@@ -39440,7 +39514,7 @@
           "others"
         ],
         "title": "NoticeAudience",
-        "description": "Who a notice addresses.\n\nDeliberately separate from `PersonType`: that records what somebody *is*,\nthis records who a document *speaks to*, and the two answer different\nquestions even where the words overlap. A notice carries exactly one \u2014 a\ndocument written for employees and for the public at once is two documents\nwith different obligations wearing one name."
+        "description": "Who a notice addresses.\n\nDeliberately separate from `PersonType`: that records what somebody *is*,\nthis records who a document *speaks to*, and the two answer different\nquestions even where the words overlap. A notice carries exactly one — a\ndocument written for employees and for the public at once is two documents\nwith different obligations wearing one name."
       },
       "NoticeCopyIn": {
         "properties": {
@@ -46346,7 +46420,7 @@
           "management"
         ],
         "title": "Role",
-        "description": "The ten roles. Values match the `user_role` PostgreSQL enum exactly.\n\nTwo of them exist because collection has two shapes:\n\n* **`DCO_ADMIN`** routes a project collected by an external processor. They\n  assign its data sources, and each source's owner picks it up. They hold a\n  DCO's powers across every such project rather than over their own sources.\n* **`RCO`** \u2014 R&D Collection Owner \u2014 is the same accountability where the\n  R&D team collects for itself and no external processor is involved. The\n  role is separate rather than reusing DCO because the two answer to\n  different people, and a permission table that cannot tell them apart\n  cannot express that."
+        "description": "The ten roles. Values match the `user_role` PostgreSQL enum exactly.\n\nTwo of them exist because collection has two shapes:\n\n* **`DCO_ADMIN`** routes a project collected by an external processor. They\n  assign its data sources, and each source's owner picks it up. They hold a\n  DCO's powers across every such project rather than over their own sources.\n* **`RCO`** — R&D Collection Owner — is the same accountability where the\n  R&D team collects for itself and no external processor is involved. The\n  role is separate rather than reusing DCO because the two answer to\n  different people, and a permission table that cannot tell them apart\n  cannot express that."
       },
       "RoleChange": {
         "properties": {
@@ -46870,7 +46944,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "SiteOwnerAssign",
-        "description": "Who runs this site on this project, when it is not the source's owner.\n\n`null` clears the exception and the site goes back to whoever owns its data\nsource \u2014 the usual way an override ends, because it was cover and the cover\nfinished."
+        "description": "Who runs this site on this project, when it is not the source's owner.\n\n`null` clears the exception and the site goes back to whoever owns its data\nsource — the usual way an override ends, because it was cover and the cover\nfinished."
       },
       "SiteSourceAssign": {
         "properties": {

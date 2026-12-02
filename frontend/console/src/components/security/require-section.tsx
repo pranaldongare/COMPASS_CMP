@@ -62,6 +62,7 @@ const SECTION_OF: ReadonlyArray<
   ["/retention", "retention"],
   ["/datavault", "datavault"],
   ["/employee-check", "employee-check"],
+  ["/monitoring", "monitoring"],
   ["/links", "links"],
   ["/exports", "exports"],
   ["/imports", "imports"],
