@@ -322,6 +322,25 @@ describe("figures", () => {
     expect(within(tile).queryByText("0")).not.toBeInTheDocument();
   });
 
+  it("names each group on the tab without a number beside it", async () => {
+    // A count there was the number of figures in the group, and read as a
+    // number of requests or breaches (2026-12-03).
+    serve(MANAGEMENT, [
+      figure(),
+      figure({ key: "a", title: "Requests received" }),
+      figure({ key: "b", title: "Breaches reported", group: "Breaches" }),
+      figure({ key: "c", title: "Consents given", group: "Consent" }),
+    ]);
+    render(<AnalyticsPage />);
+    const groups = await screen.findByRole("navigation", { name: "Groups on this tab" });
+    const links = within(groups).getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual([
+      "Rights requests",
+      "Breaches",
+      "Consent",
+    ]);
+  });
+
   it("reads each status in words, with the target and the change", async () => {
     serve(MANAGEMENT, [
       figure(),

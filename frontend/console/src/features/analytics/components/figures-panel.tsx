@@ -164,14 +164,15 @@ export function FiguresPanel({
 
       {groups.length > 2 && (
         <nav aria-label="Groups on this tab" className="flex flex-wrap gap-2">
-          {groups.map(({ group, items }) => (
+          {/* The group's name only (2026-12-03): a count beside it was the
+              number of figures in the group, and read as a number of records. */}
+          {groups.map(({ group }) => (
             <a
               key={group}
               href={`#${slug(group)}`}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-sm text-text-muted hover:border-accent-border hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="inline-flex min-h-9 items-center rounded-full border border-border bg-surface px-3 text-sm text-text-muted hover:border-accent-border hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {group}
-              <span className="tabular text-xs text-text-subtle">{items.length}</span>
             </a>
           ))}
         </nav>
