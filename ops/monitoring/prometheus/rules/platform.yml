@@ -16,7 +16,7 @@ groups:
           runbook: "docs/operations/runbook.md#a-portal-shows-se-where-a-name-should-be"
 
       - alert: KeyServiceDown
-        expr: up{job="cmp-dkms"} == 0 or probe_success{probe="dkms-health"} == 0
+        expr: up{job="cmp-dkms"} == 0
         for: 2m
         labels: {severity: page}
         annotations:

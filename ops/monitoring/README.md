@@ -8,6 +8,7 @@ Compliance figures stay in the console's Analytics (ADR 0045).
 - **Decision:** [ADR 0048](../../docs/decisions/0048-technical-monitoring-with-prometheus-loki-and-grafana.md)
 - **Plan:** [observability-grafana-plan.md](../../docs/plans/observability-grafana-plan.md)
 - **What each alert means:** [docs/operations/monitoring.md](../../docs/operations/monitoring.md)
+- **Installing it, step by step:** [INSTALL.md](INSTALL.md)
 
 Everything runs as plain processes under systemd, with no Docker (ADR 0018).
 
@@ -79,7 +80,7 @@ the versions in `docs/operations/monitoring.md`.
    - Install Alloy with `alloy/app-server.alloy`, and copy the CA to
      `/etc/alloy/monitoring-ca.pem`.
    - In `/etc/default/alloy`, set `MONITORING_HOST` and `ENVIRONMENT`.
-   - Add the `journal` group to the `alloy` user so it can read journald.
+   - Add the `alloy` user to the `systemd-journal` group so it can read journald.
    - Add the two monitoring lines to the API unit (`systemd/cmp-api.service.example`).
    - Install `cmp-task-exporter.service` on one worker server.
    - Set `RELAY_METRICS_PORT=9464` for the collector.
