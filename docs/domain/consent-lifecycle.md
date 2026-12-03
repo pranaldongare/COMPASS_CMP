@@ -96,25 +96,29 @@ afterwards. Until then the reply was the same sentence either way. The offer to
 create an account is still shown to everyone.
 
 Self-registration on the portal is where the details are given: name,
-**mobile** (required), email (optional) and her date of birth. A code goes to
+**mobile** (required), email (optional) and her confirmation **"I confirm I am
+over 18 years"**, without which no account is created (0078, 2026-12-03; until
+then a date of birth was asked). A code goes to
 each contact she gave, and each must answer before the account is hers. A
 contact already registered is recognised rather than duplicated; a staff
 account arriving through a consent link is refused.
 
-Date of birth matters because of s.9: whether she is a **minor** is derived
-from it in the database (`cmp_is_minor`, over `minor_until`). Section 9(1)
+Her age matters because of s.9: whether she is a **minor** is derived in the
+database (`cmp_person_is_minor`): a date of birth on record decides first
+(`minor_until`), else her confirmation of being over 18
+(`auth_user.adult_confirmed_at`), else it is unknown. Section 9(1)
 asks for a parent's or guardian's verifiable consent before *any* processing of
 a child's data, and the guardian route does not exist yet, so the platform has
 one lawful answer to a child: no. Sign-up and the link's own registration
-(`POST /c/{token}/register`, which asks for the date too) create no account for
-a child, and `capture` records no consent from one - whatever the purpose's
+(`POST /c/{token}/register`, which asks for the confirmation too) create no
+account without the confirmation, and `capture` records no consent from a child - whatever the purpose's
 `permitted_for_minors` says, because that flag is s.9(3) and never stood in for
 the guardian. The refusal names no guardian route, since there is none to offer.
 
-**An unknown age is not an adult.** Most accounts were created through a link
-that never asked, and `cmp_is_minor` answers NULL for them. `capture` refuses
-them too (`age_required`, nothing written) until a date of birth is given, and
-the portal asks for it at the next sign-in, before any page but the two that
+**An unknown age is not an adult.** Many accounts were created through a link
+that never asked, and `cmp_person_is_minor` answers NULL for them. `capture`
+refuses them too (`age_required`, nothing written) until she confirms she is
+over 18, and the portal asks for it at the next sign-in, before any page but the two that
 must always open - withdrawing a consent and making a request are not consents.
 On this page the question comes between confirming the code and serving the
 notice. The rule lives in `cmp.domain.users.age`. See

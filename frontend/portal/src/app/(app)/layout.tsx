@@ -29,8 +29,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           What does not render is the section. */}
       <AppShell>
         <RequireSection>
-          {/* Third: an account with no date of birth is asked for one before
-              anything else, bar withdrawing and making a request (S2-01). */}
+          {/* Third: an account whose age is unknown is asked to confirm it is
+              over 18 before anything else, bar withdrawing and making a
+              request (S2-01, 0078). */}
           <RequireAge>
             {/* Pages read the query string (a named request, a view), and a
                 page reading `useSearchParams` needs a boundary above it. */}

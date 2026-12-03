@@ -987,6 +987,8 @@ async def me_payload(conn: Conn, *, user_id: int, session: sessions.Session) -> 
         # find out whether it is dealing with a child's account.
         "dob": user["dob"],
         "is_minor": user["is_minor"],
+        # The person's confirmation of being 18 or over (0078).
+        "adult_confirmed_at": user.get("adult_confirmed_at"),
         "mfa_verified": session.mfa_verified,
         "session_expires_at": datetime.fromtimestamp(session.expires_at, tz=UTC),
         "nav": nav_for(session.role),
@@ -1006,7 +1008,7 @@ async def register_data_subject(
     *,
     full_name: str,
     mobile: str,
-    dob: str,
+    adult_confirmed: bool,
     email: str | None = None,
 ) -> None:
     """Self-registration, for a data principal and nobody else.
@@ -1034,13 +1036,11 @@ async def register_data_subject(
     codes could never finish a sign-up, and sending them would mail a person
     who never asked.
 
-    Date of birth is required, and a child is refused before anything is
-    looked up or written: section 9 makes it the input to whether this is a
-    child's account, and there is no guardian route yet
-    (`cmp.domain.users.age`). It comes before the lookup, so a child's date is
-    the same 422 for a new contact, an unfinished sign-up and an account;
-    checked after it, the 202 an unfinished sign-up got told it apart from a
-    contact nobody holds.
+    The person's confirmation that they are 18 or over is required (0078), in
+    place of the date of birth asked until 2026-12-03: there is no guardian
+    route yet (`cmp.domain.users.age`). It is checked before anything is
+    looked up or written, so its absence is the same 422 for a new contact, an
+    unfinished sign-up and an account.
     """
     mobile = normalise_mobile(mobile)
     email = email.strip().lower() if email and email.strip() else None
@@ -1056,7 +1056,7 @@ async def register_data_subject(
                 message="Too many registration attempts for this contact.",
             )
 
-    await age.refuse_a_minor(conn, dob=dob)
+    age.require_adult_confirmation(adult_confirmed)
     existing = await user_repo.by_contact(conn, mobile)
     taken = "mobile"
     if not existing and email:
@@ -1088,7 +1088,7 @@ async def register_data_subject(
         role=Role.DATA_SUBJECT.value,
         person_type="external",
         status="pending",
-        dob=dob,
+        adult_confirmed=True,
     )
     await audit.record(
         conn,
@@ -1098,11 +1098,20 @@ async def register_data_subject(
         detail={
             "role": Role.DATA_SUBJECT.value,
             "via": "self_registration",
-            # The date itself is personal data and does not belong in a log that
-            # every DPO can read. Whether it made them a child is the fact the
-            # trail needs, and it is the fact section 9 turns on.
+            # Section 9's answer, and that it rests on the person's own
+            # confirmation of being 18 or over (0078).
             "is_minor": user["is_minor"],
+            "adult_confirmed": True,
         },
+    )
+    await audit.record(
+        conn,
+        event=Event.USER_ADULT_CONFIRMED,
+        entity_type="auth_user",
+        entity_id=user["id"],
+        subject_user_id=user["id"],
+        actor_user_id=user["id"],
+        detail={"where": "sign_up"},
     )
 
     await _send_registration_codes(user)

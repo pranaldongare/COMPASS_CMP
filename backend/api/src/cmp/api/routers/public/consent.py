@@ -33,7 +33,6 @@ from cmp.domain.consent import service as service
 from cmp.infrastructure.identity import state as sso_state
 from cmp.schemas.common import (
     Acknowledged,
-    DateOfBirth,
     Mobile,
     OtpCode,
     Out,
@@ -63,9 +62,9 @@ class LinkView(Out):
 class RegisterBody(Schema):
     full_name: ShortText
     mobile: Mobile
-    #: Asked here as on sign-up: s.9 turns on it, and an account created without
-    #: one is an account whose age nobody knows.
-    dob: DateOfBirth
+    #: "I confirm I am over 18 years", as on sign-up (0078): s.9 turns on it, and
+    #: a new account is refused without it. No date of birth is asked.
+    adult_confirmed: bool = False
     email: EmailStr | None = None
     #: Accepted for compatibility and ignored. An employee ID is never taken
     #: from an unauthenticated form: only an assertion the organisation's
@@ -155,7 +154,7 @@ async def register(token: TokenPath, body: RegisterBody, response: Response) -> 
             full_name=body.full_name,
             mobile=body.mobile,
             email=str(body.email) if body.email else None,
-            dob=body.dob.isoformat(),
+            adult_confirmed=body.adult_confirmed,
         )
     return {
         "ok": True,

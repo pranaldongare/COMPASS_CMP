@@ -14,8 +14,8 @@ import { z } from "zod";
 /**
  * A password.
  *
- * Minimum twelve characters, and **no composition rules**. That is a considered
- * position, not an omission: a twelve-character passphrase resists guessing far
+ * Minimum eight characters (2026-12-03; it was twelve), and **no composition
+ * rules**. That is a considered position, not an omission: a passphrase resists guessing far
  * better than `P@ss1!`, and people can remember it, so they do not write it on
  * a card taped to the monitor. Requiring a symbol mostly produces `Password1!`.
  *
@@ -26,7 +26,7 @@ import { z } from "zod";
  */
 export const password = z
   .string()
-  .min(12, "Use at least 12 characters — a phrase you can remember beats a short jumble")
+  .min(8, "Use at least 8 characters — a phrase you can remember beats a short jumble")
   .max(128, "That is longer than this system accepts");
 
 /**

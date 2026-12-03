@@ -12926,6 +12926,8 @@ export interface components {
             dob: string | null;
             /** Is Minor */
             is_minor: boolean | null;
+            /** Adult Confirmed At */
+            adult_confirmed_at?: string | null;
             /** Created At */
             created_at: unknown;
             /** Secondary Email */
@@ -12972,6 +12974,8 @@ export interface components {
             dob?: string | null;
             /** Is Minor */
             is_minor?: boolean | null;
+            /** Adult Confirmed At */
+            adult_confirmed_at?: string | null;
             /** Mfa Verified */
             mfa_verified: boolean;
             /**
@@ -16469,8 +16473,8 @@ export interface components {
             mobile?: string | null;
             /** Secondary Email */
             secondary_email?: string | null;
-            /** Dob */
-            dob?: string | null;
+            /** Adult Confirmed */
+            adult_confirmed?: boolean | null;
         };
         /** UpdateUser */
         UpdateUser: {
@@ -16904,11 +16908,10 @@ export interface components {
             /** Mobile */
             mobile: string;
             /**
-             * Dob
-             * Format: date
-             * @description Date of birth, YYYY-MM-DD
+             * Adult Confirmed
+             * @default false
              */
-            dob: string;
+            adult_confirmed: boolean;
             /** Email */
             email?: string | null;
             /**
@@ -16942,11 +16945,10 @@ export interface components {
             /** Mobile */
             mobile: string;
             /**
-             * Dob
-             * Format: date
-             * @description Date of birth, YYYY-MM-DD
+             * Adult Confirmed
+             * @default false
              */
-            dob: string;
+            adult_confirmed: boolean;
             /** Email */
             email?: string | null;
         };

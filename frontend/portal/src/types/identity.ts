@@ -37,10 +37,13 @@ export interface Me {
   /** ISO date. Null on accounts registered through a consent link, which never
    *  asked for one. */
   dob: string | null;
-  /** Derived by the server from `dob`. **Null means unknown, not adult** — the
+  /** Derived by the server: a date of birth on record, else her confirmation
+   *  of being over 18 (0078). **Null means unknown, not adult** — the
    *  distinction matters, because section 9 requires a parent's consent for a
    *  child and "we did not ask" is not "we checked". */
   is_minor: boolean | null;
+  /** When she confirmed she is over 18 (0078); null until she does. */
+  adult_confirmed_at?: Timestamp | null;
   mfa_verified: boolean;
   session_expires_at: Timestamp;
   /** What this role may navigate to. Rendered from here, not from a local copy
@@ -67,6 +70,7 @@ export interface MeProfile {
   status: UserStatus;
   dob: string | null;
   is_minor: boolean | null;
+  adult_confirmed_at?: Timestamp | null;
   created_at: Timestamp;
   secondary_email: string | null;
   mobile_verified_at: Timestamp | null;

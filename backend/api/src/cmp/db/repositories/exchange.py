@@ -275,7 +275,7 @@ async def dct_consents(conn: Conn, *, project_id: int, role: Role | str, user_id
 
     Scoped as `project_consents` is, by site, and over the same rows, so the two
     exports cannot disagree about who consented. What differs is what is read:
-    the person's uuid, whether they are a child (`cmp_is_minor`, NULL when
+    the person's uuid, whether they are a child (`cmp_person_is_minor`, NULL when
     nobody knows), and when the consent lapses - the earliest
     `affirmative_action_at + consent_validity_period` among the purposes
     granted, the moment `apply_retention_lapse` acts on - and not their email,
@@ -290,7 +290,7 @@ async def dct_consents(conn: Conn, *, project_id: int, role: Role | str, user_id
         conn,
         f"""
         SELECT u.id AS auth_user_id, u.uuid AS person_uuid, u.full_name, u.mobile,
-               cmp_is_minor(u.minor_until) AS is_minor,
+               cmp_person_is_minor(u.minor_until, u.adult_confirmed_at) AS is_minor,
                ca.consent_id, ca.consent_uuid, ca.affirmative_action_at, ca.is_withdrawal,
                s.processor_id AS destination_processor_id,
                dp.location_country AS destination_country,

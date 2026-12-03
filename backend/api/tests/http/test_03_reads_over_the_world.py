@@ -69,10 +69,13 @@ class TestHerOwnRecords:
             json={
                 "full_name": "Principal Renamed",
                 "mobile": new_mobile,
-                "dob": "2001-02-03",
+                # Her confirmation of being 18 or over (0078); she gave it at
+                # sign-up, so this one changes nothing.
+                "adult_confirmed": True,
             },
         )
         assert plain(patched.json()["full_name"]) == "Principal Renamed"
+        assert patched.json()["adult_confirmed_at"] is not None
         assert patched.json()["mobile_verified_at"] is None, "a changed number is unconfirmed"
         # Ask for the code again - the page's "send again" - then confirm with the
         # latest one. Both went to the number she typed, in the clear.

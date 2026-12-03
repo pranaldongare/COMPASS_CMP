@@ -518,14 +518,24 @@ async def update_own_profile(
     *,
     full_name: str | None,
     mobile: str | None,
-    dob: str | None,
     secondary_email: str | None,
+    adult_confirmed: bool = False,
 ) -> dict[str, Any]:
     """Her own details. A contact she gives here is sent a code in the same
-    request, and cannot sign her in until it comes back."""
+    request, and cannot sign her in until it comes back. Her confirmation that
+    she is 18 or over (0078) is recorded once, and on the trail."""
     before = await repo.by_id(conn, user_id)
     if not before:
         raise NotFound("Account")
+    if adult_confirmed and await repo.confirm_adult(conn, user_id):
+        await audit.record(
+            conn,
+            event=Event.USER_ADULT_CONFIRMED,
+            entity_type="auth_user",
+            entity_id=user_id,
+            subject_user_id=user_id,
+            detail={"where": "portal"},
+        )
     try:
         updated = await repo.update_profile(
             conn,
@@ -533,7 +543,6 @@ async def update_own_profile(
             full_name=full_name,
             mobile=mobile,
             organization_id=None,
-            dob=dob,
         )
     except Exception as exc:
         if unique_violation(exc):

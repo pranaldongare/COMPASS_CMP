@@ -136,6 +136,9 @@ class Event:
     USER_TEMPORARY_ACCESS_GRANTED = "user.temporary_access_granted"
     USER_TEMPORARY_ACCESS_ENDED = "user.temporary_access_ended"
     USER_CONTACT_CHANGED = "user.contact_changed"
+    #: The person confirmed they are 18 or over (0078): at sign-up, through a
+    #: consent link, or on the portal when asked. Detail: where - never a date.
+    USER_ADULT_CONFIRMED = "user.adult_confirmed"
     #: The processors a DCO or an RCO collects for, set by the administrator
     #: (0050). Detail: the processor uuids before and after.
     USER_PROCESSORS_SET = "user.processors_set"

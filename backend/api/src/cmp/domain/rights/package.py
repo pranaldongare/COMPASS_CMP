@@ -160,6 +160,8 @@ async def build_response(
             "email": subject.get("email"),
             "mobile": subject.get("mobile"),
             "date_of_birth": subject.get("dob"),
+            # Her confirmation that she is 18 or over, and when (0078).
+            "confirmed_18_or_over_at": subject.get("adult_confirmed_at"),
         },
         "response": response_text,
         "outcome": request.get("outcome"),

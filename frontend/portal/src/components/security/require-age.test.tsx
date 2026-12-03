@@ -1,5 +1,6 @@
 /**
- * The age question, asked at the next sign-in (S2-01).
+ * The age question, asked at the next sign-in (S2-01): since 0078 the
+ * confirmation "I confirm I am over 18 years", not a date of birth.
  *
  * What these hold: an unknown age is asked before any other page; the two
  * pages a person must always reach - withdrawing and making a request - stay
@@ -38,7 +39,10 @@ describe("RequireAge", () => {
         <p>Your notifications</p>
       </RequireAge>,
     );
-    expect(screen.getByRole("heading", { name: /your date of birth/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /confirm you are over 18/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/date of birth/i)).not.toBeInTheDocument();
     expect(screen.queryByText("Your notifications")).not.toBeInTheDocument();
   });
 
@@ -53,9 +57,12 @@ describe("RequireAge", () => {
         </RequireAge>,
       );
       expect(screen.getByText("The page")).toBeInTheDocument();
-      expect(screen.getByText(/we need your date of birth/i)).toBeInTheDocument();
+      expect(screen.getByText(/please confirm you are over 18/i)).toBeInTheDocument();
       // To a page that asks. The root only redirects to Home, which does not.
-      expect(screen.getByRole("link", { name: /add it now/i })).toHaveAttribute("href", "/account");
+      expect(screen.getByRole("link", { name: /confirm now/i })).toHaveAttribute(
+        "href",
+        "/account",
+      );
     },
   );
 
@@ -67,7 +74,7 @@ describe("RequireAge", () => {
       </RequireAge>,
     );
     expect(screen.getByText("The page")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /date of birth/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /over 18/i })).not.toBeInTheDocument();
   });
 
   it("says nothing about a guardian", () => {
@@ -95,14 +102,14 @@ describe("RequireAge", () => {
       </RequireAge>,
     );
 
-    await user.type(screen.getByLabelText(/date of birth/i), "1990-05-17");
+    await user.click(screen.getByLabelText(/i confirm i am over 18 years/i));
     await user.click(screen.getByRole("button", { name: /save and continue/i }));
 
     await waitFor(() => expect(refresh).toHaveBeenCalled());
-    expect(sent).toEqual({ dob: "1990-05-17" });
+    expect(sent).toEqual({ adult_confirmed: true });
   });
 
-  it("refuses a date in the future before sending it", async () => {
+  it("sends nothing until the box is ticked", async () => {
     currentMe = makeMe({ is_minor: null });
     const patched = vi.fn();
     server.use(
@@ -117,10 +124,11 @@ describe("RequireAge", () => {
       </RequireAge>,
     );
 
-    await user.type(screen.getByLabelText(/date of birth/i), "2999-01-01");
     await user.click(screen.getByRole("button", { name: /save and continue/i }));
 
-    expect(await screen.findByText(/must be in the past/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/confirm that you are over 18 years/i),
+    ).toBeInTheDocument();
     expect(patched).not.toHaveBeenCalled();
   });
 });

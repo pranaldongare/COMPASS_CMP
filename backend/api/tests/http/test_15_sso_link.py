@@ -165,7 +165,7 @@ async def test_with_no_sign_in_connected_an_employee_link_takes_the_normal_route
         f"/c/{token}/register",
         template="/c/{token}/register",
         expect=(200, 201),
-        json={"full_name": "An Employee", "mobile": mobile, "dob": "1990-05-17"},
+        json={"full_name": "An Employee", "mobile": mobile, "adult_confirmed": True},
     )
     await call(http, "POST", f"/c/{token}/otp", template="/c/{token}/otp", json={"contact": mobile})
     code = last_code(queued, CONSENT_CODE, position=1)

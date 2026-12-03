@@ -52,6 +52,8 @@ SUBJECT_VISIBLE: frozenset[str] = frozenset(
         "user.deactivated",
         "user.reactivated",
         "consent.given",
+        # Her own confirmation that she is 18 or over (0078).
+        "user.adult_confirmed",
         "consent.declined",
         "consent.withdrawn",
         "notice.served",

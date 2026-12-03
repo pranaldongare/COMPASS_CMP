@@ -182,15 +182,16 @@ async def register_subject(
     full_name: str,
     mobile: str,
     email: str | None,
-    dob: str,
+    adult_confirmed: bool,
 ) -> dict[str, Any]:
     """Create or recognise the person behind a link.
 
-    A new account is created with its date of birth, as sign-up does, and a
-    child is refused before anything is written or a use of the link is spent.
-    An existing account is recognised and *not* updated: this call is
-    unauthenticated, and knowing somebody's number is not being them. Her age,
-    if the register has none, is asked once she has signed in.
+    A new account is created with the person's confirmation that they are 18
+    or over, as sign-up does (0078), and without it nothing is written and no
+    use of the link is spent. An existing account is recognised and *not*
+    updated: this call is unauthenticated, and knowing somebody's number is not
+    being them. Her confirmation, if the register has none, is asked once she
+    has signed in.
 
     `registered_via_link_id` is the audit trail for an open link. If a link
     circulates beyond its intended population this identifies everyone who came
@@ -220,7 +221,7 @@ async def register_subject(
         user = existing
         created = False
     else:
-        await age.refuse_a_minor(conn, dob=dob)
+        age.require_adult_confirmation(adult_confirmed)
         consumed = await repo.increment_use(conn, link["link_id"])
         if not consumed:
             raise LinkInvalid()
@@ -238,9 +239,18 @@ async def register_subject(
             person_type=link.get("default_person_type") or "external",
             status="pending",
             registered_via_link_id=link["link_id"],
-            dob=dob,
+            adult_confirmed=True,
         )
         created = True
+        await audit.record(
+            conn,
+            event=Event.USER_ADULT_CONFIRMED,
+            entity_type="auth_user",
+            entity_id=user["id"],
+            subject_user_id=user["id"],
+            actor_user_id=user["id"],
+            detail={"where": "consent_link", "link": str(link["link_uuid"])},
+        )
 
     await audit.record(
         conn,
@@ -252,6 +262,7 @@ async def register_subject(
         detail={
             "link": str(link["link_uuid"]),
             "new_account": created,
+            **({"adult_confirmed": True} if created else {}),
             # An employee link followed by a code, the organisation's sign-in
             # not being connected: nothing vouched for the employment (ADR 0044).
             **({"employee_link_by_code": True} if link.get("audience_mode") == "sso" else {}),

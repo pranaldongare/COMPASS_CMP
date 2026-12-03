@@ -15,10 +15,11 @@ from typing import Annotated
 
 from pydantic import StringConstraints
 
-#: Minimum 12 characters. Length beats composition rules: a 12-character
-#: passphrase resists guessing better than "P@ss1!" and people can remember it,
-#: so they do not write it on a card.
-Password = Annotated[str, StringConstraints(min_length=12, max_length=128)]
+#: Minimum 8 characters (the product owner, 2026-12-03; it was 12), and still
+#: no composition rules: a passphrase resists guessing better than "P@ss1!" and
+#: people can remember it, so they do not write it on a card. Sign-in is also
+#: guarded by the account lockout and the second factor every staff role has.
+Password = Annotated[str, StringConstraints(min_length=8, max_length=128)]
 
 #: A one-time code. Digits only, so a code entry box can be numeric on a phone.
 OtpCode = Annotated[str, StringConstraints(min_length=4, max_length=10, pattern=r"^[0-9]+$")]

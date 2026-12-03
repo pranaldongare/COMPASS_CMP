@@ -38,7 +38,7 @@ export const STEP_LABELS: Array<{ key: Step; label: string }> = [
 ];
 
 export function Steps({ current }: { current: Step }) {
-  // Asking for a date of birth is part of confirming who she is, not a stop of
+  // Asking her to confirm her age is part of confirming who she is, not a stop of
   // its own: most people never see it.
   const shown =
     current === "age" || current === "sso-mobile"

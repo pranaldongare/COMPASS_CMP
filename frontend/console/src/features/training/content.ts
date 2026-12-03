@@ -778,7 +778,7 @@ export const MODULES: TrainingModule[] = [
     steps: [
       {
         title: "Set your password and sign in",
-        body: "Open the link in the Privacy Office's email, type the [[Code]], choose a [[New password]] of at least 12 characters and [[Set the new password]]. Sign in with your work email; a six-digit code follows.",
+        body: "Open the link in the Privacy Office's email, type the [[Code]], choose a [[New password]] of at least 8 characters and [[Set the new password]]. Sign in with your work email; a six-digit code follows.",
       },
       {
         title: "Find your ticket",

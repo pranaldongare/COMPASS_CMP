@@ -231,7 +231,7 @@ async def _newcomer(
             "email": email,
             "organization_id": f"STU-{tag}",
             "person_type": "external",
-            "dob": "1991-03-09",
+            "adult_confirmed": True,
         },
     )
     cookies: dict[str, str] = {}

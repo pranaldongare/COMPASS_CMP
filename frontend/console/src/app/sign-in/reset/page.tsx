@@ -308,7 +308,7 @@ function ConfirmStep({ email, onStartOver }: { email: string; onStartOver: () =>
         label="New password"
         error={form.formState.errors.new_password?.message}
         required
-        hint="At least 12 characters. A phrase you can remember beats a short jumble."
+        hint="At least 8 characters. A phrase you can remember beats a short jumble."
       >
         {(p) => (
           <Input

@@ -146,7 +146,7 @@ HttpUrl = Annotated[
     str, StringConstraints(min_length=8, max_length=2000, pattern=r"^https?://[^\s<>\"]+$")
 ]
 
-Password = Annotated[str, StringConstraints(min_length=12, max_length=128)]
+Password = Annotated[str, StringConstraints(min_length=8, max_length=128)]
 
 
 class Timestamped(Out):

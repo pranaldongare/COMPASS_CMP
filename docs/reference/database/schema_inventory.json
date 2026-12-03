@@ -1,6 +1,6 @@
 {
-  "commit": "28ac4664fd331491241dc312a85926119693b92f",
-  "migration_head": "0077",
+  "commit": "ee1ab766b9e8ce09e686b5dd88d430fcaea82d60",
+  "migration_head": "0078",
   "migrations": [
     {
       "revision": "0001",
@@ -305,6 +305,10 @@
     {
       "revision": "0077",
       "source": "backend/api/migrations/versions/0077_consent_link_changes.py"
+    },
+    {
+      "revision": "0078",
+      "source": "backend/api/migrations/versions/0078_adult_confirmation.py"
     }
   ],
   "postgres_version": "16.15",
@@ -1295,6 +1299,15 @@
       "not_null": false,
       "default_value": null,
       "comment": null
+    },
+    {
+      "table_name": "auth_user",
+      "name": "adult_confirmed_at",
+      "position": 30,
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_value": null,
+      "comment": "When the person confirmed they are 18 or over (sign-up, a consent link, or the portal at sign-in); NULL until they do. A date of birth, where held, still decides first (cmp_person_is_minor)."
     },
     {
       "table_name": "breach",
@@ -24572,6 +24585,9 @@
       "name": "cmp_office_visible"
     },
     {
+      "name": "cmp_person_is_minor"
+    },
+    {
       "name": "cmp_primary_site_dco"
     },
     {
@@ -24612,7 +24628,7 @@
     "application_tables": 96,
     "metadata_tables": 1,
     "views": 1,
-    "table_columns": 1120,
+    "table_columns": 1121,
     "foreign_keys": 272,
     "enums": 39,
     "triggers": 84,

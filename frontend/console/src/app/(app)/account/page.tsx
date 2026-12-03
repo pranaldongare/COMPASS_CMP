@@ -496,7 +496,7 @@ function PasswordCard() {
             )}
           </Field>
 
-          <Field label="New password" hint="At least 12 characters." required>
+          <Field label="New password" hint="At least 8 characters." required>
             {(props) => (
               <Input
                 {...props}

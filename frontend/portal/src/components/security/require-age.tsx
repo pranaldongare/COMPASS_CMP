@@ -1,20 +1,21 @@
 /**
  * An account whose age nobody knows is asked for it before anything else.
  *
- * Most accounts were created through a consent link that never asked for a date
- * of birth, and section 9 turns on it: until the platform knows, it cannot tell
- * an adult from a child, and the server refuses a new consent from either
- * (`age_required`). The decision taken for those accounts is to ask at the next
- * sign-in rather than wait until a consent fails, so every page here holds for
- * the answer - except the ones a person must always be able to reach.
- * Withdrawing a consent is not a consent, and neither is exercising a right, so
- * `/my-consents`, `/my-requests` and `/my-nominations` stay open without it and
- * carry a reminder instead - and so does `/home`, which only summarises them
- * and is where she lands after signing in.
+ * Since 0078 (2026-12-03) the question is a confirmation - "I confirm I am
+ * over 18 years" - not a date of birth. Many accounts were created through a
+ * consent link that never asked, and section 9 turns on it: until the platform
+ * knows, it cannot tell an adult from a child, and the server refuses a new
+ * consent (`age_required`). The decision taken for those accounts is to ask at
+ * the next sign-in rather than wait until a consent fails, so every page here
+ * holds for the answer - except the ones a person must always be able to
+ * reach. Withdrawing a consent is not a consent, and neither is exercising a
+ * right, so `/my-consents`, `/my-requests` and `/my-nominations` stay open
+ * without it and carry a reminder instead - and so does `/home`, which only
+ * summarises them and is where she lands after signing in.
  *
- * `is_minor` is the server's answer, derived from `minor_until`: **null means
- * unknown, not adult**. A known child is not held here - the server refuses
- * what it must refuse, and says so where it happens.
+ * `is_minor` is the server's answer (a date of birth on record, else the
+ * confirmation): **null means unknown, not adult**. A known child is not held
+ * here - the server refuses what it must refuse, and says so where it happens.
  *
  * Like `RequireSection`, this is not a security boundary: the gate that matters
  * is the server's refusal to record the consent. This is the product asking the
@@ -24,23 +25,23 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarCheck } from "lucide-react";
+import { UserCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Alert, Button, Card, CardBody, Field, Input } from "@/components/ui/primitives";
+import { Alert, Button, Card, CardBody } from "@/components/ui/primitives";
 import { useUpdateMe } from "@/features/account/mutations";
+import { AdultConfirmation, adultConfirmed } from "@/features/auth/adult-confirmation";
 import { ApiError } from "@/lib/errors";
 import { useAuth } from "@/providers";
-import { EARLIEST_DOB, dateOfBirth, today } from "@/schemas/primitives";
 
-/** The pages that never wait for a date of birth. */
+/** The pages that never wait for the confirmation. */
 // My nominations too: the nomination cards lived on My requests until October
 // 2026, and acting for someone, or arranging who acts for you, must not wait
-// on a date of birth any more than a request does.
+// on the age question any more than a request does.
 // Home too (2026-10-11): it is where sign-in lands, and it shows only what
 // those three pages show.
 const ALWAYS_OPEN = ["/home", "/my-consents", "/my-requests", "/my-nominations"] as const;
@@ -59,13 +60,13 @@ export function RequireAge({ children }: { children: React.ReactNode }) {
   if (alwaysOpen(pathname)) {
     return (
       <>
-        <Alert tone="info" className="mb-4" title="We need your date of birth">
+        <Alert tone="info" className="mb-4" title="Please confirm you are over 18">
           You can withdraw a consent or make a request without it, but we need it before you
           give a new consent.{" "}
           {/* The account page is held for the answer, so it asks there. The
               root only redirects to Home, which does not. */}
           <Link href="/account" className="underline underline-offset-2">
-            Add it now
+            Confirm now
           </Link>
           .
         </Alert>
@@ -74,26 +75,31 @@ export function RequireAge({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <DateOfBirthPrompt />;
+  return <AdultConfirmationPrompt />;
 }
 
-const schema = z.object({ dob: dateOfBirth });
+const schema = z.object({ adult_confirmed: adultConfirmed });
 type Values = z.infer<typeof schema>;
 
-export function DateOfBirthPrompt({ onSaved }: { onSaved?: () => void } = {}) {
+export function AdultConfirmationPrompt({ onSaved }: { onSaved?: () => void } = {}) {
   const { refresh } = useAuth();
   const update = useUpdateMe();
   const [error, setError] = React.useState<string | null>(null);
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { dob: "" } });
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { adult_confirmed: false },
+  });
 
-  const submit = form.handleSubmit(async ({ dob }) => {
+  const submit = form.handleSubmit(async () => {
     setError(null);
     try {
-      await update.mutateAsync({ dob });
+      await update.mutateAsync({ adult_confirmed: true });
       await refresh();
       onSaved?.();
     } catch (err) {
-      setError(err instanceof ApiError ? err.userMessage() : "Could not save your date of birth.");
+      setError(
+        err instanceof ApiError ? err.userMessage() : "Could not save your confirmation.",
+      );
     }
   });
 
@@ -102,12 +108,12 @@ export function DateOfBirthPrompt({ onSaved }: { onSaved?: () => void } = {}) {
       <Card>
         <CardBody className="space-y-4">
           <div className="flex items-start gap-3">
-            <CalendarCheck className="mt-0.5 size-5 text-accent-text" aria-hidden="true" />
+            <UserCheck className="mt-0.5 size-5 text-accent-text" aria-hidden="true" />
             <div>
-              <h1 className="text-lg font-semibold">Your date of birth</h1>
+              <h1 className="text-lg font-semibold">Confirm you are over 18</h1>
               <p className="mt-1 text-sm text-text-muted">
-                The law protects people under 18 differently, and we do not have your date of
-                birth yet. We need it before you can give a new consent.
+                The law protects people under 18 differently, and we do not have your
+                confirmation yet. We need it before you can give a new consent.
               </p>
             </div>
           </div>
@@ -115,18 +121,10 @@ export function DateOfBirthPrompt({ onSaved }: { onSaved?: () => void } = {}) {
           {error && <Alert tone="danger">{error}</Alert>}
 
           <form method="post" onSubmit={submit} className="space-y-4" noValidate>
-            <Field label="Date of birth" error={form.formState.errors.dob?.message} required>
-              {(p) => (
-                <Input
-                  {...p}
-                  {...form.register("dob")}
-                  type="date"
-                  max={today()}
-                  min={EARLIEST_DOB}
-                  autoComplete="bday"
-                />
-              )}
-            </Field>
+            <AdultConfirmation
+              error={form.formState.errors.adult_confirmed?.message}
+              inputProps={form.register("adult_confirmed")}
+            />
             <Button type="submit" variant="primary" disabled={form.formState.isSubmitting}>
               Save and continue
             </Button>

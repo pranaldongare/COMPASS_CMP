@@ -144,9 +144,9 @@ when reporting a failure and the log line is one search away.
 Some routes deliberately answer the same way whatever happened, because the
 difference would tell a stranger something about who is registered:
 
-- `POST /auth/register`: a child's date of birth is refused before the contact
-  is looked up, the same 422 `minor_not_permitted` on `dob` whoever holds the
-  contact (7bdb710). A contact already on any other account answers 409
+- `POST /auth/register`: a sign-up without the over-18 confirmation is refused
+  before the contact is looked up, the same 422 `adult_confirmation_required` on
+  `adult_confirmed` whoever holds the contact (7bdb710, 0078). A contact already on any other account answers 409
   `contact_taken`, naming the field, by product decision, so this route does say
   who is registered; that includes a member of staff's or a breach holder's
   account still `pending` its first password, which is sent nothing (7bdb710)

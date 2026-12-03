@@ -315,7 +315,7 @@ class TestUntilTheSignInIsConnectedAnEmployeeLinkTakesTheNormalRoute:
             full_name="Nisha Verma",
             mobile="+919833334455",
             email="nisha.verma@example.org",
-            dob="1990-01-01",
+            adult_confirmed=True,
         )
         assert made["created"] is True
         # Nothing vouched for the employment: no employee ID from a form.
@@ -349,7 +349,7 @@ class TestTheLinkItself:
                 full_name="Someone",
                 mobile="+919833334444",
                 email=None,
-                dob="1990-01-01",
+                adult_confirmed=True,
             )
         assert refused.value.code == "sso_link"
 

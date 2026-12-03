@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 3afkQjbfvWo1fW6l6dWPLvTqM37QEK5TtYgf9HQfL872PXuJGsCbAgZTpHzNYDZ
+\restrict Lzs287Ji83KzuZoSHY29Zz6eO0vYwNVQbjWz70ry1pxEDJxvfp2bs9scGIVcIo7
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -1459,6 +1459,28 @@ COMMENT ON FUNCTION public.cmp_office_visible(candidate integer) IS 'True when a
 
 
 --
+-- Name: cmp_person_is_minor(date, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cmp_person_is_minor(until date, adult_confirmed timestamp with time zone) RETURNS boolean
+    LANGUAGE sql STABLE
+    AS $$
+  SELECT CASE
+    WHEN until IS NOT NULL THEN cmp_is_minor(until)
+    WHEN adult_confirmed IS NOT NULL THEN false
+    ELSE NULL
+  END;
+$$;
+
+
+--
+-- Name: FUNCTION cmp_person_is_minor(until date, adult_confirmed timestamp with time zone); Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON FUNCTION public.cmp_person_is_minor(until date, adult_confirmed timestamp with time zone) IS 'Section 9 for a person: their date of birth where held, else their confirmation of being 18 or over, else NULL (unknown, not adult).';
+
+
+--
 -- Name: cmp_primary_site_dco(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1959,6 +1981,7 @@ CREATE TABLE public.auth_user (
     office_id integer,
     employment_status text,
     employment_checked_at timestamp with time zone,
+    adult_confirmed_at timestamp with time zone,
     CONSTRAINT auth_user_email_indexed CHECK (((email IS NULL) OR (email_hash IS NOT NULL))),
     CONSTRAINT auth_user_employment_status CHECK (((employment_status IS NULL) OR (employment_status = ANY (ARRAY['active'::text, 'inactive'::text])))),
     CONSTRAINT auth_user_mobile_indexed CHECK (((mobile IS NULL) OR (mobile_hash IS NOT NULL))),
@@ -2018,6 +2041,13 @@ COMMENT ON COLUMN public.auth_user.office_id IS 'The office this account works i
 --
 
 COMMENT ON COLUMN public.auth_user.employment_status IS 'What VerifyEmail last said of the account''s company address: active or inactive; NULL - never asked, or the last call failed';
+
+
+--
+-- Name: COLUMN auth_user.adult_confirmed_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.auth_user.adult_confirmed_at IS 'When the person confirmed they are 18 or over (sign-up, a consent link, or the portal at sign-in); NULL until they do. A date of birth, where held, still decides first (cmp_person_is_minor).';
 
 
 --
@@ -14593,5 +14623,5 @@ ALTER TABLE public.template_version_purpose ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 3afkQjbfvWo1fW6l6dWPLvTqM37QEK5TtYgf9HQfL872PXuJGsCbAgZTpHzNYDZ
+\unrestrict Lzs287Ji83KzuZoSHY29Zz6eO0vYwNVQbjWz70ry1pxEDJxvfp2bs9scGIVcIo7
 

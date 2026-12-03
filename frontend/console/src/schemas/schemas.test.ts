@@ -39,7 +39,7 @@ const SERVER = {
   email: 255,
   mobileMin: 6,
   mobileMax: 20,
-  passwordMin: 12,
+  passwordMin: 8,
   passwordMax: 128,
   proofBytes: 25 * 1024 * 1024,
   manifestBytes: 25 * 1024 * 1024,
@@ -102,7 +102,7 @@ describe("bounds match the API's", () => {
   });
 
   it("password imposes no composition rules", () => {
-    // A twelve-character passphrase resists guessing better than P@ss1! and
+    // A passphrase resists guessing better than P@ss1! and
     // people can remember it, so they do not write it on a card.
     expect(password.safeParse("correct horse battery staple").success).toBe(true);
   });

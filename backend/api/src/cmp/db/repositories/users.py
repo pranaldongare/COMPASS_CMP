@@ -28,10 +28,12 @@ PUBLIC_COLUMNS = """
   u.role, u.person_type, u.status, u.dob, u.mobile_verified_at, u.email_verified_at,
   u.secondary_email, u.secondary_email_verified_at,
   -- Derived in SQL rather than in Python, because more than one caller asks and
-  -- the answer changes on a birthday without the row being written to. NULL
-  -- when the date of birth is unknown, which is not the same as adult. Read off
-  -- minor_until, the one date about a birth that stays in the clear.
-  cmp_is_minor(u.minor_until) AS is_minor,
+  -- the answer changes on a birthday without the row being written to. A date
+  -- of birth decides where held (minor_until, the one date about a birth that
+  -- stays in the clear); else the person's confirmation of being 18 or over
+  -- (0078); else NULL, which is not the same as adult.
+  cmp_person_is_minor(u.minor_until, u.adult_confirmed_at) AS is_minor,
+  u.adult_confirmed_at,
   -- The blind indexes of the sealed contacts. Keyed hashes, not personal data;
   -- here so a row can be matched against a contact without opening anything.
   u.email_hash, u.mobile_hash, u.secondary_email_hash,
@@ -81,7 +83,8 @@ async def is_minor(conn: Conn, user_id: int) -> bool | None:
     """Section 9's answer for an account: True, False, or None for unknown."""
     row = await fetch_one(
         conn,
-        "SELECT cmp_is_minor(minor_until) AS is_minor FROM auth_user WHERE id = %s",
+        "SELECT cmp_person_is_minor(minor_until, adult_confirmed_at) AS is_minor "
+        "FROM auth_user WHERE id = %s",
         (user_id,),
     )
     return row["is_minor"] if row else None
@@ -94,6 +97,19 @@ async def would_be_minor(conn: Conn, dob: str) -> bool:
         conn, "SELECT cmp_is_minor((%s::date + INTERVAL '18 years')::date) AS is_minor", (dob,)
     )
     return bool(row and row["is_minor"])
+
+
+async def confirm_adult(conn: Conn, user_id: int) -> bool:
+    """Record that the person confirmed they are 18 or over (0078). The first
+    confirmation stands; True when this one was the first."""
+    row = await fetch_one(
+        conn,
+        """UPDATE auth_user SET adult_confirmed_at = now()
+            WHERE id = %s AND adult_confirmed_at IS NULL
+        RETURNING adult_confirmed_at""",
+        (user_id,),
+    )
+    return row is not None
 
 
 async def credentials_by_login(conn: Conn, login: str) -> Row | None:
@@ -264,6 +280,8 @@ async def create(
     #: the account is a child's. Optional here because a consent link does not
     #: ask, and an assumed date would be worse than an absent one.
     dob: str | None = None,
+    #: The person confirmed they are 18 or over (0078): stamped now.
+    adult_confirmed: bool = False,
 ) -> Row:
     # Every personal column goes in sealed. The ones the platform finds rows by
     # - email, mobile, username, the employee id - also get their blind index,
@@ -289,15 +307,18 @@ async def create(
         """
         INSERT INTO auth_user (username, full_name, email, mobile, organization_id,
                                role, person_type, status, password_hash,
-                               registered_via_link_id, dob, minor_until,
+                               registered_via_link_id, dob, minor_until, adult_confirmed_at,
                                email_hash, mobile_hash, username_hash, organization_id_hash,
                                full_name_ngrams, office_id)
         VALUES (%s, %s, %s, %s, %s, %s::user_role, %s::person_type, %s::user_status, %s, %s,
-                %s, %s::date + INTERVAL '18 years', %s, %s, %s, %s, %s, """
+                %s, %s::date + INTERVAL '18 years', CASE WHEN %s THEN now() END,
+                %s, %s, %s, %s, %s, """
         + OFFICE_ID
         + """)
         RETURNING id, uuid, username, full_name, email, mobile, organization_id,
-                  role, person_type, status, dob, cmp_is_minor(minor_until) AS is_minor,
+                  role, person_type, status, dob,
+                  cmp_person_is_minor(minor_until, adult_confirmed_at) AS is_minor,
+                  adult_confirmed_at,
                   email_hash, mobile_hash, secondary_email_hash,
                   (SELECT o.office_uuid FROM office o WHERE o.office_id = auth_user.office_id)
                     AS office_uuid,
@@ -320,6 +341,7 @@ async def create(
             registered_via_link_id,
             sealed["dob"],
             dob,
+            adult_confirmed,
             index_of("email", email_n),
             index_of("mobile", mobile_n),
             index_of("username", username),
@@ -376,7 +398,9 @@ async def update_profile(
                minor_until        = COALESCE(%s::date + INTERVAL '18 years', minor_until)
          WHERE id = %s
         RETURNING id, uuid, username, full_name, email, mobile, organization_id,
-                  role, person_type, status, dob, cmp_is_minor(minor_until) AS is_minor,
+                  role, person_type, status, dob,
+                  cmp_person_is_minor(minor_until, adult_confirmed_at) AS is_minor,
+                  adult_confirmed_at,
                   mobile_verified_at, email_verified_at,
                   secondary_email, secondary_email_verified_at,
                   email_hash, mobile_hash, secondary_email_hash,

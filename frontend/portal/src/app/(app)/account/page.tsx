@@ -125,25 +125,20 @@ export default function AccountPage() {
               <DescriptionItem term="Status">
                 <StatusBadge kind="user" value={me.status} />
               </DescriptionItem>
-              {/* The input to s.9. Until a guardian route exists no consent
-                  is recorded from a child, and the badge says so without
-                  suggesting a route that is not there (S2-01). */}
-              <DescriptionItem term="Date of birth">
-                {me.dob ? (
-                  <span className="flex flex-wrap items-center gap-2">
-                    {formatDate(me.dob)}
-                    {me.is_minor && (
-                      <Badge tone="warning">
-                        Under 18 — we cannot record consent from you
-                      </Badge>
-                    )}
-                  </span>
+              {/* The input to s.9 (0078): her confirmation of being over 18,
+                  in place of the date of birth asked until 2026-12-03. Until
+                  a guardian route exists no consent is recorded from a child,
+                  and the badge says so without suggesting a route that is not
+                  there (S2-01). */}
+              <DescriptionItem term="Over 18">
+                {me.is_minor ? (
+                  <Badge tone="warning">Under 18 — we cannot record consent from you</Badge>
+                ) : me.adult_confirmed_at ? (
+                  <span>Confirmed on {formatDate(me.adult_confirmed_at)}</span>
                 ) : (
-                  // Absent rather than assumed. Saying "—" and nothing else
-                  // would let an unanswered question read as an answered one.
-                  <span className="text-text-muted">
-                    Not recorded. Your account predates our asking.
-                  </span>
+                  // Absent rather than assumed: an unanswered question must not
+                  // read as an answered one. The page above asks for it.
+                  <span className="text-text-muted">Not yet confirmed.</span>
                 )}
               </DescriptionItem>
               <DescriptionItem term="Session expires">

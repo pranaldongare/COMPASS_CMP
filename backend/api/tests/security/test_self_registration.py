@@ -76,7 +76,7 @@ async def test_registration_creates_a_pending_data_subject(
         conn,
         full_name="Asha Menon",
         email="asha.menon@example.org",
-        dob=_years_ago(30),
+        adult_confirmed=True,
         # Deliberately outside any range the seed uses: `auth_user.mobile` is
         # UNIQUE, and a collision here would look like a registration bug.
         mobile="+915550000042",
@@ -87,31 +87,55 @@ async def test_registration_creates_a_pending_data_subject(
     assert user["role"] == "data_subject"
     # Pending, not active: the account is not usable until the code is verified.
     assert user["status"] == "pending"
+    # Her confirmation of being 18 or over is what s.9 reads (0078).
     assert user["is_minor"] is False
+    assert user["adult_confirmed_at"] is not None and user["dob"] is None
 
 
-async def test_a_minor_is_refused_and_nothing_is_kept(
+async def test_without_the_confirmation_nothing_is_kept(
     conn: Any, seeded: dict[str, Any], redis_conn: Any
 ) -> None:
     """Section 9. Until the guardian route exists there is no lawful way to hold
-    a child's account, so a date of birth under eighteen creates nothing - and
-    the refusal names the field without offering a route that does not exist."""
+    a child's account, so sign-up is allowed only with "I confirm I am over 18
+    years" (0078) - and the refusal names the box without offering a route that
+    does not exist."""
     before = await _count(conn)
 
     with pytest.raises(ValidationFailed) as raised:
         await auth_service.register_data_subject(
             conn,
-            full_name="Child Account",
+            full_name="Unconfirmed Account",
             mobile="+915550000012",
-            email="child@example.org",
-            dob=_years_ago(12),
+            email="unconfirmed@example.org",
+            adult_confirmed=False,
         )
 
-    assert raised.value.code == "minor_not_permitted"
-    assert raised.value.field == "dob"
+    assert raised.value.code == "adult_confirmation_required"
+    assert raised.value.field == "adult_confirmed"
     assert "guardian" not in raised.value.message.lower()
     assert await _count(conn) == before
-    assert await user_repo.by_contact(conn, "child@example.org") is None
+    assert await user_repo.by_contact(conn, "unconfirmed@example.org") is None
+
+
+async def test_a_date_of_birth_on_record_decides_before_the_confirmation(conn: Any) -> None:
+    """`cmp_person_is_minor` (0078): a date of birth, where held, decides - a
+    child's date is a child whatever box was ticked; else the confirmation;
+    else unknown, which is not adult."""
+    today = datetime.now(UTC).date()
+    child_until = (today + timedelta(days=400)).isoformat()
+    adult_until = (today - timedelta(days=400)).isoformat()
+    cur = await conn.execute(
+        """SELECT cmp_person_is_minor(%s::date, now()) AS child_who_ticked,
+                  cmp_person_is_minor(%s::date, NULL) AS adult_by_date,
+                  cmp_person_is_minor(NULL, now()) AS confirmed,
+                  cmp_person_is_minor(NULL, NULL) AS unknown""",
+        (child_until, adult_until),
+    )
+    row = await cur.fetchone()
+    assert row["child_who_ticked"] is True
+    assert row["adult_by_date"] is False
+    assert row["confirmed"] is False
+    assert row["unknown"] is None
 
 
 async def test_someone_who_turns_eighteen_is_no_longer_a_minor(conn: Any) -> None:
@@ -170,7 +194,7 @@ async def test_registration_cannot_choose_its_own_role(
         full_name="Not A DPO",
         mobile="+915550000040",
         email="notadpo@example.org",
-        dob=_years_ago(40),
+        adult_confirmed=True,
     )
     assert (await user_repo.by_contact(conn, "notadpo@example.org"))["role"] == "data_subject"
 
@@ -194,7 +218,7 @@ async def test_registering_a_taken_contact_is_refused_and_names_the_field(
             full_name="Impostor",
             mobile="+915550000033",
             email="dpo@test.local",
-            dob=_years_ago(33),
+            adult_confirmed=True,
         )
     assert taken_email.value.code == "contact_taken"
     assert taken_email.value.field == "email"
@@ -205,7 +229,7 @@ async def test_registering_a_taken_contact_is_refused_and_names_the_field(
             full_name="Impostor",
             mobile="+915550000001",  # the seeded data subject's
             email="someone.new@example.org",
-            dob=_years_ago(33),
+            adult_confirmed=True,
         )
     assert taken_mobile.value.field == "mobile"
 
@@ -260,33 +284,33 @@ async def _account(conn: Any, *, role: str, status: str) -> dict[str, Any]:
     )
 
 
-async def test_a_child_s_date_is_one_answer_whoever_holds_the_contact(
+async def test_a_missing_confirmation_is_one_answer_whoever_holds_the_contact(
     conn: Any, redis_conn: Any, queued: list[tuple[str, tuple[Any, ...]]]
 ) -> None:
-    """The age was checked only once the lookup had found nobody, so a child's
-    date of birth sorted every contact: 422 for one nobody holds, 409 for an
-    account, and 202 - the codes sent again - for a sign-up never finished,
-    which this route otherwise answers as it answers a new contact. It is
-    checked before the lookup now, and is the one 422 for all three."""
+    """The age was once checked only after the lookup had found nobody, so it
+    sorted every contact: 422 for one nobody holds, 409 for an account, and 202
+    - the codes sent again - for a sign-up never finished. It is checked before
+    the lookup, and is the one 422 for all three (0078: the confirmation of
+    being 18 or over, in place of the date of birth)."""
     unfinished = await _account(conn, role="data_subject", status="pending")
     active = await _account(conn, role="data_subject", status="active")
 
     async def outcome(mobile: str, email: str | None = None) -> tuple[str, ...]:
         try:
             await auth_service.register_data_subject(
-                conn, full_name="Young Person", mobile=mobile, email=email, dob=_years_ago(10)
+                conn, full_name="Young Person", mobile=mobile, email=email, adult_confirmed=False
             )
         except CmpError as refused:
             return (type(refused).__name__, refused.code, refused.message, str(refused.field))
         return ("accepted",)
 
     new = await outcome(_fresh_mobile())
-    assert new[:2] == ("ValidationFailed", "minor_not_permitted")
-    assert new[3] == "dob"
+    assert new[:2] == ("ValidationFailed", "adult_confirmation_required")
+    assert new[3] == "adult_confirmed"
     for person in (unfinished, active):
         assert await outcome(plain(person["mobile"])) == new
         assert await outcome(_fresh_mobile(), plain(person["email"])) == new
-    assert queued == [], "a child's date sends nothing, to anybody"
+    assert queued == [], "no confirmation sends nothing, to anybody"
     still = await user_repo.by_id(conn, unfinished["id"])
     assert still is not None and still["status"] == "pending"
 
@@ -311,7 +335,7 @@ async def test_only_a_data_principal_s_unfinished_sign_up_is_sent_its_codes_agai
         ):
             with pytest.raises(Conflict) as taken:
                 await auth_service.register_data_subject(
-                    conn, full_name="X Y", mobile=mobile, email=email, dob=_years_ago(30)
+                    conn, full_name="X Y", mobile=mobile, email=email, adult_confirmed=True
                 )
             assert (taken.value.code, taken.value.field) == ("contact_taken", field), role
         assert await _count(conn) == before, "no account made beside it"
@@ -321,7 +345,7 @@ async def test_only_a_data_principal_s_unfinished_sign_up_is_sent_its_codes_agai
 
     unfinished = await _account(conn, role="data_subject", status="pending")
     await auth_service.register_data_subject(
-        conn, full_name="X Y", mobile=plain(unfinished["mobile"]), dob=_years_ago(30)
+        conn, full_name="X Y", mobile=plain(unfinished["mobile"]), adult_confirmed=True
     )
     sent = sorted((str(args[0]), plain(args[1])) for name, args in queued if name == REGISTRATION)
     assert sent == sorted(
@@ -391,7 +415,7 @@ async def test_a_mobile_only_principal_survives_the_response_models(
     from cmp.api.routers.v1.users import UserOut
 
     await auth_service.register_data_subject(
-        conn, full_name="Mobile Only", mobile="+915550000099", email=None, dob=_years_ago(30)
+        conn, full_name="Mobile Only", mobile="+915550000099", email=None, adult_confirmed=True
     )
     user = await user_repo.by_contact(conn, "+915550000099")
     assert user is not None and user["email"] is None

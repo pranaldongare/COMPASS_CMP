@@ -21,7 +21,8 @@ export interface UpdateMeInput {
   mobile?: string;
   /** Set or replace the second address; the code goes out with the request. */
   secondary_email?: string;
-  dob?: string;
+  /** "I confirm I am over 18 years" (0078), when the account has no age. */
+  adult_confirmed?: boolean;
 }
 
 /**

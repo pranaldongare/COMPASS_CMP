@@ -27,8 +27,8 @@ export interface RegistrationDetails {
   full_name: string;
   /** Required: her sign-in codes go here. */
   mobile: string;
-  /** ISO date, YYYY-MM-DD. */
-  dob: string;
+  /** "I confirm I am over 18 years" (0078): sign-up is refused without it. */
+  adult_confirmed: boolean;
   email?: string | null;
 }
 

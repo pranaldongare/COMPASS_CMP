@@ -7,6 +7,22 @@ as a release yet.
 
 ## [Unreleased]
 
+### Changed (2026-12-03, migration 0078): sign-up asks "over 18", passwords are 8+ (ADR 0050)
+- **"I confirm I am over 18 years" replaces the date of birth** on portal sign-up,
+  on sign-up through a consent link, and on the prompt shown at sign-in to an
+  account with no age. Sign-up is refused without it (422
+  `adult_confirmation_required`), and nothing is created or sent.
+  - **Recorded as** `auth_user.adult_confirmed_at` and on the trail as
+    `user.adult_confirmed`.
+  - **The age rule:** `cmp_person_is_minor` reads a date of birth on record first,
+    else the confirmation. People who confirmed count as adults everywhere,
+    including the Data Collection Tool's list.
+  - **The Account page** shows when it was confirmed. It no longer shows or edits
+    a date of birth, and the API refuses `dob` on sign-up and `PATCH /me`. Dates
+    already on record stay.
+- **Passwords: at least 8 characters**, down from 12, with no composition rules,
+  as before. Changed in the API, both portals, the help and the training.
+
 ### Changed (2026-12-02): the platform is SPARC (ADR 0049)
 - **SPARC replaces COMPASS** in everything people see:
   - the console and portal: name, logo lockup (now in one colour), browser tabs and help;

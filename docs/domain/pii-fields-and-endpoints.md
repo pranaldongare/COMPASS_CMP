@@ -114,7 +114,7 @@ these need no session; they are marked **public**.
 | POST | `/auth/password/change` | `current_password`, `new_password` | — |
 | POST | `/auth/password/reset/confirm` **public** | `code`, `email`, `new_password` | — |
 | POST | `/auth/password/reset/request` **public** | `email` | — |
-| POST | `/auth/register` **public** | `dob`, `email`, `full_name`, `mobile` | — |
+| POST | `/auth/register` **public** | `email`, `full_name`, `mobile` | — |
 | POST | `/auth/register/verify` **public** | `email_code`, `mobile`, `mobile_code` | — |
 | GET | `/auth/sessions` | — | `ip_address`, `last_seen_at`, `mfa_verified`, `user_agent` |
 | GET | `/auth/sso/callback` **public** | `code` | — |
@@ -124,7 +124,7 @@ these need no session; they are marked **public**.
 | Method | Endpoint | PII in (request) | PII out (response) |
 |---|---|---|---|
 | GET | `/me` | — | `dob`, `email`, `email_verified_at`, `full_name`, `is_minor`, `mobile`, `mobile_verified_at`, `organization_id`, `person_type`, `secondary_email`, `secondary_email_verified_at` |
-| PATCH | `/me` | `dob`, `full_name`, `mobile`, `secondary_email` | `dob`, `email`, `email_verified_at`, `full_name`, `is_minor`, `mobile`, `mobile_verified_at`, `organization_id`, `person_type`, `secondary_email`, `secondary_email_verified_at` |
+| PATCH | `/me` | `full_name`, `mobile`, `secondary_email` | `dob`, `email`, `email_verified_at`, `full_name`, `is_minor`, `mobile`, `mobile_verified_at`, `organization_id`, `person_type`, `secondary_email`, `secondary_email_verified_at` |
 | GET | `/me/breach-notices` | — | `consequences`, `contact`, `protective_steps` |
 | GET | `/me/consents` | — | `affirmative_action_at`, `consent_uuid`, `granted_count`, `is_withdrawal` |
 | GET | `/me/consents/{consent_uuid}` | `consent_uuid` | — |
@@ -158,7 +158,7 @@ these need no session; they are marked **public**.
 | GET | `/c/{token}/notice` **public** | `token` | — |
 | POST | `/c/{token}/otp` **public** | `contact`, `token` | — |
 | POST | `/c/{token}/otp/verify` **public** | `code`, `contact`, `token` | — |
-| POST | `/c/{token}/register` **public** | `dob`, `email`, `full_name`, `mobile`, `organization_id`, `person_type`, `token` | — |
+| POST | `/c/{token}/register` **public** | `email`, `full_name`, `mobile`, `organization_id`, `person_type`, `token` | — |
 | POST | `/c/{token}/sso/mobile` **public** | `mobile`, `token` | — |
 | POST | `/c/{token}/sso/mobile/verify` **public** | `code`, `mobile`, `token` | — |
 | GET | `/c/{token}/sso/start` **public** | `token` | — |

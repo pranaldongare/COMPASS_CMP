@@ -35,17 +35,18 @@ import {
 // Not through the index: that file is shared with the console, which has no
 // sign-up (`shared-files.test.ts`).
 import { handOverContact, useHandedOverContact } from "@/features/auth/contact-handover";
+import { AdultConfirmation, adultConfirmed } from "@/features/auth/adult-confirmation";
 import { ApiError } from "@/lib/errors";
 import { safeRedirectPath } from "@/lib/security";
 import { useAuth } from "@/providers";
 import { email, mobile } from "@/schemas/contacts";
-import { EARLIEST_DOB, dateOfBirth, today } from "@/schemas/primitives";
 
 const schema = z.object({
   full_name: z.string().min(2, "Enter your full name").max(120),
   mobile,
   email: z.union([z.literal(""), email]),
-  dob: dateOfBirth,
+  // "I confirm I am over 18 years" (0078), in place of the date of birth.
+  adult_confirmed: adultConfirmed,
 });
 type Values = z.infer<typeof schema>;
 
@@ -91,7 +92,7 @@ function SignUpFlow() {
       full_name: "",
       mobile: arrivedByEmail ? "" : arrivedWith,
       email: arrivedByEmail ? arrivedWith : "",
-      dob: "",
+      adult_confirmed: false,
     },
   });
 
@@ -109,7 +110,7 @@ function SignUpFlow() {
     const details: RegistrationDetails = {
       full_name: values.full_name,
       mobile: values.mobile,
-      dob: values.dob,
+      adult_confirmed: values.adult_confirmed,
       email: values.email ? values.email : null,
     };
     try {
@@ -126,12 +127,12 @@ function SignUpFlow() {
         form.setFocus(field);
         return;
       }
-      // Section 9 (S2-01): a date of birth under eighteen creates no account.
-      // The server's sentence goes on the field it is about - it offers no
-      // guardian route, because there is none to offer yet.
-      if (caught instanceof ApiError && caught.code === "minor_not_permitted") {
-        form.setError("dob", { message: caught.userMessage() });
-        form.setFocus("dob");
+      // Section 9: no account without the confirmation of being over 18
+      // (0078). The server's sentence goes on the box - it offers no guardian
+      // route, because there is none to offer yet.
+      if (caught instanceof ApiError && caught.code === "adult_confirmation_required") {
+        form.setError("adult_confirmed", { message: caught.userMessage() });
+        form.setFocus("adult_confirmed");
         return;
       }
       setError(
@@ -231,23 +232,10 @@ function SignUpFlow() {
         </Field>
         </div>
 
-        <Field
-          label="Date of birth"
-          hint="The law protects people under 18 differently, so we ask before an account is opened."
-          error={form.formState.errors.dob?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("dob")}
-              type="date"
-              max={today()}
-              min={EARLIEST_DOB}
-              autoComplete="bday"
-            />
-          )}
-        </Field>
+        <AdultConfirmation
+          error={form.formState.errors.adult_confirmed?.message}
+          inputProps={form.register("adult_confirmed")}
+        />
 
         <Button
           type="submit"

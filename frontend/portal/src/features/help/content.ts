@@ -36,20 +36,21 @@ export const SECTIONS: HelpSection[] = [
   {
     id: "creating-an-account",
     title: "Creating an account",
-    summary: "Your name, a mobile number and your date of birth - confirmed with codes.",
+    summary:
+      "Your name, a mobile number and your confirmation that you are over 18 - confirmed with codes.",
     blocks: [
       {
         kind: "steps",
         items: [
           "On the [[Sign in]] page click [[Register]], beside the title.",
-          "Fill in [[Full name]], [[Mobile number]], [[Email address]] (optional) and [[Date of birth]], then click [[Create account]].",
+          "Fill in [[Full name]], [[Mobile number]] and [[Email address]] (optional), tick [[I confirm I am over 18 years]], then click [[Create account]]. You cannot create an account without ticking it.",
           "On [[Confirm your contacts]], type the code sent to your mobile and, if you gave one, the code sent to your email.",
           "Click [[Confirm and sign in]]. You land on [[Home]].",
         ],
       },
       {
         kind: "note",
-        title: "Why we ask your date of birth",
+        title: "Why we ask you to confirm you are over 18",
         text: "The law protects people under 18 differently. We cannot open an account for, or record consent from, anyone under 18.",
       },
       {
@@ -78,7 +79,7 @@ export const SECTIONS: HelpSection[] = [
           "A code works for ten minutes. If we have no account for the mobile or email you type, we say so and take you to [[Register]].",
           "Signing in with your work email? We first ask the organisation whether you are a current employee and tell you: [[Verification successful]] - click [[Send my code]] - or [[Verification failed]], or that we could not check just now. Either way you carry on and sign in, or register, with a code as anyone does: a former employee keeps every right over their consents.",
           "You are signed out after 30 minutes without activity. [[Sign out]] is at the bottom of the menu.",
-          "If we do not yet have your date of birth, we ask for it before you give a new consent. You can still withdraw a consent or make a request without it.",
+          "If you have not yet confirmed that you are over 18, we ask you to before you give a new consent. You can still withdraw a consent or make a request without it.",
         ],
       },
     ],
@@ -262,14 +263,13 @@ export const SECTIONS: HelpSection[] = [
   {
     id: "profile",
     title: "My profile",
-    summary: "Your contacts, a second email and your date of birth.",
+    summary: "Your contacts, a second email and your confirmation that you are over 18.",
     blocks: [
       {
         kind: "list",
         items: [
-          "[[My profile]], in the account menu under your name, shows your name, contacts, date of birth and status.",
+          "[[My profile]], in the account menu under your name, shows your name, contacts, status, and when you confirmed you are over 18.",
           "Changing your mobile, or adding a second email, is confirmed with a code sent to it; until then it cannot sign you in.",
-          "Your date of birth, once given, cannot be changed here. If it is wrong, contact the Privacy Office.",
           "If you are under 18, your profile says so: we cannot record consent from you.",
         ],
       },

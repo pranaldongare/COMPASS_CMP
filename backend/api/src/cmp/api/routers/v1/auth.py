@@ -27,7 +27,7 @@ from cmp.core.config import settings
 from cmp.core.errors import NotFound, Unauthenticated
 from cmp.core.portal_address import portal_base
 from cmp.db.pool import connection, transaction
-from cmp.schemas.common import Acknowledged, DateOfBirth, OtpCode, Out, Password, Schema
+from cmp.schemas.common import Acknowledged, OtpCode, Out, Password, Schema
 from cmp.validation import Mobile
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -58,7 +58,9 @@ class RegisterBody(Schema):
 
     full_name: Annotated[str, Field(min_length=2, max_length=120)]
     mobile: Mobile
-    dob: DateOfBirth
+    #: "I confirm I am over 18 years" (0078). Sign-up is refused without it;
+    #: no date of birth is asked.
+    adult_confirmed: bool = False
     email: EmailStr | None = None
 
 
@@ -104,6 +106,8 @@ class MeResponse(Out):
     #: Served as stored - sealed - and opened by the portal. See `MeOut`.
     dob: str | None = None
     is_minor: bool | None = None
+    #: When the person confirmed they are 18 or over (0078); None until then.
+    adult_confirmed_at: datetime | None = None
     mfa_verified: bool
     session_expires_at: datetime
     nav: list[str]
@@ -218,7 +222,7 @@ async def register(body: RegisterBody) -> dict[str, Any]:
             conn,
             full_name=body.full_name,
             mobile=body.mobile,
-            dob=body.dob.isoformat(),
+            adult_confirmed=body.adult_confirmed,
             email=str(body.email) if body.email else None,
         )
     # Identical whether the contact was new or a sign-up never finished; an

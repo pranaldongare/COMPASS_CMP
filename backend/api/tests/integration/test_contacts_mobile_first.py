@@ -49,7 +49,7 @@ async def _register(
 ) -> dict[str, Any]:
     await _unthrottle(redis_conn, "subject_register", STORED, *(e for e in (email,) if e))
     await auth_service.register_data_subject(
-        conn, full_name="Priya New", mobile=mobile, email=email, dob="1990-04-01"
+        conn, full_name="Priya New", mobile=mobile, email=email, adult_confirmed=True
     )
     user = await user_repo.by_contact(conn, mobile)
     assert user is not None
@@ -190,7 +190,7 @@ class TestConsentLinkRegistration:
             full_name="Link Registrant",
             mobile=MOBILE,
             email=EMAIL,
-            dob="1990-05-17",
+            adult_confirmed=True,
         )
         assert result["created"] and plain(result["user"]["mobile"]) == STORED
 
@@ -220,7 +220,7 @@ class TestConsentLinkRegistration:
             full_name="Mobile Only",
             mobile="+915550000902",
             email=None,
-            dob="1990-05-17",
+            adult_confirmed=True,
         )
         link_uuid = str(result["link"]["link_uuid"])
         code = (await otp.issue(otp.Scope.CONSENT_LINK, f"{link_uuid}:+915550000902")).code

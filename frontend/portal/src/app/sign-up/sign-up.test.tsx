@@ -1,8 +1,8 @@
 /**
- * Sign-up refuses a child with the server's own words, on the date-of-birth
- * field (S2-01). Before this the page knew only "already registered" and showed
- * a person under eighteen "We could not complete that. Please try again." - the
- * refusal held, but it read like a fault.
+ * Sign-up asks "I confirm I am over 18 years", not a date of birth (0078,
+ * 2026-12-03), and is allowed only with it: unticked, nothing is sent; the
+ * server's own refusal, should it come, goes on the box without offering a
+ * guardian route.
  */
 import { HttpResponse, http } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -22,19 +22,39 @@ vi.mock("@/components/security", () => ({
 }));
 vi.mock("@/providers", () => ({ useAuth: () => ({ refresh: vi.fn(), me: null }) }));
 
-const REFUSAL =
-  "We cannot register or record consent for a person under eighteen. If you think your date of birth is wrong, contact the Privacy Office.";
+const REFUSAL = "Confirm that you are 18 or over to sign up.";
 
 describe("sign-up", () => {
-  it("puts the under-eighteen refusal on the date of birth, offering no guardian route", async () => {
+  it("asks no date of birth, and sends nothing until the over-18 box is ticked", async () => {
+    const posted = vi.fn();
+    server.use(
+      http.post(`${API}/auth/register`, () => {
+        posted();
+        return HttpResponse.json({ ok: true, message: "sent" }, { status: 202 });
+      }),
+    );
+    const { user } = render(<SignUpPage />);
+
+    expect(screen.queryByLabelText(/date of birth/i)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText(/full name/i), "Asha Tester");
+    await user.type(screen.getByLabelText(/mobile number/i), "+91 98707 00009");
+    await user.click(screen.getByRole("button", { name: /create account/i }));
+
+    expect(
+      await screen.findByText(/confirm that you are over 18 years/i),
+    ).toBeInTheDocument();
+    expect(posted).not.toHaveBeenCalled();
+  });
+
+  it("puts the server's refusal on the over-18 box, offering no guardian route", async () => {
     server.use(
       http.post(`${API}/auth/register`, () =>
         HttpResponse.json(
           {
             error: {
-              code: "minor_not_permitted",
+              code: "adult_confirmation_required",
               message: REFUSAL,
-              field: "dob",
+              field: "adult_confirmed",
               request_id: "t",
             },
           },
@@ -44,12 +64,10 @@ describe("sign-up", () => {
     );
     const { user } = render(<SignUpPage />);
 
-    await user.type(screen.getByLabelText(/full name/i), "Child Tester");
+    await user.type(screen.getByLabelText(/full name/i), "Asha Tester");
     await user.type(screen.getByLabelText(/mobile number/i), "+91 98707 00009");
-    await user.type(screen.getByLabelText(/date of birth/i), "2015-03-01");
-    await user.click(
-      screen.getByRole("button", { name: /create|sign up|register|continue/i }),
-    );
+    await user.click(screen.getByLabelText(/i confirm i am over 18 years/i));
+    await user.click(screen.getByRole("button", { name: /create account/i }));
 
     expect(await screen.findByText(REFUSAL)).toBeInTheDocument();
     expect(screen.queryByText(/could not complete that/i)).not.toBeInTheDocument();
@@ -93,7 +111,7 @@ async function giveDetails(
   await user.type(screen.getByLabelText(/full name/i), "Asha Tester");
   await user.type(screen.getByLabelText(/mobile number/i), "+919870700009");
   if (email) await user.type(screen.getByLabelText(/email address/i), email);
-  await user.type(screen.getByLabelText(/date of birth/i), "1990-01-01");
+  await user.click(screen.getByLabelText(/i confirm i am over 18 years/i));
   await user.click(screen.getByRole("button", { name: /create account/i }));
   await screen.findByRole("heading", { name: /confirm your contacts/i });
 }
@@ -153,7 +171,7 @@ describe("confirming the contacts", () => {
     expect(registered[1]).toEqual({
       full_name: "Asha Tester",
       mobile: "+919870700009",
-      dob: "1990-01-01",
+      adult_confirmed: true,
       email: "asha@example.org",
     });
     expect(screen.queryByText("Invalid or expired code")).not.toBeInTheDocument();
@@ -306,7 +324,7 @@ describe("giving the details", () => {
     await user.type(screen.getByLabelText(/full name/i), "Asha Tester");
     await user.type(screen.getByLabelText(/mobile number/i), "+919870700009");
     await user.type(screen.getByLabelText(/email address/i), "staff@example.org");
-    await user.type(screen.getByLabelText(/date of birth/i), "1990-01-01");
+    await user.click(screen.getByLabelText(/i confirm i am over 18 years/i));
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
     expect(

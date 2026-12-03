@@ -1,9 +1,9 @@
-"""A consent link's registration asks for a date of birth, like sign-up does.
+"""A consent link's registration asks the person to confirm they are 18 or
+over, like sign-up does (0078, 2026-12-03; until then a date of birth).
 
-`POST /c/{token}/register` created every account without one, which is why most
-accounts on the register have an unknown age. The portal no longer enrols
-through the link - it sends a newcomer to sign-up - but the endpoint remains,
-and a path that creates an account is a path that has to ask.
+`POST /c/{token}/register` once created every account without an age, which is
+why many accounts on the register have none. A path that creates an account is
+a path that has to ask.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ from cmp.core.errors import ValidationFailed
 from cmp.core.security import new_token, token_fingerprint
 from cmp.db.repositories import users as user_repo
 from cmp.domain.consent import service as consent_service
-from tests.conftest import plain
 
 pytestmark = pytest.mark.integration
 
@@ -52,7 +51,7 @@ async def _uses(conn: Any, token: str) -> int:
     return int(row["use_count"])
 
 
-async def test_a_new_account_through_a_link_carries_its_age(
+async def test_a_new_account_through_a_link_carries_the_confirmation(
     conn: Any, seeded: dict[str, Any]
 ) -> None:
     token = await _link(conn, seeded)
@@ -62,21 +61,28 @@ async def test_a_new_account_through_a_link_carries_its_age(
         full_name="Ravi Link",
         mobile="+915550000071",
         email=None,
-        dob=_years_ago(30),
+        adult_confirmed=True,
     )
 
     assert result["created"] is True
     user = await user_repo.by_contact(conn, "+915550000071")
     assert user["is_minor"] is False
+    assert user["adult_confirmed_at"] is not None
     row = await (
         await conn.execute("SELECT dob, minor_until FROM auth_user WHERE id = %s", (user["id"],))
     ).fetchone()
-    assert row["minor_until"] is not None
-    assert str(row["dob"]).startswith("SE::"), "the date itself is sealed"
-    assert plain(row["dob"]) == _years_ago(30)
+    assert row["dob"] is None and row["minor_until"] is None, "no date of birth is asked"
+    trail = await (
+        await conn.execute(
+            "SELECT detail_json FROM audit_log WHERE event_type = 'user.adult_confirmed' "
+            "AND entity_id = %s",
+            (user["id"],),
+        )
+    ).fetchone()
+    assert trail is not None and trail["detail_json"]["where"] == "consent_link"
 
 
-async def test_a_minor_through_a_link_is_refused_and_uses_nothing(
+async def test_without_the_confirmation_nothing_is_created_and_no_use_is_spent(
     conn: Any, seeded: dict[str, Any]
 ) -> None:
     token = await _link(conn, seeded)
@@ -86,14 +92,14 @@ async def test_a_minor_through_a_link_is_refused_and_uses_nothing(
         await consent_service.register_subject(
             conn,
             token=token,
-            full_name="Child Link",
+            full_name="Unconfirmed Link",
             mobile="+915550000072",
             email=None,
-            dob=_years_ago(12),
+            adult_confirmed=False,
         )
 
-    assert raised.value.code == "minor_not_permitted"
-    assert "guardian" not in raised.value.message.lower()
+    assert raised.value.code == "adult_confirmation_required"
+    assert raised.value.field == "adult_confirmed"
     assert await user_repo.by_contact(conn, "+915550000072") is None
     assert await _uses(conn, token) == used, "a refused registration spends no use"
 
@@ -101,8 +107,8 @@ async def test_a_minor_through_a_link_is_refused_and_uses_nothing(
 async def test_an_existing_account_is_not_rewritten_by_an_unauthenticated_caller(
     conn: Any, seeded: dict[str, Any]
 ) -> None:
-    """Knowing somebody's number is not being them. The date given here is not
-    written to an account that already exists; she is asked once signed in."""
+    """Knowing somebody's number is not being them. The confirmation given here
+    is not written to an account that already exists; she is asked once signed in."""
     token = await _link(conn, seeded)
     result = await consent_service.register_subject(
         conn,
@@ -110,7 +116,7 @@ async def test_an_existing_account_is_not_rewritten_by_an_unauthenticated_caller
         full_name="Test Subject",
         mobile="+915550000001",  # the seeded subject
         email=None,
-        dob=_years_ago(40),
+        adult_confirmed=True,
     )
 
     assert result["created"] is False

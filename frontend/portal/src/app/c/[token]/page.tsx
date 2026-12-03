@@ -5,9 +5,10 @@
  * that has to be right. Four steps: validate the link, identify herself by one
  * contact, confirm it with a code, read the notice and choose.
  *
- * Between confirming and the notice, an account with no date of birth is asked
- * for one. The server records no consent from an unknown age (S2-01), and
- * asking before the notice is read is kinder than refusing after it.
+ * Between confirming and the notice, an account whose age is unknown is asked
+ * to confirm it is over 18 (0078; until 2026-12-03, a date of birth). The
+ * server records no consent from an unknown age (S2-01), and asking before the
+ * notice is read is kinder than refusing after it.
  *
  * The link authenticates; it does not enrol. Somebody without an account is
  * sent to sign up and returns here, so that every artefact this screen writes
@@ -48,7 +49,7 @@ import { useParams } from "next/navigation";
 import * as React from "react";
 
 import { Alert, Button, Card, CardBody, Skeleton } from "@/components/ui/primitives";
-import { DateOfBirthPrompt } from "@/components/security";
+import { AdultConfirmationPrompt } from "@/components/security";
 import { getMe } from "@/features/auth/api";
 import { getLink, serveNotice } from "@/features/public-consent/api";
 import {
@@ -333,7 +334,7 @@ export default function ConsentPage() {
       )}
 
       {step === "age" && (
-        <DateOfBirthPrompt
+        <AdultConfirmationPrompt
           onSaved={async () => {
             setStep("opening");
             await proceed();

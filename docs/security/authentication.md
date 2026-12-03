@@ -258,12 +258,14 @@ Refusing an account with nothing left to answer closed a hole (32d483a): from
 any data principal's account whose every contact had answered once, since no code
 was outstanding to check.
 
-**Starting a sign-up refuses a child's date before the contact is looked up**
-(7bdb710). `POST /auth/register` refuses a child's date of birth before it looks
-the contact up: 422 `minor_not_permitted` on `dob`, the same for a contact nobody
-holds, a sign-up never finished and any account, and nothing is sent or written.
+**Starting a sign-up refuses a missing age before the contact is looked up**
+(7bdb710; since 0078 the age is the confirmation "I confirm I am over 18
+years", not a date of birth). `POST /auth/register` refuses a sign-up without it
+before it looks the contact up: 422 `adult_confirmation_required` on
+`adult_confirmed`, the same for a contact nobody holds, a sign-up never finished
+and any account, and nothing is sent or written.
 Only the limit per contact, five an hour, comes first, so the try still counts
-against the contact. Checked after the lookup, a child's date answered 202 for an
+against the contact. Checked after the lookup, the age answered 202 for an
 unfinished sign-up, 422 for a contact nobody holds and 409 for an account, so a
 stranger could tell an unfinished sign-up from a new contact. Only a data
 principal's unfinished sign-up is resumed: its codes are sent again, and it answers

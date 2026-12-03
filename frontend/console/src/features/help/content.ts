@@ -115,7 +115,7 @@ export const SECTIONS: HelpSection[] = [
         title: "Your first sign-in",
         items: [
           "Your administrator creates your account; an email invites you to [[Set your password]].",
-          "Open the link in the email, type the [[Code]] it contains, choose a [[New password]] of at least 12 characters, confirm it and click [[Set the new password]].",
+          "Open the link in the email, type the [[Code]] it contains, choose a [[New password]] of at least 8 characters, confirm it and click [[Set the new password]].",
           "Your account is now active. Sign in as above.",
         ],
       },
@@ -890,7 +890,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "Signing in",
         items: [
-          "Your email from the Privacy Office has a link and a code. Open the link, type the [[Code]], choose a [[New password]] of at least 12 characters, confirm it and click [[Set the new password]].",
+          "Your email from the Privacy Office has a link and a code. Open the link, type the [[Code]], choose a [[New password]] of at least 8 characters, confirm it and click [[Set the new password]].",
           "Sign in with your work email and that password. A six-digit code is emailed to you: type it in [[6-digit code]] and click [[Verify and continue]].",
           "You land on [[My tasks]]. Your ticket is there: a breach ticket at the top, a ticket on a rights request under [[To do]].",
         ],

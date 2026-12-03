@@ -88,6 +88,7 @@ EVENT_LABELS: Final[dict[str, str]] = {
     "employee_check.domain_removed": "Organisation email domain removed",
     "employee.checked": "Employee status checked",
     "auth.monitoring_token_issued": "Monitoring (Grafana) opened",
+    "user.adult_confirmed": "Confirmed 18 or over",
     "employee.check_failed": "Employee status could not be checked",
     "retention.settings_changed": "Retention settings changed",
     "retention.actions_opened": "Retention actions asked",

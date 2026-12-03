@@ -40,7 +40,8 @@ class TestPublicRegistrationAndCodeSignIn:
                 "full_name": "Http Registrant",
                 "mobile": mobile,
                 "email": email,
-                "dob": "1990-05-04",
+                # "I confirm I am over 18 years" (0078): no date of birth.
+                "adult_confirmed": True,
             },
         )
         codes = [args for name, args in queued if name == REGISTRATION]
@@ -64,7 +65,9 @@ class TestPublicRegistrationAndCodeSignIn:
 
         row = await fetch_one(
             committed,
-            "SELECT full_name, email, mobile, dob, minor_until, email_hash FROM auth_user "
+            "SELECT full_name, email, mobile, dob, minor_until, adult_confirmed_at, "
+            "cmp_person_is_minor(minor_until, adult_confirmed_at) AS is_minor, email_hash "
+            "FROM auth_user "
             "WHERE email_hash = %s",
             (
                 __import__("cmp.infrastructure.dkms.blind", fromlist=["index_of"]).index_of(
@@ -73,10 +76,12 @@ class TestPublicRegistrationAndCodeSignIn:
             ),
         )
         assert row is not None, "found by the blind index of the address typed"
-        for column in ("full_name", "email", "mobile", "dob"):
+        for column in ("full_name", "email", "mobile"):
             assert str(row[column]).startswith("SE::"), f"{column} stored sealed"
-        assert str(row["minor_until"]) == "2008-05-04", "the s.9 date, in the clear"
-        assert plain(row["dob"]) == "1990-05-04"
+        # No date of birth is asked any more; her confirmation is what s.9 reads.
+        assert row["dob"] is None and row["minor_until"] is None
+        assert row["adult_confirmed_at"] is not None
+        assert row["is_minor"] is False
 
         # Sign in by code, with the address in the clear as she would type it.
         await call(http, "POST", "/auth/otp/request", json={"contact": email})

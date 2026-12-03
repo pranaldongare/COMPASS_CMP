@@ -28,7 +28,7 @@ from cmp.domain.breach import notices as breach_notices
 from cmp.domain.consent import record as consent_record
 from cmp.domain.consent import service as consent_service
 from cmp.domain.users import service as users
-from cmp.schemas.common import Acknowledged, DateOfBirth, Mobile, OtpCode, Out, Schema, ShortText
+from cmp.schemas.common import Acknowledged, Mobile, OtpCode, Out, Schema, ShortText
 from cmp.validation import Email
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -46,10 +46,13 @@ class MeProfile(Out):
     #: A string, not a date: it is served as stored, and it is stored sealed.
     #: The portal opens it. `is_minor` is the answer the server can still give.
     dob: str | None
-    #: Derived by the database from `minor_until`, so every reader gets the same
-    #: answer on the same day. `None` means the date of birth is unknown - which
-    #: is not the same as adult, and must not be rendered as one.
+    #: Derived by the database from `minor_until` and `adult_confirmed_at`
+    #: (0078), so every reader gets the same answer on the same day. `None`
+    #: means neither a date of birth nor a confirmation - which is not the same
+    #: as adult, and must not be rendered as one.
     is_minor: bool | None
+    #: When the person confirmed they are 18 or over; None until they do.
+    adult_confirmed_at: datetime | None = None
     created_at: Any
     #: A second address she added herself. Signs her in once confirmed - the
     #: way an ex-employee still reaches their own consents after the corporate
@@ -67,11 +70,10 @@ class UpdateMe(Schema):
     mobile: Mobile | None = None
     #: Set or replace the second address. Removing it is `DELETE /me/secondary-email`.
     secondary_email: Email | None = None
-    #: Editable because accounts created through a consent link never had one
-    #: asked for, and the alternative is a data principal who cannot correct a
-    #: field that decides whether section 9 applies to them. The portal asks for
-    #: it here at the next sign-in when the account has none (S2-01).
-    dob: DateOfBirth | None = None
+    #: "I confirm I am over 18 years" (0078), in place of the date of birth the
+    #: portal asked for here until 2026-12-03: given when the account has
+    #: neither, at the next sign-in. Only true means anything; the first stands.
+    adult_confirmed: bool | None = None
 
 
 class PersonTypeChange(Schema):
@@ -133,7 +135,7 @@ async def update_me(body: UpdateMe, principal: CurrentUser) -> dict[str, Any]:
             principal.user_id,
             full_name=body.full_name,
             mobile=body.mobile,
-            dob=body.dob.isoformat() if body.dob else None,
+            adult_confirmed=body.adult_confirmed is True,
             secondary_email=str(body.secondary_email) if body.secondary_email is not None else None,
         )
     return updated

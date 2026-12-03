@@ -207,7 +207,7 @@ Request body required: **yes**.
 {
   "full_name": "string",
   "mobile": "string",
-  "dob": "2026-09-17",
+  "adult_confirmed": false,
   "email": "string"
 }
 ```
@@ -577,6 +577,7 @@ No request body.
   "status": "string",
   "dob": "string",
   "is_minor": true,
+  "adult_confirmed_at": "2026-09-17T12:00:00Z",
   "mfa_verified": true,
   "session_expires_at": "2026-09-17T12:00:00Z",
   "nav": [
@@ -969,6 +970,7 @@ For state changes whose only interesting output is that they happened.
 | `status` | `string` | Yes | — | — |
 | `dob` | `string` or `null` | No | — | — |
 | `is_minor` | `boolean` or `null` | No | — | — |
+| `adult_confirmed_at` | `string` or `null` | No | format: `date-time` | — |
 | `mfa_verified` | `boolean` | Yes | — | — |
 | `session_expires_at` | `string` | Yes | format: `date-time` | — |
 | `nav` | array of `string` | Yes | — | — |
@@ -1003,7 +1005,7 @@ For state changes whose only interesting output is that they happened.
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
 | `current_password` | `string` | Yes | min length: `1`; max length: `128` | — |
-| `new_password` | `string` | Yes | min length: `12`; max length: `128` | — |
+| `new_password` | `string` | Yes | min length: `8`; max length: `128` | — |
 
 <a id="schema-registerverifybody"></a>
 #### `RegisterVerifyBody`
@@ -1021,7 +1023,7 @@ For state changes whose only interesting output is that they happened.
 |---|---|---:|---|---|
 | `email` | `string` | Yes | format: `email` | — |
 | `code` | `string` | Yes | min length: `4`; max length: `10`; pattern: `^[0-9]+$` | — |
-| `new_password` | `string` | Yes | min length: `12`; max length: `128` | — |
+| `new_password` | `string` | Yes | min length: `8`; max length: `128` | — |
 
 <a id="schema-resetrequest"></a>
 #### `ResetRequest`
@@ -1050,7 +1052,7 @@ unauthenticated body is how a sign-up form becomes a way to mint a DPO.
 |---|---|---:|---|---|
 | `full_name` | `string` | Yes | min length: `2`; max length: `120` | — |
 | `mobile` | `string` | Yes | min length: `6`; max length: `20`; pattern: `^\+?[0-9 \-]+$` | — |
-| `dob` | `string` | Yes | format: `date` | Date of birth, YYYY-MM-DD |
+| `adult_confirmed` | `boolean` | No | default: `False` | — |
 | `email` | `string` or `null` | No | format: `email` | — |
 
 <a id="schema-validationerror"></a>

@@ -72,6 +72,7 @@ No request body.
   "status": "string",
   "dob": "string",
   "is_minor": true,
+  "adult_confirmed_at": "2026-09-17T12:00:00Z",
   "created_at": "string",
   "secondary_email": "string",
   "mobile_verified_at": "2026-09-17T12:00:00Z",
@@ -107,7 +108,7 @@ Request body required: **yes**.
   "full_name": "string",
   "mobile": "string",
   "secondary_email": "string",
-  "dob": "2026-09-17"
+  "adult_confirmed": true
 }
 ```
 
@@ -131,6 +132,7 @@ Request body required: **yes**.
   "status": "string",
   "dob": "string",
   "is_minor": true,
+  "adult_confirmed_at": "2026-09-17T12:00:00Z",
   "created_at": "string",
   "secondary_email": "string",
   "mobile_verified_at": "2026-09-17T12:00:00Z",
@@ -2230,6 +2232,7 @@ For state changes whose only interesting output is that they happened.
 | `status` | `string` | Yes | — | — |
 | `dob` | `string` or `null` | Yes | — | — |
 | `is_minor` | `boolean` or `null` | Yes | — | — |
+| `adult_confirmed_at` | `string` or `null` | No | format: `date-time` | — |
 | `created_at` | `object` | Yes | — | — |
 | `secondary_email` | `string` or `null` | Yes | — | — |
 | `mobile_verified_at` | `string` or `null` | Yes | format: `date-time` | — |
@@ -2341,7 +2344,7 @@ the holders are in the response itself, and the notes are ours.
 | `full_name` | `string` or `null` | No | min length: `1`; max length: `200` | — |
 | `mobile` | `string` or `null` | No | min length: `6`; max length: `20`; pattern: `^\+?[0-9 \-]+$` | — |
 | `secondary_email` | `string` or `null` | No | max length: `255`; format: `email` | — |
-| `dob` | `string` or `null` | No | format: `date` | — |
+| `adult_confirmed` | `boolean` or `null` | No | — | — |
 
 <a id="schema-withdrawrequest"></a>
 #### `WithdrawRequest`

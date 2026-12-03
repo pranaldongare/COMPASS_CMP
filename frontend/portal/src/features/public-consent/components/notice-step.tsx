@@ -55,7 +55,7 @@ export function NoticeStep({
   onLanguageChange: (code: LanguageCode) => void;
   onDone: (uuid: string, declined: boolean) => void;
   onError: (message: string | null) => void;
-  /** The server wants a date of birth before it records anything (S2-01). */
+  /** The server wants the over-18 confirmation before it records anything. */
   onAgeRequired?: () => void;
 }) {
   // Nothing pre-ticked: consent must be an affirmative action.
