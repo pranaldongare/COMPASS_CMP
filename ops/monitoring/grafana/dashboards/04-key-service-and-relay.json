@@ -958,7 +958,7 @@
             "type": "loki",
             "uid": "cmp-loki"
           },
-          "expr": "{service=\"cmp-collector\", level=~\"error|warning\"}",
+          "expr": "{service=\"cmp-relay-collector\", level=~\"error|warning\"}",
           "refId": "A"
         }
       ],

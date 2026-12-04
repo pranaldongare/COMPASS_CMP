@@ -50,3 +50,13 @@ prometheus.scrape "probes" {
   scrape_interval = "30s"
   forward_to      = [prometheus.remote_write.local.receiver]
 }
+
+// Alloy's own health: lines read from journald, sent to and dropped by Loki,
+// so "no logs in Grafana" shows up as an alert, not a surprise (2026-12-04).
+prometheus.exporter.self "alloy" { }
+
+prometheus.scrape "alloy" {
+  targets    = prometheus.exporter.self.alloy.targets
+  job_name   = "alloy"
+  forward_to = [prometheus.remote_write.local.receiver]
+}

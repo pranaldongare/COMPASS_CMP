@@ -80,7 +80,7 @@ the versions in `docs/operations/monitoring.md`.
    - Install Alloy with `alloy/app-server.alloy`, and copy the CA to
      `/etc/alloy/monitoring-ca.pem`.
    - In `/etc/default/alloy`, set `MONITORING_HOST` and `ENVIRONMENT`.
-   - Add the `alloy` user to the `systemd-journal` group so it can read journald.
+   - Add the `alloy` user to the `adm` and `systemd-journal` groups so it can read journald.
    - Add the two monitoring lines to the API unit (`systemd/cmp-api.service.example`).
    - Install `cmp-task-exporter.service` on one worker server.
    - Set `RELAY_METRICS_PORT=9464` for the collector.

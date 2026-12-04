@@ -81,16 +81,29 @@ prometheus.scrape "cmp_collector" {
 loki.relabel "journal" {
   forward_to = []
 
-  // The platform's units only: cmp-api, cmp-worker, cmp-beat, cmp-dkms,
-  // cmp-collector, cmp-task-exporter, compass-console, compass-portal.
+  // The platform's units only. By default any unit named cmp-*, compass-* or
+  // sparc-* (cmp-api, cmp-worker, cmp-beat, cmp-dkms, cmp-relay-collector,
+  // cmp-task-exporter, the consoles). A deployment whose units are named
+  // otherwise sets SPARC_LOG_UNITS in /etc/default/alloy to a regex of them.
   rule {
     source_labels = ["__journal__systemd_unit"]
-    regex         = "(cmp|compass)-[a-z-]+\\.service"
+    regex         = coalesce(sys.env("SPARC_LOG_UNITS"), "(cmp|compass|sparc)-[a-z0-9-]+\\.service")
     action        = "keep"
   }
+  // One service name whatever the prefix: sparc-api, compass-api and
+  // cmp-api are all `cmp-api`, which the alert rules and dashboards read.
   rule {
     source_labels = ["__journal__systemd_unit"]
-    regex         = "(.+)\\.service"
+    regex         = "(?:cmp|compass|sparc)-(.+)\\.service"
+    replacement   = "cmp-$1"
+    target_label  = "service"
+  }
+  // Any other unit name kept by SPARC_LOG_UNITS: its name as it is.
+  rule {
+    source_labels = ["service", "__journal__systemd_unit"]
+    separator     = ";"
+    regex         = ";(.+)\\.service"
+    replacement   = "$1"
     target_label  = "service"
   }
 }
@@ -130,4 +143,14 @@ loki.process "mask" {
     values = {level = ""}
   }
   forward_to = [loki.write.monitoring.receiver]
+}
+
+// Alloy's own health: lines read from journald, sent to and dropped by Loki,
+// so "no logs in Grafana" shows up as an alert, not a surprise (2026-12-04).
+prometheus.exporter.self "alloy" { }
+
+prometheus.scrape "alloy" {
+  targets    = prometheus.exporter.self.alloy.targets
+  job_name   = "alloy"
+  forward_to = [prometheus.remote_write.monitoring.receiver]
 }

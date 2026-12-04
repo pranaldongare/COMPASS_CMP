@@ -168,6 +168,16 @@ def logs(layout: Layout, title: str, expr: str, *, w: int = 24, h: int = 10) -> 
     }
 
 
+def log_series(
+    layout: Layout, title: str, expr: str, legend: str, *, w: int = 12, h: int = 8
+) -> dict[str, Any]:
+    """A count over time from the logs (LogQL metric query)."""
+    panel = series(layout, title, [], w=w, h=h)
+    panel["datasource"] = LOKI
+    panel["targets"] = [{"datasource": LOKI, "expr": expr, "legendFormat": legend, "refId": "A"}]
+    return panel
+
+
 UP_DOWN = [
     {"type": "value", "options": {"0": {"text": "DOWN", "color": RUST}}},
     {"type": "value", "options": {"1": {"text": "UP", "color": TEAL}}},
@@ -364,7 +374,7 @@ def keyservice_relay() -> dict[str, Any]:
                 ("histogram_quantile(0.95, sum by (le) (rate(relay_collector_queued_seconds_bucket[5m])))", "p95")],
                unit="s"),
         series(L, "Clock offset against AWS", [("max(relay_collector_clock_offset_seconds)", "offset")], unit="s"),
-        logs(L, "Collector warnings", '{service="cmp-collector", level=~"error|warning"}'),
+        logs(L, "Collector warnings", '{service="cmp-relay-collector", level=~"error|warning"}'),
     ]
     return dashboard("cmp-keyservice-relay", "SPARC · Key service and relay", p)
 
@@ -458,11 +468,26 @@ def logs_explorer() -> dict[str, Any]:
     L = Layout()
     services = {
         "type": "custom", "name": "service", "label": "Service", "multi": True, "includeAll": True,
-        "query": "cmp-api,cmp-worker,cmp-beat,cmp-dkms,cmp-collector,cmp-task-exporter,compass-console,compass-portal",
+        "query": "cmp-api,cmp-worker,cmp-beat,cmp-dkms,cmp-relay-collector,cmp-task-exporter,cmp-console,cmp-portal",
         "current": {"text": "All", "value": "$__all"},
     }
     search = {"type": "textbox", "name": "search", "label": "Contains (event name, request_id)", "query": ""}
+    refused = '{service="cmp-api"} |= "request.failed" | json | status=~"401|403|429"'
     p = [
+        row(L, "Refused requests: not signed in (401), not allowed (403), too many (429)"),
+        log_series(
+            L,
+            "Refused requests by status",
+            'sum by (status) (count_over_time(' + refused + ' [5m]))',
+            "{{status}}",
+        ),
+        log_series(
+            L,
+            "Refused requests by endpoint (top 10)",
+            'topk(10, sum by (endpoint) (count_over_time(' + refused + ' [15m])))',
+            "{{endpoint}}",
+        ),
+        logs(L, "Refused requests", refused + ' | line_format "{{.status}} {{.method}} {{.endpoint}} {{.error_code}}"', h=8),
         row(L, "Saved searches: the events that alert"),
         logs(L, "Alerting events",
              '{service=~"cmp-.*"} |~ "audit.chain_broken|sms.not_configured|sms.gateway_refused|message.not_sent|'

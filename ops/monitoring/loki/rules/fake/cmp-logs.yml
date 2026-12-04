@@ -73,6 +73,26 @@ groups:
           summary: "A breach notice or board report did not go, or nobody was told of a board-list change"
           runbook: "docs/operations/runbook.md#a-report-did-not-reach-the-organisations-board"
 
+      # No line from the API for an hour: Alloy is not reading or not shipping
+      # its logs (the alloy user's groups, a unit name, TLS to Loki), or the
+      # API is down. Every request writes a line, so an hour of silence is not
+      # a quiet hour.
+      - alert: NoApiLogs
+        expr: absent_over_time({service="cmp-api"}[1h])
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "No API log lines have reached Loki for an hour"
+          description: "Check Alloy on the API server: the alloy user in the adm and systemd-journal groups, the unit names, and its connection to Loki."
+          runbook: "ops/monitoring/INSTALL.md#troubleshooting"
+
+      - alert: RefusedRequestsSpike
+        expr: |
+          sum(count_over_time({service="cmp-api"} |= "request.failed" | json | status=~"401|403" [15m])) > 200
+        labels: {severity: ticket}
+        annotations:
+          summary: "Over 200 requests refused (401/403) in 15 minutes: probing, or a broken client"
+
       - alert: UploadPathEscape
         expr: sum(count_over_time({service="cmp-api"} |= "upload.path_escape" [15m])) > 0
         labels: {severity: ticket, team: security}

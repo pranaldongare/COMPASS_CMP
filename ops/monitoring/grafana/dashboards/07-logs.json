@@ -34,7 +34,7 @@
         "label": "Service",
         "multi": true,
         "includeAll": true,
-        "query": "cmp-api,cmp-worker,cmp-beat,cmp-dkms,cmp-collector,cmp-task-exporter,compass-console,compass-portal",
+        "query": "cmp-api,cmp-worker,cmp-beat,cmp-dkms,cmp-relay-collector,cmp-task-exporter,cmp-console,cmp-portal",
         "current": {
           "text": "All",
           "value": "$__all"
@@ -54,7 +54,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "Saved searches: the events that alert",
+      "title": "Refused requests: not signed in (401), not allowed (403), too many (429)",
       "id": 2,
       "gridPos": {
         "x": 0,
@@ -65,12 +65,164 @@
       "collapsed": false
     },
     {
-      "type": "logs",
-      "title": "Alerting events",
+      "type": "timeseries",
+      "title": "Refused requests by status",
+      "description": "",
       "id": 3,
       "gridPos": {
         "x": 0,
         "y": 1,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "cmp-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "cmp-loki"
+          },
+          "expr": "sum by (status) (count_over_time({service=\"cmp-api\"} |= \"request.failed\" | json | status=~\"401|403|429\" [5m]))",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "stacking": {
+              "mode": "none"
+            },
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Refused requests by endpoint (top 10)",
+      "description": "",
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "cmp-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "cmp-loki"
+          },
+          "expr": "topk(10, sum by (endpoint) (count_over_time({service=\"cmp-api\"} |= \"request.failed\" | json | status=~\"401|403|429\" [15m])))",
+          "legendFormat": "{{endpoint}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "stacking": {
+              "mode": "none"
+            },
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Refused requests",
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "cmp-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "cmp-loki"
+          },
+          "expr": "{service=\"cmp-api\"} |= \"request.failed\" | json | status=~\"401|403|429\" | line_format \"{{.status}} {{.method}} {{.endpoint}} {{.error_code}}\"",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Saved searches: the events that alert",
+      "id": 6,
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false
+    },
+    {
+      "type": "logs",
+      "title": "Alerting events",
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
         "w": 24,
         "h": 10
       },
@@ -97,10 +249,10 @@
     {
       "type": "row",
       "title": "Search",
-      "id": 4,
+      "id": 8,
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 28,
         "w": 24,
         "h": 1
       },
@@ -109,10 +261,10 @@
     {
       "type": "logs",
       "title": "Lines",
-      "id": 5,
+      "id": 9,
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 29,
         "w": 24,
         "h": 16
       },

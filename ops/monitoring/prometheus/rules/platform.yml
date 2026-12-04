@@ -99,8 +99,15 @@ groups:
         annotations:
           summary: "Public requests wait more than 10 s on the queue (p95)"
 
+      - alert: LogsDropped
+        expr: sum by (instance) (increase(loki_write_dropped_entries_total[15m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "Alloy on {{ $labels.instance }} is dropping log lines"
+          description: "Loki refused or could not be reached; check Alloy's log (journalctl -u alloy)."
+
       - alert: TargetDown
-        expr: up{job=~"cmp-.*|node|postgres|redis"} == 0
+        expr: up{job=~"cmp-.*|node|postgres|redis|alloy"} == 0
         for: 5m
         labels: {severity: ticket}
         annotations:

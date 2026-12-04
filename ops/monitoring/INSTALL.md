@@ -389,7 +389,8 @@ Repeat this step on every server that runs SPARC services.
    sudo apt-get install -y alloy
    sudo cp $OPS/alloy/app-server.alloy /etc/alloy/config.alloy
    sudo install -m 0644 ca.pem /etc/alloy/monitoring-ca.pem
-   sudo usermod -aG systemd-journal alloy   # to read the services' logs
+   # Both groups: without them Alloy starts without an error and reads no logs.
+   sudo usermod -aG adm,systemd-journal alloy
    ```
 
 2. In `/etc/default/alloy`:
@@ -398,6 +399,14 @@ Repeat this step on every server that runs SPARC services.
    MONITORING_HOST=monitoring.internal
    ENVIRONMENT=production
    ```
+
+   Alloy ships the logs of the units named `cmp-*`, `compass-*` or `sparc-*`.
+   List the SPARC units on this server with
+   `systemctl list-units --type=service 'cmp-*' 'compass-*' 'sparc-*'`.
+   If they have other names, add a line naming them, for example
+   `SPARC_LOG_UNITS=(api|worker|beat|dkms)\.service`. Keep the names
+   `cmp-api`, `cmp-worker` and so on if you can: the alert rules and
+   dashboards look for those service names.
 
 3. In `/etc/alloy/config.alloy`, delete the `prometheus.scrape` block of any
    service that does **not** run on this server. Otherwise it shows as down. The
@@ -484,7 +493,7 @@ number of 1 or more.
      | sudo install -o alloy -g alloy -m 0600 /dev/stdin /etc/alloy/postgres.dsn
    echo '<the redis password, empty if none>' \
      | sudo install -o alloy -g alloy -m 0600 /dev/stdin /etc/alloy/redis.password
-   sudo usermod -aG systemd-journal alloy
+   sudo usermod -aG adm,systemd-journal alloy
    ```
 
 3. Set `MONITORING_HOST` and `ENVIRONMENT` in `/etc/default/alloy` as in step 7,
@@ -644,9 +653,52 @@ relay is down. Until it is fixed, nothing alerts.
 | A target is **down** in Prometheus | Alloy on that server: `journalctl -u alloy -n 50`. A service that does not run there: delete its scrape block (step 7.1.3) |
 | Alloy logs `x509` or `certificate` errors | `/etc/alloy/monitoring-ca.pem` is not the CA that signed the monitoring server's certificate, or `MONITORING_HOST` is not a name in that certificate |
 | `/metrics` answers **404** | The request came from another machine or through a proxy, which is by design. Alloy on the same machine reads it over `127.0.0.1` |
-| No logs in Loki | The `alloy` user is not in `systemd-journal` (step 7.1). Restart Alloy after adding it |
+| No logs in Loki | Work through **No logs in Grafana** below |
 | No alert mail | Check that `amtool check-config` passes, and run the test in step 3. Then `journalctl -u alertmanager` shows the relay's answer |
 | PostgreSQL or Redis **DOWN** on the dashboard | `/etc/alloy/postgres.dsn` or `redis.password`: the owner must be `alloy` and the mode `0600`, and the password must be right (step 8) |
+
+### No logs in Grafana
+
+Go through these in order, on the application server unless stated. Stop at the
+first one that fails.
+
+1. **Does the API write its log to journald?**
+   Run `journalctl -u cmp-api -n 5 --no-pager`, using the API's real unit name.
+   You should see JSON lines such as `{"method": "GET", "endpoint": ..., "event": "request.completed", ...}`.
+   If the API is not run by systemd, for example under `nohup`, screen or a
+   container, nothing reaches journald and Alloy has nothing to read. Run it
+   under systemd (`systemd/cmp-api.service.example`).
+2. **Can Alloy read journald?**
+   Run `id alloy`. It must list both `adm` and `systemd-journal`. If it does
+   not, run `sudo usermod -aG adm,systemd-journal alloy` and then
+   `sudo systemctl restart alloy`. Without both groups Alloy starts without an
+   error and reads nothing.
+3. **Does Alloy keep the units?**
+   Run `systemctl list-units --type=service | grep -Ei 'cmp-|compass-|sparc-'`.
+   If the SPARC units are named otherwise, set `SPARC_LOG_UNITS` (step 7.1.2),
+   then restart Alloy.
+4. **Does Alloy reach Loki?**
+   Run `journalctl -u alloy -n 50 --no-pager | grep -iE 'error|x509|refused'`.
+   Certificate errors mean `/etc/alloy/monitoring-ca.pem` or `MONITORING_HOST`
+   is wrong (step 7.1). In Grafana, **Explore** with Prometheus, the query
+   `loki_write_sent_entries_total` should rise on each server, and
+   `loki_write_dropped_entries_total` should stay at 0.
+5. **Does Loki hold them?**
+   On the monitoring server, run
+   `curl --cacert /etc/prometheus/tls/ca.pem https://monitoring.internal:3100/loki/api/v1/label/service/values`.
+   It should list `cmp-api` and the others. In Grafana, **Explore** with Loki,
+   `{service="cmp-api"}` shows the lines.
+6. **Where were the requests refused?**
+   - **The API:** a request it refuses is logged by `cmp-api` as
+     `request.failed`, with its status: 401 for not signed in, 403 for not
+     allowed, 429 for too many. The **Logs** dashboard shows these first.
+   - **The portal on AWS:** a request refused there never reaches the
+     organisation's network. That includes the bridge's allow-list, which answers
+     404 to any route not on it. Those requests are in CloudWatch on AWS, not in
+     Loki.
+
+Once logs flow, two alerts catch it if they stop again: **NoApiLogs** (no API
+line for an hour) and **LogsDropped** (Alloy cannot deliver to Loki).
 
 Questions about the platform side go to the SPARC team. The design is ADR 0048,
 and the alert meanings are in `docs/operations/monitoring.md`.
