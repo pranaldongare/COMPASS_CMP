@@ -592,7 +592,7 @@ def web_traffic() -> dict[str, Any]:
         },
         {
             "type": "textbox", "name": "portal_log_group", "label": "Portal log group",
-            "query": "/compass/prod/portal",
+            "query": "/compass/production/portal",
         },
     ]
     by_client = f'cmp_http_requests_by_client_total{{app=~"$app"}}'

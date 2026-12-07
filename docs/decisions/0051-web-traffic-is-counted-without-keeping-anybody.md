@@ -41,7 +41,9 @@ The product owner decided on 2026-12-07:
    update or trust. A new metric, `cmp_http_requests_by_client`, carries those
    labels and the app (console, portal, other). The app is the relay for the
    portal; otherwise the origin of `Origin` or `Referer`, never the rest of the
-   Referer.
+   Referer. Both apps send no Referer and a same-origin GET has no `Origin`, so
+   for most reads it is the `X-Forwarded-Host` that Next's `/api` rewrite sets
+   to the host the browser asked for.
 3. **Visitors and people are counted, not kept.**
    - Visitors a day, per app: a Redis HyperLogLog of an HMAC of (address,
      User-Agent) under a random salt that expires at midnight, India time.

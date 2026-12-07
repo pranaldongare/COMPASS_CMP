@@ -143,3 +143,28 @@ async def test_through_the_relay_it_is_the_portal(
     )
     [line] = [e for e in logs if e.get("event") == "request.completed"]
     assert line["app"] == "portal" and line["signed_in"] is True
+
+
+async def test_a_console_read_with_no_origin_or_referer_is_the_console(
+    http: httpx.AsyncClient,
+    session_for: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both apps send no Referer, and a same-origin GET has no Origin: what
+    a real console read looks like once Next's rewrite has passed it on."""
+    from urllib.parse import urlsplit
+
+    dpo = await session_for("dpo")
+    logs = _Lines(monkeypatch).lines
+    await call(
+        http,
+        "GET",
+        "/auth/me",
+        session=dpo,
+        headers={
+            "user-agent": EDGE,
+            "x-forwarded-host": urlsplit(settings.console_base_url).netloc,
+        },
+    )
+    [line] = [e for e in logs if e.get("event") == "request.completed"]
+    assert line["app"] == "console"

@@ -85,6 +85,7 @@ async def _count(request: Request, holder: dict[str, object]) -> dict[str, objec
         relayed=bool(holder.get("relayed")),
         origin=request.headers.get("origin"),
         referer=request.headers.get("referer"),
+        forwarded_host=request.headers.get("x-forwarded-host"),
     )
     traffic.observe(app, client)
     person = holder.get("person")

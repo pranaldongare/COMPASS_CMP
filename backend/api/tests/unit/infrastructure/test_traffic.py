@@ -76,6 +76,30 @@ def test_the_app(monkeypatch: pytest.MonkeyPatch) -> None:
     assert app_of(relayed=False, origin="https://evil.example", referer=None) == "other"
     assert app_of(relayed=False, origin=None, referer=None) == "other"
     assert app_of(relayed=False, origin="null", referer="not a url") == "other"
+    # A same-origin GET under no-referrer carries neither: Next's rewrite
+    # says which host the browser asked for.
+    assert (
+        app_of(relayed=False, origin=None, referer=None, forwarded_host="console.example.in")
+        == "console"
+    )
+    assert (
+        app_of(relayed=False, origin=None, referer=None, forwarded_host="PRIVACY.example.in")
+        == "portal"
+    )
+    assert (
+        app_of(relayed=False, origin=None, referer=None, forwarded_host="elsewhere.example")
+        == "other"
+    )
+    # The browser's own Origin wins over the header.
+    assert (
+        app_of(
+            relayed=False,
+            origin="https://evil.example",
+            referer=None,
+            forwarded_host="console.example.in",
+        )
+        == "other"
+    )
 
 
 def test_days_and_months_are_india_time() -> None:

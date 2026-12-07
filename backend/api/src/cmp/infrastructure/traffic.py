@@ -143,22 +143,45 @@ def _origin(url: str) -> str:
     return f"{parts.scheme}://{parts.netloc}".lower() if parts.scheme and parts.netloc else ""
 
 
-def app_of(*, relayed: bool, origin: str | None, referer: str | None) -> App:
+def _host(url: str) -> str:
+    return urlsplit(url.strip()).netloc.lower()
+
+
+def app_of(
+    *,
+    relayed: bool,
+    origin: str | None,
+    referer: str | None,
+    forwarded_host: str | None = None,
+) -> App:
     """Which of our two apps the request came from.
 
     Through the relay it can only be the portal. Otherwise the browser's own
     `Origin`, or the origin of its `Referer` - never the rest of the Referer,
-    which can carry a page's token.
+    which can carry a page's token. Both apps send `Referrer-Policy:
+    no-referrer`, and a browser sends no `Origin` on a same-origin GET, so for
+    most reads neither is there: then the `X-Forwarded-Host` that Next's
+    `/api` rewrite sets to the host the browser asked for.
+
+    A label, not a control: a caller can set any of these, and gains nothing.
     """
     if relayed:
         return "portal"
+    console = _origin(settings.console_base_url)
+    portal = _origin(settings.public_base_url)
     seen = _origin(origin or "") or _origin(referer or "")
-    if not seen:
+    if seen:
+        if seen == console:
+            return "console"
+        if seen == portal:
+            return "portal"
         return "other"
-    if seen == _origin(settings.console_base_url):
-        return "console"
-    if seen == _origin(settings.public_base_url):
-        return "portal"
+    host = (forwarded_host or "").split(",")[0].strip().lower()
+    if host:
+        if host == _host(console):
+            return "console"
+        if host == _host(portal):
+            return "portal"
     return "other"
 
 
