@@ -147,8 +147,9 @@ NOTES: list[tuple[str, str]] = [
     (
         "Links to whitelist",
         "Every {#url#} is a link to the data principal portal (PUBLIC_BASE_URL) or the staff "
-        "console (CONSOLE_BASE_URL). Whitelist both domains, as on the Links sheet, before the "
-        "templates are approved, or texts with links will be blocked.",
+        "console (CONSOLE_BASE_URL), both on www.samsungsparc.com. Whitelist both, as on the "
+        "Links to whitelist sheet, before the templates are approved, or texts with links "
+        "will be blocked. Each link in a text starts with one of them.",
     ),
     (
         "Changing the words",
@@ -182,8 +183,8 @@ def links(data: list[Row]) -> list[tuple[str, str, str, str]]:
         return "Texts " + ", ".join(map(str, ns)) if ns else "None"
 
     return [
-        ("Data principal portal", "PUBLIC_BASE_URL", "https://<portal domain>/", listed(portal)),
-        ("Staff console", "CONSOLE_BASE_URL", "https://<console domain>/", listed(console)),
+        ("Data principal portal", "PUBLIC_BASE_URL", "https://www.samsungsparc.com", listed(portal)),
+        ("Staff console", "CONSOLE_BASE_URL", "https://www.samsungsparc.com/console", listed(console)),
     ]
 
 
@@ -254,7 +255,7 @@ def write_xlsx(data: list[Row]) -> Path:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
 
     links = wb.create_sheet("Links to whitelist")
-    links.append(["Link", "Setting", "Domain to whitelist", "Used in"])
+    links.append(["Link", "Setting", "Link to whitelist", "Used in"])
     for row in LINKS:
         links.append(list(row))
     for i, w in enumerate([26, 20, 40, 70], 1):
@@ -331,7 +332,7 @@ def write_docx(data: list[Row]) -> Path:
     doc.add_heading("Links to whitelist", 1)
     lt = doc.add_table(rows=1, cols=4)
     lt.style = "Table Grid"
-    for i, h in enumerate(["Link", "Setting", "Domain to whitelist", "Used in"]):
+    for i, h in enumerate(["Link", "Setting", "Link to whitelist", "Used in"]):
         lt.rows[0].cells[i].text = h
     for row in LINKS:
         cells = lt.add_row().cells
@@ -388,7 +389,7 @@ def write_html(data: list[Row]) -> Path:
         body.append(f"<dt>{e(t)}</dt><dd>{e(n)}</dd>")
     body.append(
         "</dl><h2>Links to whitelist</h2><table><thead><tr><th>Link</th><th>Setting</th>"
-        "<th>Domain to whitelist</th><th>Used in</th></tr></thead><tbody>"
+        "<th>Link to whitelist</th><th>Used in</th></tr></thead><tbody>"
     )
     for row in LINKS:
         body.append("<tr>" + "".join(f"<td>{e(v)}</td>" for v in row) + "</tr>")
