@@ -670,10 +670,11 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "Data already collected is not deleted by a withdrawal. To ask for erasure, "
             "make a rights request:\n{rights_url}" + _SIGN_OFF_EMAIL
         ),
+        # Every value in a text is short and typed (TRAI DLT, 2026-12-07): the
+        # list of purposes is the email's to give.
         sms_body=(
-            "Your withdrawal is recorded. Stopped: {stopped}. Ref "
-            "{reference}. To ask for erasure of data already collected: {rights_url}"
-            " - {organisation}"
+            "Your withdrawal of consent is recorded, ref {reference}. To ask for erasure "
+            "of data already collected: {rights_url} - {organisation}"
         ),
         to="The data principal who withdrew, at her primary contact.",
     ),
@@ -762,9 +763,8 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "{availability}" + _BOARD_ROUTE + _SIGN_OFF_EMAIL
         ),
         sms_body=(
-            "Our response to request {reference} is ready. Sign in to read "
-            "it: {portal_url}. {availability}"
-            " - {organisation}"
+            "Our response to request {reference} is ready. Sign in to read it: "
+            "{portal_url} - {organisation}"
         ),
         to="The requester, at the contact on file.",
     ),
@@ -803,6 +803,16 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
                 "The files released with this response can be downloaded from your account "
                 "until 9 January 2027: https://portal.example.org/my-requests",
             ),
+            Variable(
+                "outcome",
+                "The outcome in a few words, for a text (40 characters at most).",
+                "complete",
+            ),
+            Variable(
+                "read_url",
+                "Where to read the response: her account, or the portal when there is none.",
+                "https://portal.example.org/my-requests",
+            ),
             ORGANISATION,
         ),
         email_subject="Our response to your request {reference}",
@@ -811,9 +821,12 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "FROM THE PRIVACY OFFICE\n{response_text}\n\n"
             "{digest}\n\n{availability}" + _BOARD_ROUTE + _SIGN_OFF_EMAIL
         ),
-        # Where to read the rest is the availability's to say: with no account
-        # behind the request there is nothing to sign in to.
-        sms_body=("Regarding request {reference}: {headline} {availability} - {organisation}"),
+        # A text names the outcome and where to read it, never the words
+        # themselves: every value in it is short and typed (TRAI DLT).
+        sms_body=(
+            "Our response to request {reference} is ready. Outcome: {outcome}. Read it "
+            "or ask us about it at {read_url} - {organisation}"
+        ),
         to="The requester, at the contact on file.",
     ),
     Junction(
@@ -837,6 +850,12 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
                 "The reason, in the Privacy Office's words.",
                 "The request asked for records of a different organisation.",
             ),
+            Variable(
+                "outcome",
+                "What happened in a few words, for a text (40 characters at most).",
+                "not accepted as a rights request",
+            ),
+            PORTAL_URL,
             ORGANISATION,
         ),
         email_subject="About your request {reference}",
@@ -846,9 +865,9 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             + _SIGN_OFF_EMAIL
         ),
         sms_body=(
-            "Regarding request {reference}: {headline}. {explanation} You "
-            "may raise a grievance with us or complain to the Data Protection Board."
-            " - {organisation}"
+            "Request {reference} is closed: {outcome}. For our reasons, or to raise a "
+            "grievance, see {portal_url} - you may also complain to the Data Protection "
+            "Board. - {organisation}"
         ),
         to="The requester, at the contact on file.",
     ),
@@ -982,6 +1001,11 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
                 "How to answer, as a sentence.",
                 "Answer it in the console: https://console.example.org/tickets",
             ),
+            Variable(
+                "ticket_url",
+                "Where the ticket is answered.",
+                "https://console.example.org/tickets",
+            ),
             ORGANISATION,
         ),
         email_subject="Action required by {due_on}: rights request {reference}",
@@ -993,9 +1017,8 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "Rights request {reference}, {organisation} Privacy Office."
         ),
         sms_body=(
-            "Rights request {reference} needs your return by "
-            "{due_on}. {instruction}"
-            " - {organisation}"
+            "Rights request {reference} needs your return by {due_on}. See what is asked "
+            "and answer at {ticket_url} - {organisation}"
         ),
         to=(
             "The holder's responder inside the organisation: a member of staff, or a "
@@ -1022,6 +1045,12 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
                 "How to return it, as a sentence.",
                 "Return it on the portal: https://console.example.org/tickets",
             ),
+            Variable("due_on", "The date the return is due by.", "24 September 2026"),
+            Variable(
+                "ticket_url",
+                "Where the ticket is answered.",
+                "https://console.example.org/tickets",
+            ),
             ORGANISATION,
         ),
         email_subject="{timing}: rights request {reference}",
@@ -1032,7 +1061,8 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "may mean the response has to name your part as outstanding.\n\n{return_route}"
         ),
         sms_body=(
-            "Your ticket on rights request {reference} {when}. {return_route} - {organisation}"
+            "Your ticket on rights request {reference}, due on {due_on}: {timing}. "
+            "Return it at {ticket_url} - {organisation}"
         ),
         to="The holder's responder.",
     ),
@@ -1056,6 +1086,11 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
                 "How to reply, as a sentence.",
                 "Reply on the portal: https://console.example.org/tickets",
             ),
+            Variable(
+                "ticket_url",
+                "Where the ticket is read and answered.",
+                "https://console.example.org/tickets",
+            ),
             ORGANISATION,
         ),
         email_subject="Rights request {reference}, {holder_label}: message from {author}",
@@ -1064,7 +1099,7 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "\n\n{message}\n\n{return_route}"
         ),
         sms_body=(
-            "{author} wrote on rights request {reference}: {message} {return_route}"
+            "{author} wrote on rights request {reference}. Read and reply at {ticket_url}"
             " - {organisation}"
         ),
         to="The other side of the ticket's thread: the holder's responder, or the Privacy Office.",
@@ -1215,9 +1250,8 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
         ),
         sms_body=(
             "A personal data breach may affect your data ({breach_reference}). "
-            "What happened, what it means and what you can do are in your account: "
-            "{portal_url} Questions: {contact}"
-            " - {organisation}"
+            "What happened, what it means, what you can do and whom to ask are in your "
+            "account: {portal_url} - {organisation}"
         ),
         to=(
             "Each person a breach affected who has an account, at their registered email "
@@ -2231,8 +2265,8 @@ CATALOGUE: Final[tuple[Junction, ...]] = (
             "secure your account."
         ),
         sms_body=(
-            "Security notice: on {when}, {change}. Not you? Contact us straight away. "
-            "- {organisation}"
+            "Security notice: a contact on your account changed on {when}. Not you? "
+            "Contact us straight away. - {organisation}"
         ),
         to="Every confirmed contact already on the account other than the one that changed.",
     ),

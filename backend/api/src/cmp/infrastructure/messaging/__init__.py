@@ -158,7 +158,27 @@ def render(
 ) -> tuple[str | None, str]:
     subject, body = resolve(key, channel, overrides)
     values = {**common_variables(), **variables}
+    if Channel(channel) is Channel.SMS:
+        values = clamp_sms_values(values)
     return (render_text(subject, values) if subject else None), render_text(body, values)
+
+
+#: The longest value a registered SMS template takes (TRAI DLT): a link 120
+#: characters, anything else 40. A value longer is cut, so the text still
+#: matches its template and is delivered rather than blocked by the operator.
+MAX_SMS_VALUE_CHARS: Final = 40
+MAX_SMS_URL_CHARS: Final = 120
+
+
+def clamp_sms_values(values: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for name, value in values.items():
+        if isinstance(value, str):
+            limit = MAX_SMS_URL_CHARS if name.endswith(("url", "link")) else MAX_SMS_VALUE_CHARS
+            if len(value) > limit:
+                value = value[: limit - 3].rstrip() + "..."
+        out[name] = value
+    return out
 
 
 #: The most a text may be once its values are in: SNS's limit for one Publish

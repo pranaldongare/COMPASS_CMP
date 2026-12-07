@@ -59,6 +59,22 @@ _RESPONSE_HEADLINES = {
     ),
 }
 
+#: The outcome in a few words, for a text: a value in a registered SMS
+#: template is at most 40 characters (TRAI DLT, 2026-12-07).
+_RESPONSE_OUTCOMES = {
+    "complete": "complete",
+    "partial": "partial, the rest to follow",
+    "no_records": "no records beyond the platform's",
+}
+
+_CLOSED_OUTCOMES = {
+    "refused": "not accepted as a rights request",
+    "reclassified_withdrawal": "handled as a consent withdrawal",
+    "not_verified": "identity could not be verified",
+    "upheld": "grievance upheld",
+    "not_upheld": "grievance not upheld",
+}
+
 _CLOSED_HEADLINES = {
     "refused": "we are not able to act on it as a rights request",
     "reclassified_withdrawal": "it has been handled as a withdrawal of consent",
@@ -70,6 +86,11 @@ _CLOSED_HEADLINES = {
 
 #: Where the rest of a response is, for a request with no account behind it.
 NO_ACCOUNT = "There is no account behind this request to sign in to, so this message is our answer."
+
+
+def _tickets_url(where: str | None) -> str:
+    """Where a ticket is answered: its own page, or the console's tickets."""
+    return where or f"{settings.console_base_url.rstrip('/')}/tickets"
 
 
 def _plural(n: int, word: str) -> str:
@@ -156,6 +177,8 @@ def send_rights_response(
         response_text=response_text,
         digest=digest,
         availability=availability,
+        outcome=_RESPONSE_OUTCOMES.get(outcome, "ready"),
+        read_url=account_url or portal_base(),
     )
 
 
@@ -169,6 +192,7 @@ def send_rights_closed(
         reference=reference,
         headline=_CLOSED_HEADLINES.get(outcome, "it has been closed"),
         explanation=explanation,
+        outcome=_CLOSED_OUTCOMES.get(outcome, "closed"),
     )
 
 
@@ -232,6 +256,8 @@ def send_ticket_reminder(
         holder_label=holder_label,
         timing=timing,
         when=when,
+        due_on=due_on,
+        ticket_url=_tickets_url(where),
         return_route=(
             f"Open it and answer here: {where}"
             if where and by_link
@@ -261,6 +287,7 @@ def send_ticket_message(
         holder_label=holder_label,
         author=author,
         message=body,
+        ticket_url=_tickets_url(where),
         return_route=f"Reply in the console: {where}" if where else "Reply to this message.",
     )
 
@@ -283,6 +310,7 @@ def send_holder_instruction(
         instruction=instruction,
         due_on=due_on,
         brief=brief_text,
+        ticket_url=_tickets_url(where),
         return_route=(
             f"Answer it in the console: {where}"
             if where

@@ -1322,10 +1322,14 @@ async def test_a_request_with_no_account_is_pointed_at_no_account(
     )
     [mail] = [a for a in sent if a[0] == "send_rights_response"]
     assert mail[7] is None, "no account to point at"
-    for channel, body in _rendered(mail, monkeypatch).items():
+    bodies = _rendered(mail, monkeypatch)
+    for channel, body in bodies.items():
         assert "your account" not in body and "my-requests" not in body, channel
         assert "Sign in" not in body, channel
-        assert "this message is our answer" in body, channel
+    assert "this message is our answer" in bodies["email"]
+    # A text carries short typed values only (TRAI DLT): the outcome, and the
+    # portal rather than an account.
+    assert "Outcome: partial" in bodies["sms"]
 
 
 async def test_a_request_with_an_account_is_still_pointed_at_it(
@@ -1344,9 +1348,11 @@ async def test_a_request_with_an_account_is_still_pointed_at_it(
     # No file was released with it, so no date is promised (2026-11-12: the
     # record as a data file is no longer offered on her account).
     assert mail[6] is None
-    for channel, body in _rendered(mail, monkeypatch).items():
-        assert "also in your account" in body and "/my-requests" in body, channel
-        assert "from your account until" not in body, channel
+    bodies = _rendered(mail, monkeypatch)
+    for channel, body in bodies.items():
+        assert "/my-requests" in body and "from your account until" not in body, channel
+    assert "also in your account" in bodies["email"]
+    assert "Outcome: complete" in bodies["sms"]
 
 
 async def test_a_no_account_erasure_answered_partial_says_the_name_is_still_there(

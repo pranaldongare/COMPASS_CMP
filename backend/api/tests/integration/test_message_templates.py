@@ -128,11 +128,13 @@ class TestWorkerSide:
             "contact": "privacy@example.org",
         }
 
-    def test_a_text_too_long_once_its_values_are_in_is_refused_before_any_gateway(
+    def test_a_long_value_in_a_text_is_cut_to_what_its_template_takes(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Review SCALE-7: a breach notice to somebody with no account carries
-        what happened in full; at 2,000 characters it cannot go as one text."""
+        """Review SCALE-7, then TRAI DLT (2026-12-07): a value in a registered
+        SMS template is at most 40 characters, a link 120. An office that puts
+        the breach's words back into the text has them cut, not the text
+        refused or blocked by the operator."""
         from cmp.infrastructure import sms
 
         sent: list[str] = []
@@ -143,8 +145,6 @@ class TestWorkerSide:
                 return {"delivered": True}
 
         monkeypatch.setattr(sms, "build_sms_transport", lambda: Gateway())
-        # The default text carries a link, not the words (2026-11-20); an
-        # office that puts the words back in is still held to the limit.
         monkeypatch.setattr(
             messaging,
             "load_overrides",
@@ -154,12 +154,17 @@ class TestWorkerSide:
                 }
             },
         )
-        with pytest.raises(messaging.MessageTooLong):
-            messaging.deliver(
-                Message.BREACH_NOTICE_DIRECT, to="+919000000001", **self._direct("x" * 2000)
-            )
-        assert sent == []
         messaging.deliver(
-            Message.BREACH_NOTICE_DIRECT, to="+919000000001", **self._direct("A short account.")
+            Message.BREACH_NOTICE_DIRECT, to="+919000000001", **self._direct("x" * 2000)
         )
-        assert len(sent) == 1 and len(sent[0]) <= messaging.MAX_RENDERED_SMS_CHARS
+        assert len(sent) == 1
+        assert "x" * 37 + "..." in sent[0] and "x" * 38 not in sent[0]
+        assert len(sent[0]) <= messaging.MAX_RENDERED_SMS_CHARS
+
+    def test_a_link_is_kept_whole_up_to_120_characters(self) -> None:
+        values = messaging.clamp_sms_values(
+            {"notice_url": "https://p.example.org/" + "a" * 90, "author": "b" * 41, "n": 7}
+        )
+        assert values["notice_url"].endswith("a" * 90)
+        assert values["author"] == "b" * 37 + "..."
+        assert values["n"] == 7
