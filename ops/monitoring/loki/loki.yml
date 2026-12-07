@@ -1,5 +1,5 @@
 # Loki on the monitoring server (SPARC, 2026-12-02): one process,
-# files on local disk, 30 days, then deleted.
+# files on local disk, 30 days, then deleted - security lines a year.
 
 auth_enabled: false
 
@@ -38,9 +38,15 @@ schema_config:
 
 limits_config:
   retention_period: 720h           # 30 days (decided 2026-12-01)
+  # Security lines a year (decided 2026-12-07, ADR 0051): Alloy labels
+  # them category="security" on the app servers.
+  retention_stream:
+    - selector: '{category="security"}'
+      priority: 1
+      period: 8760h
   reject_old_samples: true
   reject_old_samples_max_age: 168h
-  # Few labels by design: service, host, level. A new label is a review.
+  # Few labels by design: service, host, level, category. A new label is a review.
   max_label_names_per_series: 8
 
 compactor:

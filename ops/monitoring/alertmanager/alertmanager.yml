@@ -1,4 +1,5 @@
-# Alertmanager (SPARC, 2026-12-02): email only (decided 2026-12-01).
+# Alertmanager (SPARC, 2026-12-02): email (decided 2026-12-01), and a webhook
+# to the internal ticket system provisioned but not yet routed (2026-12-07).
 #
 # Two addresses: pages (somebody now; repeated every 30 minutes until
 # resolved) and tickets (the same working day). The subject starts [PAGE] or
@@ -27,6 +28,15 @@ route:
   group_interval: 5m
   repeat_interval: 12h
   routes:
+    # The internal ticket system (decided 2026-12-07, ADR 0051): provisioned,
+    # not live - that system is not built yet. To switch it on, uncomment
+    # this route (it must stay first: `continue` lets the email routes below
+    # still match), fill in the receiver's URL and token file, and reload.
+    # Email keeps going either way.
+    #
+    # - matchers: ['severity=~"page|ticket"']
+    #   receiver: ticket-system
+    #   continue: true
     - matchers: ['severity="page"']
       receiver: pages
       group_wait: 10s
@@ -57,3 +67,19 @@ receivers:
         headers:
           Subject: '{{ template "cmp.subject.ticket" . }}'
         html: '{{ template "cmp.body" . }}'
+  # Not routed to yet (see the commented route above). Alertmanager's
+  # standard webhook JSON: alert names, labels, annotations and times - the
+  # same nothing-personal text as the email. The token is read from a file
+  # (mode 0600), never written here.
+  - name: ticket-system
+    webhook_configs:
+      - url: "https://CHANGE-ME-ticket-system.internal/api/alerts"
+        send_resolved: true
+        max_alerts: 20
+        timeout: 10s
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /etc/alertmanager/ticket_system_token
+          tls_config:
+            insecure_skip_verify: false

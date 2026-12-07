@@ -179,7 +179,10 @@ shows the monitoring server's DNS name.
 
 **Check:** `curl --cacert /etc/prometheus/tls/ca.pem https://monitoring.internal:9090/-/ready`
 answers `Prometheus Server is Ready.`. The service unit starts Prometheus with
-the remote-write receiver on, 30 days of retention and TLS.
+the remote-write receiver on, TLS, and 400 days of retention capped at 60 GB
+(decided 2026-12-07: traffic figures for 13 months, so this month can be
+compared with the same month last year). Give `/var/lib/prometheus` at least
+80 GB. If the cap is reached, the oldest data goes first.
 
 ---
 
@@ -261,6 +264,12 @@ and a RESOLVED mail follows.
    sudo systemctl daemon-reload && sudo systemctl enable --now loki
    ```
 
+Loki keeps log lines 30 days, and lines labelled `category="security"`
+(sign-in, codes, sessions, permission refusals, rate limits, the relay's key,
+and any request refused 401, 403 or 429) for a year. The application servers'
+Alloy sets that label (step 7.1). Give `/var/lib/loki` room for a year of
+those lines; on a normal day they are a small share of the total.
+
 **Check:** `curl --cacert /etc/prometheus/tls/ca.pem https://monitoring.internal:3100/ready`
 answers `ready`. Allow up to a minute after start. Prometheus now shows the
 `loki` target as up (step 2's check URL, then `/targets`).
@@ -338,7 +347,7 @@ answers `ready`. Allow up to a minute after start. Prometheus now shows the
 **What to see once signed in:**
 - **Connections > Data sources:** Prometheus, Loki and Alertmanager show
   "working" when tested. CloudWatch fails until step 10.
-- **Dashboards > SPARC:** seven dashboards.
+- **Dashboards > SPARC:** eight dashboards.
 
 ---
 
@@ -596,6 +605,17 @@ dashboard shows requests.
 
 ---
 
+### 10.1 Portal page views (CloudWatch Logs Insights)
+
+The portal writes one `page.view` line per page load to its journal, which
+the CloudWatch agent already ships to `/compass/<env>/portal`. The **Web
+traffic** dashboard queries it with Logs Insights; set its **Portal log group**
+box to that name. The permissions above (`logs:StartQuery`,
+`logs:GetQueryResults`) are all it needs. Set the log group's retention to 30
+days in CloudWatch, the same as Loki's.
+
+---
+
 ## 11. Prove it works
 
 Do each of these once, on staging first:
@@ -608,6 +628,9 @@ Do each of these once, on staging first:
 | Stop beat: `sudo systemctl stop cmp-beat` for 25 minutes, then start it | A `[PAGE]` mail **BreachDutyAlertsNotRunning** |
 | The next morning | The daily **Watchdog** mail in the tickets mailbox |
 | **Logs** dashboard | Lines from `cmp-api` and `cmp-worker`, with no email addresses or mobile numbers in them |
+| Sign in to the console, then open **Web traffic** | **Staff signed in** is at least 1; **Browser** shows yours; no address or User-Agent string anywhere |
+| Sign in with a wrong password three times, then open **Logs > Security** | The refusals are there, labelled `category="security"` |
+| Paste an `X-Request-ID` from a browser's network tab into **Logs > Request ID** | Every line of that request, across services |
 
 If the Watchdog mail ever stops arriving, Prometheus, Alertmanager or the mail
 relay is down. Until it is fixed, nothing alerts.
@@ -639,8 +662,13 @@ relay is down. Until it is fixed, nothing alerts.
   4. Re-publish `cmp-jwks.json` (step 9.3).
   5. After a day, clear the previous key and re-publish again.
 - **Back up** `/etc/prometheus`, `/etc/alertmanager`, `/etc/loki`, `/etc/grafana`
-  and `/etc/alloy`. Metrics and logs are kept 30 days and need no backup; they
-  can be lost without losing any record. The SPARC audit trail is the record.
+  and `/etc/alloy`. Metrics (400 days) and logs (30 days; security lines a year)
+  need no backup; they can be lost without losing any record. The SPARC audit
+  trail is the record.
+- **Switch on the ticket system** when it exists: in `alertmanager.yml`,
+  uncomment the `ticket-system` route, set the receiver's URL, put its token in
+  `/etc/alertmanager/ticket_system_token` (mode 0600, owner `alertmanager`),
+  run `amtool check-config`, and reload. Email keeps going.
 
 ---
 

@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -87,3 +88,47 @@ def test_the_dashboards_are_what_the_generator_writes(tmp_path: Path) -> None:
         assert p.read_text() == (committed / p.name).read_text(), (
             f"{p.name} differs: run python3 ops/monitoring/grafana/build_dashboards.py"
         )
+
+
+def test_the_traffic_alerts_and_dashboard_read_metrics_the_code_serves() -> None:
+    """ADR 0051: a renamed metric would leave a blank panel and a dead alert."""
+    text = (OPS / "prometheus/rules/traffic.yml").read_text()
+    text += (OPS / "grafana/dashboards/08-web-traffic.json").read_text()
+    used = set(re.findall(r"\b(cmp_(?:traffic|http_requests_by_client)_[a-z_]+)", text))
+    used |= set(re.findall(r"\b(cmp_http_requests_by_client)_total\b", text))
+    source = _source()
+    served = {u.removesuffix("_total") for u in used}
+    missing = sorted(n for n in served if f'"{n}"' not in source)
+    expected = {"cmp_traffic_visitors", "cmp_traffic_signed_in", "cmp_http_requests_by_client"}
+    assert expected <= served
+    assert not missing, missing
+
+
+def test_retention_is_what_was_decided() -> None:
+    """2026-12-07: traffic figures 13 months, request lines 30 days, security a year."""
+    unit = (OPS / "systemd/prometheus.service").read_text()
+    assert "--storage.tsdb.retention.time=400d" in unit
+    loki = yaml.safe_load((OPS / "loki/loki.yml").read_text())
+    limits = loki["limits_config"]
+    assert limits["retention_period"] == "720h"
+    assert limits["retention_stream"] == [
+        {"selector": '{category="security"}', "priority": 1, "period": "8760h"}
+    ]
+    assert loki["compactor"]["retention_enabled"] is True
+    # Something has to give lines that label.
+    assert 'category = "security"' in (OPS / "alloy/app-server.alloy").read_text()
+
+
+def test_the_ticket_webhook_is_provisioned_but_not_routed() -> None:
+    """Decided 2026-12-07: email now; the ticket system's webhook waits for it."""
+    config = yaml.safe_load((OPS / "alertmanager/alertmanager.yml").read_text())
+    names = {r["name"] for r in config["receivers"]}
+    assert {"pages", "tickets", "ticket-system"} <= names
+
+    def routed(route: dict[str, Any]) -> set[str]:
+        out = {route.get("receiver", "")}
+        for child in route.get("routes", []):
+            out |= routed(child)
+        return out
+
+    assert "ticket-system" not in routed(config["route"])

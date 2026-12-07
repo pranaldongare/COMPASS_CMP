@@ -6,6 +6,7 @@ rule_files:
   - ../rules/platform.yml
   - ../rules/scheduled-tasks.yml
   - ../rules/infrastructure.yml
+  - ../rules/traffic.yml
 
 evaluation_interval: 1m
 
@@ -100,3 +101,71 @@ tests:
             exp_annotations:
               summary: "The monitoring is alive"
               description: "This message arrives once a day. If it stops arriving, Prometheus or Alertmanager is down."
+
+  # ---------------------------------------------------------- web traffic
+  # A week of 1 req/s, then 5 req/s: a spike, against last week's 1.
+  - name: traffic spike against the same time last week
+    interval: 10m
+    input_series:
+      - series: 'http_requests_total{job="cmp-api", handler="/auth/me", method="GET", status="200"}'
+        values: '0+600x1008 6000+3000x12'
+    alert_rule_test:
+      - eval_time: 10070m
+        alertname: TrafficSpike
+        exp_alerts: []
+      - eval_time: 10200m
+        alertname: TrafficSpike
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations:
+              summary: "API traffic is more than three times the same time last week"
+              description: "Look at Web traffic: which app, and how much of it is bots. A launch or a mailing explains it; nothing explains it is the worrying case."
+              runbook: "docs/operations/monitoring.md#web-traffic"
+
+  # A week of 1 req/s, then nothing.
+  - name: traffic drop against the same time last week
+    interval: 10m
+    input_series:
+      - series: 'http_requests_total{job="cmp-api", handler="/auth/me", method="GET", status="200"}'
+        values: '0+600x1008 604800x12'
+    alert_rule_test:
+      - eval_time: 10200m
+        alertname: TrafficDrop
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations:
+              summary: "API traffic is under a third of the same time last week"
+              description: "People may not be reaching the console or the portal (CloudFront, WAF, the relay, DNS) although the API itself is up."
+              runbook: "docs/operations/monitoring.md#web-traffic"
+
+  - name: many requests refused as too many
+    interval: 1m
+    input_series:
+      # 0.5/s of 429s = 300 in 10 minutes.
+      - series: 'http_requests_total{job="cmp-api", handler="/public/rights", method="POST", status="429"}'
+        values: '0+30x40'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: RateLimitedRising
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations:
+              summary: "More than 100 requests refused as too many in 10 minutes"
+              description: "Somebody is hammering a form or the sign-in. The security lines (category=security in Logs) say which route."
+              runbook: "docs/operations/monitoring.md#web-traffic"
+
+  - name: bots are most of the traffic, and a quiet bot is not
+    interval: 1m
+    input_series:
+      - series: 'cmp_http_requests_by_client_total{app="other", browser="other", os="other", device="bot"}'
+        values: '0+120x90'
+      - series: 'cmp_http_requests_by_client_total{app="console", browser="edge", os="windows", device="desktop"}'
+        values: '0+60x90'
+    alert_rule_test:
+      - eval_time: 80m
+        alertname: BotTrafficHigh
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations:
+              summary: "More than 30% of API requests come from scripts or crawlers"
+              runbook: "docs/operations/monitoring.md#web-traffic"

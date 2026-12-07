@@ -41,7 +41,45 @@ The configuration, and how to set it up, is in [ops/monitoring](../../ops/monito
 | Key service and relay | DKMS calls, refusals, latency, batch sizes; the collector's messages, reasons, time on the queue, clock offset |
 | Data stores and servers | PostgreSQL, Redis, CPU, memory, disks |
 | Portal on AWS | The load balancer, the relay queue's oldest message, the sign-in canary (CloudWatch) |
-| Logs | Saved searches for every alerting event; search by service and text |
+| Logs | Saved searches for every alerting event; security lines; one request by its `X-Request-ID`; search by service and text |
+| Web traffic | Signed-in staff and principals now, visitors a day, requests by app, browsers, systems and devices, busiest and slowest endpoints, page loads, refusals |
+
+## Web traffic
+
+Who uses the console and the portal, from what, and how much
+([ADR 0051](../decisions/0051-web-traffic-is-counted-without-keeping-anybody.md)).
+Counted on our own servers, with no script in the browser and no cookie.
+
+| Figure | Where it comes from |
+|---|---|
+| Requests by app, status, endpoint, time | The API's metrics. The endpoint is the route pattern, never a token |
+| Browser, operating system, device, script or person | The User-Agent, reduced on the API to families from fixed lists and then forgotten (`cmp.infrastructure.traffic`) |
+| Visitors a day, per app | A Redis HyperLogLog of an HMAC of (address, User-Agent) under a salt that expires at midnight India time. About 1% either way. Cannot be added across days |
+| Signed-in staff and principals: last 10 minutes, today, this month | The same, from the account number, under a salt that lasts the month |
+| Page loads and the pages opened | One `page.view` line per full page load from each app's proxy: route pattern, referrer category, families. Console in Loki; portal in CloudWatch Logs |
+
+What is never collected: an address, the User-Agent string, a cookie, a token,
+a query string, a Referer beyond direct / internal / search / other, a name, an
+email or a mobile. City and country are deferred (decided 2026-12-07).
+
+**Kept.** Metrics 400 days (13 months of traffic figures). Log lines 30 days;
+security lines (`category="security"`: sign-in, codes, sessions, permission
+refusals, rate limits, the relay's key, and any request refused 401, 403 or
+429) a year.
+
+**Alerts** (`prometheus/rules/traffic.yml`, all `[TICKET]`):
+
+| Alert | When |
+|---|---|
+| TrafficSpike | API requests over 30 minutes more than three times the same time a week earlier (and over 2 a second) |
+| TrafficDrop | Under a third of the same time a week earlier, when that was over 0.5 a second: people may not be reaching the apps |
+| RateLimitedRising | More than 100 requests refused 429 in 10 minutes |
+| BotTrafficHigh | More than 30% of requests from scripts or crawlers for 30 minutes |
+| TrafficCountsUnreadable | The exporter cannot read the counts from Redis for 15 minutes |
+
+**The ticket system.** Alertmanager has a webhook receiver for it, not yet
+routed: email stays the only channel until that system exists (switching on:
+[INSTALL.md](../../ops/monitoring/INSTALL.md), section 12).
 
 ## What to alert on
 

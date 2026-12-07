@@ -45,6 +45,12 @@
         "name": "search",
         "label": "Contains (event name, request_id)",
         "query": ""
+      },
+      {
+        "type": "textbox",
+        "name": "request_id",
+        "label": "Request ID",
+        "query": "none"
       }
     ]
   },
@@ -248,7 +254,7 @@
     },
     {
       "type": "row",
-      "title": "Search",
+      "title": "Security lines (kept a year: sign-in, codes, sessions, refusals, limits)",
       "id": 8,
       "gridPos": {
         "x": 0,
@@ -260,11 +266,95 @@
     },
     {
       "type": "logs",
-      "title": "Lines",
+      "title": "Security",
       "id": 9,
       "gridPos": {
         "x": 0,
         "y": 29,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "cmp-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "cmp-loki"
+          },
+          "expr": "{category=\"security\", service=~\"$service\"} |= \"$search\"",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "row",
+      "title": "One request, everywhere (paste the X-Request-ID a person quotes)",
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false
+    },
+    {
+      "type": "logs",
+      "title": "Request",
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "cmp-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "cmp-loki"
+          },
+          "expr": "{service=~\"cmp-.*\"} |= \"$request_id\" | json | request_id=\"$request_id\"",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Search",
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false
+    },
+    {
+      "type": "logs",
+      "title": "Lines",
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 49,
         "w": 24,
         "h": 16
       },

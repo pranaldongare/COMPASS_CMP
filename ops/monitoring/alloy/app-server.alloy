@@ -142,6 +142,22 @@ loki.process "mask" {
   stage.labels {
     values = {level = ""}
   }
+  // Security lines are kept a year, the rest 30 days (ADR 0051): Loki's
+  // retention_stream keys on this label. Sign-in, codes, sessions, SSO,
+  // permission refusals, rate limits, the relay's key - and any request
+  // refused 401, 403 or 429.
+  stage.match {
+    selector = `{service=~".+"} |~ "\"event\": ?\"(auth|authorization|otp|session|sso|ratelimit|relay)\\."`
+    stage.static_labels {
+      values = {category = "security"}
+    }
+  }
+  stage.match {
+    selector = `{service=~".+"} |= "request.completed" |~ "\"status\": ?(401|403|429)[,}]"`
+    stage.static_labels {
+      values = {category = "security"}
+    }
+  }
   forward_to = [loki.write.monitoring.receiver]
 }
 

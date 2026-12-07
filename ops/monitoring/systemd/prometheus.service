@@ -11,7 +11,8 @@ ExecStart=/usr/local/bin/prometheus \
   --config.file=/etc/prometheus/prometheus.yml \
   --web.config.file=/etc/prometheus/web-config.yml \
   --storage.tsdb.path=/var/lib/prometheus \
-  --storage.tsdb.retention.time=30d \
+  --storage.tsdb.retention.time=400d \
+  --storage.tsdb.retention.size=60GB \
   --web.listen-address=0.0.0.0:9090 \
   --web.enable-remote-write-receiver
 ExecReload=/bin/kill -HUP $MAINPID

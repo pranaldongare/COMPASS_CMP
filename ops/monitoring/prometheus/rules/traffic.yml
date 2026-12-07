@@ -1,0 +1,62 @@
+# Web traffic alerts (SPARC, 2026-12-07, ADR 0051). All tickets: traffic that
+# is odd is worth a look the same day, not a call at night - the pages for an
+# outage are ApiNotReady and ApiErrorRateHigh in platform.yml.
+#
+# Compared with the same 30 minutes a week earlier, so a Monday morning is
+# measured against a Monday morning. Each has a floor, so a quiet night where
+# 3 requests became 10 says nothing.
+
+groups:
+  - name: cmp-traffic
+    rules:
+      - alert: TrafficSpike
+        expr: |
+          sum(rate(http_requests_total{job="cmp-api"}[30m]))
+            > 3 * sum(rate(http_requests_total{job="cmp-api"}[30m] offset 1w))
+          and sum(rate(http_requests_total{job="cmp-api"}[30m])) > 2
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "API traffic is more than three times the same time last week"
+          description: "Look at Web traffic: which app, and how much of it is bots. A launch or a mailing explains it; nothing explains it is the worrying case."
+          runbook: "docs/operations/monitoring.md#web-traffic"
+
+      - alert: TrafficDrop
+        expr: |
+          sum(rate(http_requests_total{job="cmp-api"}[30m]))
+            < 0.3 * sum(rate(http_requests_total{job="cmp-api"}[30m] offset 1w))
+          and sum(rate(http_requests_total{job="cmp-api"}[30m] offset 1w)) > 0.5
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "API traffic is under a third of the same time last week"
+          description: "People may not be reaching the console or the portal (CloudFront, WAF, the relay, DNS) although the API itself is up."
+          runbook: "docs/operations/monitoring.md#web-traffic"
+
+      - alert: RateLimitedRising
+        expr: sum(rate(http_requests_total{job="cmp-api", status="429"}[10m])) * 600 > 100
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 100 requests refused as too many in 10 minutes"
+          description: "Somebody is hammering a form or the sign-in. The security lines (category=security in Logs) say which route."
+          runbook: "docs/operations/monitoring.md#web-traffic"
+
+      - alert: BotTrafficHigh
+        expr: |
+          sum(rate(cmp_http_requests_by_client_total{device="bot"}[30m]))
+            / clamp_min(sum(rate(cmp_http_requests_by_client_total[30m])), 0.001) > 0.3
+          and sum(rate(cmp_http_requests_by_client_total[30m])) > 1
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 30% of API requests come from scripts or crawlers"
+          runbook: "docs/operations/monitoring.md#web-traffic"
+
+      - alert: TrafficCountsUnreadable
+        expr: cmp_traffic_counts_up == 0
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "The visitor and signed-in counts cannot be read from Redis"
+          runbook: "docs/operations/monitoring.md#web-traffic"

@@ -493,10 +493,177 @@ def logs_explorer() -> dict[str, Any]:
              '{service=~"cmp-.*"} |~ "audit.chain_broken|sms.not_configured|sms.gateway_refused|message.not_sent|'
              'dkms.refused|dkms.error|rights.erasure_failed|breach.notice_failed|breach.report_unrecorded|'
              'upload.path_escape|after_commit.hook_failed|task.dispatch_failed"', h=10),
+        row(L, "Security lines (kept a year: sign-in, codes, sessions, refusals, limits)"),
+        logs(L, "Security", '{category="security", service=~"$service"} |= "$search"', h=10),
+        row(L, "One request, everywhere (paste the X-Request-ID a person quotes)"),
+        logs(L, "Request", '{service=~"cmp-.*"} |= "$request_id" | json | request_id="$request_id"', h=8),
         row(L, "Search"),
         logs(L, "Lines", '{service=~"$service"} |= "$search"', h=16),
     ]
-    return dashboard("cmp-logs", "SPARC · Logs", p, variables=[services, search])
+    request_id = {"type": "textbox", "name": "request_id", "label": "Request ID", "query": "none"}
+    return dashboard("cmp-logs", "SPARC · Logs", p, variables=[services, search, request_id])
+
+
+# --------------------------------------------------------------------- 8
+
+
+def bars(
+    layout: Layout, title: str, expr: str, legend: str, *, w: int = 8, h: int = 8,
+    unit: str = "short", description: str = "",
+) -> dict[str, Any]:
+    """Horizontal bars over the dashboard's time range: shares at a glance."""
+    return {
+        "type": "bargauge",
+        "title": title,
+        "description": description,
+        "id": layout.pid(),
+        "gridPos": layout.place(w, h),
+        "datasource": PROM,
+        "targets": [{**target(expr, legend), "instant": True}],
+        "fieldConfig": {
+            "defaults": {
+                "unit": unit,
+                "min": 0,
+                "color": {"mode": "fixed", "fixedColor": TEAL},
+                "thresholds": {"mode": "absolute", "steps": [{"value": None, "color": TEAL}]},
+            },
+            "overrides": [],
+        },
+        "options": {
+            "orientation": "horizontal",
+            "displayMode": "basic",
+            "showUnfilled": True,
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+            "valueMode": "color",
+            "namePlacement": "left",
+            "sizing": "auto",
+        },
+    }
+
+
+def daily(
+    layout: Layout, title: str, exprs: list[tuple[str, str]], *, w: int = 12, h: int = 8,
+    description: str = "",
+) -> dict[str, Any]:
+    """One bar a day: the day's last figure."""
+    panel = series(layout, title, exprs, w=w, h=h, description=description)
+    panel["interval"] = "1d"
+    panel["fieldConfig"]["defaults"]["custom"].update(
+        {"drawStyle": "bars", "fillOpacity": 70, "lineWidth": 1}
+    )
+    return panel
+
+
+def cw_logs(
+    layout: Layout, title: str, query: str, *, w: int = 12, h: int = 8, kind: str = "table"
+) -> dict[str, Any]:
+    """A CloudWatch Logs Insights query over the portal's log group."""
+    return {
+        "type": kind,
+        "title": title,
+        "id": layout.pid(),
+        "gridPos": layout.place(w, h),
+        "datasource": CW,
+        "targets": [{
+            "datasource": CW, "refId": "A", "region": "default", "queryMode": "Logs",
+            "logGroupNames": ["$portal_log_group"], "expression": query, "id": "",
+            "statsGroups": [],
+        }],
+        "options": {"showHeader": True} if kind == "table" else {},
+    }
+
+
+API = 'job="cmp-api"'
+HUMAN = 'device!="bot"'
+
+
+def web_traffic() -> dict[str, Any]:
+    """Who uses the console and the portal, from what, and how much (ADR 0051).
+
+    Counts and families only. No address, account, User-Agent, token or
+    Referer exists anywhere this dashboard reads - by construction, not by
+    filtering.
+    """
+    L = Layout()
+    variables = [
+        {
+            "type": "custom", "name": "app", "label": "App", "multi": True, "includeAll": True,
+            "query": "console,portal,other", "current": {"text": "All", "value": "$__all"},
+        },
+        {
+            "type": "textbox", "name": "portal_log_group", "label": "Portal log group",
+            "query": "/compass/prod/portal",
+        },
+    ]
+    by_client = f'cmp_http_requests_by_client_total{{app=~"$app"}}'
+    p = [
+        row(L, "Now"),
+        stat(L, "Staff signed in", [('sum(cmp_traffic_signed_in{kind="staff", period="10m"})', "")],
+             description="Different members of staff with a request in the last 10 minutes."),
+        stat(L, "Principals signed in", [('sum(cmp_traffic_signed_in{kind="principal", period="10m"})', "")],
+             description="Different data principals with a request in the last 10 minutes."),
+        stat(L, "Visitors today: console", [('sum(cmp_traffic_visitors{app="console", period="today"})', "")],
+             description="Different browsers today (India time), signed in or not, bots left out. An estimate: about 1% either way."),
+        stat(L, "Visitors today: portal", [('sum(cmp_traffic_visitors{app="portal", period="today"})', "")]),
+        stat(L, "Requests a minute", [(f"sum(rate(http_requests_total{{{API}}}[5m])) * 60", "")]),
+        stat(L, "Scripts and crawlers", [(
+            f'sum(rate({by_client.replace("}", ", device=\"bot\"}")}[1h])) / clamp_min(sum(rate({by_client}[1h])), 0.001)', "")],
+            unit="percentunit", thresholds=[(None, TEAL), (0.3, AMBER), (0.6, RUST)],
+            description="Share of the last hour's API requests from something that is not a browser."),
+        row(L, "Over time"),
+        series(L, "Requests by app", [(f"sum by (app) (rate({by_client}[$__rate_interval])) * 60", "{{app}}")],
+               unit="reqpm", stack=True),
+        series(L, "Responses by status class", [
+            (f'sum(rate(http_requests_total{{{API}, status=~"2.."}}[$__rate_interval])) * 60', "2xx"),
+            (f'sum(rate(http_requests_total{{{API}, status=~"3.."}}[$__rate_interval])) * 60', "3xx"),
+            (f'sum(rate(http_requests_total{{{API}, status=~"4.."}}[$__rate_interval])) * 60', "4xx"),
+            (f'sum(rate(http_requests_total{{{API}, status=~"5.."}}[$__rate_interval])) * 60', "5xx"),
+        ], unit="reqpm"),
+        daily(L, "Visitors a day", [
+            ('max by (app) (max_over_time(cmp_traffic_visitors{period="today", app=~"$app"}[1d]))', "{{app}}"),
+        ], description="Each day's last count. Visitors cannot be added across days: the salt that tells them apart is gone at midnight."),
+        daily(L, "Signed-in people a day", [
+            ('max by (kind) (max_over_time(cmp_traffic_signed_in{period="today"}[1d]))', "{{kind}}"),
+        ]),
+        series(L, "Signed-in people this month", [
+            ('max by (kind) (cmp_traffic_signed_in{period="month"})', "{{kind}}"),
+        ], description="Different people signed in since the 1st (India time)."),
+        series(L, "Requests compared with last week", [
+            (f"sum(rate(http_requests_total{{{API}}}[30m])) * 60", "now"),
+            (f"sum(rate(http_requests_total{{{API}}}[30m] offset 1w)) * 60", "a week ago"),
+        ], unit="reqpm", description="TrafficSpike and TrafficDrop compare these two lines."),
+        row(L, "Clients (browsers only, over the time range)"),
+        bars(L, "Browser", f"sort_desc(sum by (browser) (increase({by_client.replace('}', ', ' + HUMAN + '}')}[$__range])))", "{{browser}}"),
+        bars(L, "Operating system", f"sort_desc(sum by (os) (increase({by_client.replace('}', ', ' + HUMAN + '}')}[$__range])))", "{{os}}"),
+        bars(L, "Device", f"sort_desc(sum by (device) (increase({by_client}[$__range])))", "{{device}}"),
+        row(L, "Endpoints (route patterns, never a token)"),
+        bars(L, "Busiest endpoints", f"topk(10, sum by (handler) (increase(http_requests_total{{{API}}}[$__range])))",
+             "{{handler}}", w=12, h=10),
+        bars(L, "Slowest endpoints (p95)", f"topk(10, histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{{{API}}}[$__range]))))",
+             "{{handler}}", w=12, h=10, unit="s"),
+        bars(L, "Most refused endpoints (4xx)", f'topk(10, sum by (handler) (increase(http_requests_total{{{API}, status=~"4.."}}[$__range])))',
+             "{{handler}}", w=12, h=10),
+        bars(L, "Most failing endpoints (5xx)", f'topk(10, sum by (handler) (increase(http_requests_total{{{API}, status=~"5.."}}[$__range])))',
+             "{{handler}}", w=12, h=10),
+        row(L, "Pages: console (from its page.view lines)"),
+        log_series(L, "Console page loads", 'sum by (outcome) (count_over_time({service="cmp-console"} |= "page.view" | json [$__interval]))', "{{outcome}}"),
+        {**log_series(L, "Console: most opened pages", 'topk(10, sum by (route) (count_over_time({service="cmp-console"} |= "page.view" | json [$__range])))', "{{route}}"),
+         "type": "bargauge", "options": {"orientation": "horizontal", "displayMode": "basic", "reduceOptions": {"calcs": ["lastNotNull"], "values": False}}},
+        row(L, "Pages: portal (CloudWatch Logs, its page.view lines)"),
+        cw_logs(L, "Portal: most opened pages",
+                "fields @timestamp | filter event = 'page.view' | stats count() as loads by route | sort loads desc | limit 10"),
+        cw_logs(L, "Portal: how people arrive",
+                "fields @timestamp | filter event = 'page.view' | stats count() as loads by referrer | sort loads desc"),
+        row(L, "Refused and limited (security)"),
+        series(L, "Not signed in, not allowed, too many", [
+            (f'sum(rate(http_requests_total{{{API}, status="401"}}[$__rate_interval])) * 60', "401"),
+            (f'sum(rate(http_requests_total{{{API}, status="403"}}[$__rate_interval])) * 60', "403"),
+            (f'sum(rate(http_requests_total{{{API}, status="429"}}[$__rate_interval])) * 60', "429"),
+        ], unit="reqpm"),
+        log_series(L, "Security lines by event", 'topk(10, sum by (event) (count_over_time({category="security"} | json [$__interval])))', "{{event}}"),
+    ]
+    return dashboard("cmp-traffic", "SPARC · Web traffic", p, variables=variables,
+                     time={"from": "now-7d", "to": "now"})
 
 
 def main() -> None:
@@ -509,6 +676,7 @@ def main() -> None:
         "05-data-stores-and-servers.json": stores_servers(),
         "06-portal-on-aws.json": aws(),
         "07-logs.json": logs_explorer(),
+        "08-web-traffic.json": web_traffic(),
     }
     for name, body in built.items():
         (OUT / name).write_text(json.dumps(body, indent=2) + "\n")
