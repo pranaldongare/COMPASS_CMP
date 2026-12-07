@@ -11,7 +11,8 @@ Two halves:
    sign-in code or an address.
 2. **The exporter** (`python -m cmp.tasks.monitoring`) reads those hashes,
    the depth of each queue in the broker, and how many workers answer a ping,
-   at each scrape, and serves them as Prometheus metrics. It answers only
+   at each scrape, and serves them as Prometheus metrics - with the web
+   traffic's visitor and signed-in estimates (ADR 0051). It answers only
    `METRICS_ALLOWED_IPS`, like the API's `/metrics`.
 
 A count that cannot be written is logged and lost; it never fails a task.
@@ -217,6 +218,35 @@ class _Collector:
             log.warning("monitoring.broker_unreadable", error=type(exc).__name__)
             broker_up.add_metric([], 0.0)
         yield from (depth, broker_up)
+
+        # Web traffic (ADR 0051): estimates from the API's HyperLogLogs - no
+        # address, account or User-Agent is in Redis to read.
+        visitors = GaugeMetricFamily(
+            "cmp_traffic_visitors",
+            "Different visitors to each app (a day's salted estimate).",
+            labels=["app", "period"],
+        )
+        people = GaugeMetricFamily(
+            "cmp_traffic_signed_in",
+            "Different signed-in people, staff or principal, in each period.",
+            labels=["kind", "period"],
+        )
+        traffic_up = GaugeMetricFamily(
+            "cmp_traffic_counts_up", "1 when the traffic counts could be read, else 0."
+        )
+        try:
+            from cmp.infrastructure.traffic import read_counts
+
+            counts = read_counts(_redis())
+            for labels, value in counts["visitors"]:
+                visitors.add_metric(list(labels), value)
+            for labels, value in counts["people"]:
+                people.add_metric(list(labels), value)
+            traffic_up.add_metric([], 1.0)
+        except Exception as exc:
+            log.warning("monitoring.traffic_read_failed", error=type(exc).__name__)
+            traffic_up.add_metric([], 0.0)
+        yield from (visitors, people, traffic_up)
 
         workers = GaugeMetricFamily("cmp_workers_answering", "Workers that answered a ping.")
         try:

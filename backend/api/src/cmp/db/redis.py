@@ -56,6 +56,9 @@ K_RETENTION_LINK: Final = "rtl"
 #: times each task ended which way, its time, its last success. Task names
 #: only - never an argument (`cmp.tasks.monitoring`).
 K_MONITOR: Final = "mon"
+#: Web traffic (ADR 0051): HyperLogLogs of salted marks, and the salts, each
+#: kept only as long as its day or month (`cmp.infrastructure.traffic`).
+K_TRAFFIC: Final = "trf"
 
 
 async def open_redis() -> Redis:

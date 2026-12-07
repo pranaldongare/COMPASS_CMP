@@ -40,12 +40,26 @@ async def current_principal(request: Request) -> Principal:
         raise MfaRequired("Multi-factor verification is required")
 
     bind_actor(session.user_id, session.user_uuid, session.role, session.office)
+    _mark_signed_in(request, session.user_id, session.role)
     return Principal(
         user_id=session.user_id,
         uuid=session.user_uuid,
         role=Role(session.role),
         session=session,
     )
+
+
+def _mark_signed_in(request: Request, user_id: int, role: str) -> None:
+    """Tell the access log who this was, for the signed-in counts (ADR 0051).
+
+    The access log put an empty dict in `request.state.traffic` before the
+    request went in; it is filled here, and read there once the response is
+    made. Only the account number and staff-or-principal, which are hashed
+    before they are counted and never logged.
+    """
+    holder = getattr(request.state, "traffic", None)
+    if isinstance(holder, dict):
+        holder["person"] = (user_id, "principal" if role == Role.DATA_SUBJECT.value else "staff")
 
 
 async def partial_principal(request: Request) -> Principal:

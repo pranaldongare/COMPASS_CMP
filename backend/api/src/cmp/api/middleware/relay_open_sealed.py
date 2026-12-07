@@ -128,6 +128,11 @@ class RelayOpenSealedMiddleware:
         # state is copied, so nothing outside this sees the mark.
         scope = _without(scope, {b"accept-encoding"})
         scope = {**scope, "state": {**scope.get("state", {}), "relayed": True}}
+        # The access log's traffic holder (ADR 0051) is the one thing that does:
+        # the request is the portal's, whatever its Origin says.
+        holder = scope["state"].get("traffic")
+        if isinstance(holder, dict):
+            holder["relayed"] = True
         opener = _Opener(send).send
 
         first: Message | None = None
