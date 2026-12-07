@@ -21,6 +21,9 @@
  *    `/projects` downloads the page, renders a skeleton, calls the API, gets a
  *    401 and only then bounces. With it, they never receive the page at all.
  *
+ * It also writes one line per page load for the traffic figures (ADR 0051) -
+ * the route's pattern and the browser's families, never a token or an address.
+ *
  * The rule to hold on to: **the client is not a security boundary.** Everything
  * here is a courtesy to the honest user and a speed bump for everyone else. The
  * boundary is the API.
@@ -30,6 +33,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { isPublicPath } from "@/lib/security/public-routes";
+import { APP_NAME } from "@/lib/telemetry/app";
+import { logPageView, pageView } from "@/lib/telemetry/page-view";
 
 /**
  * Routes that must be reachable with no session at all live in
@@ -125,13 +130,19 @@ export function proxy(request: NextRequest) {
 
   // Redirect before doing any work: a signed-out visitor should not receive the
   // page at all, rather than receiving it and bouncing after the API says no.
-  if (!isPublic(pathname) && !request.cookies.has(SESSION_COOKIE)) {
+  const signedIn = request.cookies.has(SESSION_COOKIE);
+
+  if (!isPublic(pathname) && !signedIn) {
+    // One safe line per page load (ADR 0051): the route's pattern, never its token.
+    logPageView(pageView(request, APP_NAME, false, "sign_in_redirect"));
     const signIn = new URL("/sign-in", request.url);
     // Carry where they were going, so signing in lands them there rather than
     // on a dashboard they then have to navigate away from.
     signIn.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(signIn);
   }
+
+  logPageView(pageView(request, APP_NAME, signedIn, "served"));
 
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const isDev = process.env.NODE_ENV !== "production";

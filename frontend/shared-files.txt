@@ -97,6 +97,8 @@ src/providers/index.tsx
 src/providers/query-provider.tsx
 src/providers/theme-provider.tsx
 src/proxy.ts
+src/lib/telemetry/page-view.ts
+src/lib/telemetry/page-view.test.ts
 src/schemas/contacts.ts
 src/schemas/files.ts
 src/schemas/index.ts
