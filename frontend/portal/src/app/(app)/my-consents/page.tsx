@@ -100,6 +100,16 @@ export default function MyConsentsPage() {
   // opens it (UX review 2026-10-05). None chosen, a wide screen shows the
   // first beside the list; a phone shows the list.
   const [chosen, setChosen] = React.useState<string | null>(params.get("consent"));
+  // A link on this page to another consent - one in its history - changes
+  // only the address, and the page stays mounted. Follow the address when it
+  // names a different one, or the link "did nothing" unless opened in a new
+  // tab (2026-12-07).
+  const linked = params.get("consent");
+  const [followed, setFollowed] = React.useState(linked);
+  if (linked !== followed) {
+    setFollowed(linked);
+    if (linked) setChosen(linked);
+  }
   const all = consents.data ?? [];
   const current =
     chosen === SHARING ? null : (all.find((c) => c.consent_uuid === chosen) ?? all[0] ?? null);

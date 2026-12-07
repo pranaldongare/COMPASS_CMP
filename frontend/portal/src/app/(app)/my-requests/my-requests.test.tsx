@@ -124,7 +124,9 @@ describe("The list and the request beside it", () => {
     expect(panel.getByText("extract.csv")).toBeInTheDocument();
     expect(panel.getByRole("button", { name: "Download" })).toBeInTheDocument();
     expect(panel.getByText(/available until/i)).toBeInTheDocument();
-    expect(panel.queryByRole("button", { name: /download your data/i })).not.toBeInTheDocument();
+    expect(
+      panel.queryByRole("button", { name: /download your data/i }),
+    ).not.toBeInTheDocument();
     expect(panel.getByRole("list", { name: "Where it is" })).toHaveTextContent(/answered/i);
     expect(panel.queryByText(/the path/i)).not.toBeInTheDocument();
     expect(panel.queryByText(/halfway|tickets issued|collate/i)).not.toBeInTheDocument();
@@ -145,5 +147,41 @@ describe("Make a request from Home", () => {
     render(<MyRequestsPage />);
     await screen.findByRole("list", { name: "Your requests" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("A link on this page to another request (2026-12-07)", () => {
+  it("opens the request it names, without a new tab", async () => {
+    window.history.replaceState(null, "", `/my-requests?request=${NEWER.request_uuid}`);
+    const { rerender } = render(<MyRequestsPage />);
+    await screen.findByRole("list", { name: "Your requests" });
+    expect(within(detail()).getByRole("heading")).toHaveTextContent(NEWER.reference);
+
+    // Following a link changes only the address; the page stays mounted.
+    window.history.replaceState(null, "", `/my-requests?request=${READY.request_uuid}`);
+    rerender(<MyRequestsPage />);
+    expect(within(detail()).getByRole("heading")).toHaveTextContent(READY.reference);
+  });
+});
+
+describe("A refused request", () => {
+  it("is listed, with the reason given", async () => {
+    const REFUSED = makeMyRequest({
+      request_uuid: "44444444-4444-4444-8444-444444444444",
+      reference: "RR-2026-000011",
+      status: "closed",
+      outcome: "refused",
+      refusal_reason: "This is not a request we can act on under the Act.",
+      responded_at: "2026-10-05T10:00:00Z",
+      closed_at: "2026-10-05T10:00:00Z",
+      received_at: "2026-10-05T09:00:00Z",
+    });
+    server.use(http.get(`${API}/me/requests`, () => HttpResponse.json([REFUSED, NEWER])));
+    window.history.replaceState(null, "", `/my-requests?request=${REFUSED.request_uuid}`);
+    render(<MyRequestsPage />);
+    expect(
+      await screen.findByRole("button", { name: new RegExp(REFUSED.reference) }),
+    ).toBeInTheDocument();
+    expect(within(detail()).getByText(/not a request we can act on/)).toBeInTheDocument();
   });
 });

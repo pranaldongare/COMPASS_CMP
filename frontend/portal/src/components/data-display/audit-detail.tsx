@@ -24,7 +24,6 @@ import {
   DescriptionList,
   Mono,
 } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
 import type { AuditEntry } from "@/types";
 import { formatDateTime, humanise } from "@/lib/format";
 
@@ -88,7 +87,15 @@ export function distinctSentence(entry: AuditEntry): string | null {
 }
 
 /** The resolved entity as an inline chip: what was touched, and where it lives. */
-export function EntityRef({ entry }: { entry: AuditEntry }) {
+export function EntityRef({
+  entry,
+  onNavigate,
+}: {
+  entry: AuditEntry;
+  /** Called as the link is followed: the dialog it sits in closes, rather
+   *  than staying open over the page it opened (2026-12-07). */
+  onNavigate?: () => void;
+}) {
   if (!entry.entity_label) {
     // The row it described has been deleted. Saying so is more honest than
     // hiding the reference — the trail outlives what it records.
@@ -123,6 +130,7 @@ export function EntityRef({ entry }: { entry: AuditEntry }) {
   return (
     <Link
       href={entry.entity_href}
+      onClick={onNavigate}
       className="group inline-flex max-w-full items-center gap-1.5 text-accent-text hover:underline"
     >
       {body}
@@ -169,7 +177,7 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
         <div className={distinctSentence(entry) ? "mt-5" : ""}>
           <DescriptionList>
             <DescriptionItem term="What">
-              <EntityRef entry={entry} />
+              <EntityRef entry={entry} onNavigate={onClose} />
             </DescriptionItem>
 
             <DescriptionItem term="When">
@@ -177,13 +185,10 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
             </DescriptionItem>
 
             <DescriptionItem term="Who">
+              {/* No role: on the portal everybody reads as a data principal,
+                  and the office's roles are not hers to see (2026-12-07). */}
               {entry.actor_name ? (
-                <span className="inline-flex flex-wrap items-center gap-1.5">
-                  {entry.actor_name}
-                  {entry.actor_role && (
-                    <StatusBadge kind="role" value={entry.actor_role} dot={false} />
-                  )}
-                </span>
+                <span>{entry.actor_name}</span>
               ) : (
                 <span className="text-text-subtle">the system — no signed-in user</span>
               )}
@@ -253,7 +258,7 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
         <div className="mt-5 flex justify-end gap-2">
           {entry.entity_href && (
             <Button variant="secondary" asChild>
-              <Link href={entry.entity_href}>
+              <Link href={entry.entity_href} onClick={onClose}>
                 Open {entry.entity_noun?.toLowerCase() ?? "record"}
               </Link>
             </Button>

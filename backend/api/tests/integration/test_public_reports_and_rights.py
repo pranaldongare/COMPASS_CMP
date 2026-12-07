@@ -1011,11 +1011,17 @@ async def test_a_hold_on_her_stops_it_and_its_release_lets_it_go(
 
 
 async def _held_without_an_account(
-    conn: Any, seeded: dict[str, Any], redis_conn: Any, email: str, person_uuid: str
+    conn: Any,
+    seeded: dict[str, Any],
+    redis_conn: Any,
+    email: str,
+    person_uuid: str,
+    *,
+    account: int | None = None,
 ) -> None:
     """A report from this address, a hold on the account it is on, and an
-    erasure from the public form, which opens it with no account: the hold
-    stops it all the same."""
+    erasure from the public form - which opens it on `account`, or with none:
+    the hold stops it all the same."""
     mine = await _dismissed(conn, seeded, email)
     await holds.place(
         conn,
@@ -1025,7 +1031,7 @@ async def _held_without_an_account(
         actor_id=_dpo(seeded),
     )
     row = await _from_the_form(conn, seeded, redis_conn, email)
-    assert row["subject_user_id"] is None, "the form gives this request no account"
+    assert row["subject_user_id"] == account, "the form gives this request that account"
     row = await _start(conn, seeded, await _verified_by_hand(conn, seeded, row))
     shown = await public_reports.view(conn, row, role=DPO)
     assert shown is not None and mine in {i["reference"] for i in shown["items"]}
@@ -1039,8 +1045,14 @@ async def _held_without_an_account(
 async def test_a_hold_on_the_staff_account_a_contact_is_stops_a_form_erasure(
     conn: Any, seeded: dict[str, Any], redis_conn: Any, sent: Any
 ) -> None:
+    """Since 2026-12-07 the form joins a staff address to its account - a member
+    of staff is a data principal on the portal - and the hold still stops it."""
     staff = seeded["users"]["dco"]
-    await _held_without_an_account(conn, seeded, redis_conn, "dco@test.local", str(staff["uuid"]))
+    # She has signed in to the portal with it once, so it is proved hers.
+    await user_repo.mark_contact_verified(conn, int(staff["id"]), "email")
+    await _held_without_an_account(
+        conn, seeded, redis_conn, "dco@test.local", str(staff["uuid"]), account=int(staff["id"])
+    )
 
 
 async def test_a_hold_on_whoever_typed_the_address_as_a_second_email_stops_it_too(

@@ -71,6 +71,19 @@ export default function MyRequestsPage() {
   const filter = useRequestFilter(all, params.get("view") === "ready" ? "ready" : "all");
   const filtering = all.length >= FILTER_FROM || filter.view !== "all";
   const shown = filtering ? filter.shown : all;
+  // A link on this page to another request - a grievance's original, one in
+  // its history - changes only the address, and the page stays mounted.
+  // Follow the address when it names a different one, so the link opens it
+  // rather than doing nothing unless opened in a new tab (2026-12-07).
+  const linked = params.get("request");
+  const [followed, setFollowed] = React.useState(linked);
+  if (linked !== followed) {
+    setFollowed(linked);
+    if (linked) {
+      setChosen(linked);
+      if (!filter.isShown(linked)) filter.reset();
+    }
+  }
   const current = (chosen ? byUuid.get(chosen) : undefined) ?? shown[0] ?? null;
 
   function choose(uuid: string) {

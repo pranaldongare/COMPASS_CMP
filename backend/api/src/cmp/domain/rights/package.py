@@ -141,7 +141,9 @@ async def build_response(
     reports = await public_reports.for_package(conn, request, result=found)
     trail = [
         _clean(e, drop=("detail_json",))
-        for e in await audit_repo.for_subject(conn, subject_id, limit=500)
+        for e in audit_repo.for_subject_reader(
+            await audit_repo.for_subject(conn, subject_id, limit=500)
+        )
     ]
 
     package = {

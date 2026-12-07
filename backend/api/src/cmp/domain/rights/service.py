@@ -169,6 +169,18 @@ async def _record(
     )
 
 
+async def adopt_for_account(conn: Conn, *, user_id: int, contact: str) -> int:
+    """At a code sign-in to the portal: the requests made with this contact and
+    no account behind it become this account's, so they are on her "My
+    requests" - a refusal and its reason included. A member of staff's made on
+    the public form before it matched staff accounts were never joined
+    (2026-12-07). Returns how many."""
+    rows = await repo.adopt_by_contact(conn, user_id=user_id, contact=contact)
+    for row in rows:
+        await _record(conn, row, Event.RIGHTS_ACCOUNT_LINKED, actor_user_id=user_id)
+    return len(rows)
+
+
 def contact_for(row: Row) -> str | None:
     """Where a message about this request goes.
 
@@ -477,7 +489,11 @@ async def submit_public(
 
     matched = await user_repo.by_contact(conn, contact)
     subject_id = (
-        int(matched["id"]) if matched and matched.get("role") == Role.DATA_SUBJECT.value else None
+        # Any account, not only a data principal's (2026-12-07): a member of
+        # staff is a data principal on the portal like anybody else, and a
+        # request made with her own contact is hers. The code goes to that
+        # contact all the same.
+        int(matched["id"]) if matched else None
     )
     row = await create(
         conn,

@@ -868,7 +868,7 @@ async def _admin(conn: Any) -> dict[str, Any]:
 
 async def _subject(conn: Any, user_id: int) -> dict[str, Any]:
     counts = await dashboard_repo.subject_counts(conn, user_id)
-    recent = await audit_repo.for_subject(conn, user_id, limit=10)
+    recent = audit_repo.for_subject_reader(await audit_repo.for_subject(conn, user_id, limit=10))
     requests = await rights_repo.subject_counts(conn, user_id)
     return {
         "role": "data_subject",

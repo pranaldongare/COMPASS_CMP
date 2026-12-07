@@ -230,3 +230,23 @@ describe("My consents", () => {
     await vi.waitFor(() => expect(sent).toEqual({ purposes: [TRAINING] }));
   });
 });
+
+describe("A link on this page to another consent (2026-12-07)", () => {
+  it("opens the consent it names, without a new tab", async () => {
+    serve(consent({}), consent({ consent_uuid: SPEECH, project_name: "Speech Corpus 2026" }));
+    window.history.replaceState(null, "", `/my-consents?consent=${GAIT}`);
+    const { rerender } = page();
+    const shown = await loaded();
+    expect(shown.getAllByText(/gait identification study 2026/i).length).toBeGreaterThan(0);
+
+    // Following a link changes only the address; the page stays mounted.
+    window.history.replaceState(null, "", `/my-consents?consent=${SPEECH}`);
+    rerender(
+      <ToastProvider>
+        <MyConsentsPage />
+      </ToastProvider>,
+    );
+    expect(within(detail()).getAllByText(/speech corpus 2026/i).length).toBeGreaterThan(0);
+    window.history.replaceState(null, "", "/my-consents");
+  });
+});

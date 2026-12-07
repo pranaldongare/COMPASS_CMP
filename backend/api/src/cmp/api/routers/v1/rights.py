@@ -952,7 +952,9 @@ async def log_request(body: LogRequest, principal: RightsWriter) -> dict[str, An
         subject_id: int | None = None
         if body.subject_uuid:
             subject = await user_repo.by_uuid(conn, str(body.subject_uuid))
-            if not subject or subject["role"] != "data_subject":
+            # Any account: a member of staff is a data principal too
+            # (2026-12-07).
+            if not subject:
                 raise NotFound("Data principal")
             subject_id = int(subject["id"])
         row = await service.create(

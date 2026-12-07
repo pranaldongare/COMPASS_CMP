@@ -293,6 +293,10 @@ class Event:
     RIGHTS_ACKNOWLEDGED = "rights.acknowledged"
     RIGHTS_VERIFICATION_CODE_SENT = "rights.verification_code_sent"
     RIGHTS_VERIFIED = "rights.verified"
+    #: A request made without an account behind it - the public form, an
+    #: email the office logged - joined to the account whose owner has since
+    #: proved the contact it was made with, by a code (2026-12-07).
+    RIGHTS_ACCOUNT_LINKED = "rights.account_linked"
     RIGHTS_VERIFICATION_FAILED = "rights.verification_failed"
     RIGHTS_CLASSIFIED = "rights.classified"
     RIGHTS_INTENT_CONFIRMED = "rights.intent_confirmed"

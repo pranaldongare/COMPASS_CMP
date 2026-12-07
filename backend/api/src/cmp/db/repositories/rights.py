@@ -370,6 +370,27 @@ async def for_subject(conn: Conn, subject_user_id: int) -> list[Row]:
     )
 
 
+async def adopt_by_contact(conn: Conn, *, user_id: int, contact: str) -> list[Row]:
+    """Join to this account every request with no account behind it that was
+    made with this contact (2026-12-07). The caller has just had a code back
+    from the contact, so the requests are hers. Compared on the blind index,
+    the same one the request was written with; the sealed column is never
+    read. Across both offices: her requests are hers on both tracks."""
+    digest = index_of("contact", contact)
+    if digest is None:
+        return []
+    async with across_offices(conn):
+        return await fetch_all(
+            conn,
+            """
+            UPDATE rights_request SET subject_user_id = %s
+            WHERE subject_user_id IS NULL AND submitted_contact_hash = %s
+            RETURNING request_id, reference, subject_user_id
+            """,
+            (user_id, digest),
+        )
+
+
 async def subject_request(conn: Conn, request_uuid: str, subject_user_id: int) -> Row | None:
     return await fetch_one(
         conn,

@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from cmp.core.permissions import Role, nav_for
+from cmp.db.repositories.audit import for_subject_reader
 from cmp.db.sql import Conn, fetch_all
 
 
@@ -479,6 +480,10 @@ async def attach(
     thought about it gets the staff routes - which is what the staff endpoints
     want - and the two endpoints she can reach say so explicitly.
     """
+    if for_subject:
+        # Her view of the rows: no office roles, nothing of DataVault, none of
+        # the office's working in the detail (2026-12-07).
+        rows = for_subject_reader(rows)
     refs = [(str(r.get("entity_type") or ""), int(r.get("entity_id") or 0)) for r in rows]
     resolved = await resolve(conn, refs, for_subject=for_subject, reader_role=reader_role)
     for row, ref in zip(rows, refs, strict=True):

@@ -363,6 +363,59 @@ def visible_to_subject(rows: list[Row]) -> list[Row]:
     return [r for r in rows if str(r["event_type"]) in SUBJECT_VISIBLE]
 
 
+#: Detail keys that describe the office's working rather than her record
+#: (2026-12-07): which office answers (`office: dpo`), the address and the
+#: request a row was written from, and why a request moved - which names the
+#: holders asked. Dropped from every row a data principal reads.
+_SUBJECT_HIDDEN_DETAIL: Final = frozenset(
+    {
+        "office",
+        "ip",
+        "request_id",
+        "cause",
+        "automatic",
+        "holders_unreturned",
+        "linked",
+        "employee_link_by_code",
+        "destinations",
+        "left_out",
+        "in_archive",
+    }
+)
+
+
+def _hidden_key(key: str) -> bool:
+    low = key.lower()
+    return (
+        key in _SUBJECT_HIDDEN_DETAIL
+        or key.startswith("_")
+        or "datavault" in low
+        or "holder" in low
+    )
+
+
+def for_subject_reader(rows: list[Row]) -> list[Row]:
+    """Rows as a data principal reads them, whoever she is (2026-12-07).
+
+    A member of staff signs in to the portal as a data principal like anybody
+    else, and there they are one: no row says what role anyone holds in the
+    office - the DPO, a DCO, or they themselves - and nothing of DataVault,
+    which is the office's machinery and never hers to see. The events stay
+    in the audit trail as they were written; this is only her view of them.
+    """
+    out: list[Row] = []
+    for row in rows:
+        if str(row.get("event_type") or "").startswith("datavault."):
+            continue
+        clean = dict(row)
+        clean["actor_role"] = None
+        detail = clean.get("detail")
+        if isinstance(detail, dict):
+            clean["detail"] = {k: v for k, v in detail.items() if not _hidden_key(str(k))}
+        out.append(clean)
+    return out
+
+
 async def for_reference(conn: Conn, reference: str, *, limit: int = 200) -> list[Row]:
     """Every row about one rights request, whichever table each names.
 

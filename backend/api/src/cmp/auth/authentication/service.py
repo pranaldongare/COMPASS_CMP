@@ -406,6 +406,13 @@ async def verify_subject_otp(
             )
         await user_repo.set_status(conn, user["id"], "active")
 
+    # Requests made with this contact and no account behind it - the public
+    # form, an email the office logged - are hers now that a code to it came
+    # back, so "My requests" shows them (2026-12-07).
+    from cmp.domain.rights import service as rights_service
+
+    await rights_service.adopt_for_account(conn, user_id=int(user["id"]), contact=contact)
+
     token, session = await open_principal_session(
         user=user, ip_address=ip_address, user_agent=user_agent
     )
