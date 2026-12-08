@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/primitives";
 import { formatDateTime, humanise, shortHash } from "@/lib/format";
 import type { NoticeLanguage } from "@/types";
+import { LinkedText } from "@/components/data-display/linked-text";
 
 export function NoticeText({
   languages,
@@ -136,7 +137,7 @@ export function NoticeText({
 
           <div className="rounded-lg border border-border bg-bg-subtle p-4 sm:p-5">
             <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-text">
-              {showing.rendered_text}
+              <LinkedText text={showing.rendered_text} />
             </p>
           </div>
 

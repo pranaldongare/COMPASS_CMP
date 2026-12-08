@@ -130,3 +130,5 @@ src/components/data-display/change-date.tsx
 # an outside processor on the portal.
 src/features/retention/answer-form.tsx
 src/features/retention/types.ts
+src/components/data-display/linked-text.tsx
+src/components/data-display/linked-text.test.tsx

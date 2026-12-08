@@ -62,6 +62,7 @@ import {
 } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { MyConsent } from "@/types";
+import { LinkedText } from "@/components/data-display/linked-text";
 
 /** The list's last row, which opens who her data went to. */
 const SHARING = "sharing";
@@ -532,7 +533,7 @@ function ServedNotice({
         lang={langTag(languageCode)}
         className="max-h-96 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap"
       >
-        {data.rendered_text}
+        <LinkedText text={data.rendered_text} />
       </div>
 
       <p className="mt-3 text-xs">

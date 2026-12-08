@@ -37,6 +37,7 @@ import type { LanguageCode, ServedNotice } from "@/types";
 
 import { LANGUAGE_NAMES, langTag } from "@/features/public-consent/components/languages";
 import { PurposeChoice } from "@/features/public-consent/components/purpose-choice";
+import { LinkedText } from "@/components/data-display/linked-text";
 
 export function NoticeStep({
   token,
@@ -135,7 +136,7 @@ export function NoticeStep({
             lang={langTag(notice.language_code)}
             className="text-sm leading-relaxed whitespace-pre-wrap text-text"
           >
-            {notice.rendered_text}
+            <LinkedText text={notice.rendered_text} />
           </div>
 
           <dl className="mt-5 space-y-2 border-t border-border pt-4 text-xs">

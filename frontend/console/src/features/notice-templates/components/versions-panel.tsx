@@ -62,6 +62,7 @@ import type {
   TemplateVersion,
   TemplateVersionDetail,
 } from "@/types";
+import { LinkedText } from "@/components/data-display/linked-text";
 
 const SLOTS = ["{{purposes}}", "{{description}}"] as const;
 
@@ -255,7 +256,7 @@ export function CurrentText({
           <Skeleton className="h-32" />
         ) : text ? (
           <pre className="max-h-96 overflow-auto rounded-md border border-border bg-bg-inset p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-            {text.text}
+            <LinkedText text={text.text} />
           </pre>
         ) : (
           <p className="text-sm text-text-muted">No text yet.</p>
@@ -913,7 +914,7 @@ function VersionPreview({
               {p.language_code} · hash <Mono>{p.content_hash.slice(0, 16)}…</Mono>
             </p>
             <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed">
-              {p.text}
+              <LinkedText text={p.text} />
             </pre>
           </div>
         ))}

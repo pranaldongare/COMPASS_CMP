@@ -71,6 +71,7 @@ import { copyText } from "@/lib/browser";
 import { formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { LanguageCode, NoticeTemplateDetail, NoticeTemplateLanguage } from "@/types";
+import { LinkedText } from "@/components/data-display/linked-text";
 
 function messageOf(err: unknown, fallback: string): string {
   return err && typeof err === "object" && "userMessage" in err
@@ -554,7 +555,7 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
                 </div>
               </div>
               <p className="max-h-40 overflow-y-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-text-muted">
-                {l.rendered_text}
+                <LinkedText text={l.rendered_text} />
               </p>
             </div>
           ))

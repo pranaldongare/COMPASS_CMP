@@ -404,7 +404,7 @@ export default function ProjectDetailPage() {
           <Tab value="setup" icon={Settings2}>
             Setup
           </Tab>
-          <Tab value="consent" icon={FileCheck} count={sites.data?.length}>
+          <Tab value="consent" icon={FileCheck}>
             Consent
           </Tab>
           <Tab value="exchanges" icon={ArrowLeftRight}>
