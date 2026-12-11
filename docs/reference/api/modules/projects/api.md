@@ -1632,6 +1632,10 @@ Request body required: **yes**.
 - **Operation ID:** `deactivate_site_sites__site_uuid__deactivate_post`
 - **Access:** Role-controlled `projects` operation. See [`../../roles/README.md`](../../roles/README.md).
 
+The DPO, or whoever is accountable for collection at the site - a DCO
+Admin among them (testing, 2026-12-11). `site_by_uuid` applies the site
+scope, so a collection owner reaches only sites they run.
+
 ### Validation
 
 | Parameter | Location | Required | Type | Constraints | Description |

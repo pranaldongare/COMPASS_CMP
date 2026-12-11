@@ -11,6 +11,7 @@
 | GET | `/notices/import/template` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | GET | `/notices/{notice_uuid}` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | PUT | `/notices/{notice_uuid}` | `dpo` | Full session; anonymous NO |
+| POST | `/projects/{project_uuid}/notices/import/text` | `dpo` | Full session; anonymous NO |
 | GET | `/notices/{notice_uuid}/checklist` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | GET | `/notices/{notice_uuid}/languages` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | POST | `/notices/{notice_uuid}/languages` | `dpo` | Full session; anonymous NO |
@@ -27,6 +28,8 @@
 | GET | `/projects/{project_uuid}/notices` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | POST | `/projects/{project_uuid}/notices` | `dpo` | Full session; anonymous NO |
 | POST | `/projects/{project_uuid}/notices/copy` | `dpo`, `rnd_user` | Full session; anonymous NO |
+| POST | `/notices/{notice_uuid}/new-version` | `dpo`, `rnd_user` | Full session; anonymous NO |
+| DELETE | `/notices/{notice_uuid}` | `dpo`, `rnd_user` | Full session; anonymous NO |
 | POST | `/projects/{project_uuid}/notices/import` | `dpo`, `rnd_user` | Full session; anonymous NO |
 | POST | `/projects/{project_uuid}/notices/import/validate` | `dpo`, `rnd_user` | Full session; anonymous NO |
 | GET | `/notice-templates` | `dpo`, `legal` | Full session; anonymous NO |
@@ -123,6 +126,20 @@ Draft only.
 - **Rules:** The DPO's scope is every notice. Read permission alone does not permit editing, and an R&D User who can read this notice cannot change it.
 - The Privacy Office only. Service checks restrict draft editing and require a new version for material changes.
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/notices.py#L309), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/domain/notices/service.py#L1).
+
+## POST /projects/{project_uuid}/notices/import/text
+
+The wording of a PDF or text file, for the composing form - writes nothing.
+
+| DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ALL | NO | NO | NO | NO | NO | NO | NO | NO | NO |
+
+- **Who:** `dpo`.
+- **Route guard:** `RequireDPO`.
+- **Resolved gate:** `Annotated[Principal, Depends(RequireRole(Role.DPO))]`.
+- **Rules:** Project scope applies: the project must be readable by the caller. Writes nothing.
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/notices.py#L774), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/notices/plain.py).
 
 ## GET /notices/{notice_uuid}/checklist
 
@@ -364,6 +381,40 @@ Copy an existing notice into this project.
 - Authors are DPO and R&D owner only. Service checks restrict draft editing and require a new version for material changes.
 - The source may be any approved or published notice, also outside the caller's scope (see `GET /notices/copy-sources`); a draft or superseded source outside scope is 404.
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/notices.py#L274), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/domain/notices/service.py#L1).
+
+## POST /notices/{notice_uuid}/new-version
+
+Start the next version of a published notice.
+
+| DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
+
+- **Who:** `dpo`, `rnd_user`.
+- **Route guard:** `NoticeAuthor`.
+- **Resolved gate:** `RequireResource(notice, write=True)`.
+- **Rules:** Notice and parent project must be within project scope: DPO all; R&D own project; collection roles their permitted projects. Read permission alone does not permit editing.
+- Authors are DPO and R&D owner only. Service checks restrict draft editing and require a new version for material changes.
+- The source may be any approved or published notice, also outside the caller's scope (see GET /notices/copy-sources); a draft or superseded source outside scope is 404.
+- Published or superseded notices only; one draft per notice code at a time (409 draft_exists).
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/notices.py#L440), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/notices/service.py).
+
+## DELETE /notices/{notice_uuid}
+
+Delete a draft that never reached anyone.
+
+| DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
+
+- **Who:** `dpo`, `rnd_user`.
+- **Route guard:** `NoticeAuthor`.
+- **Resolved gate:** `RequireResource(notice, write=True)`.
+- **Rules:** Notice and parent project must be within project scope: DPO all; R&D own project; collection roles their permitted projects. Read permission alone does not permit editing.
+- Authors are DPO and R&D owner only. Service checks restrict draft editing and require a new version for material changes.
+- The source may be any approved or published notice, also outside the caller's scope (see GET /notices/copy-sources); a draft or superseded source outside scope is 404.
+- Draft or approved notices only, never published, with no consent link or consent against them and not the project's current notice (409 notice_not_draft / notice_in_use).
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/notices.py#L425), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/notices/service.py).
 
 ## POST /projects/{project_uuid}/notices/import
 

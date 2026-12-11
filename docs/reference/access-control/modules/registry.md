@@ -14,6 +14,7 @@
 | POST | `/processors/{processor_uuid}/respondents` | `admin`, `dpo` | Full session; anonymous NO |
 | DELETE | `/processors/{processor_uuid}/respondents/{respondent_uuid}` | `admin`, `dpo` | Full session; anonymous NO |
 | POST | `/processors/{processor_uuid}/suspend` | `admin`, `dpo` | Full session; anonymous NO |
+| POST | `/processors/{processor_uuid}/reinstate` | `admin`, `dpo` | Full session; anonymous NO |
 | GET | `/purposes` | `admin`, `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | POST | `/purposes` | `dpo`, `legal` | Full session; anonymous NO |
 | GET | `/purposes/{purpose_uuid}` | `admin`, `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
@@ -29,6 +30,7 @@
 | GET | `/sources/{source_uuid}/batches` | `admin`, `data_subject`, `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | PUT | `/sources/{source_uuid}/owner` | `admin`, `dco`, `dco_admin`, `dpo`, `rco` | Full session; anonymous NO |
 | POST | `/sources/{source_uuid}/suspend` | `admin`, `dco`, `dco_admin`, `dpo`, `rco` | Full session; anonymous NO |
+| POST | `/sources/{source_uuid}/reinstate` | `admin`, `dco`, `dco_admin`, `dpo`, `rco` | Full session; anonymous NO |
 | GET | `/processors/import/template` | `admin` | Full session; anonymous NO |
 | POST | `/processors/import/check` | `admin` | Full session; anonymous NO |
 | POST | `/processors/import` | `admin` | Full session; anonymous NO |
@@ -146,6 +148,20 @@ Suspend Processor.
 - **Resolved gate:** `RequireResource(processor, write=True)`.
 - **Rules:** Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/registry.py#L544).
+
+## POST /processors/{processor_uuid}/reinstate
+
+Reinstate Processor.
+
+| DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ALL | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
+
+- **Who:** `admin`, `dpo`.
+- **Route guard:** `Annotated[Any, Depends(RequireResource('processor', write=True))]`.
+- **Resolved gate:** `RequireResource(processor, write=True)`.
+- **Rules:** Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/registry.py#L545), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/registry/service.py).
 
 ## GET /purposes
 
@@ -369,6 +385,22 @@ Suspend Source.
 - Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner’s role, not the actor’s source ownership.
 - A DCO or an RCO is answered for the sources of the processors they collect for (assigned by the administrator, `PUT /users/{user_uuid}/processors`) and of anyone they cover for; any other source is 404 to them. (0050, 2026-10-09)
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/registry.py#L885), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/registry.py#L758).
+## POST /sources/{source_uuid}/reinstate
+
+Reinstate Source.
+
+| DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ALL | ALL | SCOPED | ALL | SCOPED | NO | NO | NO | NO | NO |
+
+- **Who:** `admin`, `dco`, `dco_admin`, `dpo`, `rco`.
+- **Route guard:** `Annotated[Any, Depends(RequireResource('data_source', write=True))]`.
+- **Resolved gate:** `RequireResource(data_source, write=True)`.
+- **Rules:** Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.
+- Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner’s role, not the actor’s source ownership.
+- A DCO or an RCO is answered for the sources of the processors they collect for (assigned by the administrator, PUT /users/{user_uuid}/processors) and of anyone they cover for; any other source is 404 to them. (0050, 2026-10-09)
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/registry.py#L815), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/registry/service.py).
+
 ## GET /processors/import/template
 
 The workbook to fill in for a processor import (sample=true: with example rows).

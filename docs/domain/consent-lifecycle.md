@@ -15,6 +15,13 @@ categories, the retention period, the erasure trigger. A document with a
 placeholder still in it is refused, as is a language the platform does not
 store, by name.
 
+The Privacy Office can also start from a **PDF or a text file** (2026-12-11).
+Such a file carries the wording but none of the template's tables, so only the
+wording is read (`POST /projects/{uuid}/notices/import/text`, which writes
+nothing). It becomes the English text in the New notice form, and the links,
+contact and purposes are filled in there. A scan with no text layer is refused
+(422 `no_text_layer`) rather than read as empty.
+
 A notice has **versions** and, per version, one **rendition per language**.
 Each rendition is approved by someone with legal standing before it may be
 served. A checklist says what a version still lacks before it can be
@@ -31,6 +38,20 @@ the rest of this lifecycle is identical.
 any change to a published notice or its renditions. A correction is a new
 version; the old one survives, because consents recorded against it must be
 able to say exactly what was shown.
+
+**A new version, and deleting a draft** (2026-12-11). On the project's notice
+list, and on the notice's own page:
+- **New version** on a published notice starts the next version as a draft:
+  the same code, the next number, its purposes, renditions and links, and none
+  of its approvals. It is edited, approved and published like any draft, and
+  publishing it supersedes the version in force and moves its live links. One
+  draft per code at a time (409 `draft_exists`).
+- **Delete** removes a draft that reached nobody. A draft qualifies if it was
+  never published, has no consent link or consent against it, and is not the
+  project's current notice. Anything else is refused (409 `notice_not_draft` or
+  `notice_in_use`). It is audited as `notice.deleted`.
+- **Edit** on a draft changes its links, contact and audience from the
+  project's list too.
 
 **One notice is in force on a project.** A project may hold several notices -
 drafts, earlier versions, one brought in with "Use an existing notice" - but

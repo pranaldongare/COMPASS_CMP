@@ -7,6 +7,45 @@ as a release yet.
 
 ## [Unreleased]
 
+### Fixed (2026-12-11): issues the testing team reported
+- **Collectors can be changed until submission.** On a draft project, the R&D
+  User can now remove a collector on **Who is collecting**, or swap one by
+  adding the other and then removing it. The API's draft-only `PUT
+  /projects/{uuid}/processors` now keeps the last collector, and keeps one that
+  a site of the project collects through (409 `processor_in_use`, naming the
+  site). It also refuses a suspended processor as a new collector.
+- **Reinstate a suspension.** `POST /processors/{uuid}/reinstate` and `POST
+  /sources/{uuid}/reinstate` undo a suspension, for whoever may suspend. They
+  are offered on the record's page and in the register's row menu, and audited
+  as `processor.reinstated` and `source.reinstated`. Processors and sources are
+  still never deleted.
+- **Collection sites: edit and deactivate from the project.**
+  - The site row now has **Edit site** (name and location) and **Deactivate**
+    (asks first, and says how many links stop).
+  - Deactivate is now open to the collection owners (DCO, DCO Admin, RCO)
+    within the site scope. It was DPO only.
+  - **Deactivating a site revokes only that site's links.** It revoked every
+    live link on the project, so closing one campus stopped collection at the
+    others.
+  - A deactivated site is not edited or deactivated again (409
+    `site_not_active`).
+- **Notices: delete a draft, start a new version.**
+  - `DELETE /notices/{uuid}` removes a draft that was never published, has no
+    link or consent against it, and is not the project's current notice
+    (409 `notice_not_draft` or `notice_in_use`). Audited as `notice.deleted`.
+  - `POST /notices/{uuid}/new-version` starts the next version of a published
+    notice: the same code, its purposes, renditions and links, but no
+    approvals. One draft per code at a time (409 `draft_exists`).
+  - The project's notice list has Edit, Delete and New version, and the
+    notice's page has Delete and New version.
+- **A notice from a PDF or a text file.**
+  - The upload dialog takes `.pdf` and `.txt` as well as the `.docx` template.
+  - Only the wording is read (`POST /projects/{uuid}/notices/import/text`, which
+    writes nothing). The DPO gets it in the New notice form and adds the links,
+    contact and purposes there.
+  - A scanned PDF is refused (422 `no_text_layer`).
+  - pypdf 6.21.4 is added to `requirements.txt`.
+
 ### Changed (2026-12-03, migration 0078): sign-up asks "over 18", passwords are 8+ (ADR 0050)
 - **"I confirm I am over 18 years" replaces the date of birth** on portal sign-up,
   on sign-up through a consent link, and on the prompt shown at sign-in to an

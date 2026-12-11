@@ -54,6 +54,8 @@ const EVENT_SENTENCES: Record<string, string> = {
     "The notice text was frozen and hashed. From this point it cannot be edited — a correction is a new version.",
   "notice.created": "A draft notice was started.",
   "notice.updated": "A draft notice was edited.",
+  "notice.deleted":
+    "A draft notice that was never published or used was deleted, with its text and purposes list.",
   "notice.language_added":
     "A language rendition was added or replaced. Replacing text clears any approval it had.",
   "notice.language_approved": "A language rendition was approved for publication.",
@@ -73,7 +75,10 @@ const EVENT_SENTENCES: Record<string, string> = {
   "approval.uploaded": "A security approval and its proof file were recorded.",
   "approval.proof_downloaded": "An approval proof file was downloaded.",
   "site.created": "A collection site was registered.",
-  "site.deactivated": "A collection site was closed and its links revoked.",
+  "site.deactivated": "A collection site was closed and its own links revoked.",
+  "processor.reinstated":
+    "A suspended processor was reinstated and can take projects again.",
+  "source.reinstated": "A suspended data source was reinstated and can be used again.",
   "link.created": "A consent link was minted for a collection site.",
   "link.revoked": "A consent link was revoked and stopped resolving.",
   "auth.access_denied": "A request was refused by the permission matrix.",
@@ -90,7 +95,8 @@ const EVENT_SENTENCES: Record<string, string> = {
 function dateChanged(entry: AuditEntry): string | null {
   const detail = entry.detail as Record<string, unknown> | null;
   if (!detail || typeof detail.date_after !== "string") return null;
-  const day = (value: unknown) => (typeof value === "string" ? formatDate(value) : "no date");
+  const day = (value: unknown) =>
+    typeof value === "string" ? formatDate(value) : "no date";
   const who = detail.side === "holder" ? "The holder" : "The office";
   const said = typeof entry.reason === "string" ? entry.reason.trim() : "";
   // Still sealed: the reader may not open it, so only the change is said.

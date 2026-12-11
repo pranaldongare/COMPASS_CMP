@@ -1,7 +1,7 @@
 {
   "commit": "1757d5069ba723f260c88c45419c1286261a127f",
-  "documented_operations": 465,
-  "registered_business_and_system_operations": 468,
+  "documented_operations": 470,
+  "registered_business_and_system_operations": 473,
   "verification": "Static source review, not a live authorization penetration test. Network-level and deployment policy are outside this snapshot.",
   "endpoints": [
     {
@@ -199,7 +199,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Ends the caller’s current session only."
+        "Ends the caller\u2019s current session only."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/auth.py#L295",
@@ -245,7 +245,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Returns the caller’s effective session role and navigation; account_role may differ after OTP portal sign-in."
+        "Returns the caller\u2019s effective session role and navigation; account_role may differ after OTP portal sign-in."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/auth.py#L312",
@@ -699,7 +699,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "The target session must belong to the caller; another account’s session is not selectable."
+        "The target session must belong to the caller; another account\u2019s session is not selectable."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/auth.py#L364",
@@ -743,7 +743,7 @@
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying “summary counts only” is not an endpoint restriction here."
+        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying \u201csummary counts only\u201d is not an endpoint restriction here."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L201",
@@ -786,7 +786,7 @@
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying “summary counts only” is not an endpoint restriction here."
+        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying \u201csummary counts only\u201d is not an endpoint restriction here."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L393",
@@ -829,7 +829,7 @@
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying “summary counts only” is not an endpoint restriction here."
+        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying \u201csummary counts only\u201d is not an endpoint restriction here."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L419",
@@ -872,7 +872,7 @@
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying “summary counts only” is not an endpoint restriction here."
+        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying \u201csummary counts only\u201d is not an endpoint restriction here."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L404",
@@ -1122,7 +1122,7 @@
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying “summary counts only” is not an endpoint restriction here."
+        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying \u201csummary counts only\u201d is not an endpoint restriction here."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L356",
@@ -1165,7 +1165,7 @@
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying “summary counts only” is not an endpoint restriction here.",
+        "R&D currently passes the consent reader guard for individual rows, grants and assets as well as summaries. The static matrix comment saying \u201csummary counts only\u201d is not an endpoint restriction here.",
         "After a project-scope check this endpoint returns project-wide counts; it is not a list of individually scoped consent rows."
       ],
       "evidence": [
@@ -2369,7 +2369,7 @@
       },
       "conditions": [
         "Exports/collections/assets use repository scope: DPO all; collection roles permitted projects; R&D own-created projects where its resource grant allows reading.",
-        "Source consent rows for a new export are selected using the caller’s site scope.",
+        "Source consent rows for a new export are selected using the caller\u2019s site scope.",
         "Each row's destination - the processor running its site - is checked under s.16 first (S2-04): an unknown location, a restricted country, or a granted purpose not permitted cross-border refuses the whole export with 422 transfer_refused, recorded in its own transaction."
       ],
       "evidence": [
@@ -2413,7 +2413,7 @@
       },
       "conditions": [
         "Exports/collections/assets use repository scope: DPO all; collection roles permitted projects; R&D own-created projects where its resource grant allows reading.",
-        "Source consent rows for a new export are selected using the caller’s site scope.",
+        "Source consent rows for a new export are selected using the caller\u2019s site scope.",
         "Each row's destination - the processor running its site - is checked under s.16 first (S2-04): an unknown location, a restricted country, or a granted purpose not permitted cross-border refuses the whole list with 422 transfer_refused, recorded in its own transaction.",
         "The DCT's data contract v1 (2026-11-11, 0067): ten fixed columns; one row per person whose latest current consent on the project is fully in force (not withdrawn, not partial, not lapsed by the shortest granted consent_validity_period); `person_id` is the account uuid; `is_minor` is `cmp_is_minor(minor_until)` with an unknown age written true; no email, full mobile, link, notice, site or source. The bytes are kept and served on download, never rebuilt; storage that will not keep them refuses the list (503). 409 `nobody_consented` when nobody qualifies. `left_out` counts who was not listed, by reason; the trail records counts, never a name."
       ],
@@ -2461,7 +2461,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Shared account/profile route: staff sessions are accepted. POST /me/person-type is narrower: DPO, Admin and data_subject only."
       ],
       "evidence": [
@@ -2506,7 +2506,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Shared account/profile route: staff sessions are accepted. POST /me/person-type is narrower: DPO, Admin and data_subject only.",
         "Adding/changing a contact does not make it usable for sign-in until the matching code is verified."
       ],
@@ -2545,7 +2545,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2583,7 +2583,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2621,7 +2621,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2659,7 +2659,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2697,7 +2697,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2735,7 +2735,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2773,7 +2773,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2818,7 +2818,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Shared account/profile route: staff sessions are accepted. POST /me/person-type is narrower: DPO, Admin and data_subject only.",
         "Adding/changing a contact does not make it usable for sign-in until the matching code is verified."
       ],
@@ -2864,7 +2864,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Shared account/profile route: staff sessions are accepted. POST /me/person-type is narrower: DPO, Admin and data_subject only.",
         "Adding/changing a contact does not make it usable for sign-in until the matching code is verified."
       ],
@@ -2903,7 +2903,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2941,7 +2941,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -2979,7 +2979,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3017,7 +3017,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3055,9 +3055,9 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject.",
-        "Matches nominations naming the caller’s verified contacts; this lists nominee relationships, not only nominations the caller created."
+        "Matches nominations naming the caller\u2019s verified contacts; this lists nominee relationships, not only nominations the caller created."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/rights.py#L1625"
@@ -3094,7 +3094,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3140,7 +3140,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Shared account/profile route: staff sessions are accepted. POST /me/person-type is narrower: DPO, Admin and data_subject only."
       ],
       "evidence": [
@@ -3178,7 +3178,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3216,7 +3216,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3254,7 +3254,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3292,7 +3292,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3330,7 +3330,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3368,7 +3368,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3406,7 +3406,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Effective session role must be data_subject. Staff account holders can use this endpoint through a portal OTP session acting as data_subject."
       ],
       "evidence": [
@@ -3451,7 +3451,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Only the signed-in person’s record or their related records; an account UUID supplied by the client does not select a different principal.",
+        "Only the signed-in person\u2019s record or their related records; an account UUID supplied by the client does not select a different principal.",
         "Shared account/profile route: staff sessions are accepted. POST /me/person-type is narrower: DPO, Admin and data_subject only."
       ],
       "evidence": [
@@ -3848,6 +3848,44 @@
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/notices.py#L309",
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/domain/notices/service.py#L1"
+      ]
+    },
+    {
+      "module": "notices",
+      "method": "POST",
+      "path": "/projects/{project_uuid}/notices/import/text",
+      "summary": "The wording of a PDF or text file, for the composing form - writes nothing",
+      "function": "extract_notice_text",
+      "operation_id": "extract_notice_text_projects__project_uuid__notices_import_text_post",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "RequireDPO",
+      "resolved_gate": "Annotated[Principal, Depends(RequireRole(Role.DPO))]",
+      "route_roles": [
+        "dpo"
+      ],
+      "inline_role_checks": [],
+      "resource": "notice",
+      "write_gate": true,
+      "access": {
+        "dpo": "ALL",
+        "admin": "NO",
+        "dco": "NO",
+        "dco_admin": "NO",
+        "rco": "NO",
+        "rnd_user": "NO",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Project scope applies: the project must be readable by the caller. Writes nothing."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/notices.py#L774",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/notices/plain.py"
       ]
     },
     {
@@ -4483,6 +4521,90 @@
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/notices.py#L274",
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/domain/notices/service.py#L1"
+      ]
+    },
+    {
+      "module": "notices",
+      "method": "POST",
+      "path": "/notices/{notice_uuid}/new-version",
+      "summary": "Start the next version of a published notice",
+      "function": "start_new_version",
+      "operation_id": "start_new_version_notices__notice_uuid__new_version_post",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "NoticeAuthor",
+      "resolved_gate": "RequireResource(notice, write=True)",
+      "route_roles": [
+        "dpo",
+        "rnd_user"
+      ],
+      "inline_role_checks": [],
+      "resource": "notice",
+      "write_gate": true,
+      "access": {
+        "dpo": "ALL",
+        "admin": "NO",
+        "dco": "NO",
+        "dco_admin": "NO",
+        "rco": "NO",
+        "rnd_user": "OWN",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Notice and parent project must be within project scope: DPO all; R&D own project; collection roles their permitted projects. Read permission alone does not permit editing.",
+        "Authors are DPO and R&D owner only. Service checks restrict draft editing and require a new version for material changes.",
+        "The source may be any approved or published notice, also outside the caller's scope (see GET /notices/copy-sources); a draft or superseded source outside scope is 404.",
+        "Published or superseded notices only; one draft per notice code at a time (409 draft_exists)."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/notices.py#L440",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/notices/service.py"
+      ]
+    },
+    {
+      "module": "notices",
+      "method": "DELETE",
+      "path": "/notices/{notice_uuid}",
+      "summary": "Delete a draft that never reached anyone",
+      "function": "delete_notice",
+      "operation_id": "delete_notice_notices__notice_uuid__delete",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "NoticeAuthor",
+      "resolved_gate": "RequireResource(notice, write=True)",
+      "route_roles": [
+        "dpo",
+        "rnd_user"
+      ],
+      "inline_role_checks": [],
+      "resource": "notice",
+      "write_gate": true,
+      "access": {
+        "dpo": "ALL",
+        "admin": "NO",
+        "dco": "NO",
+        "dco_admin": "NO",
+        "rco": "NO",
+        "rnd_user": "OWN",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Notice and parent project must be within project scope: DPO all; R&D own project; collection roles their permitted projects. Read permission alone does not permit editing.",
+        "Authors are DPO and R&D owner only. Service checks restrict draft editing and require a new version for material changes.",
+        "The source may be any approved or published notice, also outside the caller's scope (see GET /notices/copy-sources); a draft or superseded source outside scope is 404.",
+        "Draft or approved notices only, never published, with no consent link or consent against them and not the project's current notice (409 notice_not_draft / notice_in_use)."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/notices.py#L425",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/notices/service.py"
       ]
     },
     {
@@ -5141,7 +5263,7 @@
       "module": "projects",
       "method": "PUT",
       "path": "/projects/{project_uuid}/processors",
-      "summary": "Draft only — replaces the set",
+      "summary": "Draft only \u2014 replaces the set",
       "function": "set_project_processors",
       "operation_id": "set_project_processors_projects__project_uuid__processors_put",
       "in_openapi": true,
@@ -5636,20 +5758,29 @@
       "in_openapi": true,
       "authentication": "Full session",
       "anonymous": "NO",
-      "gate": "RequireDPO",
-      "resolved_gate": "Annotated[Principal, Depends(RequireRole(Role.DPO))]",
+      "gate": "ProjectReader + inline DPO/collection-owner check",
+      "resolved_gate": "RequireResource(project) + inline role check",
       "route_roles": [
-        "dpo"
+        "dco",
+        "dco_admin",
+        "dpo",
+        "rco",
+        "rnd_user"
       ],
-      "inline_role_checks": [],
+      "inline_role_checks": [
+        "dpo",
+        "dco",
+        "dco_admin",
+        "rco"
+      ],
       "resource": "project",
       "write_gate": false,
       "access": {
         "dpo": "ALL",
         "admin": "NO",
-        "dco": "NO",
-        "dco_admin": "NO",
-        "rco": "NO",
+        "dco": "SCOPED",
+        "dco_admin": "SCOPED",
+        "rco": "SCOPED",
         "rnd_user": "NO",
         "data_subject": "NO",
         "breach_holder": "NO",
@@ -5658,12 +5789,13 @@
       },
       "conditions": [
         "Project scope: DPO all; R&D own-created projects; DCO/RCO assigned project or a project with a site they run (including active cover); DCO Admin third-party projects.",
-        "Site-level lookup further limits DCO/RCO to sites they run; DCO Admin to non-in-house sites; R&D to sites on own projects."
+        "Site-level lookup further limits DCO/RCO to sites they run; DCO Admin to non-in-house sites; R&D to sites on own projects.",
+        "Inline check: only the DPO and the collection owners (DCO, DCO Admin, RCO) may deactivate; an R&D User is refused (2026-12-11, was DPO only).",
+        "Revokes only this site's live links (since 2026-12-11; it revoked the whole project's). A deactivated site is not deactivated or edited again (409 site_not_active)."
       ],
       "evidence": [
-        "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/projects.py#L785",
-        "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/projects.py#L82",
-        "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/projects.py#L140"
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/projects.py#L825",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/projects/service.py"
       ]
     },
     {
@@ -6312,7 +6444,7 @@
         "hr_user": "NO"
       },
       "conditions": [
-        "Anyone may submit without an account. Contact verification and subsequent office checks govern processing; submission is not access to another person’s records. A contact with no account that is the address of a report an office dismissed, not yet erased, is sent a code at the address stored on the report, never the one typed; the reply is the same neutral sentence either way (0065): \"Thank you. Your request has been recorded. If we hold records for the contact you gave, a verification code has been sent to the contact we hold for you.\" An account's code goes to its email, else its mobile, whichever contact was typed (2026-11-08)."
+        "Anyone may submit without an account. Contact verification and subsequent office checks govern processing; submission is not access to another person\u2019s records. A contact with no account that is the address of a report an office dismissed, not yet erased, is sent a code at the address stored on the report, never the one typed; the reply is the same neutral sentence either way (0065): \"Thank you. Your request has been recorded. If we hold records for the contact you gave, a verification code has been sent to the contact we hold for you.\" An account's code goes to its email, else its mobile, whichever contact was typed (2026-11-08)."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/public/rights.py#L212",
@@ -6670,6 +6802,45 @@
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/registry.py#L544"
+      ]
+    },
+    {
+      "module": "registry",
+      "method": "POST",
+      "path": "/processors/{processor_uuid}/reinstate",
+      "summary": "Reinstate Processor",
+      "function": "reinstate_processor",
+      "operation_id": "reinstate_processor_processors__processor_uuid__reinstate_post",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "Annotated[Any, Depends(RequireResource('processor', write=True))]",
+      "resolved_gate": "RequireResource(processor, write=True)",
+      "route_roles": [
+        "admin",
+        "dpo"
+      ],
+      "inline_role_checks": [],
+      "resource": "processor",
+      "write_gate": true,
+      "access": {
+        "dpo": "ALL",
+        "admin": "ALL",
+        "dco": "NO",
+        "dco_admin": "NO",
+        "rco": "NO",
+        "rnd_user": "NO",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it."
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/registry.py#L545",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/registry/service.py"
       ]
     },
     {
@@ -7159,7 +7330,7 @@
       },
       "conditions": [
         "Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.",
-        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner’s role, not the actor’s source ownership.",
+        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner\u2019s role, not the actor\u2019s source ownership.",
         "A DCO or an RCO is answered for the sources of the processors they collect for (assigned by the administrator, PUT /users/{user_uuid}/processors) and of anyone they cover for; any other source is 404 to them. (0050, 2026-10-09)"
       ],
       "evidence": [
@@ -7249,7 +7420,7 @@
       },
       "conditions": [
         "Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.",
-        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner’s role, not the actor’s source ownership.",
+        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner\u2019s role, not the actor\u2019s source ownership.",
         "A DCO or an RCO is answered for the sources of the processors they collect for (assigned by the administrator, PUT /users/{user_uuid}/processors) and of anyone they cover for; any other source is 404 to them. (0050, 2026-10-09)",
         "The new owner must collect for the source's processor (422 on `owner_user_uuid`). (0050, 2026-10-09)"
       ],
@@ -7294,12 +7465,56 @@
       },
       "conditions": [
         "Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.",
-        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner’s role, not the actor’s source ownership.",
+        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner\u2019s role, not the actor\u2019s source ownership.",
         "A DCO or an RCO is answered for the sources of the processors they collect for (assigned by the administrator, PUT /users/{user_uuid}/processors) and of anyone they cover for; any other source is 404 to them. (0050, 2026-10-09)"
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/registry.py#L885",
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/registry.py#L758"
+      ]
+    },
+    {
+      "module": "registry",
+      "method": "POST",
+      "path": "/sources/{source_uuid}/reinstate",
+      "summary": "Reinstate Source",
+      "function": "reinstate_source",
+      "operation_id": "reinstate_source_sources__source_uuid__reinstate_post",
+      "in_openapi": true,
+      "authentication": "Full session",
+      "anonymous": "NO",
+      "gate": "Annotated[Any, Depends(RequireResource('data_source', write=True))]",
+      "resolved_gate": "RequireResource(data_source, write=True)",
+      "route_roles": [
+        "admin",
+        "dco",
+        "dco_admin",
+        "dpo",
+        "rco"
+      ],
+      "inline_role_checks": [],
+      "resource": "data_source",
+      "write_gate": true,
+      "access": {
+        "dpo": "ALL",
+        "admin": "ALL",
+        "dco": "SCOPED",
+        "dco_admin": "ALL",
+        "rco": "SCOPED",
+        "rnd_user": "NO",
+        "data_subject": "NO",
+        "breach_holder": "NO",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Registry access is separate from project ownership. Listing/reading a registry entry does not grant access to the projects using it.",
+        "Current handler resolves a source by UUID without caller ownership filtering. All data_source writers can act on any source. Owner assignment validates the target owner\u2019s role, not the actor\u2019s source ownership.",
+        "A DCO or an RCO is answered for the sources of the processors they collect for (assigned by the administrator, PUT /users/{user_uuid}/processors) and of anyone they cover for; any other source is 404 to them. (0050, 2026-10-09)"
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/registry.py#L815",
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/registry/service.py"
       ]
     },
     {

@@ -30,6 +30,11 @@ Three reference tables, maintained mostly by the DPO and read by everyone:
 - **Data sources**: the rigs and systems that capture data, each belonging to
   one processor and owned by one person. The owner is who a site follows.
 
+A processor or a data source is **suspended**, never deleted: projects and
+consents point at it. A suspension made by mistake is undone with **Reinstate**
+(2026-12-11), by whoever may suspend it, on the record's page or the register's
+row menu; both are on the trail (`processor.reinstated`, `source.reinstated`).
+
 ## A project's life
 
 ```mermaid
@@ -45,6 +50,12 @@ An R&D user registers the project, names the processors that will collect
 ("who is collecting"), and uploads its notice, copies an approved one, or uses
 a notice template. Submitting for approval requires
 the pieces the DPO will judge: the notice, the collectors, the proofs.
+
+Until it is submitted, the R&D user can also **remove a collector** (or swap
+one, removing it after adding the other) on the project's Collectors card
+(2026-12-11). The last one stays, as does one a site of the project collects
+through (409 `processor_in_use`, naming the site), and a suspended processor
+cannot be added. After submission a change is a request the DPO decides.
 
 Every requirement on that move is the author's own, and nothing on it waits for
 the Privacy Office. The DPO's two acts on a notice - approving its text and
@@ -105,6 +116,14 @@ reaches a DCO without anyone nominating one on the project itself. A
 collection owner sees the sites they run and no others: the site scope is
 stricter than the project scope, so an owner who reaches a project through
 one site cannot mint a link for a colleague's site on the same study.
+
+A site's name and location are corrected with **Edit site** on the project's
+site row, by whoever may add one. **Deactivate** closes it, for the DPO or
+the collection owner who runs it, including the DCO Admin (2026-12-11).
+Deactivating revokes that site's live consent links and no others. Until
+2026-12-11 it revoked every live link on the project, so closing one campus
+stopped collection at all of them. A deactivated site is kept, because consents
+point at it, and it is not edited or deactivated again.
 
 ## Consent links
 

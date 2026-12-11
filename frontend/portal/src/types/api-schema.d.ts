@@ -2418,6 +2418,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/processors/{processor_uuid}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reinstate Processor
+         * @description Undo a suspension, for whoever may suspend (testing, 2026-12-11).
+         */
+        post: operations["reinstate_processor_processors__processor_uuid__reinstate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sources": {
         parameters: {
             query?: never;
@@ -2572,6 +2592,26 @@ export interface paths {
         put?: never;
         /** Suspend Source */
         post: operations["suspend_source_sources__source_uuid__suspend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sources/{source_uuid}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reinstate Source
+         * @description Undo a suspension, for whoever may suspend (testing, 2026-12-11).
+         */
+        post: operations["reinstate_source_sources__source_uuid__reinstate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3220,7 +3260,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Deactivate Site */
+        /**
+         * Deactivate Site
+         * @description The DPO, or whoever is accountable for collection at the site - a DCO
+         *     Admin among them (testing, 2026-12-11). `site_by_uuid` applies the site
+         *     scope, so a collection owner reaches only sites they run.
+         */
         post: operations["deactivate_site_sites__site_uuid__deactivate_post"];
         delete?: never;
         options?: never;
@@ -3382,6 +3427,33 @@ export interface paths {
         /** Draft only */
         put: operations["update_notice_notices__notice_uuid__put"];
         post?: never;
+        /**
+         * Delete a draft that never reached anyone
+         * @description 409 `notice_not_draft` once published - start a new version instead -
+         *     and 409 `notice_in_use` if a consent link or a consent points at it.
+         */
+        delete: operations["delete_notice_notices__notice_uuid__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notices/{notice_uuid}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the next version of a published notice
+         * @description A draft with the same code and the next number, carrying the purposes,
+         *     renditions and links. Publishing it supersedes the version in force. 409
+         *     `draft_exists` while another version of the code is being drafted.
+         */
+        post: operations["start_new_version_notices__notice_uuid__new_version_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3625,6 +3697,30 @@ export interface paths {
          *     activates them - see `attach_purpose` for why that is not a deadlock.
          */
         post: operations["import_notice_document_projects__project_uuid__notices_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_uuid}/notices/import/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The wording of a PDF or text file, for the composing form - writes nothing
+         * @description A PDF or a text file carries the words but not the template's tables, so
+         *     only the words come back: they fill the New notice form's English text, and
+         *     the links, contact and purposes are filled in there (testing, 2026-12-11).
+         *
+         *     422 `no_text_layer` for a scan - an empty text would look like a read.
+         */
+        post: operations["extract_notice_text_projects__project_uuid__notices_import_text_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8681,6 +8777,14 @@ export interface components {
             project: string;
             /** Manifest */
             manifest: string;
+        };
+        /** Body_extract_notice_text_projects__project_uuid__notices_import_text_post */
+        Body_extract_notice_text_projects__project_uuid__notices_import_text_post: {
+            /**
+             * Document
+             * @description .pdf or .txt, max 25 MB
+             */
+            document: string;
         };
         /** Body_import_notice_document_projects__project_uuid__notices_import_post */
         Body_import_notice_document_projects__project_uuid__notices_import_post: {
@@ -21194,6 +21298,37 @@ export interface operations {
             };
         };
     };
+    reinstate_processor_processors__processor_uuid__reinstate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                processor_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Acknowledged"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sources_sources_get: {
         parameters: {
             query?: {
@@ -21468,6 +21603,37 @@ export interface operations {
         };
     };
     suspend_source_sources__source_uuid__suspend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Acknowledged"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reinstate_source_sources__source_uuid__reinstate_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -23149,6 +23315,68 @@ export interface operations {
             };
         };
     };
+    delete_notice_notices__notice_uuid__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notice_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Acknowledged"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_new_version_notices__notice_uuid__new_version_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notice_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     notice_versions_notices__notice_uuid__versions_get: {
         parameters: {
             query?: never;
@@ -23614,6 +23842,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NoticeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_notice_text_projects__project_uuid__notices_import_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_extract_notice_text_projects__project_uuid__notices_import_text_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

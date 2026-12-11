@@ -334,6 +334,7 @@ Roles refer to the **effective session role**. A staff account signed in through
 | GET | `/notices/import/template` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | GET | `/notices/{notice_uuid}` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | PUT | `/notices/{notice_uuid}` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO | NO |
+| POST | `/projects/{project_uuid}/notices/import/text` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO | NO |
 | GET | `/notices/{notice_uuid}/checklist` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | GET | `/notices/{notice_uuid}/languages` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | POST | `/notices/{notice_uuid}/languages` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO | NO |
@@ -350,6 +351,8 @@ Roles refer to the **effective session role**. A staff account signed in through
 | GET | `/projects/{project_uuid}/notices` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | POST | `/projects/{project_uuid}/notices` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO | NO |
 | POST | `/projects/{project_uuid}/notices/copy` | NO | ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
+| POST | `/notices/{notice_uuid}/new-version` | NO | ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
+| DELETE | `/notices/{notice_uuid}` | NO | ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
 | POST | `/projects/{project_uuid}/notices/import` | NO | ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
 | POST | `/projects/{project_uuid}/notices/import/validate` | NO | ALL | NO | NO | NO | NO | OWN | NO | NO | NO | NO |
 | GET | `/notice-templates` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | ALL | NO |
@@ -413,7 +416,7 @@ Roles refer to the **effective session role**. A staff account signed in through
 | GET | `/sites/{site_uuid}` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | PUT | `/sites/{site_uuid}` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | POST | `/sites/{site_uuid}/agent` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
-| POST | `/sites/{site_uuid}/deactivate` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | ALL | SCOPED |
+| POST | `/sites/{site_uuid}/deactivate` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
 | PUT | `/sites/{site_uuid}/owner` | NO | ALL | NO | NO | SCOPED | NO | OWN | NO | NO | ALL | SCOPED |
 | PUT | `/sites/{site_uuid}/source` | NO | ALL | NO | NO | SCOPED | NO | OWN | NO | NO | ALL | SCOPED |
 
@@ -473,6 +476,7 @@ Roles refer to the **effective session role**. A staff account signed in through
 | POST | `/processors/{processor_uuid}/respondents` | NO | ALL | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
 | DELETE | `/processors/{processor_uuid}/respondents/{respondent_uuid}` | NO | ALL | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
 | POST | `/processors/{processor_uuid}/suspend` | NO | ALL | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
+| POST | `/processors/{processor_uuid}/reinstate` | NO | ALL | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
 | GET | `/purposes` | NO | ALL | ALL | ALL | ALL | ALL | ALL | NO | NO | ALL | NO |
 | POST | `/purposes` | NO | ALL | NO | NO | NO | NO | NO | NO | NO | ALL | NO |
 | GET | `/purposes/{purpose_uuid}` | NO | ALL | ALL | ALL | ALL | ALL | ALL | NO | NO | NO | NO |
@@ -488,6 +492,7 @@ Roles refer to the **effective session role**. A staff account signed in through
 | GET | `/sources/{source_uuid}/batches` | NO | COND | COND | COND | COND | COND | COND | COND | NO | NO | NO |
 | PUT | `/sources/{source_uuid}/owner` | NO | ALL | ALL | SCOPED | ALL | SCOPED | NO | NO | NO | NO | NO |
 | POST | `/sources/{source_uuid}/suspend` | NO | ALL | ALL | SCOPED | ALL | SCOPED | NO | NO | NO | NO | NO |
+| POST | `/sources/{source_uuid}/reinstate` | NO | ALL | ALL | SCOPED | ALL | SCOPED | NO | NO | NO | NO | NO |
 | GET | `/processors/import/template` | NO | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
 | POST | `/processors/import/check` | NO | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO |
 | POST | `/processors/import` | NO | NO | ALL | NO | NO | NO | NO | NO | NO | NO | NO |

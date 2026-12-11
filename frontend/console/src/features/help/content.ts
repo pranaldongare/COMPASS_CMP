@@ -261,7 +261,7 @@ export const SECTIONS: HelpSection[] = [
         items: [
           "Everything a row can do is in its [[⋯]] menu, and on the processor's own page; click the name to open it.",
           "[[Respondents]] names the people at a processor who answer rights tickets.",
-          "[[Edit]] changes the details, including the country; [[Suspend]] stops new work with the processor.",
+          "[[Edit]] changes the details, including the country; [[Suspend]] stops new work with the processor, and [[Reinstate]] undoes a suspension. A processor is never deleted: projects and consents point at it.",
         ],
       },
       {
@@ -297,7 +297,7 @@ export const SECTIONS: HelpSection[] = [
       },
       {
         kind: "note",
-        text: "[[Suspend]] refuses further imports from a source. Code, role, exchange mode and processor cannot be changed after registration.",
+        text: "[[Suspend]] refuses further imports from a source; [[Reinstate]] undoes it. Code, role, exchange mode and processor cannot be changed after registration.",
       },
     ],
   },
@@ -318,6 +318,10 @@ export const SECTIONS: HelpSection[] = [
       },
       {
         kind: "p",
+        text: "Until the project is submitted, [[Who is collecting]] on its [[Setup]] tab changes the collectors: [[Add a collector]], or the bin beside one to remove it. The last collector stays, and so does one that a site of the project collects through - remove or move the site first. After submission a change is a request the DPO decides.",
+      },
+      {
+        kind: "p",
         text: "The project page leads with its progress (In Draft › Pending Approval › Approved) and a [[What happens next]] card - the one next move, or everything still missing - beside its [[Details]]. The rest is in tabs: [[Overview]], [[Setup]] (who is collecting, notices, approvals), [[Consent]] (sites and consent links), [[Collections & exchanges]] and [[Activity]] (history). Each button sits on the card it changes, and the [[At a glance]] figures open the records they count.",
       },
     ],
@@ -335,6 +339,22 @@ export const SECTIONS: HelpSection[] = [
           "On the project, open [[Setup]] and in the [[Notices]] card click [[Upload a notice document]].",
           "Choose the filled DPDP notice template (.docx) and click [[Check the document]]. Nothing is written yet: you see the purposes and data categories it found, and any warnings.",
           "Click [[Create the notice]]. It is created as [[Draft]] with its purposes.",
+        ],
+      },
+      {
+        kind: "steps",
+        title: "Start from a PDF or a text file (DPO)",
+        items: [
+          "In the [[Notices]] card click [[Upload a notice document]] and choose the .pdf or .txt file.",
+          "Click [[Read the text]]. The [[New notice]] form opens with the file's wording as the notice text. A scanned PDF has no text to read and is refused.",
+          "Read the text through against the original, fill in the links and the contact, and click [[Create notice]]. Then attach its purposes on the notice.",
+        ],
+      },
+      {
+        kind: "list",
+        items: [
+          "A draft can be changed or removed from the project's [[Notices]] card: [[Edit]] changes its links, contact and audience, and [[Delete]] removes a draft nobody has seen.",
+          "On a published notice, [[New version]] starts the next version as a draft with the same text and purposes. Change it, approve it and publish it; it then replaces the published one, and the consent links move to it.",
         ],
       },
       {
@@ -415,6 +435,13 @@ export const SECTIONS: HelpSection[] = [
           "Third-party collection: the DCO Admin opens the approved project. In-house collection: the project's R&D User does.",
           "Open the project's [[Consent]] tab, click [[Add site]], choose the [[Data source]] (only sources under the project's processors are offered) and type the [[Location]].",
           "Click [[Add collection site]]. The source's owner runs the site; [[Who runs it]] changes that for this project only.",
+        ],
+      },
+      {
+        kind: "list",
+        items: [
+          "[[Edit site]] on a site's row corrects its name and location.",
+          "[[Deactivate]] closes a site, for the DPO or whoever runs it, the DCO Admin included. Its own consent links stop working at once; other sites on the project carry on. Consents already given there are kept, and a deactivated site cannot be reopened - add it again to collect there.",
         ],
       },
       {

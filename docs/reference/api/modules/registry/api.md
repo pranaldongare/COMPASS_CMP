@@ -1,6 +1,6 @@
 # Registry API
 
-Generated from `backend/api/openapi.json`. **29 operations.**
+Generated from `backend/api/openapi.json`. **31 operations.**
 
 For each operation the information is deliberately ordered as **API → Validation → Payload → Response**.
 
@@ -25,16 +25,18 @@ For each operation the information is deliberately ordered as **API → Validati
 17. [`GET /processors/{processor_uuid}`](#17_get_processors_processor_uuid)
 18. [`PUT /processors/{processor_uuid}`](#18_put_processors_processor_uuid)
 19. [`POST /processors/{processor_uuid}/suspend`](#19_post_processors_processor_uuid_suspend)
-20. [`GET /sources`](#20_get_sources)
-21. [`POST /sources`](#21_post_sources)
-22. [`GET /sources/import/template`](#22_get_sources_import_template)
-23. [`POST /sources/import/check`](#23_post_sources_import_check)
-24. [`POST /sources/import`](#24_post_sources_import)
-25. [`GET /sources/{source_uuid}`](#25_get_sources_source_uuid)
-26. [`PUT /sources/{source_uuid}`](#26_put_sources_source_uuid)
-27. [`PUT /sources/{source_uuid}/owner`](#27_put_sources_source_uuid_owner)
-28. [`POST /sources/{source_uuid}/suspend`](#28_post_sources_source_uuid_suspend)
-29. [`GET /sources/{source_uuid}/batches`](#29_get_sources_source_uuid_batches)
+20. [`POST /processors/{processor_uuid}/reinstate`](#20_post_processors_processor_uuid_reinstate)
+21. [`GET /sources`](#21_get_sources)
+22. [`POST /sources`](#22_post_sources)
+23. [`GET /sources/import/template`](#23_get_sources_import_template)
+24. [`POST /sources/import/check`](#24_post_sources_import_check)
+25. [`POST /sources/import`](#25_post_sources_import)
+26. [`GET /sources/{source_uuid}`](#26_get_sources_source_uuid)
+27. [`PUT /sources/{source_uuid}`](#27_put_sources_source_uuid)
+28. [`PUT /sources/{source_uuid}/owner`](#28_put_sources_source_uuid_owner)
+29. [`POST /sources/{source_uuid}/suspend`](#29_post_sources_source_uuid_suspend)
+30. [`POST /sources/{source_uuid}/reinstate`](#30_post_sources_source_uuid_reinstate)
+31. [`GET /sources/{source_uuid}/batches`](#31_get_sources_source_uuid_batches)
 
 <a id="1_get_purposes"></a>
 ## 1. `GET /purposes` — List Purposes
@@ -1333,8 +1335,62 @@ No request body.
 }
 ```
 
-<a id="20_get_sources"></a>
-## 20. `GET /sources` — List Sources
+<a id="20_post_processors_processor_uuid_reinstate"></a>
+## 20. `POST /processors/{processor_uuid}/reinstate` — Reinstate Processor
+
+### API
+
+- **Operation ID:** `reinstate_processor_processors__processor_uuid__reinstate_post`
+- **Access:** Role-controlled `registry` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+Undo a suspension, for whoever may suspend (testing, 2026-12-11).
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `processor_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+No request body.
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | [`Acknowledged`](#schema-acknowledged) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+{
+  "ok": true,
+  "message": "string"
+}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="21_get_sources"></a>
+## 21. `GET /sources` — List Sources
 
 ### API
 
@@ -1435,8 +1491,8 @@ No request body.
 }
 ```
 
-<a id="21_post_sources"></a>
-## 21. `POST /sources` — Create Source
+<a id="22_post_sources"></a>
+## 22. `POST /sources` — Create Source
 
 ### API
 
@@ -1525,8 +1581,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="22_get_sources_import_template"></a>
-## 22. `GET /sources/import/template` — The workbook to fill in for a data-source import (sample=true: with example rows)
+<a id="23_get_sources_import_template"></a>
+## 23. `GET /sources/import/template` — The workbook to fill in for a data-source import (sample=true: with example rows)
 
 ### API
 
@@ -1574,8 +1630,8 @@ No request body.
 }
 ```
 
-<a id="23_post_sources_import_check"></a>
-## 23. `POST /sources/import/check` — What a data-sources workbook would create, skip and refuse - nothing is written
+<a id="24_post_sources_import_check"></a>
+## 24. `POST /sources/import/check` — What a data-sources workbook would create, skip and refuse - nothing is written
 
 ### API
 
@@ -1649,8 +1705,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="24_post_sources_import"></a>
-## 24. `POST /sources/import` — Register the data sources a workbook lists: all its rows, or none of them
+<a id="25_post_sources_import"></a>
+## 25. `POST /sources/import` — Register the data sources a workbook lists: all its rows, or none of them
 
 ### API
 
@@ -1728,8 +1784,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="25_get_sources_source_uuid"></a>
-## 25. `GET /sources/{source_uuid}` — Get Source
+<a id="26_get_sources_source_uuid"></a>
+## 26. `GET /sources/{source_uuid}` — Get Source
 
 ### API
 
@@ -1796,8 +1852,8 @@ No request body.
 }
 ```
 
-<a id="26_put_sources_source_uuid"></a>
-## 26. `PUT /sources/{source_uuid}` — Update Source
+<a id="27_put_sources_source_uuid"></a>
+## 27. `PUT /sources/{source_uuid}` — Update Source
 
 ### API
 
@@ -1877,8 +1933,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="27_put_sources_source_uuid_owner"></a>
-## 27. `PUT /sources/{source_uuid}/owner` — Assign the person accountable for a source
+<a id="28_put_sources_source_uuid_owner"></a>
+## 28. `PUT /sources/{source_uuid}/owner` — Assign the person accountable for a source
 
 ### API
 
@@ -1941,8 +1997,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="28_post_sources_source_uuid_suspend"></a>
-## 28. `POST /sources/{source_uuid}/suspend` — Suspend Source
+<a id="29_post_sources_source_uuid_suspend"></a>
+## 29. `POST /sources/{source_uuid}/suspend` — Suspend Source
 
 ### API
 
@@ -1993,8 +2049,62 @@ No request body.
 }
 ```
 
-<a id="29_get_sources_source_uuid_batches"></a>
-## 29. `GET /sources/{source_uuid}/batches` — Source Batches
+<a id="30_post_sources_source_uuid_reinstate"></a>
+## 30. `POST /sources/{source_uuid}/reinstate` — Reinstate Source
+
+### API
+
+- **Operation ID:** `reinstate_source_sources__source_uuid__reinstate_post`
+- **Access:** Role-controlled `registry` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+Undo a suspension, for whoever may suspend (testing, 2026-12-11).
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `source_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+No request body.
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | [`Acknowledged`](#schema-acknowledged) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+{
+  "ok": true,
+  "message": "string"
+}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="31_get_sources_source_uuid_batches"></a>
+## 31. `GET /sources/{source_uuid}/batches` — Source Batches
 
 ### API
 

@@ -1,6 +1,6 @@
 # API documentation
 
-Reference for **467 operations over 408 paths**, grouped by OpenAPI module/tag.
+Reference for **472 operations over 412 paths**, grouped by OpenAPI module/tag.
 
 ## How to read an endpoint
 
@@ -39,13 +39,13 @@ Generated values are structural examples, not production credentials or semantic
 | Messages | 6 | [`modules/messages/api.md`](modules/messages/api.md) |
 | Monitoring | 2 | [`modules/monitoring/api.md`](modules/monitoring/api.md) |
 | Notice Templates | 20 | [`modules/notice_templates/api.md`](modules/notice_templates/api.md) |
-| Notices | 24 | [`modules/notices/api.md`](modules/notices/api.md) |
+| Notices | 27 | [`modules/notices/api.md`](modules/notices/api.md) |
 | Offices | 1 | [`modules/offices/api.md`](modules/offices/api.md) |
 | Portal Address | 2 | [`modules/portal_address/api.md`](modules/portal_address/api.md) |
 | Projects | 27 | [`modules/projects/api.md`](modules/projects/api.md) |
 | Public Consent | 9 | [`modules/public_consent/api.md`](modules/public_consent/api.md) |
 | Public Information | 10 | [`modules/public_information/api.md`](modules/public_information/api.md) |
-| Registry | 29 | [`modules/registry/api.md`](modules/registry/api.md) |
+| Registry | 31 | [`modules/registry/api.md`](modules/registry/api.md) |
 | Reports | 9 | [`modules/reports/api.md`](modules/reports/api.md) |
 | Retention | 16 | [`modules/retention/api.md`](modules/retention/api.md) |
 | Retention Links | 7 | [`modules/retention_links/api.md`](modules/retention_links/api.md) |

@@ -1,6 +1,6 @@
 # Notices API
 
-Generated from `backend/api/openapi.json`. **24 operations.**
+Generated from `backend/api/openapi.json`. **27 operations.**
 
 For each operation the information is deliberately ordered as **API → Validation → Payload → Response**.
 
@@ -14,22 +14,25 @@ For each operation the information is deliberately ordered as **API → Validati
 6. [`POST /projects/{project_uuid}/notices/from-template`](#6_post_projects_project_uuid_notices_from_template)
 7. [`GET /notices/{notice_uuid}`](#7_get_notices_notice_uuid)
 8. [`PUT /notices/{notice_uuid}`](#8_put_notices_notice_uuid)
-9. [`GET /notices/{notice_uuid}/versions`](#9_get_notices_notice_uuid_versions)
-10. [`GET /notices/{notice_uuid}/purposes`](#10_get_notices_notice_uuid_purposes)
-11. [`POST /notices/{notice_uuid}/purposes`](#11_post_notices_notice_uuid_purposes)
-12. [`PUT /notices/{notice_uuid}/purposes/{purpose_uuid}`](#12_put_notices_notice_uuid_purposes_purpose_uuid)
-13. [`DELETE /notices/{notice_uuid}/purposes/{purpose_uuid}`](#13_delete_notices_notice_uuid_purposes_purpose_uuid)
-14. [`GET /notices/{notice_uuid}/languages`](#14_get_notices_notice_uuid_languages)
-15. [`POST /notices/{notice_uuid}/languages`](#15_post_notices_notice_uuid_languages)
-16. [`PUT /notices/{notice_uuid}/languages/{code}`](#16_put_notices_notice_uuid_languages_code)
-17. [`POST /notices/{notice_uuid}/languages/{code}/approve`](#17_post_notices_notice_uuid_languages_code_approve)
-18. [`GET /notices/{notice_uuid}/checklist`](#18_get_notices_notice_uuid_checklist)
-19. [`GET /notices/{notice_uuid}/preview`](#19_get_notices_notice_uuid_preview)
-20. [`POST /notices/{notice_uuid}/publish`](#20_post_notices_notice_uuid_publish)
-21. [`POST /projects/{project_uuid}/notices/import/validate`](#21_post_projects_project_uuid_notices_import_validate)
-22. [`POST /projects/{project_uuid}/notices/import`](#22_post_projects_project_uuid_notices_import)
-23. [`POST /notices/{notice_uuid}/purposes/activate`](#23_post_notices_notice_uuid_purposes_activate)
-24. [`GET /notices/import/template`](#24_get_notices_import_template)
+9. [`DELETE /notices/{notice_uuid}`](#9_delete_notices_notice_uuid)
+10. [`POST /notices/{notice_uuid}/new-version`](#10_post_notices_notice_uuid_new_version)
+11. [`GET /notices/{notice_uuid}/versions`](#11_get_notices_notice_uuid_versions)
+12. [`GET /notices/{notice_uuid}/purposes`](#12_get_notices_notice_uuid_purposes)
+13. [`POST /notices/{notice_uuid}/purposes`](#13_post_notices_notice_uuid_purposes)
+14. [`PUT /notices/{notice_uuid}/purposes/{purpose_uuid}`](#14_put_notices_notice_uuid_purposes_purpose_uuid)
+15. [`DELETE /notices/{notice_uuid}/purposes/{purpose_uuid}`](#15_delete_notices_notice_uuid_purposes_purpose_uuid)
+16. [`GET /notices/{notice_uuid}/languages`](#16_get_notices_notice_uuid_languages)
+17. [`POST /notices/{notice_uuid}/languages`](#17_post_notices_notice_uuid_languages)
+18. [`PUT /notices/{notice_uuid}/languages/{code}`](#18_put_notices_notice_uuid_languages_code)
+19. [`POST /notices/{notice_uuid}/languages/{code}/approve`](#19_post_notices_notice_uuid_languages_code_approve)
+20. [`GET /notices/{notice_uuid}/checklist`](#20_get_notices_notice_uuid_checklist)
+21. [`GET /notices/{notice_uuid}/preview`](#21_get_notices_notice_uuid_preview)
+22. [`POST /notices/{notice_uuid}/publish`](#22_post_notices_notice_uuid_publish)
+23. [`POST /projects/{project_uuid}/notices/import/validate`](#23_post_projects_project_uuid_notices_import_validate)
+24. [`POST /projects/{project_uuid}/notices/import`](#24_post_projects_project_uuid_notices_import)
+25. [`POST /projects/{project_uuid}/notices/import/text`](#25_post_projects_project_uuid_notices_import_text)
+26. [`POST /notices/{notice_uuid}/purposes/activate`](#26_post_notices_notice_uuid_purposes_activate)
+27. [`GET /notices/import/template`](#27_get_notices_import_template)
 
 <a id="1_get_notices"></a>
 ## 1. `GET /notices` — All notices in scope
@@ -644,8 +647,137 @@ Request body required: **yes**.
 }
 ```
 
-<a id="9_get_notices_notice_uuid_versions"></a>
-## 9. `GET /notices/{notice_uuid}/versions` — Notice Versions
+<a id="9_delete_notices_notice_uuid"></a>
+## 9. `DELETE /notices/{notice_uuid}` — Delete a draft that never reached anyone
+
+### API
+
+- **Operation ID:** `delete_notice_notices__notice_uuid__delete`
+- **Access:** Role-controlled `notices` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+409 `notice_not_draft` once published - start a new version instead -
+and 409 `notice_in_use` if a consent link or a consent points at it.
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `notice_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+No request body.
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | [`Acknowledged`](#schema-acknowledged) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+{
+  "ok": true,
+  "message": "string"
+}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="10_post_notices_notice_uuid_new_version"></a>
+## 10. `POST /notices/{notice_uuid}/new-version` — Start the next version of a published notice
+
+### API
+
+- **Operation ID:** `start_new_version_notices__notice_uuid__new_version_post`
+- **Access:** Role-controlled `notices` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+A draft with the same code and the next number, carrying the purposes,
+renditions and links. Publishing it supersedes the version in force. 409
+`draft_exists` while another version of the code is being drafted.
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `notice_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+No request body.
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `201` | Successful Response | `application/json` | [`NoticeOut`](#schema-noticeout) |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `201` `application/json` response:**
+
+```json
+{
+  "notice_uuid": "00000000-0000-4000-8000-000000000000",
+  "notice_code": "string",
+  "version": 1,
+  "project_uuid": "00000000-0000-4000-8000-000000000000",
+  "project_name": "string",
+  "withdraw_url": "string",
+  "exercise_rights_url": "string",
+  "board_complaint_url": "string",
+  "dpo_contact": "string",
+  "recipients_text": "string",
+  "status": "string",
+  "note": "string",
+  "applicable_to": "string",
+  "change_class": "string",
+  "published_at": "2026-09-17T12:00:00Z",
+  "created_at": "2026-09-17T12:00:00Z",
+  "updated_at": "2026-09-17T12:00:00Z",
+  "purpose_count": 1,
+  "language_count": 1,
+  "template_code": "string"
+}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="11_get_notices_notice_uuid_versions"></a>
+## 11. `GET /notices/{notice_uuid}/versions` — Notice Versions
 
 ### API
 
@@ -716,8 +848,8 @@ No request body.
 }
 ```
 
-<a id="10_get_notices_notice_uuid_purposes"></a>
-## 10. `GET /notices/{notice_uuid}/purposes` — List Notice Purposes
+<a id="12_get_notices_notice_uuid_purposes"></a>
+## 12. `GET /notices/{notice_uuid}/purposes` — List Notice Purposes
 
 ### API
 
@@ -793,8 +925,8 @@ No request body.
 }
 ```
 
-<a id="11_post_notices_notice_uuid_purposes"></a>
-## 11. `POST /notices/{notice_uuid}/purposes` — Attach Purpose
+<a id="13_post_notices_notice_uuid_purposes"></a>
+## 13. `POST /notices/{notice_uuid}/purposes` — Attach Purpose
 
 ### API
 
@@ -857,8 +989,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="12_put_notices_notice_uuid_purposes_purpose_uuid"></a>
-## 12. `PUT /notices/{notice_uuid}/purposes/{purpose_uuid}` — Narrow Rule 3(b) for this notice
+<a id="14_put_notices_notice_uuid_purposes_purpose_uuid"></a>
+## 14. `PUT /notices/{notice_uuid}/purposes/{purpose_uuid}` — Narrow Rule 3(b) for this notice
 
 ### API
 
@@ -941,8 +1073,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="13_delete_notices_notice_uuid_purposes_purpose_uuid"></a>
-## 13. `DELETE /notices/{notice_uuid}/purposes/{purpose_uuid}` — Draft only
+<a id="15_delete_notices_notice_uuid_purposes_purpose_uuid"></a>
+## 15. `DELETE /notices/{notice_uuid}/purposes/{purpose_uuid}` — Draft only
 
 ### API
 
@@ -985,8 +1117,8 @@ No request body.
 }
 ```
 
-<a id="14_get_notices_notice_uuid_languages"></a>
-## 14. `GET /notices/{notice_uuid}/languages` — List Languages
+<a id="16_get_notices_notice_uuid_languages"></a>
+## 16. `GET /notices/{notice_uuid}/languages` — List Languages
 
 ### API
 
@@ -1048,8 +1180,8 @@ No request body.
 }
 ```
 
-<a id="15_post_notices_notice_uuid_languages"></a>
-## 15. `POST /notices/{notice_uuid}/languages` — Add Language
+<a id="17_post_notices_notice_uuid_languages"></a>
+## 17. `POST /notices/{notice_uuid}/languages` — Add Language
 
 ### API
 
@@ -1107,8 +1239,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="16_put_notices_notice_uuid_languages_code"></a>
-## 16. `PUT /notices/{notice_uuid}/languages/{code}` — Draft only
+<a id="18_put_notices_notice_uuid_languages_code"></a>
+## 18. `PUT /notices/{notice_uuid}/languages/{code}` — Draft only
 
 ### API
 
@@ -1170,8 +1302,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="17_post_notices_notice_uuid_languages_code_approve"></a>
-## 17. `POST /notices/{notice_uuid}/languages/{code}/approve` — Approve Language
+<a id="19_post_notices_notice_uuid_languages_code_approve"></a>
+## 19. `POST /notices/{notice_uuid}/languages/{code}/approve` — Approve Language
 
 ### API
 
@@ -1225,8 +1357,8 @@ No request body.
 }
 ```
 
-<a id="18_get_notices_notice_uuid_checklist"></a>
-## 18. `GET /notices/{notice_uuid}/checklist` — Checklist
+<a id="20_get_notices_notice_uuid_checklist"></a>
+## 20. `GET /notices/{notice_uuid}/checklist` — Checklist
 
 ### API
 
@@ -1283,8 +1415,8 @@ No request body.
 }
 ```
 
-<a id="19_get_notices_notice_uuid_preview"></a>
-## 19. `GET /notices/{notice_uuid}/preview` — Preview
+<a id="21_get_notices_notice_uuid_preview"></a>
+## 21. `GET /notices/{notice_uuid}/preview` — Preview
 
 ### API
 
@@ -1333,8 +1465,8 @@ No request body.
 }
 ```
 
-<a id="20_post_notices_notice_uuid_publish"></a>
-## 20. `POST /notices/{notice_uuid}/publish` — Publish
+<a id="22_post_notices_notice_uuid_publish"></a>
+## 22. `POST /notices/{notice_uuid}/publish` — Publish
 
 ### API
 
@@ -1403,8 +1535,8 @@ No request body.
 }
 ```
 
-<a id="21_post_projects_project_uuid_notices_import_validate"></a>
-## 21. `POST /projects/{project_uuid}/notices/import/validate` — Dry run - reports what the document says, writes nothing
+<a id="23_post_projects_project_uuid_notices_import_validate"></a>
+## 23. `POST /projects/{project_uuid}/notices/import/validate` — Dry run - reports what the document says, writes nothing
 
 ### API
 
@@ -1461,8 +1593,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="22_post_projects_project_uuid_notices_import"></a>
-## 22. `POST /projects/{project_uuid}/notices/import` — Create the notice and its purposes from an uploaded document
+<a id="24_post_projects_project_uuid_notices_import"></a>
+## 24. `POST /projects/{project_uuid}/notices/import` — Create the notice and its purposes from an uploaded document
 
 ### API
 
@@ -1543,8 +1675,72 @@ Request body required: **yes**.
 }
 ```
 
-<a id="23_post_notices_notice_uuid_purposes_activate"></a>
-## 23. `POST /notices/{notice_uuid}/purposes/activate` — Activate every draft purpose on this notice
+<a id="25_post_projects_project_uuid_notices_import_text"></a>
+## 25. `POST /projects/{project_uuid}/notices/import/text` — The wording of a PDF or text file, for the composing form - writes nothing
+
+### API
+
+- **Operation ID:** `extract_notice_text_projects__project_uuid__notices_import_text_post`
+- **Access:** Role-controlled `notices` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+A PDF or a text file carries the words but not the template's tables, so
+only the words come back: they fill the New notice form's English text, and
+the links, contact and purposes are filled in there (testing, 2026-12-11).
+
+422 `no_text_layer` for a scan - an empty text would look like a read.
+
+### Validation
+
+| Parameter | Location | Required | Type | Constraints | Description |
+|---|---|---:|---|---|---|
+| `project_uuid` | path | Yes | `string` | format: `uuid` | — |
+
+### Payload
+
+Request body required: **yes**.
+
+**Content type:** `multipart/form-data`  
+**Schema:** [`Body_extract_notice_text_projects__project_uuid__notices_import_text_post`](#schema-body_extract_notice_text_projects_project_uuid_notices_import_text_post)
+
+```json
+{
+  "document": "string"
+}
+```
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `200` | Successful Response | `application/json` | `object` |
+| `422` | Validation Error | `application/json` | [`HTTPValidationError`](#schema-httpvalidationerror) |
+
+**Example `200` `application/json` response:**
+
+```json
+{}
+```
+
+**Example `422` `application/json` response:**
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "…"
+      ],
+      "msg": "string",
+      "type": "string",
+      "input": "string",
+      "ctx": {}
+    }
+  ]
+}
+```
+
+<a id="26_post_notices_notice_uuid_purposes_activate"></a>
+## 26. `POST /notices/{notice_uuid}/purposes/activate` — Activate every draft purpose on this notice
 
 ### API
 
@@ -1601,8 +1797,8 @@ No request body.
 }
 ```
 
-<a id="24_get_notices_import_template"></a>
-## 24. `GET /notices/import/template` — The notice document to fill in
+<a id="27_get_notices_import_template"></a>
+## 27. `GET /notices/import/template` — The notice document to fill in
 
 ### API
 
@@ -1659,6 +1855,13 @@ For state changes whose only interesting output is that they happened.
 | `purpose_uuid` | `string` | Yes | format: `uuid` | — |
 | `display_order` | `integer` | No | minimum: `0.0`; maximum: `999.0`; default: `0` | — |
 | `is_mandatory` | `boolean` | No | default: `False` | — |
+
+<a id="schema-body_extract_notice_text_projects_project_uuid_notices_import_text_post"></a>
+#### `Body_extract_notice_text_projects__project_uuid__notices_import_text_post`
+
+| Field | Type | Required | Validation | Description |
+|---|---|---:|---|---|
+| `document` | `string` | Yes | — | .pdf or .txt, max 25 MB |
 
 <a id="schema-body_import_notice_document_projects_project_uuid_notices_import_post"></a>
 #### `Body_import_notice_document_projects__project_uuid__notices_import_post`

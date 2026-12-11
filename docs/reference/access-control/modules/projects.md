@@ -30,7 +30,7 @@
 | GET | `/sites/{site_uuid}` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | PUT | `/sites/{site_uuid}` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | POST | `/sites/{site_uuid}/agent` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
-| POST | `/sites/{site_uuid}/deactivate` | `dpo` | Full session; anonymous NO |
+| POST | `/sites/{site_uuid}/deactivate` | `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | PUT | `/sites/{site_uuid}/owner` | `admin`, `data_subject`, `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 | PUT | `/sites/{site_uuid}/source` | `admin`, `data_subject`, `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user` | Full session; anonymous NO |
 
@@ -400,14 +400,16 @@ Deactivate Site.
 
 | DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ALL | NO | NO | NO | NO | NO | NO | NO | ALL | SCOPED |
+| ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
 
-- **Who:** `dpo`.
-- **Route guard:** `RequireDPO`.
-- **Resolved gate:** `Annotated[Principal, Depends(RequireRole(Role.DPO))]`.
+- **Who:** `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user`.
+- **Route guard:** `ProjectReader + inline DPO/collection-owner check`.
+- **Resolved gate:** `RequireResource(project) + inline role check`.
 - **Rules:** Project scope: DPO all; R&D own-created projects; DCO/RCO assigned project or a project with a site they run (including active cover); DCO Admin third-party projects.
 - Site-level lookup further limits DCO/RCO to sites they run; DCO Admin to non-in-house sites; R&D to sites on own projects.
-- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/projects.py#L785), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/projects.py#L82), [source 3](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/projects.py#L140).
+- Inline check: only the DPO and the collection owners (DCO, DCO Admin, RCO) may deactivate; an R&D User is refused (2026-12-11, was DPO only).
+- Revokes only this site's live links (since 2026-12-11; it revoked the whole project's). A deactivated site is not deactivated or edited again (409 site_not_active).
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/v1/projects.py#L825), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/domain/projects/service.py).
 
 ## PUT /sites/{site_uuid}/owner
 
