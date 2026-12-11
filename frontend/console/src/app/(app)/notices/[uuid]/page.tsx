@@ -35,7 +35,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 
 import { AuditTrailLink } from "@/components/data-display/audit-link";
@@ -47,6 +47,7 @@ import {
   LanguageForm,
   NoticeForm,
   NoticePurposesForm,
+  NoticeRowActions,
 } from "@/features/notices/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
@@ -118,6 +119,7 @@ export default function NoticeDetailPage() {
   // Opened from the project, the hierarchy below already leads there.
   const fromRegister = useReturnTo(["/notices"]);
   const { me } = useAuth();
+  const router = useRouter();
 
   const notice = useNotice(uuid);
   const checklist = useNoticeChecklist(uuid);
@@ -284,6 +286,16 @@ export default function NoticeDetailPage() {
                 Edit
               </Button>
             )}
+            {/* Delete a draft; start the next version of a published one
+                (testing, 2026-12-11). Edit stays the button above. */}
+            <NoticeRowActions
+              notice={n}
+              projectUuid={n.project_uuid}
+              canEdit={false}
+              canAuthor={canAuthor}
+              draftOpen={false}
+              onDeleted={() => router.push(`/projects/${n.project_uuid}#notices`)}
+            />
           </>
         }
         facts={[

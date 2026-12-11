@@ -136,7 +136,7 @@ export function NoticeText({
           )}
 
           <div className="rounded-lg border border-border bg-bg-subtle p-4 sm:p-5">
-            <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-text">
+            <p className="max-w-[68ch] text-sm leading-relaxed whitespace-pre-wrap text-text">
               <LinkedText text={showing.rendered_text} />
             </p>
           </div>

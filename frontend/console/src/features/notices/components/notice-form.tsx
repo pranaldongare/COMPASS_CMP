@@ -92,7 +92,9 @@ export function NoticeForm({
         // Empty means "generate one" to the API. Sending "" would be a code.
         notice_code: ownCode && values.notice_code ? values.notice_code : null,
         rendered_text: values.rendered_text?.trim() ? values.rendered_text : null,
-        language_code: values.rendered_text?.trim() ? values.language_code || "english" : null,
+        language_code: values.rendered_text?.trim()
+          ? values.language_code || "english"
+          : null,
       };
       const created = await create.mutateAsync(payload);
       toast.success(
@@ -111,7 +113,10 @@ export function NoticeForm({
 
       <div className="space-y-4">
         {notice ? (
-          <Field label="Notice code" hint="Fixed. A new version keeps the code and increments the version.">
+          <Field
+            label="Notice code"
+            hint="Fixed. A new version keeps the code and increments the version."
+          >
             {(p) => <Input {...p} value={notice.notice_code} readOnly disabled />}
           </Field>
         ) : ownCode ? (
@@ -123,7 +128,11 @@ export function NoticeForm({
           >
             {(p) => (
               <>
-                <Input {...p} {...form.register("notice_code")} placeholder="NTC-GAIT-2026" />
+                <Input
+                  {...p}
+                  {...form.register("notice_code")}
+                  placeholder="NTC-GAIT-2026"
+                />
                 <button
                   type="button"
                   onClick={() => setOwnCode(false)}
@@ -136,13 +145,11 @@ export function NoticeForm({
           </Field>
         ) : (
           <div className="rounded-lg border border-border bg-bg-subtle px-3 py-2.5">
-            <p className="text-sm text-text">
-              The notice code is generated for you
-            </p>
+            <p className="text-sm text-text">The notice code is generated for you</p>
             <p className="mt-0.5 text-xs text-text-muted">
               From the project name and the year, checked for uniqueness across the
-              platform. You cannot see other projects&rsquo; codes, so choosing one
-              by hand is guesswork.
+              platform. You cannot see other projects&rsquo; codes, so choosing one by hand
+              is guesswork.
             </p>
             <button
               type="button"
@@ -160,7 +167,11 @@ export function NoticeForm({
           required
         >
           {(p) => (
-            <Input {...p} {...form.register("dpo_contact")} placeholder="privacy@example.org" />
+            <Input
+              {...p}
+              {...form.register("dpo_contact")}
+              placeholder="privacy@example.org"
+            />
           )}
         </Field>
 
@@ -204,7 +215,13 @@ export function NoticeForm({
           error={form.formState.errors.withdraw_url?.message}
           required
         >
-          {(p) => <Input {...p} {...form.register("withdraw_url")} placeholder="https://…/withdraw" />}
+          {(p) => (
+            <Input
+              {...p}
+              {...form.register("withdraw_url")}
+              placeholder="https://…/withdraw"
+            />
+          )}
         </Field>
 
         <Field
@@ -212,7 +229,13 @@ export function NoticeForm({
           error={form.formState.errors.exercise_rights_url?.message}
           required
         >
-          {(p) => <Input {...p} {...form.register("exercise_rights_url")} placeholder="https://…/rights" />}
+          {(p) => (
+            <Input
+              {...p}
+              {...form.register("exercise_rights_url")}
+              placeholder="https://…/rights"
+            />
+          )}
         </Field>
 
         <Field
@@ -274,9 +297,9 @@ export function NoticeForm({
             </Field>
 
             <p className="text-xs text-text-subtle">
-              Saved text is hashed on publication, and that hash travels with every
-              consent given against it. Editing after publication is not possible —
-              a correction is a new version.
+              Saved text is hashed on publication, and that hash travels with every consent
+              given against it. Editing after publication is not possible — a correction is
+              a new version.
             </p>
           </>
         )}

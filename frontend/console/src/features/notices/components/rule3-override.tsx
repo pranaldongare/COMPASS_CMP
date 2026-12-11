@@ -163,9 +163,9 @@ function Rule3OverrideBody({
             <legend className="text-sm font-medium">
               Rule 3(b)(i) — the personal data collected
             </legend>
-            <p className="mb-2 mt-0.5 text-xs text-text-muted">
-              A checklist over the purpose&rsquo;s own list, because the rule is
-              &ldquo;a subset of that&rdquo;. Uncheck what this collection does not take.
+            <p className="mt-0.5 mb-2 text-xs text-text-muted">
+              A checklist over the purpose&rsquo;s own list, because the rule is &ldquo;a
+              subset of that&rdquo;. Uncheck what this collection does not take.
             </p>
 
             <div className="grid gap-1.5 sm:grid-cols-2">
@@ -187,8 +187,8 @@ function Rule3OverrideBody({
 
             {narrowedCategories && (
               <p className="mt-2 text-xs text-accent-text">
-                {available.length - categories.length} of {available.length} excluded on this
-                notice.
+                {available.length - categories.length} of {available.length} excluded on
+                this notice.
               </p>
             )}
           </fieldset>
@@ -213,7 +213,7 @@ function Rule3OverrideBody({
 
           {narrowedUses && (
             <details className="rounded-lg border border-border bg-bg-subtle">
-              <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium text-text-muted">
+              <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-text-muted select-none">
                 What the purpose itself says
               </summary>
               <p className="px-3 pb-3 text-xs leading-relaxed text-text-muted">
@@ -237,7 +237,11 @@ function Rule3OverrideBody({
             Cancel
           </Button>
           {purpose.is_overridden && (
-            <Button variant="secondary" loading={override.isPending} onClick={() => save(true)}>
+            <Button
+              variant="secondary"
+              loading={override.isPending}
+              onClick={() => save(true)}
+            >
               <RotateCcw className="size-4" />
               Use the purpose&rsquo;s wording
             </Button>

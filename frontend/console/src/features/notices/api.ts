@@ -7,7 +7,15 @@
  * it is — a change to a published notice is a new version, not an update.
  */
 
-import { apiDownload, apiGet, apiPost, apiPut, http, queryString } from "@/lib/api";
+import {
+  apiDelete,
+  apiDownload,
+  apiGet,
+  apiPost,
+  apiPut,
+  http,
+  queryString,
+} from "@/lib/api";
 import type { ListFilters } from "@/lib/query";
 import type {
   Acknowledged,
@@ -134,6 +142,16 @@ export function copyNotice(
 
 export function updateNotice(uuid: Uuid, body: Partial<NoticeInput>): Promise<Notice> {
   return apiPut<Notice>(`/notices/${uuid}`, body);
+}
+
+/** A draft that never reached anyone. 409 once published or used (testing, 2026-12-11). */
+export function deleteNotice(uuid: Uuid): Promise<Acknowledged> {
+  return apiDelete<Acknowledged>(`/notices/${uuid}`);
+}
+
+/** The next version of a published notice, as a draft with the same code. */
+export function startNoticeVersion(uuid: Uuid): Promise<Notice> {
+  return apiPost<Notice>(`/notices/${uuid}/new-version`);
 }
 
 /** Freezes the text and writes its content hash. Not reversible. */

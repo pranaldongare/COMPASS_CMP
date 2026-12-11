@@ -32,6 +32,12 @@ THE_AUTHORS = {
     ("POST", "/projects/{project_uuid}/notices/copy"),
     # A template the office wrote, by the ID it gave out (0044).
     ("POST", "/projects/{project_uuid}/notices/from-template"),
+    # Taking back a draft that reached nobody, and starting the next version
+    # of a published notice from its own approved text (testing, 2026-12-11).
+    # Neither composes: the new version changes nothing until the office edits
+    # and publishes it.
+    ("DELETE", "/notices/{notice_uuid}"),
+    ("POST", "/notices/{notice_uuid}/new-version"),
 }
 
 #: What only the office may do. Composing, and everything that changes what the

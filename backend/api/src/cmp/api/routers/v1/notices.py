@@ -417,6 +417,37 @@ async def update_notice(
         )
 
 
+@router.delete(
+    "/notices/{notice_uuid}",
+    response_model=Acknowledged,
+    summary="Delete a draft that never reached anyone",
+)
+async def delete_notice(notice_uuid: UUID, principal: NoticeAuthor) -> dict[str, Any]:
+    """409 `notice_not_draft` once published - start a new version instead -
+    and 409 `notice_in_use` if a consent link or a consent points at it."""
+    async with transaction() as conn:
+        notice = await _require_notice(conn, str(notice_uuid), principal)
+        await service.delete_draft(conn, notice)
+    return {"ok": True, "message": f"{notice['notice_code']} v{notice['version']} deleted."}
+
+
+@router.post(
+    "/notices/{notice_uuid}/new-version",
+    response_model=NoticeOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Start the next version of a published notice",
+)
+async def start_new_version(notice_uuid: UUID, principal: NoticeAuthor) -> dict[str, Any]:
+    """A draft with the same code and the next number, carrying the purposes,
+    renditions and links. Publishing it supersedes the version in force. 409
+    `draft_exists` while another version of the code is being drafted."""
+    async with transaction() as conn:
+        notice = await _require_notice(conn, str(notice_uuid), principal)
+        return await service.new_version(
+            conn, source=notice, actor_id=principal.user_id, role=principal.role
+        )
+
+
 @router.get("/notices/{notice_uuid}/versions", response_model=list[NoticeOut])
 async def notice_versions(notice_uuid: UUID, principal: NoticeReader) -> list[dict[str, Any]]:
     async with connection() as conn:

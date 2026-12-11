@@ -64,9 +64,8 @@ export function LanguageForm({
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              This rendition is already approved. Saving new text clears that
-              approval — text that changed after a lawyer signed it off has not
-              been signed off.
+              This rendition is already approved. Saving new text clears that approval —
+              text that changed after a lawyer signed it off has not been signed off.
             </span>
           </p>
         </Alert>
@@ -79,7 +78,11 @@ export function LanguageForm({
           required
         >
           {(p) => (
-            <Select {...p} {...form.register("language_code")} disabled={Boolean(existingCode)}>
+            <Select
+              {...p}
+              {...form.register("language_code")}
+              disabled={Boolean(existingCode)}
+            >
               {enums?.language_code?.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -101,7 +104,9 @@ export function LanguageForm({
               {...form.register("rendered_text")}
               rows={16}
               className="font-mono text-xs leading-relaxed"
-              placeholder={"NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023\n\nWho is asking…"}
+              placeholder={
+                "NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023\n\nWho is asking…"
+              }
             />
           )}
         </Field>

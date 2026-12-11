@@ -226,6 +226,7 @@ class Event:
     # notices
     NOTICE_CREATED = "notice.created"
     NOTICE_UPDATED = "notice.updated"
+    NOTICE_DELETED = "notice.deleted"
     NOTICE_PURPOSE_ATTACHED = "notice.purpose_attached"
     NOTICE_PURPOSE_DETACHED = "notice.purpose_detached"
     #: Rule 3(b) narrowed for one notice, without touching the shared purpose.

@@ -611,3 +611,50 @@ async def first_settled(conn: Conn, project_id: int) -> Row | None:
             ORDER BY notice_id LIMIT 1""",
         (project_id,),
     )
+
+
+# ---------------------------------------------- deleting a draft (2026-12-11)
+async def delete_blockers(conn: Conn, notice_id: int) -> Row:
+    """What would make deleting this notice destroy something somebody relied on."""
+    row = await fetch_one(
+        conn,
+        """
+        SELECT
+          (SELECT count(*) FROM consent_link     WHERE notice_id = %(id)s) AS links,
+          (SELECT count(*) FROM consent_artefact WHERE notice_id = %(id)s) AS consents,
+          EXISTS (SELECT 1 FROM project WHERE current_notice_id = %(id)s)  AS is_current
+        """,
+        {"id": notice_id},
+    )
+    assert row is not None
+    return row
+
+
+async def delete_draft(conn: Conn, notice_id: int) -> None:
+    await conn.execute("DELETE FROM notice_language WHERE notice_id = %s", (notice_id,))
+    await conn.execute("DELETE FROM notice_purpose WHERE notice_id = %s", (notice_id,))
+    await conn.execute(
+        "DELETE FROM notice WHERE notice_id = %s AND status IN ('draft', 'approved')",
+        (notice_id,),
+    )
+
+
+async def template_refs(conn: Conn, notice_id: int) -> Row:
+    row = await fetch_one(
+        conn,
+        "SELECT template_id, template_version_id FROM notice WHERE notice_id = %s",
+        (notice_id,),
+    )
+    assert row is not None
+    return row
+
+
+async def open_draft_of_code(conn: Conn, notice_code: str) -> Row | None:
+    """A version of this code still being written, if there is one."""
+    return await fetch_one(
+        conn,
+        """SELECT notice_uuid, version FROM notice
+            WHERE notice_code = %s AND status IN ('draft', 'approved')
+            ORDER BY version DESC LIMIT 1""",
+        (notice_code,),
+    )

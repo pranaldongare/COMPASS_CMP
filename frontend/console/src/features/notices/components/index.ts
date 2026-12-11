@@ -15,3 +15,4 @@ export {
   Rule3Badge,
   Rule3OverrideDialog,
 } from "@/features/notices/components/rule3-override";
+export { NoticeRowActions } from "@/features/notices/components/notice-row-actions";

@@ -63,7 +63,9 @@ export function NoticeImportForm({
       setReport(await check.mutateAsync(file));
     } catch (caught) {
       setReport(null);
-      setError(caught instanceof Error ? caught.message : "The document could not be read.");
+      setError(
+        caught instanceof Error ? caught.message : "The document could not be read.",
+      );
     }
   }
 
@@ -211,7 +213,7 @@ function Report({ report }: { report: NoticeDocumentReport }) {
                   <Td className="text-xs text-text-muted">
                     {purpose.data_categories.length} — {purpose.data_categories.join(", ")}
                   </Td>
-                  <Td className="whitespace-nowrap text-xs">{purpose.retention_period}</Td>
+                  <Td className="text-xs whitespace-nowrap">{purpose.retention_period}</Td>
                   <Td>
                     {/* "Necessary for participation" in the document. Named here
                         the way it reads to the person deciding, not the way the
@@ -236,9 +238,9 @@ function Report({ report }: { report: NoticeDocumentReport }) {
               register.
             </p>
             <p className="mt-0.5 text-xs">
-              They will still be created as new. Whether two purposes are the same one is the
-              DPO&apos;s call, not a text comparison&apos;s — this is so it is a decision
-              somebody takes rather than one that happens.
+              They will still be created as new. Whether two purposes are the same one is
+              the DPO&apos;s call, not a text comparison&apos;s — this is so it is a
+              decision somebody takes rather than one that happens.
             </p>
             <ul className="mt-1.5 space-y-0.5 text-xs">
               {report.possible_duplicates.map((duplicate) => (
@@ -257,7 +259,7 @@ function Report({ report }: { report: NoticeDocumentReport }) {
           The text a data subject will read ({report.rendered_characters.toLocaleString()}{" "}
           characters)
         </summary>
-        <p className="mt-2 whitespace-pre-wrap text-xs text-text-muted">
+        <p className="mt-2 text-xs whitespace-pre-wrap text-text-muted">
           {report.rendered_excerpt}…
         </p>
       </details>

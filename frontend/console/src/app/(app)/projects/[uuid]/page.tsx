@@ -64,6 +64,7 @@ import {
   NoticeCopyForm,
   NoticeForm,
   NoticeImportForm,
+  NoticeRowActions,
 } from "@/features/notices/components";
 import { UseTemplateForm } from "@/features/notice-templates/components/use-template-form";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -622,13 +623,16 @@ export default function ProjectDetailPage() {
             ) : (
               <ul className="divide-y divide-border">
                 {notices.data.map((notice) => (
-                  <li key={notice.notice_uuid}>
+                  <li
+                    key={notice.notice_uuid}
+                    className="flex flex-col sm:flex-row sm:items-center"
+                  >
                     <Link
                       href={withFrom(
                         `/notices/${notice.notice_uuid}`,
                         `/projects/${uuid}#notices`,
                       )}
-                      className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-surface-hover"
+                      className="flex min-w-0 flex-1 items-center justify-between gap-4 px-5 py-3 hover:bg-surface-hover"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-medium">
@@ -645,6 +649,21 @@ export default function ProjectDetailPage() {
                       </div>
                       <StatusBadge kind="notice" value={notice.status} />
                     </Link>
+                    {/* Edit or delete a draft; start the next version of a
+                        published one (testing, 2026-12-11). */}
+                    <div className="flex flex-wrap items-center gap-1 px-5 pb-3 sm:px-3 sm:pb-0">
+                      <NoticeRowActions
+                        notice={notice}
+                        projectUuid={uuid}
+                        canEdit={isDpo}
+                        canAuthor={canAuthorNotice}
+                        draftOpen={notices.data.some(
+                          (o) =>
+                            o.notice_code === notice.notice_code &&
+                            (o.status === "draft" || o.status === "approved"),
+                        )}
+                      />
+                    </div>
                   </li>
                 ))}
               </ul>

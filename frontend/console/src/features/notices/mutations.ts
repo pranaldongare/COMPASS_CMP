@@ -13,6 +13,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
   activateNoticePurposes,
+  deleteNotice,
+  startNoticeVersion,
   approveNoticeLanguage,
   attachPurpose,
   copyNotice,
@@ -48,7 +50,9 @@ export function useCreateNotice(projectUuid: Uuid): Result<Notice, NoticeInput> 
   });
 }
 
-export function useCopyNotice(projectUuid: Uuid): Result<Notice, { source_notice_uuid: Uuid }> {
+export function useCopyNotice(
+  projectUuid: Uuid,
+): Result<Notice, { source_notice_uuid: Uuid }> {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: { source_notice_uuid: Uuid }) => copyNotice(projectUuid, body),
@@ -60,7 +64,25 @@ export function useUpdateNotice(uuid: Uuid): Result<Notice, Partial<NoticeInput>
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: Partial<NoticeInput>) => updateNotice(uuid, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notice.detail(uuid) }),
+    // Every notice view, not only this one: it is edited from its project's
+    // list too, which showed the old values until a reload.
+    onSuccess: () => effects.noticesChanged(qc),
+  });
+}
+
+export function useDeleteNotice(projectUuid: Uuid): Result<Acknowledged, Uuid> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: deleteNotice,
+    onSuccess: () => effects.noticesChanged(qc, projectUuid),
+  });
+}
+
+export function useStartNoticeVersion(projectUuid: Uuid): Result<Notice, Uuid> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: startNoticeVersion,
+    onSuccess: () => effects.noticesChanged(qc, projectUuid),
   });
 }
 

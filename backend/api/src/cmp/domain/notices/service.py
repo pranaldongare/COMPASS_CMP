@@ -272,6 +272,110 @@ async def copy_from(
     return await repo.by_id(conn, notice["notice_id"]) or notice
 
 
+async def delete_draft(conn: Conn, notice: dict[str, Any]) -> None:
+    """Delete a notice that never reached anyone (testing, 2026-12-11).
+
+    Only one still being written: never published, with no consent link minted
+    against it and no consent given under it. Anything else is evidence - a
+    data principal was, or could have been, shown it - and stays. A published
+    notice is replaced by a new version, not deleted.
+    """
+    locked = await repo.lock(conn, notice["notice_id"])
+    if locked["status"] not in DRAFT_STATES or notice.get("published_at"):
+        raise Conflict(
+            "Only a draft notice can be deleted. Start a new version to change a published one.",
+            code="notice_not_draft",
+        )
+    blockers = await repo.delete_blockers(conn, notice["notice_id"])
+    if blockers["links"] or blockers["consents"] or blockers["is_current"]:
+        raise Conflict(
+            "This notice has been used - a consent link or a consent points at it - "
+            "so it is kept as evidence.",
+            code="notice_in_use",
+        )
+    await repo.delete_draft(conn, notice["notice_id"])
+    await audit.record(
+        conn,
+        event=Event.NOTICE_DELETED,
+        entity_type="notice",
+        entity_id=notice["notice_id"],
+        detail={
+            "notice_code": locked["notice_code"],
+            "version": locked["version"],
+            "project": str(notice.get("project_uuid") or ""),
+        },
+    )
+
+
+async def new_version(
+    conn: Conn, *, source: dict[str, Any], actor_id: int, role: str
+) -> dict[str, Any]:
+    """A draft of the next version, starting from this one (testing, 2026-12-11).
+
+    The same code, so publishing it supersedes the version in force and moves
+    its live links (`publish`). Purposes, renditions and links carry over; the
+    approvals do not, as with a copy. One draft per code at a time: two would
+    race to supersede the same version.
+    """
+    if source["status"] not in ("published", "superseded"):
+        raise Conflict("This notice is still a draft - edit it instead.", code="notice_is_draft")
+    open_draft = await repo.open_draft_of_code(conn, source["notice_code"])
+    if open_draft:
+        raise Conflict(
+            f"Version {open_draft['version']} of {source['notice_code']} is already "
+            "being drafted. Finish or delete it first.",
+            code="draft_exists",
+            details={"notice_uuid": str(open_draft["notice_uuid"])},
+        )
+    refs = await repo.template_refs(conn, source["notice_id"])
+    version = await repo.max_version(conn, source["notice_code"]) + 1
+    notice = await repo.create(
+        conn,
+        project_id=source["project_id"],
+        notice_code=source["notice_code"],
+        version=version,
+        withdraw_url=source["withdraw_url"],
+        exercise_rights_url=source["exercise_rights_url"],
+        board_complaint_url=source["board_complaint_url"],
+        dpo_contact=source["dpo_contact"],
+        applicable_to=source["applicable_to"],
+        note=source["note"],
+        change_class=None,
+        template_id=refs["template_id"],
+        template_version_id=refs["template_version_id"],
+    )
+    purposes = await repo.purposes_of(conn, source["notice_id"])
+    for purpose in purposes:
+        await repo.attach_purpose(
+            conn,
+            notice_id=notice["notice_id"],
+            purpose_id=purpose["purpose_id"],
+            display_order=purpose.get("display_order") or 0,
+            is_mandatory=bool(purpose.get("is_mandatory")),
+        )
+    languages = await repo.languages_of(conn, source["notice_id"], with_text=True)
+    for language in languages:
+        await set_language(
+            conn,
+            notice_id=notice["notice_id"],
+            language_code=language["language_code"],
+            rendered_text=language["rendered_text"],
+            actor_id=actor_id,
+        )
+    await audit.record(
+        conn,
+        event=Event.NOTICE_CREATED,
+        entity_type="notice",
+        entity_id=notice["notice_id"],
+        detail={
+            "notice_code": source["notice_code"],
+            "version": version,
+            "new_version_of": str(source["notice_uuid"]),
+        },
+    )
+    return await repo.by_id(conn, notice["notice_id"]) or notice
+
+
 async def _require_draft(conn: Conn, notice_id: int) -> dict[str, Any]:
     locked = await repo.lock(conn, notice_id)
     if locked["status"] not in DRAFT_STATES:
