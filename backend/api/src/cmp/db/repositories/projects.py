@@ -694,6 +694,28 @@ async def set_processors(
         )
 
 
+async def processor_ids_for(conn: Conn, project_id: int) -> list[Row]:
+    return await fetch_all(
+        conn,
+        "SELECT processor_id FROM project_processor WHERE project_id = %s",
+        [project_id],
+    )
+
+
+async def sites_using_processors(
+    conn: Conn, project_id: int, processor_ids: list[int]
+) -> list[Row]:
+    """This project's active sites that collect through any of these processors."""
+    return await fetch_all(
+        conn,
+        """SELECT s.site_uuid, s.site_label, pr.legal_name
+             FROM project_site s JOIN processor pr ON pr.processor_id = s.processor_id
+            WHERE s.project_id = %s AND s.processor_id = ANY(%s) AND s.status = 'active'
+            ORDER BY s.site_id""",
+        [project_id, processor_ids],
+    )
+
+
 async def collection_route(conn: Conn, project_id: int) -> dict[str, Any]:
     """Who this project goes to once it is approved.
 

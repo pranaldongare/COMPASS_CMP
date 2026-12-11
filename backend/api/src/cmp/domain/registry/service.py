@@ -204,6 +204,23 @@ async def suspend_processor(conn: Conn, processor_uuid: str) -> None:
     )
 
 
+async def reinstate_processor(conn: Conn, processor_uuid: str) -> None:
+    """Undo a suspension (testing, 2026-12-11): one made by mistake had no way back.
+
+    Only a suspended processor; it takes projects again from now on, and what
+    was refused while it was suspended stays refused."""
+    processor = await _processor(conn, processor_uuid)
+    if processor["status"] != "suspended":
+        raise Conflict("Only a suspended processor can be reinstated", code="not_suspended")
+    await repo.reinstate_processor(conn, processor["processor_id"])
+    await audit.record(
+        conn,
+        event=Event.PROCESSOR_REINSTATED,
+        entity_type="processor",
+        entity_id=processor["processor_id"],
+    )
+
+
 async def add_respondent(
     conn: Conn,
     processor_uuid: str,
@@ -536,4 +553,18 @@ async def suspend_source(conn: Conn, source_uuid: str) -> None:
         kind="data source",
         name=str(source.get("name") or source.get("source_code") or "A data source"),
         projects=await alerts_repo.projects_using_source(conn, int(source["source_id"])),
+    )
+
+
+async def reinstate_source(conn: Conn, source_uuid: str) -> None:
+    """Undo a suspension (testing, 2026-12-11). Imports are taken again from now on."""
+    source = await _source(conn, source_uuid)
+    if source["status"] != "suspended":
+        raise Conflict("Only a suspended data source can be reinstated", code="not_suspended")
+    await repo.reinstate_source(conn, source["source_id"])
+    await audit.record(
+        conn,
+        event=Event.SOURCE_REINSTATED,
+        entity_type="data_source",
+        entity_id=source["source_id"],
     )

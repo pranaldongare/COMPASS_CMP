@@ -14,7 +14,15 @@ import { Building2, Monitor, Plus, UserRoundX } from "lucide-react";
 import * as React from "react";
 
 import { useDialogPart } from "@/components/ui/dialog";
-import { Alert, Badge, Button, Field, Input, Select, Skeleton } from "@/components/ui/primitives";
+import {
+  Alert,
+  Badge,
+  Button,
+  Field,
+  Input,
+  Select,
+  Skeleton,
+} from "@/components/ui/primitives";
 import { useAddRespondent, useRemoveRespondent, useRespondents } from "@/features/registry";
 import { useStaff } from "@/features/users/queries";
 import { humanise } from "@/lib/format";
@@ -54,7 +62,9 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
     setError(null);
     try {
       await add.mutateAsync(
-        useAccount ? { user_uuid: userUuid } : { name: name.trim(), contact: contact.trim() },
+        useAccount
+          ? { user_uuid: userUuid }
+          : { name: name.trim(), contact: contact.trim() },
       );
       setName("");
       setContact("");
@@ -86,7 +96,10 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
       {respondents.data && respondents.data.length > 0 && (
         <ul className="divide-y divide-border rounded-md border border-border">
           {respondents.data.map((rs) => (
-            <li key={rs.respondent_uuid} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+            <li
+              key={rs.respondent_uuid}
+              className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+            >
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {rs.name}
@@ -113,7 +126,9 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
                     remove
                       .mutateAsync(rs.respondent_uuid)
                       .then(() => toast.success("Respondent removed"))
-                      .catch((err) => toast.error("Not removed", messageOf(err, "The server refused.")))
+                      .catch((err) =>
+                        toast.error("Not removed", messageOf(err, "The server refused.")),
+                      )
                   }
                 >
                   <UserRoundX className="size-4" aria-hidden="true" />
@@ -126,27 +141,51 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
       )}
 
       {canEdit && (
-        <form {...part} method="post" onSubmit={submit} noValidate className="space-y-3 border-t border-border pt-4">
+        <form
+          {...part}
+          method="post"
+          onSubmit={submit}
+          noValidate
+          className="space-y-3 border-t border-border pt-4"
+        >
           {error && <Alert tone="danger">{error}</Alert>}
           {!processor.is_in_house && (
             <fieldset className="space-y-1">
               <legend className="text-sm font-medium">Who answers for them</legend>
               <div className="flex flex-wrap gap-4 text-sm">
                 <label className="flex items-center gap-2">
-                  <input type="radio" name="respondent-shape" checked={!asAccount} onChange={() => setAsAccount(false)} />
+                  <input
+                    type="radio"
+                    name="respondent-shape"
+                    checked={!asAccount}
+                    onChange={() => setAsAccount(false)}
+                  />
                   Somebody at the third party, by email
                 </label>
                 <label className="flex items-center gap-2">
-                  <input type="radio" name="respondent-shape" checked={asAccount} onChange={() => setAsAccount(true)} />
+                  <input
+                    type="radio"
+                    name="respondent-shape"
+                    checked={asAccount}
+                    onChange={() => setAsAccount(true)}
+                  />
                   One of our own accounts, in the console
                 </label>
               </div>
             </fieldset>
           )}
           {useAccount ? (
-            <Field label="Account" hint="An active member of staff. Their name and address follow from the account." required>
+            <Field
+              label="Account"
+              hint="An active member of staff. Their name and address follow from the account."
+              required
+            >
               {(p) => (
-                <Select {...p} value={userUuid} onChange={(e) => setUserUuid(e.target.value)}>
+                <Select
+                  {...p}
+                  value={userUuid}
+                  onChange={(e) => setUserUuid(e.target.value)}
+                >
                   <option value="">Choose…</option>
                   {(staff.data ?? []).map((u) => (
                     <option key={u.uuid} value={u.uuid}>
@@ -159,10 +198,25 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Name" required>
-                {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />}
+                {(p) => (
+                  <Input
+                    {...p}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="off"
+                  />
+                )}
               </Field>
               <Field label="Email address" hint="Where the instruction is sent." required>
-                {(p) => <Input {...p} type="email" value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="off" />}
+                {(p) => (
+                  <Input
+                    {...p}
+                    type="email"
+                    value={contact}
+                    onChange={(e) => setContact(e.target.value)}
+                    autoComplete="off"
+                  />
+                )}
               </Field>
             </div>
           )}

@@ -10,7 +10,15 @@
  */
 "use client";
 
-import { Ban, Eye, FileSpreadsheet, Pencil, Plus, UsersRound } from "lucide-react";
+import {
+  Ban,
+  Eye,
+  FileSpreadsheet,
+  Pencil,
+  Plus,
+  UsersRound,
+  RotateCcw,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -34,7 +42,11 @@ import { RowActions } from "@/components/ui/overlay";
 import { Button, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
-import { useProcessors, useSuspendProcessor } from "@/features/registry";
+import {
+  useProcessors,
+  useSuspendProcessor,
+  useReinstateProcessor,
+} from "@/features/registry";
 import type { Processor } from "@/types";
 import { formatDate, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
@@ -50,7 +62,8 @@ export default function ProcessorsPage() {
   const [editing, setEditing] = React.useState<Processor | null>(null);
   const [respondentsFor, setRespondentsFor] = React.useState<Processor | null>(null);
   const suspend = useSuspendProcessor();
-  // Asked first, as on the record's own page (2026-11-12): there is no un-suspend.
+  const reinstate = useReinstateProcessor();
+  // Asked first, as on the record's own page (2026-11-12).
   const asking = useConfirm();
 
   const { data: enums } = useEnums();
@@ -65,11 +78,35 @@ export default function ProcessorsPage() {
   // Filling the registry from a spreadsheet is the administrator's (2026-10-14).
   const canImport = me?.role === "admin";
 
+  // Undoing a suspension made by mistake (testing, 2026-12-11).
+  async function onReinstate(uuid: string, name: string) {
+    if (
+      !(await asking.ask({
+        title: `Reinstate ${name}?`,
+        consequence: "It becomes active again from now on.",
+        confirmLabel: "Reinstate",
+        tone: "primary",
+      }))
+    )
+      return;
+    try {
+      await reinstate.mutateAsync(uuid);
+      toast.success("Processor reinstated", `${name} can be named on projects again.`);
+    } catch (err) {
+      toast.error(
+        "Could not reinstate",
+        err && typeof err === "object" && "userMessage" in err
+          ? (err as { userMessage: () => string }).userMessage()
+          : "Try again.",
+      );
+    }
+  }
+
   async function onSuspend(uuid: string, name: string) {
     if (
       !(await asking.ask({
         title: `Suspend ${name}?`,
-        consequence: "It can no longer be assigned to a site. A suspended processor cannot be brought back from the console.",
+        consequence: "It can no longer be assigned to a site. It can be reinstated later.",
         confirmLabel: "Suspend",
         tone: "danger",
       }))
@@ -156,7 +193,10 @@ export default function ProcessorsPage() {
         row={(p) => (
           <Tr>
             <Td>
-              <Link href={`/processors/${p.processor_uuid}`} className="font-medium text-text hover:text-accent-text hover:underline">
+              <Link
+                href={`/processors/${p.processor_uuid}`}
+                className="font-medium text-text hover:text-accent-text hover:underline"
+              >
                 {p.legal_name}
               </Link>
             </Td>
@@ -185,9 +225,23 @@ export default function ProcessorsPage() {
                 label={`Actions for ${p.legal_name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/processors/${p.processor_uuid}` },
-                  { label: "Respondents", icon: UsersRound, onSelect: () => setRespondentsFor(p) },
+                  {
+                    label: "Respondents",
+                    icon: UsersRound,
+                    onSelect: () => setRespondentsFor(p),
+                  },
                   ...(canSuspend
                     ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(p) }]
+                    : []),
+                  ...(canSuspend && p.status === "suspended"
+                    ? [
+                        {
+                          label: "Reinstate",
+                          icon: RotateCcw,
+                          disabled: reinstate.isPending,
+                          onSelect: () => onReinstate(p.processor_uuid, p.legal_name),
+                        },
+                      ]
                     : []),
                   ...(canSuspend && p.status === "active"
                     ? [

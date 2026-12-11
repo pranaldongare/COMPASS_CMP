@@ -105,6 +105,13 @@ async def suspend_processor(conn: Conn, processor_id: int) -> None:
     )
 
 
+async def reinstate_processor(conn: Conn, processor_id: int) -> None:
+    await conn.execute(
+        "UPDATE processor SET status = 'active' WHERE processor_id = %s AND status = 'suspended'",
+        (processor_id,),
+    )
+
+
 async def list_processors(
     conn: Conn,
     req: PageRequest,
@@ -354,6 +361,13 @@ async def set_source_owner(conn: Conn, source_id: int, owner_user_id: int | None
 async def suspend_source(conn: Conn, source_id: int) -> None:
     await conn.execute(
         "UPDATE data_source SET status = 'suspended' WHERE source_id = %s", (source_id,)
+    )
+
+
+async def reinstate_source(conn: Conn, source_id: int) -> None:
+    await conn.execute(
+        "UPDATE data_source SET status = 'active' WHERE source_id = %s AND status = 'suspended'",
+        (source_id,),
     )
 
 

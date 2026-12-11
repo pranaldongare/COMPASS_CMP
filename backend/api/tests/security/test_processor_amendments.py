@@ -477,3 +477,88 @@ class TestCreatingAProjectNamesItsCollectors:
 
         approved = await project_repo.approved_processor_uuids(conn, project["project_id"])
         assert approved == {str(seeded["processors"]["in_house"]["processor_uuid"])}
+
+
+class TestChangingCollectorsInDraft:
+    """Until it is submitted, the R&D User may change who collects (testing,
+    2026-12-11): add, remove or swap, but never leave a site behind."""
+
+    async def _draft(self, conn: Any, seeded: dict[str, Any], *keys: str) -> dict[str, Any]:
+        project = await fetch_one(
+            conn,
+            """INSERT INTO project (project_name, description, created_by, project_status,
+                office_id)
+               VALUES ('Draft to change', 'd', %s, 'in_draft',
+                   (SELECT office_id FROM office WHERE office_code = 'rnd'))
+               RETURNING project_id, project_uuid""",
+            (seeded["users"]["rnd_user"]["id"],),
+        )
+        assert project is not None
+        for key in keys:
+            await conn.execute(
+                """INSERT INTO project_processor (project_id, processor_id, added_by, status)
+                   VALUES (%s, %s, %s, 'approved')""",
+                (
+                    project["project_id"],
+                    seeded["processors"][key]["processor_id"],
+                    seeded["users"]["rnd_user"]["id"],
+                ),
+            )
+        return project
+
+    async def _set(self, conn: Any, seeded: dict[str, Any], project: dict[str, Any], *keys: str) -> Any:
+        return await project_service.set_processors(
+            conn,
+            project_uuid=str(project["project_uuid"]),
+            processor_uuids=[str(seeded["processors"][k]["processor_uuid"]) for k in keys],
+            actor_id=seeded["users"]["rnd_user"]["id"],
+            role=Role.RND_USER,
+        )
+
+    async def test_a_collector_can_be_removed_or_swapped(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        project = await self._draft(conn, seeded, "external", "in_house")
+        left = await self._set(conn, seeded, project, "in_house")
+        assert [str(r["processor_uuid"]) for r in left] == [
+            str(seeded["processors"]["in_house"]["processor_uuid"])
+        ]
+        swapped = await self._set(conn, seeded, project, "external")
+        assert [str(r["processor_uuid"]) for r in swapped] == [
+            str(seeded["processors"]["external"]["processor_uuid"])
+        ]
+
+    async def test_the_last_one_cannot_go(self, conn: Any, seeded: dict[str, Any]) -> None:
+        project = await self._draft(conn, seeded, "external")
+        with pytest.raises(ValidationFailed):
+            await self._set(conn, seeded, project)
+
+    async def test_one_a_site_collects_through_stays(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        project = await self._draft(conn, seeded, "external", "in_house")
+        await conn.execute(
+            """INSERT INTO project_site (project_id, processor_id, site_label)
+               VALUES (%s, %s, 'Pune campus')""",
+            (project["project_id"], seeded["processors"]["external"]["processor_id"]),
+        )
+        with pytest.raises(Conflict) as caught:
+            await self._set(conn, seeded, project, "in_house")
+        assert caught.value.code == "processor_in_use"
+        assert "Pune campus" in str(caught.value)
+
+    async def test_a_suspended_one_cannot_be_added(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        project = await self._draft(conn, seeded, "external")
+        await conn.execute(
+            "UPDATE processor SET status = 'suspended' WHERE processor_id = %s",
+            (seeded["processors"]["in_house"]["processor_id"],),
+        )
+        with pytest.raises(ValidationFailed):
+            await self._set(conn, seeded, project, "external", "in_house")
+
+    async def test_not_once_submitted(self, conn: Any, seeded: dict[str, Any]) -> None:
+        project = await _approved_project(conn, seeded, "Submitted study")
+        with pytest.raises(Conflict):
+            await self._set(conn, seeded, project, "in_house")

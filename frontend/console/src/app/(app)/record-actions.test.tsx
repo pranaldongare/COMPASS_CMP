@@ -173,6 +173,25 @@ describe("A data source's page", () => {
     expect((await screen.findAllByRole("heading", { name: "Gait rig" }))[0]).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Suspend" })).not.toBeInTheDocument();
   });
+
+  it("reinstates a suspended source, asking first (testing, 2026-12-11)", async () => {
+    who.role = "admin";
+    let reinstated = false;
+    server.use(
+      http.get(`${API}/sources/${UUID}`, () => HttpResponse.json({ ...source, status: "suspended" })),
+      http.post(`${API}/sources/${UUID}/reinstate`, () => {
+        reinstated = true;
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const { user } = render(<SourceDetailPage />);
+    expect(screen.queryByRole("button", { name: "Suspend" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Reinstate" }));
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Reinstate source" }),
+    );
+    await waitFor(() => expect(reinstated).toBe(true));
+  });
 });
 
 describe("An account's page", () => {

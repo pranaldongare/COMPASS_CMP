@@ -19,6 +19,8 @@ import {
   type PurposeInput,
   type SourceInput,
   type SourceOwnerAssigned,
+  reinstateProcessor,
+  reinstateSource,
   suspendProcessor,
   suspendSource,
   updateProcessor,
@@ -70,6 +72,22 @@ export function useSuspendSource() {
   const qc = useQueryClient();
   return useMutation<Acknowledged, ApiError, Uuid>({
     mutationFn: suspendSource,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["sources"] }),
+  });
+}
+
+export function useReinstateProcessor() {
+  const qc = useQueryClient();
+  return useMutation<Acknowledged, ApiError, Uuid>({
+    mutationFn: reinstateProcessor,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["processors"] }),
+  });
+}
+
+export function useReinstateSource() {
+  const qc = useQueryClient();
+  return useMutation<Acknowledged, ApiError, Uuid>({
+    mutationFn: reinstateSource,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sources"] }),
   });
 }

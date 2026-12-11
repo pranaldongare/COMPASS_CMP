@@ -66,7 +66,9 @@ export function AssignSourceOwnerDialog({
   if (!source) return null;
   // Keyed on the source, so opening a different one remounts the body and its
   // selection starts from that source's owner.
-  return <AssignSourceOwnerBody key={source.source_uuid} source={source} onClose={onClose} />;
+  return (
+    <AssignSourceOwnerBody key={source.source_uuid} source={source} onClose={onClose} />
+  );
 }
 
 function AssignSourceOwnerBody({
@@ -130,7 +132,11 @@ function AssignSourceOwnerBody({
             }
           >
             {(props) => (
-              <Select {...props} value={selected} onChange={(e) => setSelected(e.target.value)}>
+              <Select
+                {...props}
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+              >
                 <option value="">Nobody — leave unassigned</option>
                 {eligible.map((owner) => (
                   <option key={owner.uuid} value={owner.uuid}>
@@ -143,7 +149,8 @@ function AssignSourceOwnerBody({
 
           {!owners.isLoading && !eligible.length && (
             <Alert tone="info">
-              No active {source.is_in_house ? "R&D Collection Owners" : "Data Collection Owners"}{" "}
+              No active{" "}
+              {source.is_in_house ? "R&D Collection Owners" : "Data Collection Owners"}{" "}
               exist yet. An administrator creates them from <strong>Users</strong>, and can
               attach sources at the same time.
             </Alert>
@@ -155,8 +162,8 @@ function AssignSourceOwnerBody({
               answerable for it, and that is worth stating out loud. */}
           {changing && !selected && (
             <Alert tone="warning" title="Nobody will be accountable">
-              Projects collecting from {source.source_code} will have no owner until somebody
-              takes it on.
+              Projects collecting from {source.source_code} will have no owner until
+              somebody takes it on.
             </Alert>
           )}
 
@@ -164,7 +171,12 @@ function AssignSourceOwnerBody({
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={assign.isPending} disabled={!changing}>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={assign.isPending}
+              disabled={!changing}
+            >
               {selected ? "Assign" : "Unassign"}
             </Button>
           </div>

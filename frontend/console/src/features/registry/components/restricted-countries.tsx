@@ -13,8 +13,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe2, Plus, Undo2 } from "lucide-react";
 import * as React from "react";
 
-import { Button, Card, CardBody, CardHeader, CardTitle, Field, Input } from "@/components/ui/primitives";
-import { liftRestriction, listRestrictedCountries, restrictCountry } from "@/features/registry/api";
+import {
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  CardTitle,
+  Field,
+  Input,
+} from "@/components/ui/primitives";
+import {
+  liftRestriction,
+  listRestrictedCountries,
+  restrictCountry,
+} from "@/features/registry/api";
 import { formatDate } from "@/lib/format";
 import { useToast } from "@/providers";
 
@@ -41,7 +53,10 @@ export function RestrictedCountries() {
       await restrict.mutateAsync({ country_code: code, notification_ref: notification });
       setCode("");
       setNotification("");
-      toast.success("Country restricted", "Exports whose rows would go there are refused from now on.");
+      toast.success(
+        "Country restricted",
+        "Exports whose rows would go there are refused from now on.",
+      );
     } catch (err) {
       toast.error("Not restricted", messageOf(err, "The server refused."));
     }
@@ -64,22 +79,32 @@ export function RestrictedCountries() {
           Restricted countries (s.16)
         </CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Countries the Government has notified that personal data may not be transferred to. An
-          export is refused if any row would go to a processor there. Record each with the
-          notification that lists it.
+          Countries the Government has notified that personal data may not be transferred
+          to. An export is refused if any row would go to a processor there. Record each
+          with the notification that lists it.
         </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {list.data && list.data.length > 0 ? (
           <ul className="divide-y divide-border text-sm">
             {list.data.map((r) => (
-              <li key={r.country_uuid} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <li
+                key={r.country_uuid}
+                className="flex flex-wrap items-center justify-between gap-2 py-2"
+              >
                 <span>
                   <span className="font-mono font-medium">{r.country_code}</span>
                   <span className="ml-2 text-text-muted">{r.notification_ref}</span>
-                  <span className="ml-2 text-xs text-text-subtle">since {formatDate(r.listed_at)}</span>
+                  <span className="ml-2 text-xs text-text-subtle">
+                    since {formatDate(r.listed_at)}
+                  </span>
                 </span>
-                <Button variant="ghost" size="sm" loading={lift.isPending} onClick={() => doLift(r.country_uuid, r.country_code)}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  loading={lift.isPending}
+                  onClick={() => doLift(r.country_uuid, r.country_code)}
+                >
                   <Undo2 className="size-4" />
                   Lift
                 </Button>
@@ -87,17 +112,38 @@ export function RestrictedCountries() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-text-muted">{list.isLoading ? "Loading…" : "No country is restricted."}</p>
+          <p className="text-sm text-text-muted">
+            {list.isLoading ? "Loading…" : "No country is restricted."}
+          </p>
         )}
         <div className="grid gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto]">
           <Field label="Country" hint="Two letters">
-            {(p) => <Input {...p} value={code} maxLength={2} onChange={(e) => setCode(e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                value={code}
+                maxLength={2}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            )}
           </Field>
           <Field label="Notification" hint="As it is cited">
-            {(p) => <Input {...p} value={notification} onChange={(e) => setNotification(e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                value={notification}
+                onChange={(e) => setNotification(e.target.value)}
+              />
+            )}
           </Field>
           <div className="flex items-end">
-            <Button variant="secondary" size="sm" disabled={code.trim().length !== 2 || !notification.trim()} loading={restrict.isPending} onClick={add}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={code.trim().length !== 2 || !notification.trim()}
+              loading={restrict.isPending}
+              onClick={add}
+            >
               <Plus className="size-4" />
               Restrict
             </Button>

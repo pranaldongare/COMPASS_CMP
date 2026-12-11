@@ -179,9 +179,11 @@ class Event:
     PROCESSOR_CREATED = "processor.created"
     PROCESSOR_UPDATED = "processor.updated"
     PROCESSOR_SUSPENDED = "processor.suspended"
+    PROCESSOR_REINSTATED = "processor.reinstated"
     SOURCE_CREATED = "source.created"
     SOURCE_UPDATED = "source.updated"
     SOURCE_SUSPENDED = "source.suspended"
+    SOURCE_REINSTATED = "source.reinstated"
     #: A source changed hands. Every project deploying it follows, so this is
     #: one event with many consequences - the count is in the detail.
     SOURCE_OWNER_ASSIGNED = "source.owner_assigned"

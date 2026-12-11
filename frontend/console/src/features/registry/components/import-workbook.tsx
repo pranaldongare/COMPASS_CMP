@@ -38,7 +38,10 @@ const WORDS: Record<RegistryImportKind, { one: string; many: string; hint: strin
   },
 };
 
-const OUTCOME: Record<RegistryImportRow["outcome"], { label: string; tone: "success" | "neutral" | "danger" | "accent" }> = {
+const OUTCOME: Record<
+  RegistryImportRow["outcome"],
+  { label: string; tone: "success" | "neutral" | "danger" | "accent" }
+> = {
   ready: { label: "Ready", tone: "accent" },
   created: { label: "Created", tone: "success" },
   skipped: { label: "Skipped", tone: "neutral" },
@@ -53,7 +56,11 @@ function messageOf(err: unknown, fallback: string): string {
 
 /** A refused import carries its row report in the error body. */
 function reportOf(err: unknown): RegistryImportReport | null {
-  if (err instanceof ApiError && err.code === "import_rejected" && Array.isArray(err.details.rows)) {
+  if (
+    err instanceof ApiError &&
+    err.code === "import_rejected" &&
+    Array.isArray(err.details.rows)
+  ) {
     return err.details as unknown as RegistryImportReport;
   }
   return null;
@@ -71,7 +78,7 @@ function Counts({ report }: { report: RegistryImportReport }) {
       {rows.map(([label, n]) => (
         <React.Fragment key={label}>
           <dt className="text-text-muted">{label}</dt>
-          <dd className="text-right font-medium tabular">{n}</dd>
+          <dd className="tabular text-right font-medium">{n}</dd>
         </React.Fragment>
       ))}
     </dl>
@@ -81,7 +88,8 @@ function Counts({ report }: { report: RegistryImportReport }) {
 function Rows({ report }: { report: RegistryImportReport }) {
   // The rows in error first: they are the ones to act on.
   const rows = [...report.rows].sort(
-    (a, b) => Number(b.outcome === "error") - Number(a.outcome === "error") || a.row - b.row,
+    (a, b) =>
+      Number(b.outcome === "error") - Number(a.outcome === "error") || a.row - b.row,
   );
   return (
     <div className="max-h-72 overflow-y-auto">
@@ -99,7 +107,9 @@ function Rows({ report }: { report: RegistryImportReport }) {
           {rows.map((r) => (
             <Tr key={r.row}>
               <Td className="tabular text-text-muted">{r.row}</Td>
-              <Td className="font-medium">{r.name ?? <span className="text-text-subtle">-</span>}</Td>
+              <Td className="font-medium">
+                {r.name ?? <span className="text-text-subtle">-</span>}
+              </Td>
               <Td>
                 <Badge tone={OUTCOME[r.outcome].tone}>{OUTCOME[r.outcome].label}</Badge>
               </Td>
@@ -138,7 +148,9 @@ export function ImportWorkbook({
   const [file, setFile] = React.useState<File | null>(null);
   const [report, setReport] = React.useState<RegistryImportReport | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState<"template" | "sample" | "check" | "apply" | null>(null);
+  const [busy, setBusy] = React.useState<"template" | "sample" | "check" | "apply" | null>(
+    null,
+  );
   const words = WORDS[kind];
 
   async function download(sample: boolean) {
@@ -196,11 +208,21 @@ export function ImportWorkbook({
       <p className="text-sm text-text-muted">{words.hint}</p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" size="sm" loading={busy === "template"} onClick={() => download(false)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          loading={busy === "template"}
+          onClick={() => download(false)}
+        >
           <Download className="size-4" />
           Download the template
         </Button>
-        <Button variant="ghost" size="sm" loading={busy === "sample"} onClick={() => download(true)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          loading={busy === "sample"}
+          onClick={() => download(true)}
+        >
           <FileSpreadsheet className="size-4" />
           Download sample data
         </Button>
@@ -227,7 +249,8 @@ export function ImportWorkbook({
         {file && <span className="text-xs text-text-muted">{file.name}</span>}
       </div>
       <p className="text-xs text-text-subtle">
-        An Excel workbook (.xlsx), up to 1,000 rows and 25 MB. Columns marked * are required.
+        An Excel workbook (.xlsx), up to 1,000 rows and 25 MB. Columns marked * are
+        required.
       </p>
 
       <FormError message={error} />
@@ -238,14 +261,16 @@ export function ImportWorkbook({
           {report.errors > 0 ? (
             <Alert tone="warning">
               <p className="text-sm">
-                Nothing is imported while any row needs fixing. Correct the rows below in the
-                workbook and check it again.
+                Nothing is imported while any row needs fixing. Correct the rows below in
+                the workbook and check it again.
               </p>
             </Alert>
           ) : (
             ready === 0 && (
               <Alert tone="info">
-                <p className="text-sm">Every row is already registered: there is nothing to import.</p>
+                <p className="text-sm">
+                  Every row is already registered: there is nothing to import.
+                </p>
               </Alert>
             )
           )}
@@ -257,10 +282,22 @@ export function ImportWorkbook({
         <Button variant="ghost" size="sm" onClick={onDone}>
           Cancel
         </Button>
-        <Button variant="secondary" size="sm" disabled={!file} loading={busy === "check"} onClick={check}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!file}
+          loading={busy === "check"}
+          onClick={check}
+        >
           Check the workbook
         </Button>
-        <Button variant="primary" size="sm" disabled={ready === 0} loading={busy === "apply"} onClick={apply}>
+        <Button
+          variant="primary"
+          size="sm"
+          disabled={ready === 0}
+          loading={busy === "apply"}
+          onClick={apply}
+        >
           <Upload className="size-4" />
           {ready > 0 ? `Import ${ready} ${ready === 1 ? words.one : words.many}` : "Import"}
         </Button>

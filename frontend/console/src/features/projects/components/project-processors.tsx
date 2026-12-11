@@ -19,9 +19,10 @@
  */
 "use client";
 
-import { Building2, Check, Clock, Home, Plus, X } from "lucide-react";
+import { Building2, Check, Clock, Home, Plus, Trash2, X } from "lucide-react";
 import * as React from "react";
 
+import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
@@ -35,7 +36,11 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/ui/primitives";
-import { useDecideProcessor, useRequestProcessor } from "@/features/projects/mutations";
+import {
+  useDecideProcessor,
+  useRequestProcessor,
+  useSetProcessors,
+} from "@/features/projects/mutations";
 import { useProjectProcessors } from "@/features/projects/queries";
 import { useProcessors } from "@/features/registry";
 import { formatDate } from "@/lib/format";
@@ -64,6 +69,42 @@ export function ProjectProcessors({
   // whole project at approval, and everything on it with it.
   const needsApproval = projectStatus !== "in_draft";
   const pending = (data ?? []).filter((p) => p.status === "pending");
+
+  // Until it is submitted the R&D User may take a collector off again
+  // (testing, 2026-12-11), down to the one a project needs. The server keeps
+  // one a site already collects through, and says which site.
+  const toast = useToast();
+  const confirm = useConfirm();
+  const setProcessors = useSetProcessors(projectUuid);
+  const canRemove = canRequest && projectStatus === "in_draft" && (data?.length ?? 0) > 1;
+  async function remove(p: ProjectProcessor) {
+    const ok = await confirm.ask({
+      title: `Remove ${p.legal_name}?`,
+      consequence:
+        "It will no longer collect for this project. You can add it again while the project is in draft.",
+      confirmLabel: "Remove",
+      tone: "danger",
+    });
+    if (!ok) return;
+    try {
+      await setProcessors.mutateAsync(
+        (data ?? [])
+          .filter((x) => x.processor_uuid !== p.processor_uuid)
+          .map((x) => x.processor_uuid),
+      );
+      toast.success(
+        "Collector removed",
+        `${p.legal_name} no longer collects for this project.`,
+      );
+    } catch (err) {
+      toast.error(
+        "Could not remove the collector",
+        err && typeof err === "object" && "userMessage" in err
+          ? (err as { userMessage: () => string }).userMessage()
+          : "Try again.",
+      );
+    }
+  }
 
   return (
     <>
@@ -109,6 +150,7 @@ export function ProjectProcessors({
                   processor={p}
                   canDecide={canDecide}
                   onDecide={() => setDeciding(p)}
+                  onRemove={canRemove ? () => void remove(p) : undefined}
                 />
               ))}
             </ul>
@@ -124,6 +166,7 @@ export function ProjectProcessors({
           onClose={() => setAsking(false)}
         />
       )}
+      {confirm.dialog}
       {deciding && (
         <DecisionDialog
           projectUuid={projectUuid}
@@ -139,10 +182,13 @@ function ProcessorRow({
   processor: p,
   canDecide,
   onDecide,
+  onRemove,
 }: {
   processor: ProjectProcessor;
   canDecide: boolean;
   onDecide: () => void;
+  /** Present while the project is a draft with more than one collector. */
+  onRemove?: () => void;
 }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
@@ -188,6 +234,17 @@ function ProcessorRow({
       {canDecide && p.status === "pending" && (
         <Button variant="primary" size="sm" onClick={onDecide}>
           Decide
+        </Button>
+      )}
+      {onRemove && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onRemove}
+          aria-label={`Remove ${p.legal_name}`}
+        >
+          <Trash2 className="size-4" />
+          Remove
         </Button>
       )}
     </li>

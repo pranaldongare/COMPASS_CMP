@@ -17,14 +17,20 @@ const base = {
 
 describe("processorSchema location_country", () => {
   it("is optional, and an empty box sends null", () => {
-    expect(processorSchema.parse({ ...base, location_country: "" }).location_country).toBeNull();
+    expect(
+      processorSchema.parse({ ...base, location_country: "" }).location_country,
+    ).toBeNull();
   });
 
   it("upper-cases a two-letter code", () => {
-    expect(processorSchema.parse({ ...base, location_country: "in" }).location_country).toBe("IN");
+    expect(
+      processorSchema.parse({ ...base, location_country: "in" }).location_country,
+    ).toBe("IN");
   });
 
   it.each(["IND", "I", "1N"])("refuses %s", (bad) => {
-    expect(processorSchema.safeParse({ ...base, location_country: bad }).success).toBe(false);
+    expect(processorSchema.safeParse({ ...base, location_country: bad }).success).toBe(
+      false,
+    );
   });
 });

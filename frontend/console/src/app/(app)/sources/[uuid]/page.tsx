@@ -45,7 +45,10 @@ import { SourceForm } from "@/features/registry/components/forms";
 import { SourceOwner } from "@/features/registry/components/source-owner";
 import { useSource } from "@/features/registry";
 import { formatDateTime, humanise } from "@/lib/format";
-import { SuspendRecord } from "@/features/registry/components/suspend-record";
+import {
+  ReinstateRecord,
+  SuspendRecord,
+} from "@/features/registry/components/suspend-record";
 import { useAuth } from "@/providers";
 
 export default function SourceDetailPage() {
@@ -105,6 +108,9 @@ export default function SourceDetailPage() {
                 {/* The register's Suspend, here too (2026-11-11). */}
                 {s.status === "active" && (
                   <SuspendRecord kind="source" uuid={s.source_uuid} name={s.name} />
+                )}
+                {s.status === "suspended" && (
+                  <ReinstateRecord kind="source" uuid={s.source_uuid} name={s.name} />
                 )}
               </>
             )}

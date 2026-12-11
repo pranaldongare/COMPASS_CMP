@@ -338,12 +338,37 @@ async def set_processors(
     if not processor_uuids:
         raise ValidationFailed("A project needs at least one processor", field="processor_uuids")
 
+    current = {
+        int(r["processor_id"]) for r in await repo.processor_ids_for(conn, project["project_id"])
+    }
     ids = []
-    for uuid in processor_uuids:
+    for uuid in dict.fromkeys(processor_uuids):
         row = await registry_repo.processor_by_uuid(conn, uuid)
         if not row:
             raise ValidationFailed(f"Processor {uuid} not found", field="processor_uuids")
+        # One already on the project stays; a new one must be taking projects,
+        # as when the project was registered (testing, 2026-12-11).
+        if int(row["processor_id"]) not in current and row["status"] != "active":
+            raise ValidationFailed(
+                f"{row['legal_name']} is {row['status']} and cannot take new projects",
+                field="processor_uuids",
+            )
         ids.append(row["processor_id"])
+
+    # A collector a site of this project already collects through stays until
+    # the site goes: removing it would leave the site pointing at a collector
+    # the project no longer names.
+    removed = current - {int(i) for i in ids}
+    if removed:
+        in_use = await repo.sites_using_processors(conn, project["project_id"], sorted(removed))
+        if in_use:
+            names = ", ".join(sorted({str(r["legal_name"]) for r in in_use}))
+            sites = ", ".join(str(r["site_label"] or "a site") for r in in_use)
+            raise Conflict(
+                f"{names} collects at {sites} on this project. Remove or move the site first.",
+                code="processor_in_use",
+                details={"sites": [str(r["site_uuid"]) for r in in_use]},
+            )
 
     await repo.set_processors(conn, project["project_id"], ids, actor_id=actor_id)
     await audit.record(

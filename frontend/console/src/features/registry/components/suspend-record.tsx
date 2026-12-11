@@ -7,12 +7,17 @@
  */
 "use client";
 
-import { Ban } from "lucide-react";
+import { Ban, RotateCcw } from "lucide-react";
 import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/primitives";
-import { useSuspendProcessor, useSuspendSource } from "@/features/registry";
+import {
+  useReinstateProcessor,
+  useReinstateSource,
+  useSuspendProcessor,
+  useSuspendSource,
+} from "@/features/registry";
 import { useToast } from "@/providers";
 
 const WORDS = {
@@ -75,3 +80,61 @@ export function SuspendRecord({
     </>
   );
 }
+
+/**
+ * Undoing a suspension (testing, 2026-12-11): one made by mistake had no way
+ * back from the console.
+ */
+export function ReinstateRecord({
+  kind,
+  uuid,
+  name,
+}: {
+  kind: keyof typeof WORDS;
+  uuid: string;
+  name: string;
+}) {
+  const toast = useToast();
+  const processor = useReinstateProcessor();
+  const source = useReinstateSource();
+  const reinstate = kind === "processor" ? processor : source;
+  const noun = WORDS[kind].noun;
+  const [asking, setAsking] = React.useState(false);
+
+  return (
+    <>
+      <Button variant="secondary" size="sm" onClick={() => setAsking(true)}>
+        <RotateCcw className="size-4" />
+        Reinstate
+      </Button>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={`Reinstate ${name}?`}
+        confirmLabel={`Reinstate ${noun.toLowerCase()}`}
+        tone="primary"
+        loading={reinstate.isPending}
+        consequence={<p>{REINSTATED[kind]}</p>}
+        onConfirm={async () => {
+          try {
+            await reinstate.mutateAsync(uuid);
+            toast.success(`${noun} reinstated`, `${name} is active again.`);
+            setAsking(false);
+          } catch (err) {
+            toast.error(
+              "Could not reinstate",
+              err && typeof err === "object" && "userMessage" in err
+                ? (err as { userMessage: () => string }).userMessage()
+                : `Could not reinstate the ${noun.toLowerCase()}.`,
+            );
+          }
+        }}
+      />
+    </>
+  );
+}
+
+const REINSTATED = {
+  processor: "It can be named on projects and assigned to sites again.",
+  source: "Imports from it are taken again from now on.",
+} as const;

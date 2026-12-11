@@ -21,7 +21,14 @@ import {
 } from "@/features/registry/api";
 import type { ApiError } from "@/lib/errors";
 import { keys } from "@/lib/query";
-import type { DataSource, Page, Processor, ProcessorRespondent, Purpose, Uuid } from "@/types";
+import type {
+  DataSource,
+  Page,
+  Processor,
+  ProcessorRespondent,
+  Purpose,
+  Uuid,
+} from "@/types";
 
 export function usePurposes(filters: Record<string, unknown> = {}) {
   return useQuery<Page<Purpose>, ApiError>({

@@ -37,7 +37,9 @@ const schema = z
     uses: z.string().min(1, "State what this purpose lets you actually do"),
     lawful_basis: z.string().min(1, "Choose a lawful basis"),
     s7_clause: z.string().optional().nullable(),
-    data_categories: z.array(z.string()).min(1, "Rule 3(b)(i): itemise at least one category"),
+    data_categories: z
+      .array(z.string())
+      .min(1, "Rule 3(b)(i): itemise at least one category"),
     retention_days: z.coerce.number().int().min(1, "At least one day").max(36_500),
     retention_basis: z.string().min(1, "Choose a basis"),
     erasure_trigger: z.string().min(1, "Choose a trigger"),
@@ -107,7 +109,10 @@ export function PurposeForm({
       toast.success("Purpose updated");
     } else {
       const made = await create.mutateAsync(payload);
-      toast.success(`Purpose ${made.purpose_code} created`, "It must be activated before a notice can use it.");
+      toast.success(
+        `Purpose ${made.purpose_code} created`,
+        "It must be activated before a notice can use it.",
+      );
     }
     onDone();
   });
@@ -301,8 +306,8 @@ export function PurposeForm({
             May be used for data of children
           </label>
           <p className="text-xs text-text-subtle">
-            Both carry additional obligations under the Act. Leave them off unless
-            the DPIA covers them.
+            Both carry additional obligations under the Act. Leave them off unless the DPIA
+            covers them.
           </p>
         </div>
 
@@ -316,8 +321,8 @@ export function PurposeForm({
             Tell each person before their data is erased
           </label>
           <p className="text-xs text-text-subtle">
-            When the retention period has passed and the data is due to go. The notice
-            goes by email and SMS, at the time set in Retention settings.
+            When the retention period has passed and the data is due to go. The notice goes
+            by email and SMS, at the time set in Retention settings.
           </p>
         </div>
       </div>

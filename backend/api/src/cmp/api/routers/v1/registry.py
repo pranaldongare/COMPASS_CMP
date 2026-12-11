@@ -541,6 +541,17 @@ async def suspend_processor(
     return {"ok": True, "message": "Processor suspended. Existing records are unchanged."}
 
 
+@router.post("/processors/{processor_uuid}/reinstate", response_model=Acknowledged)
+async def reinstate_processor(
+    processor_uuid: UUID,
+    principal: Annotated[Any, Depends(RequireResource("processor", write=True))],
+) -> dict[str, Any]:
+    """Undo a suspension, for whoever may suspend (testing, 2026-12-11)."""
+    async with transaction() as conn:
+        await registry.reinstate_processor(conn, str(processor_uuid))
+    return {"ok": True, "message": "Processor reinstated. It can take projects again."}
+
+
 # ================================================================= sources
 class SourceOut(Out):
     source_uuid: UUID
@@ -798,6 +809,18 @@ async def suspend_source(
         await _in_reach(conn, source_uuid, principal)
         await registry.suspend_source(conn, str(source_uuid))
     return {"ok": True, "message": "Source suspended. Imports from it are refused."}
+
+
+@router.post("/sources/{source_uuid}/reinstate", response_model=Acknowledged)
+async def reinstate_source(
+    source_uuid: UUID,
+    principal: Annotated[Any, Depends(RequireResource("data_source", write=True))],
+) -> dict[str, Any]:
+    """Undo a suspension, for whoever may suspend (testing, 2026-12-11)."""
+    async with transaction() as conn:
+        await _in_reach(conn, source_uuid, principal)
+        await registry.reinstate_source(conn, str(source_uuid))
+    return {"ok": True, "message": "Source reinstated. Imports from it are taken again."}
 
 
 @router.get("/sources/{source_uuid}/batches")

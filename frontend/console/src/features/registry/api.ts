@@ -37,7 +37,9 @@ export interface PurposeUsage {
 
 /* ----------------------------------------------------------------- reads */
 
-export function listPurposes(filters: Record<string, unknown> = {}): Promise<Page<Purpose>> {
+export function listPurposes(
+  filters: Record<string, unknown> = {},
+): Promise<Page<Purpose>> {
   return apiGet<Page<Purpose>>(`/purposes${queryString(filters)}`);
 }
 
@@ -60,7 +62,9 @@ export function listPurposeVersions(uuid: Uuid): Promise<Purpose[]> {
   return apiGet<Purpose[]>(`/purposes/${uuid}/versions`);
 }
 
-export function listProcessors(filters: Record<string, unknown> = {}): Promise<Page<Processor>> {
+export function listProcessors(
+  filters: Record<string, unknown> = {},
+): Promise<Page<Processor>> {
   return apiGet<Page<Processor>>(`/processors${queryString(filters)}`);
 }
 
@@ -72,7 +76,9 @@ export function getSource(uuid: Uuid): Promise<DataSource> {
   return apiGet<DataSource>(`/sources/${uuid}`);
 }
 
-export function listSources(filters: Record<string, unknown> = {}): Promise<Page<DataSource>> {
+export function listSources(
+  filters: Record<string, unknown> = {},
+): Promise<Page<DataSource>> {
   return apiGet<Page<DataSource>>(`/sources${queryString(filters)}`);
 }
 
@@ -161,7 +167,10 @@ export function createProcessor(body: ProcessorInput): Promise<Processor> {
   return apiPost<Processor>("/processors", body);
 }
 
-export function updateProcessor(uuid: Uuid, body: Partial<ProcessorInput>): Promise<Processor> {
+export function updateProcessor(
+  uuid: Uuid,
+  body: Partial<ProcessorInput>,
+): Promise<Processor> {
   return apiPut<Processor>(`/processors/${uuid}`, body);
 }
 
@@ -222,6 +231,15 @@ export function suspendSource(uuid: Uuid): Promise<Acknowledged> {
   return apiPost<Acknowledged>(`/sources/${uuid}/suspend`);
 }
 
+/** Undo a suspension (testing, 2026-12-11). */
+export function reinstateProcessor(uuid: Uuid): Promise<Acknowledged> {
+  return apiPost<Acknowledged>(`/processors/${uuid}/reinstate`);
+}
+
+export function reinstateSource(uuid: Uuid): Promise<Acknowledged> {
+  return apiPost<Acknowledged>(`/sources/${uuid}/reinstate`);
+}
+
 /* ------------------------------------------------------------ respondents */
 
 export interface RespondentInput {
@@ -236,12 +254,20 @@ export function listRespondents(processorUuid: Uuid): Promise<ProcessorResponden
   return apiGet<ProcessorRespondent[]>(`/processors/${processorUuid}/respondents`);
 }
 
-export function addRespondent(processorUuid: Uuid, body: RespondentInput): Promise<ProcessorRespondent> {
+export function addRespondent(
+  processorUuid: Uuid,
+  body: RespondentInput,
+): Promise<ProcessorRespondent> {
   return apiPost<ProcessorRespondent>(`/processors/${processorUuid}/respondents`, body);
 }
 
-export function removeRespondent(processorUuid: Uuid, respondentUuid: Uuid): Promise<Acknowledged> {
-  return apiDelete<Acknowledged>(`/processors/${processorUuid}/respondents/${respondentUuid}`);
+export function removeRespondent(
+  processorUuid: Uuid,
+  respondentUuid: Uuid,
+): Promise<Acknowledged> {
+  return apiDelete<Acknowledged>(
+    `/processors/${processorUuid}/respondents/${respondentUuid}`,
+  );
 }
 
 /* ------------------------------------------------- imports (2026-10-14) */
@@ -254,7 +280,9 @@ const IMPORT_PATH: Record<RegistryImportKind, string> = {
 
 /** The workbook to fill in, or the same with example rows. Administrator only. */
 export function registryImportTemplate(kind: RegistryImportKind, sample = false) {
-  return apiDownload(`${IMPORT_PATH[kind]}/template${queryString({ sample: sample || undefined })}`);
+  return apiDownload(
+    `${IMPORT_PATH[kind]}/template${queryString({ sample: sample || undefined })}`,
+  );
 }
 
 function workbookForm(file: File): FormData {

@@ -8,7 +8,16 @@
  */
 "use client";
 
-import { Ban, Building2, Eye, FileSpreadsheet, Pencil, Plus, UserRoundCog } from "lucide-react";
+import {
+  Ban,
+  Building2,
+  Eye,
+  FileSpreadsheet,
+  Pencil,
+  Plus,
+  UserRoundCog,
+  RotateCcw,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -40,6 +49,7 @@ import {
   useProcessors,
   useSources,
   useSuspendSource,
+  useReinstateSource,
 } from "@/features/registry";
 import type { DataSource } from "@/types";
 import { humanise } from "@/lib/format";
@@ -63,7 +73,9 @@ export default function SourcesPage() {
   const collector = me?.role === "dco" || me?.role === "rco";
   const allProcessors = useAllProcessors();
   const mine = useProcessors(collector ? { mine: true, limit: 100 } : { limit: 1 });
-  const processorOptions = collector ? (mine.data?.items ?? []) : (allProcessors.data ?? []);
+  const processorOptions = collector
+    ? (mine.data?.items ?? [])
+    : (allProcessors.data ?? []);
   const collectsForNone = collector && mine.isSuccess && mine.data.items.length === 0;
   const [unmappedFlag, setUnmappedFlag] = useFilterParam("unmapped");
   const [unownedFlag, setUnownedFlag] = useFilterParam("unowned");
@@ -83,7 +95,8 @@ export default function SourcesPage() {
   const [editing, setEditing] = React.useState<DataSource | null>(null);
   const [assigning, setAssigning] = React.useState<DataSource | null>(null);
   const suspend = useSuspendSource();
-  // Asked first, as on the record's own page (2026-11-12): there is no un-suspend.
+  const reinstate = useReinstateSource();
+  // Asked first, as on the record's own page (2026-11-12).
   const asking = useConfirm();
 
   const { data: enums } = useEnums();
@@ -112,11 +125,35 @@ export default function SourcesPage() {
   const canCreate =
     canSuspend || me?.role === "dco_admin" || (collector && !collectsForNone);
 
+  // Undoing a suspension made by mistake (testing, 2026-12-11).
+  async function onReinstate(uuid: string, name: string) {
+    if (
+      !(await asking.ask({
+        title: `Reinstate ${name}?`,
+        consequence: "It becomes active again from now on.",
+        confirmLabel: "Reinstate",
+        tone: "primary",
+      }))
+    )
+      return;
+    try {
+      await reinstate.mutateAsync(uuid);
+      toast.success("Source reinstated", `${name} is taking imports again.`);
+    } catch (err) {
+      toast.error(
+        "Could not reinstate",
+        err && typeof err === "object" && "userMessage" in err
+          ? (err as { userMessage: () => string }).userMessage()
+          : "Try again.",
+      );
+    }
+  }
+
   async function onSuspend(uuid: string, name: string) {
     if (
       !(await asking.ask({
         title: `Suspend ${name}?`,
-        consequence: "Imports from it are refused from now on. A suspended source cannot be brought back from the console.",
+        consequence: "Imports from it are refused from now on. It can be reinstated later.",
         confirmLabel: "Suspend",
         tone: "danger",
       }))
@@ -162,14 +199,14 @@ export default function SourcesPage() {
       {collector &&
         (collectsForNone ? (
           <Alert tone="warning" className="mb-4" title="You collect for no processor yet">
-            You see the data sources of the processors you collect for, and none is assigned to
-            you. Ask the administrator to add them on your account.
+            You see the data sources of the processors you collect for, and none is assigned
+            to you. Ask the administrator to add them on your account.
           </Alert>
         ) : mine.data?.items.length ? (
           <p className="mb-4 text-sm text-text-muted">
             The data sources of the processors you collect for:{" "}
-            {mine.data.items.map((p) => p.legal_name).join(", ")}. New sources are registered
-            under these.
+            {mine.data.items.map((p) => p.legal_name).join(", ")}. New sources are
+            registered under these.
           </p>
         ) : null)}
 
@@ -189,7 +226,10 @@ export default function SourcesPage() {
             setProcessor(v);
             stack.reset();
           }}
-          options={processorOptions.map((p) => ({ value: p.processor_uuid, label: p.legal_name }))}
+          options={processorOptions.map((p) => ({
+            value: p.processor_uuid,
+            label: p.legal_name,
+          }))}
           allLabel="All processors"
         />
         <FilterSelect
@@ -241,7 +281,8 @@ export default function SourcesPage() {
         keyOf={(s) => s.source_uuid}
         empty={{
           illustration: <EmptyRecords />,
-          title: status || q || processor ? "No sources match" : "No data sources registered",
+          title:
+            status || q || processor ? "No sources match" : "No data sources registered",
           description: "An import must name the source the manifest came from.",
         }}
         // Six columns, one line each, one menu (2026-10-10): role and exchange
@@ -324,6 +365,16 @@ export default function SourcesPage() {
                     : []),
                   ...(canSuspend
                     ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(s) }]
+                    : []),
+                  ...(canSuspend && s.status === "suspended"
+                    ? [
+                        {
+                          label: "Reinstate",
+                          icon: RotateCcw,
+                          disabled: reinstate.isPending,
+                          onSelect: () => onReinstate(s.source_uuid, s.name),
+                        },
+                      ]
                     : []),
                   ...(canSuspend && s.status === "active"
                     ? [

@@ -26,8 +26,22 @@ const CLEAN: RegistryImportReport = {
   skipped: 1,
   errors: 0,
   rows: [
-    { row: 2, name: "Pune Gait Research Labs Pvt Ltd", outcome: "ready", message: null, problems: [], uuid: null },
-    { row: 3, name: "Test Processor Ltd", outcome: "skipped", message: "Already registered", problems: [], uuid: null },
+    {
+      row: 2,
+      name: "Pune Gait Research Labs Pvt Ltd",
+      outcome: "ready",
+      message: null,
+      problems: [],
+      uuid: null,
+    },
+    {
+      row: 3,
+      name: "Test Processor Ltd",
+      outcome: "skipped",
+      message: "Already registered",
+      problems: [],
+      uuid: null,
+    },
   ],
 };
 
@@ -43,7 +57,9 @@ const BROKEN: RegistryImportReport = {
       name: "Somewhere Ltd",
       outcome: "error",
       message: null,
-      problems: [{ column: "Country", message: "'India' is not a two-letter country code" }],
+      problems: [
+        { column: "Country", message: "'India' is not a two-letter country code" },
+      ],
       uuid: null,
     },
   ],
@@ -66,7 +82,11 @@ describe("ImportWorkbook", () => {
       http.post(`${API}/processors/import`, () => {
         calls.push("import");
         return HttpResponse.json(
-          { ...CLEAN, applied: true, rows: [{ ...CLEAN.rows[0], outcome: "created" }, CLEAN.rows[1]] },
+          {
+            ...CLEAN,
+            applied: true,
+            rows: [{ ...CLEAN.rows[0], outcome: "created" }, CLEAN.rows[1]],
+          },
           { status: 201 },
         );
       }),
@@ -86,12 +106,20 @@ describe("ImportWorkbook", () => {
   });
 
   it("imports nothing while a row needs fixing, and names the row and column", async () => {
-    server.use(http.post(`${API}/sources/import/check`, () => HttpResponse.json({ ...BROKEN, kind: "sources" })));
+    server.use(
+      http.post(`${API}/sources/import/check`, () =>
+        HttpResponse.json({ ...BROKEN, kind: "sources" }),
+      ),
+    );
     const { user } = render(<ImportWorkbook kind="sources" onDone={() => {}} />);
     choose();
     await user.click(screen.getByRole("button", { name: "Check the workbook" }));
-    expect(await screen.findByText(/Nothing is imported while any row needs fixing/)).toBeInTheDocument();
-    expect(screen.getByText(/'India' is not a two-letter country code/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Nothing is imported while any row needs fixing/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/'India' is not a two-letter country code/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Import" })).toBeDisabled();
   });
 
@@ -99,10 +127,15 @@ describe("ImportWorkbook", () => {
     server.use(
       http.post(`${API}/processors/import/check`, () => HttpResponse.json(CLEAN)),
       http.post(`${API}/processors/import`, () =>
-        errorResponse("import_rejected", "1 row(s) need fixing. Nothing was imported.", 422, {
-          field: "file",
-          ...BROKEN,
-        }),
+        errorResponse(
+          "import_rejected",
+          "1 row(s) need fixing. Nothing was imported.",
+          422,
+          {
+            field: "file",
+            ...BROKEN,
+          },
+        ),
       ),
     );
     const { user } = render(<ImportWorkbook kind="processors" onDone={() => {}} />);
@@ -110,6 +143,8 @@ describe("ImportWorkbook", () => {
     await user.click(screen.getByRole("button", { name: "Check the workbook" }));
     await user.click(await screen.findByRole("button", { name: "Import 1 processor" }));
     expect(await screen.findByText(/Nothing was imported/)).toBeInTheDocument();
-    expect(screen.getByText(/'India' is not a two-letter country code/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/'India' is not a two-letter country code/),
+    ).toBeInTheDocument();
   });
 });

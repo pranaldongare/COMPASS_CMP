@@ -29,10 +29,7 @@ import { useProcessors } from "@/features/registry";
 import type { DataSource, Processor } from "@/types";
 import { useAuth, useToast } from "@/providers";
 import { todayLocal } from "@/lib/dates";
-import {
-  processorSchema,
-  sourceSchema,
-} from "@/features/registry/schemas";
+import { processorSchema, sourceSchema } from "@/features/registry/schemas";
 
 /* ================================================================ processor */
 
@@ -87,7 +84,11 @@ export function ProcessorForm({
           required
         >
           {(p) => (
-            <Input {...p} {...form.register("legal_name")} placeholder="Pune Motion Lab Pvt Ltd" />
+            <Input
+              {...p}
+              {...form.register("legal_name")}
+              placeholder="Pune Motion Lab Pvt Ltd"
+            />
           )}
         </Field>
 
@@ -109,7 +110,13 @@ export function ProcessorForm({
             error={form.formState.errors.contract_ref?.message}
             required
           >
-            {(p) => <Input {...p} {...form.register("contract_ref")} placeholder="CTR-2026-0091" />}
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("contract_ref")}
+                placeholder="CTR-2026-0091"
+              />
+            )}
           </Field>
         </div>
 
@@ -119,7 +126,13 @@ export function ProcessorForm({
           error={form.formState.errors.location_country?.message}
         >
           {(p) => (
-            <Input {...p} {...form.register("location_country")} placeholder="IN" maxLength={2} autoComplete="off" />
+            <Input
+              {...p}
+              {...form.register("location_country")}
+              placeholder="IN"
+              maxLength={2}
+              autoComplete="off"
+            />
           )}
         </Field>
 
@@ -130,7 +143,12 @@ export function ProcessorForm({
           required
         >
           {(p) => (
-            <Input {...p} type="date" max={todayLocal()} {...form.register("security_confirmed_at")} />
+            <Input
+              {...p}
+              type="date"
+              max={todayLocal()}
+              {...form.register("security_confirmed_at")}
+            />
           )}
         </Field>
 
@@ -146,9 +164,9 @@ export function ProcessorForm({
           />
           <span className="text-sm font-medium">We collect this ourselves</span>
           <span className="basis-full text-xs text-text-muted">
-            Tick this for an internal team. Projects naming it come back to their author after
-            approval, to assign the data sources and an R&amp;D Collection Owner. Left unticked,
-            they go to the DCO Admin instead.
+            Tick this for an internal team. Projects naming it come back to their author
+            after approval, to assign the data sources and an R&amp;D Collection Owner. Left
+            unticked, they go to the DCO Admin instead.
           </span>
         </label>
       </div>
@@ -167,7 +185,13 @@ export function ProcessorForm({
 
 /* =================================================================== source */
 
-export function SourceForm({ source, onDone }: { source?: DataSource; onDone: () => void }) {
+export function SourceForm({
+  source,
+  onDone,
+}: {
+  source?: DataSource;
+  onDone: () => void;
+}) {
   const toast = useToast();
   const { data: enums } = useEnums();
   const { data: categories } = useDataCategories();
@@ -176,7 +200,9 @@ export function SourceForm({ source, onDone }: { source?: DataSource; onDone: ()
   // (0050), which the administrator assigns: `mine` is that list.
   const collector = me?.role === "dco" || me?.role === "rco";
   const { data: processors } = useProcessors(
-    collector ? { status: "active", mine: true, limit: 100 } : { status: "active", limit: 100 },
+    collector
+      ? { status: "active", mine: true, limit: 100 }
+      : { status: "active", limit: 100 },
   );
 
   // A collection owner registers under their own kind of processor: a DCO is
@@ -187,8 +213,7 @@ export function SourceForm({ source, onDone }: { source?: DataSource; onDone: ()
   //
   // Everybody else is unconstrained — they are registering on somebody's behalf
   // rather than claiming accountability by doing it.
-  const ownKind =
-    me?.role === "dco" ? false : me?.role === "rco" ? true : null;
+  const ownKind = me?.role === "dco" ? false : me?.role === "rco" ? true : null;
   const mustChooseProcessor = ownKind !== null;
   const availableProcessors = (processors?.items ?? []).filter(
     (proc) => ownKind === null || proc.is_in_house === ownKind,
@@ -255,7 +280,11 @@ export function SourceForm({ source, onDone }: { source?: DataSource; onDone: ()
 
           <Field label="Name" error={form.formState.errors.name?.message} required>
             {(p) => (
-              <Input {...p} {...form.register("name")} placeholder="Pune Motion Lab capture rig" />
+              <Input
+                {...p}
+                {...form.register("name")}
+                placeholder="Pune Motion Lab capture rig"
+              />
             )}
           </Field>
         </div>
@@ -295,7 +324,9 @@ export function SourceForm({ source, onDone }: { source?: DataSource; onDone: ()
             label="Identifier scheme"
             hint="How this source names its records. Optional."
           >
-            {(p) => <Input {...p} {...form.register("id_scheme")} placeholder="lab-local" />}
+            {(p) => (
+              <Input {...p} {...form.register("id_scheme")} placeholder="lab-local" />
+            )}
           </Field>
 
           <Field
@@ -311,7 +342,11 @@ export function SourceForm({ source, onDone }: { source?: DataSource; onDone: ()
             required={mustChooseProcessor}
           >
             {(p) => (
-              <Select {...p} {...form.register("processor_uuid")} disabled={Boolean(source)}>
+              <Select
+                {...p}
+                {...form.register("processor_uuid")}
+                disabled={Boolean(source)}
+              >
                 {/* A collection owner has to say. Without a processor the source
                     appears under no project's list, so nothing could ever
                     deploy it — an option that silently does nothing. */}
