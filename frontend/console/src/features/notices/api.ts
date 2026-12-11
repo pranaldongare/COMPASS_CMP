@@ -259,6 +259,27 @@ export async function validateNoticeDocument(
   return data;
 }
 
+/** What a PDF or text file says, for the New notice form (testing, 2026-12-11).
+ *  Only the words: such a file has none of the template's tables. */
+export interface ExtractedNoticeText {
+  rendered_text: string;
+  kind: "pdf" | "text";
+  pages: number | null;
+  characters: number;
+  warnings: string[];
+}
+
+export async function extractNoticeText(
+  projectUuid: Uuid,
+  file: File,
+): Promise<ExtractedNoticeText> {
+  const { data } = await http.post<ExtractedNoticeText>(
+    `/projects/${projectUuid}/notices/import/text`,
+    documentBody(file),
+  );
+  return data;
+}
+
 export async function importNoticeDocument(projectUuid: Uuid, file: File): Promise<Notice> {
   const { data } = await http.post<Notice>(
     `/projects/${projectUuid}/notices/import`,

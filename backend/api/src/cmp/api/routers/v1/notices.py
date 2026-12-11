@@ -45,7 +45,7 @@ from cmp.core.pagination import PageRequest
 from cmp.db.pool import connection, transaction
 from cmp.db.repositories import notices as repo
 from cmp.db.repositories import projects as project_repo
-from cmp.domain.notices import importer, templates
+from cmp.domain.notices import importer, plain, templates
 from cmp.domain.notices import service as service
 from cmp.schemas.common import (
     Acknowledged,
@@ -679,6 +679,15 @@ async def publish(notice_uuid: UUID, principal: RequireDPO) -> dict[str, Any]:
 
 
 async def _read_document(document: UploadFile) -> bytes:
+    payload = await _read_upload(document)
+    # A .docx is a zip; the magic bytes are the check that survives a browser
+    # guessing the content type wrong, which they do for Office files.
+    if not payload.startswith(b"PK"):
+        raise ValidationFailed(_not_a_docx(payload), field="document")
+    return payload
+
+
+async def _read_upload(document: UploadFile) -> bytes:
     payload = await document.read()
     if not payload:
         raise ValidationFailed("The document is empty", field="document")
@@ -688,10 +697,6 @@ async def _read_document(document: UploadFile) -> bytes:
             code="payload_too_large",
             field="document",
         )
-    # A .docx is a zip; the magic bytes are the check that survives a browser
-    # guessing the content type wrong, which they do for Office files.
-    if not payload.startswith(b"PK"):
-        raise ValidationFailed(_not_a_docx(payload), field="document")
     return payload
 
 
@@ -712,8 +717,9 @@ def _not_a_docx(payload: bytes) -> str:
     named = f"That is {what}, not a .docx file. " if what else "That is not a .docx file. "
     return (
         named + "The notice's wording is read out of the document itself, so the Word "
-        "file is what has to be uploaded - a PDF or a scan of one cannot be. Fill in the "
-        "notice template and upload that."
+        "file is what has to be uploaded here. Fill in the notice template and upload "
+        "that - or, to start from a PDF or text file, choose it in the upload dialog and "
+        "its wording fills the New notice form instead."
     )
 
 
@@ -759,6 +765,36 @@ async def import_notice_document(
             role=principal.role,
             payload=payload,
         )
+
+
+@router.post(
+    "/projects/{project_uuid}/notices/import/text",
+    summary="The wording of a PDF or text file, for the composing form - writes nothing",
+)
+async def extract_notice_text(
+    project_uuid: UUID,
+    principal: RequireDPO,
+    document: Annotated[UploadFile, File(description=".pdf or .txt, max 25 MB")],
+) -> dict[str, Any]:
+    """A PDF or a text file carries the words but not the template's tables, so
+    only the words come back: they fill the New notice form's English text, and
+    the links, contact and purposes are filled in there (testing, 2026-12-11).
+
+    422 `no_text_layer` for a scan - an empty text would look like a read.
+    """
+    payload = await _read_upload(document)
+    async with connection() as conn:
+        await project_repo.require(
+            conn, str(project_uuid), role=principal.role, user_id=principal.user_id
+        )
+    read = plain.extract(payload, document.filename)
+    return {
+        "rendered_text": read.text,
+        "kind": read.kind,
+        "pages": read.pages,
+        "characters": len(read.text),
+        "warnings": read.warnings,
+    }
 
 
 @router.post(

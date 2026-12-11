@@ -53,6 +53,9 @@ THE_OFFICES = {
     ("POST", "/notices/{notice_uuid}/languages/{code}/approve"),
     ("POST", "/notices/{notice_uuid}/publish"),
     ("POST", "/notices/{notice_uuid}/purposes/activate"),
+    # Reads a PDF's or text file's wording into the composing form, which is
+    # the office's (testing, 2026-12-11). Writes nothing itself.
+    ("POST", "/projects/{project_uuid}/notices/import/text"),
 }
 
 

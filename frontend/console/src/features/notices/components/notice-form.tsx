@@ -10,7 +10,7 @@
 import * as React from "react";
 import { FormError, useApiForm } from "@/components/forms";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { type NoticeInput, useCreateNotice, useUpdateNotice } from "@/features/notices";
 import { useEnums } from "@/features/meta";
 import type { Notice } from "@/types";
@@ -35,10 +35,15 @@ export function NoticeForm({
   projectUuid,
   notice,
   onDone,
+  initialText,
+  initialWarnings,
 }: {
   projectUuid?: string;
   notice?: Notice;
   onDone: () => void;
+  /** The wording read out of a PDF or text file, to start from. */
+  initialText?: string;
+  initialWarnings?: string[];
 }) {
   const toast = useToast();
   const { data: enums } = useEnums();
@@ -60,7 +65,7 @@ export function NoticeForm({
     note: notice?.note ?? "",
     change_class: notice?.change_class ?? "",
     language_code: "english",
-    rendered_text: "",
+    rendered_text: initialText ?? "",
   });
 
   const busy = create.isPending || update.isPending;
@@ -110,6 +115,20 @@ export function NoticeForm({
   return (
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
+
+      {!notice && initialText && (
+        <Alert tone="info" title="Text read from your file" className="mb-4">
+          <p>
+            The notice text below came from the uploaded file. Fill in the links and the
+            contact, then attach purposes to the notice once it is saved.
+          </p>
+          {initialWarnings?.map((w) => (
+            <p key={w} className="mt-1">
+              {w}
+            </p>
+          ))}
+        </Alert>
+      )}
 
       <div className="space-y-4">
         {notice ? (

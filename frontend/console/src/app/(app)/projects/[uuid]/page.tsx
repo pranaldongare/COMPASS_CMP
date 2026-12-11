@@ -81,7 +81,7 @@ import {
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useLinks } from "@/features/consent";
-import { useNotices } from "@/features/notices";
+import { useNotices, type ExtractedNoticeText } from "@/features/notices";
 import {
   CopyLinkButton,
   ProjectConsents,
@@ -102,7 +102,7 @@ import { useAuth, useToast } from "@/providers";
 type Sheet =
   | { kind: "edit" }
   | { kind: "site" }
-  | { kind: "notice" }
+  | { kind: "notice"; text?: ExtractedNoticeText }
   | { kind: "notice-copy" }
   | { kind: "notice-template" }
   | { kind: "notice-import" }
@@ -985,7 +985,12 @@ export default function ProjectDetailPage() {
           description="Every Rule 3 element is required before it can be published."
           size="lg"
         >
-          <NoticeForm projectUuid={uuid} onDone={close} />
+          <NoticeForm
+            projectUuid={uuid}
+            onDone={close}
+            initialText={sheet?.kind === "notice" ? sheet.text?.rendered_text : undefined}
+            initialWarnings={sheet?.kind === "notice" ? sheet.text?.warnings : undefined}
+          />
         </DialogContent>
       </Dialog>
 
@@ -998,10 +1003,16 @@ export default function ProjectDetailPage() {
       <Dialog open={sheet?.kind === "notice-import"} onOpenChange={(o) => !o && close()}>
         <DialogContent
           title="Upload a notice document"
-          description="The filled-in .docx template. Its purpose table becomes the notice's purposes, which the DPO then activates."
+          description="The filled-in .docx template, whose purpose table becomes the notice's purposes - or a PDF or text file of the wording alone."
           size="lg"
         >
-          <NoticeImportForm projectUuid={uuid} onDone={close} />
+          <NoticeImportForm
+            projectUuid={uuid}
+            onDone={close}
+            // Composing from bare wording is the Privacy Office's (testing,
+            // 2026-12-11): the file's text opens the New notice form.
+            onPlainText={isDpo ? (text) => setSheet({ kind: "notice", text }) : undefined}
+          />
         </DialogContent>
       </Dialog>
 

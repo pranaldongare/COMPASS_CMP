@@ -25,7 +25,11 @@ import * as React from "react";
 import { FileInput, FormError } from "@/components/forms";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Badge, Button, Mono, Table, Td, Th, Tr } from "@/components/ui/primitives";
-import { downloadNoticeTemplate } from "@/features/notices/api";
+import {
+  downloadNoticeTemplate,
+  extractNoticeText,
+  type ExtractedNoticeText,
+} from "@/features/notices/api";
 import { useImportNoticeDocument, useValidateNoticeDocument } from "@/features/notices";
 import { saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
@@ -33,12 +37,29 @@ import type { NoticeDocumentReport, Uuid } from "@/types";
 
 const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 
+/** A PDF or a text file: the wording only (testing, 2026-12-11). */
+function isPlain(file: File | null): boolean {
+  if (!file) return false;
+  const name = file.name.toLowerCase();
+  return (
+    name.endsWith(".pdf") ||
+    name.endsWith(".txt") ||
+    file.type === "application/pdf" ||
+    file.type === "text/plain"
+  );
+}
+
 export function NoticeImportForm({
   projectUuid,
   onDone,
+  onPlainText,
 }: {
   projectUuid: Uuid;
   onDone: () => void;
+  /** Given to whoever may compose a notice - the Privacy Office. A PDF's or
+   *  text file's wording goes to the New notice form, where the links,
+   *  contact and purposes the template would have carried are filled in. */
+  onPlainText?: (read: ExtractedNoticeText) => void;
 }) {
   const toast = useToast();
   const check = useValidateNoticeDocument(projectUuid);
@@ -47,6 +68,21 @@ export function NoticeImportForm({
   const [file, setFile] = React.useState<File | null>(null);
   const [report, setReport] = React.useState<NoticeDocumentReport | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [reading, setReading] = React.useState(false);
+  const plain = isPlain(file);
+
+  async function readText() {
+    if (!file || !onPlainText) return;
+    setError(null);
+    setReading(true);
+    try {
+      onPlainText(await extractNoticeText(projectUuid, file));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The file could not be read.");
+    } finally {
+      setReading(false);
+    }
+  }
 
   // A new file invalidates the previous verdict. Leaving it on screen would let
   // somebody check one document and import another.
@@ -119,15 +155,45 @@ export function NoticeImportForm({
 
       <FileInput
         label="Notice document"
-        hint="The filled-in .docx template. Every placeholder must be replaced before uploading."
-        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        hint="The filled-in .docx template, which brings its purposes with it. Or a PDF or text file of the wording alone."
+        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,application/pdf,.txt,text/plain"
         maxBytes={MAX_DOCUMENT_BYTES}
         file={file}
         onChange={pick}
         required
       />
 
-      {!report && (
+      {plain && (
+        <Alert tone="info" title="A PDF or text file brings the wording only">
+          {onPlainText ? (
+            <>
+              It has none of the template&rsquo;s tables, so its text fills the New notice
+              form, and the links, contact and purposes are added there. Read it through
+              against the original before saving.
+              <div className="mt-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void readText()}
+                  loading={reading}
+                >
+                  <FileText className="size-4" />
+                  Read the text
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              It has none of the template&rsquo;s tables, so it cannot become a notice by
+              itself: the Privacy Office composes one from it. Send it to your DPO, or fill
+              in the .docx template and upload that.
+            </>
+          )}
+        </Alert>
+      )}
+
+      {!report && !plain && (
         <Button
           type="button"
           variant="secondary"
@@ -153,7 +219,7 @@ export function NoticeImportForm({
           type="button"
           variant="primary"
           onClick={runImport}
-          disabled={!report}
+          disabled={!report || plain}
           loading={submit.isPending}
           title={report ? undefined : "Check the document first"}
         >
