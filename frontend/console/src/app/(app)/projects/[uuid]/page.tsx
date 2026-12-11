@@ -52,6 +52,7 @@ import {
   ProjectProcessors,
   SiteForm,
   SiteOwner,
+  SiteRowActions,
 } from "@/features/projects/components";
 import type { ConsentLink, SiteWithOwner } from "@/types";
 import { ExportForm } from "@/features/exchange/components/export-form";
@@ -723,6 +724,15 @@ export default function ProjectDetailPage() {
                         </span>
                       )}
                       <StatusBadge kind="record" value={site.status} />
+                      {/* Correct the name or location, or close the site
+                          (testing, 2026-12-11). Closing is for whoever is
+                          accountable for collection; the server scopes which
+                          sites each of them reaches. */}
+                      <SiteRowActions
+                        site={site}
+                        canEdit={canAddSite}
+                        canDeactivate={canManageSites}
+                      />
                       {/* Two controls, deliberately worded apart. "Data source"
                           attaches the rig and picks its owner; "Who runs it"
                           names somebody for this site alone and leaves the rig

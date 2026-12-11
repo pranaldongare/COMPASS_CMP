@@ -36,6 +36,7 @@ import {
   type MintedLink,
   type ProjectInput,
   type SiteInput,
+  type SiteUpdate,
   type TransitionInput,
   type TransitionResult,
 } from "@/features/projects/api";
@@ -67,7 +68,9 @@ export type {
  * `effects.projectMoved` names all of it, in one place, so the notice views
  * are not forgotten again (ARCH-3).
  */
-export function useTransition(projectUuid: Uuid): Result<TransitionResult, TransitionInput> {
+export function useTransition(
+  projectUuid: Uuid,
+): Result<TransitionResult, TransitionInput> {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: TransitionInput) => requestTransition(projectUuid, body),
@@ -130,7 +133,10 @@ export function useRequestProcessor(uuid: Uuid): Result<ProcessorDecision, Uuid>
  */
 export function useDecideProcessor(
   uuid: Uuid,
-): Result<ProcessorDecision, { processorUuid: Uuid; approved: boolean; reason?: string | null }> {
+): Result<
+  ProcessorDecision,
+  { processorUuid: Uuid; approved: boolean; reason?: string | null }
+> {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({
@@ -180,10 +186,10 @@ export function useCreateSite(projectUuid: Uuid): Result<Site, SiteInput> {
   });
 }
 
-export function useUpdateSite(uuid: Uuid): Result<Site, Partial<SiteInput>> {
+export function useUpdateSite(uuid: Uuid): Result<Site, SiteUpdate> {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: Partial<SiteInput>) => updateSite(uuid, body),
+    mutationFn: (body: SiteUpdate) => updateSite(uuid, body),
     onSuccess: () => {
       // The site's own project is not known here, so invalidate the prefix
       // rather than guess. One extra refetch beats a stale row.
@@ -258,8 +264,13 @@ export function useAssignSiteOwner(): Result<
 > {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ siteUuid, ownerUserUuid }: { siteUuid: Uuid; ownerUserUuid: Uuid | null }) =>
-      assignSiteOwner(siteUuid, ownerUserUuid),
+    mutationFn: ({
+      siteUuid,
+      ownerUserUuid,
+    }: {
+      siteUuid: Uuid;
+      ownerUserUuid: Uuid | null;
+    }) => assignSiteOwner(siteUuid, ownerUserUuid),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: prefixes.anyProject });
       void qc.invalidateQueries({ queryKey: keys.project.list() });

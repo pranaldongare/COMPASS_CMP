@@ -253,6 +253,19 @@ async def revoke_links_for_project(conn: Conn, *, project_uuid: str, actor_id: i
     return cur.rowcount
 
 
+async def revoke_links_for_site(conn: Conn, *, site_id: int, actor_id: int) -> int:
+    """Revoke one site's live links, and no other site's."""
+    cur = await conn.execute(
+        """
+        UPDATE consent_link
+           SET status = 'revoked', revoked_by = %s, revoked_at = now()
+         WHERE site_id = %s AND status = 'active'
+        """,
+        (actor_id, site_id),
+    )
+    return cur.rowcount
+
+
 async def move_links_to_notice(conn: Conn, *, from_notice_ids: list[int], to_notice_id: int) -> int:
     """Point a replaced notice's live links at the notice that replaced it.
 

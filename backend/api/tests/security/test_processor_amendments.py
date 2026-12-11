@@ -506,7 +506,9 @@ class TestChangingCollectorsInDraft:
             )
         return project
 
-    async def _set(self, conn: Any, seeded: dict[str, Any], project: dict[str, Any], *keys: str) -> Any:
+    async def _set(
+        self, conn: Any, seeded: dict[str, Any], project: dict[str, Any], *keys: str
+    ) -> Any:
         return await project_service.set_processors(
             conn,
             project_uuid=str(project["project_uuid"]),
@@ -547,9 +549,7 @@ class TestChangingCollectorsInDraft:
         assert caught.value.code == "processor_in_use"
         assert "Pune campus" in str(caught.value)
 
-    async def test_a_suspended_one_cannot_be_added(
-        self, conn: Any, seeded: dict[str, Any]
-    ) -> None:
+    async def test_a_suspended_one_cannot_be_added(self, conn: Any, seeded: dict[str, Any]) -> None:
         project = await self._draft(conn, seeded, "external")
         await conn.execute(
             "UPDATE processor SET status = 'suspended' WHERE processor_id = %s",

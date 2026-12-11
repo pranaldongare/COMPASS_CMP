@@ -121,7 +121,9 @@ export function listApprovals(filters: ListFilters = {}): Promise<Page<ApprovalL
  * DCO and has no permission to read `/users`, so this endpoint exists to make
  * the requirement satisfiable without opening the register to them.
  */
-export async function listCollectionOwners(processor?: Uuid | null): Promise<CollectionOwner[]> {
+export async function listCollectionOwners(
+  processor?: Uuid | null,
+): Promise<CollectionOwner[]> {
   // Grouped by role, then by name - sorted here because the names arrive
   // sealed and the API cannot sort them. `processor`: only those who collect
   // for it (0050), the people one of its sources can be handed to.
@@ -239,7 +241,13 @@ export function createSite(projectUuid: Uuid, body: SiteInput): Promise<Site> {
   return apiPost<Site>(`/projects/${projectUuid}/sites`, body);
 }
 
-export function updateSite(uuid: Uuid, body: Partial<SiteInput>): Promise<Site> {
+/** What a site holds itself: its name and where it stands. */
+export interface SiteUpdate {
+  site_label?: string;
+  location?: string | null;
+}
+
+export function updateSite(uuid: Uuid, body: SiteUpdate): Promise<Site> {
   return apiPut<Site>(`/sites/${uuid}`, body);
 }
 
@@ -353,5 +361,7 @@ export function assignSiteSource(
   siteUuid: Uuid,
   sourceUuid: Uuid | null,
 ): Promise<SiteSourceAssigned> {
-  return apiPut<SiteSourceAssigned>(`/sites/${siteUuid}/source`, { source_uuid: sourceUuid });
+  return apiPut<SiteSourceAssigned>(`/sites/${siteUuid}/source`, {
+    source_uuid: sourceUuid,
+  });
 }

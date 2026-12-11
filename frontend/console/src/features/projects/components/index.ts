@@ -21,3 +21,4 @@ export {
   AssignSiteDcoDialog,
 } from "@/features/projects/components/site-dco";
 export * from "@/features/projects/components/project-filter";
+export { EditSiteForm, SiteRowActions } from "@/features/projects/components/site-edit";

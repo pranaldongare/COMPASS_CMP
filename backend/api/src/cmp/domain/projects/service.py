@@ -902,6 +902,8 @@ async def update_site(
     site = await repo.site_by_uuid(conn, site_uuid, role=role, user_id=user_id)
     if not site:
         raise NotFound("Site")
+    if site["status"] != "active":
+        raise Conflict("A deactivated site cannot be changed.", code="site_not_active")
     updated = await repo.update_site(
         conn, site["site_id"], site_label=site_label, location=location
     )
@@ -912,15 +914,22 @@ async def update_site(
 
 
 async def deactivate_site(conn: Conn, site_uuid: str, *, role: Role | str, actor_id: int) -> int:
-    """Deactivate a site and revoke its project's live links. Returns how many."""
+    """Deactivate a site and revoke its live links. Returns how many.
+
+    Only this site's links. It revoked every live link on the project, so
+    closing one campus stopped collection at all the others (testing,
+    2026-12-11).
+    """
     from cmp.db.repositories import consent as consent_repo
 
     site = await repo.site_by_uuid(conn, site_uuid, role=role, user_id=actor_id)
     if not site:
         raise NotFound("Site")
+    if site["status"] != "active":
+        raise Conflict("This site is already deactivated.", code="site_not_active")
     await repo.deactivate_site(conn, site["site_id"])
-    revoked = await consent_repo.revoke_links_for_project(
-        conn, project_uuid=str(site["project_uuid"]), actor_id=actor_id
+    revoked = await consent_repo.revoke_links_for_site(
+        conn, site_id=int(site["site_id"]), actor_id=actor_id
     )
     await audit.record(
         conn,

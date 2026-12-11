@@ -822,7 +822,13 @@ async def assign_site_owner(
 
 
 @router.post("/sites/{site_uuid}/deactivate", response_model=Acknowledged)
-async def deactivate_site(site_uuid: UUID, principal: RequireDPO) -> dict[str, Any]:
+async def deactivate_site(site_uuid: UUID, principal: ProjectReader) -> dict[str, Any]:
+    """The DPO, or whoever is accountable for collection at the site - a DCO
+    Admin among them (testing, 2026-12-11). `site_by_uuid` applies the site
+    scope, so a collection owner reaches only sites they run.
+    """
+    if principal.role is not Role.DPO and principal.role not in COLLECTION_OWNERS:
+        raise Forbidden("Only a DPO or a collection owner may deactivate a site")
     async with transaction() as conn:
         revoked = await service.deactivate_site(
             conn, str(site_uuid), role=principal.role, actor_id=principal.user_id
