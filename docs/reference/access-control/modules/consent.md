@@ -116,13 +116,13 @@ Replace a link with a fresh one.
 
 | DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
+| ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | NO | SCOPED |
 
 - **Who:** `dco`, `dco_admin`, `dpo`, `rco`.
-- **Route guard:** `LinkReader`.
-- **Resolved gate:** `RequireResource(link, write=False)`.
+- **Route guard:** `LinkWriter`.
+- **Resolved gate:** `RequireResource(link, write=True)`.
 - **Rules:** Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).
-- Uses LinkReader; every currently admitted link role also has the matrix write grant. Remint/revoke are still mutations, not read-only calls.
+- Uses LinkWriter: the Legal PoC reads links but does not revoke or replace them (platform review, 2026-12-17).
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L263), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/consent.py#L21).
 
 ## POST /links/{link_uuid}/revoke
@@ -131,13 +131,13 @@ Revoke Link.
 
 | DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
+| ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | NO | SCOPED |
 
 - **Who:** `dco`, `dco_admin`, `dpo`, `rco`.
-- **Route guard:** `LinkReader`.
-- **Resolved gate:** `RequireResource(link, write=False)`.
+- **Route guard:** `LinkWriter`.
+- **Resolved gate:** `RequireResource(link, write=True)`.
 - **Rules:** Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).
-- Uses LinkReader; every currently admitted link role also has the matrix write grant. Remint/revoke are still mutations, not read-only calls.
+- Uses LinkWriter: the Legal PoC reads links but does not revoke or replace them (platform review, 2026-12-17).
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L335), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/consent.py#L21).
 
 ## GET /links/{link_uuid}/stats

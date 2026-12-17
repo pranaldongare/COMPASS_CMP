@@ -137,6 +137,8 @@ PUBLIC_ROUTES: tuple[tuple[str, str], ...] = (
     ("POST", "/breach-notices/{token}/code"),
     ("POST", "/breach-notices/{token}/open"),
     # An outside holder's ticket (public/holder_tickets)
+    # The portal's decryption route asks whether a ticket is open (2026-12-17).
+    ("GET", "/holder-tickets/session"),
     ("GET", "/holder-tickets/{token}"),
     ("POST", "/holder-tickets/{token}/code"),
     ("POST", "/holder-tickets/{token}/verify"),

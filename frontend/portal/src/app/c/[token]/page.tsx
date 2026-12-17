@@ -140,8 +140,15 @@ export default function ConsentPage() {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        // Only the API's own "no such link" means the link is no good.
-        setStep(err instanceof ApiError && err.isNotFound ? "invalid" : "unavailable");
+        // The API's own "no such link" means the link is no good - and so
+        // does a token it refuses to read (422): a link cut short in a text
+        // message, or with a full stop caught on the end, will never open,
+        // and "try again" would have her trying forever.
+        setStep(
+          err instanceof ApiError && (err.isNotFound || err.status === 422)
+            ? "invalid"
+            : "unavailable",
+        );
       });
     return () => {
       cancelled = true;

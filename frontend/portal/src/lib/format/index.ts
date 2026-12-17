@@ -147,8 +147,13 @@ export function saveBlob(blob: Blob, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // Later, not now: Safari on iOS (and some Firefox builds) starts the
+  // download after the click returns, and a URL already revoked fails it.
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
 }
+
+/** Long enough for any browser to have started reading the file. */
+export const REVOKE_AFTER_MS = 30_000;
 
 export function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";

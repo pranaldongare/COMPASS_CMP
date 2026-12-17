@@ -16,9 +16,12 @@
  *
  * Three things it insists on:
  *
- * 1. **A session** - or an outside holder's hour on its ticket. No cookie,
- *    no decryption. The cookie is HttpOnly and this
- *    is the server, so it can be read here and cannot be read by page script.
+ * 1. **A session** - or an outside holder's hour on its ticket - that the
+ *    API recognises. The cookie is HttpOnly and this is the server, so it can
+ *    be read here and cannot be read by page script; it is forwarded to the
+ *    API (`/auth/me`, or `/holder-tickets/session` for a ticket) before
+ *    anything is opened. A cookie that is merely present is not a session:
+ *    `cmp_session=x` must not buy plaintext (platform review, 2026-12-17).
  * 2. **A batch.** One call per page render, not one per field. The key service
  *    parallelises across its pool, so a list of two hundred rows costs about
  *    what one row costs.
@@ -29,8 +32,13 @@
  * must not know where the key service is, let alone reach it.
  */
 
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+
+import { addresses, parseEnvFile } from "@/lib/config/addresses";
 
 /**
  * Server-only. The key service is not on the public internet and not in the
@@ -44,6 +52,39 @@ const SESSION_COOKIE = process.env.NEXT_PUBLIC_SESSION_COOKIE ?? "cmp_session";
 /** An outside holder's hour on its ticket, after the code (0049): the API
  *  served it that ticket's ciphertext, and this opens only what it sends. */
 const TICKET_COOKIE = process.env.NEXT_PUBLIC_TICKET_COOKIE ?? "cmp_ticket";
+
+/** Where the API listens, as this server reaches it - the same address the
+ *  `/api` rewrite in `next.config.ts` forwards to. */
+const API_ORIGIN = (() => {
+  const file = resolve(process.cwd(), "..", "..", ".env");
+  return addresses(
+    process.env,
+    existsSync(file) ? parseEnvFile(readFileSync(file, "utf8")) : {},
+  ).api.replace(/\/+$/, "");
+})();
+
+/** Whether the API recognises the browser behind this request: a signed-in
+ *  session, or an outside holder's open ticket. Only the cookie header is
+ *  forwarded; an API that cannot be asked is a no. */
+async function recognised(request: NextRequest): Promise<boolean> {
+  const cookie = request.headers.get("cookie") ?? "";
+  const path = request.cookies.get(SESSION_COOKIE)
+    ? "/auth/me"
+    : request.cookies.get(TICKET_COOKIE)
+      ? "/holder-tickets/session"
+      : null;
+  if (!path) return false;
+  try {
+    const answer = await fetch(`${API_ORIGIN}${path}`, {
+      headers: { cookie, accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return answer.ok;
+  } catch {
+    return false;
+  }
+}
 
 /** The host alone, for a diagnostic: never the path, never a value. */
 const HOST = (() => {
@@ -78,9 +119,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  if (!request.cookies.get(SESSION_COOKIE) && !request.cookies.get(TICKET_COOKIE)) {
-    // Not an authorisation decision — the API made that when it served the
-    // ciphertext. This only refuses to be an open oracle.
+  if (!(await recognised(request))) {
+    // Not an authorisation decision about these values — the API made that
+    // when it served the ciphertext. This refuses to be an open oracle for
+    // anyone the API does not know.
     return NextResponse.json({ error: "not signed in" }, { status: 401 });
   }
 

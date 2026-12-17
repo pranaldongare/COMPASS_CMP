@@ -91,6 +91,13 @@ async def end(cookie: str | None) -> None:
         await get_redis().delete(rkey(K_HOLDER_TICKET, token_fingerprint(cookie)))
 
 
+async def any_open(cookie: str | None) -> bool:
+    """Whether this cookie holds a live hour on some ticket, whichever."""
+    if not cookie:
+        return False
+    return bool(await get_redis().exists(rkey(K_HOLDER_TICKET, token_fingerprint(cookie))))
+
+
 async def holder_in(conn: Conn, raw: str, cookie: str | None) -> Row:
     """The ticket, for a holder who has entered the code for this link."""
     ticket = await open_link(conn, raw)

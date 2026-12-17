@@ -971,8 +971,8 @@
       "in_openapi": true,
       "authentication": "Full session",
       "anonymous": "NO",
-      "gate": "LinkReader",
-      "resolved_gate": "RequireResource(link, write=False)",
+      "gate": "LinkWriter",
+      "resolved_gate": "RequireResource(link, write=True)",
       "route_roles": [
         "dco",
         "dco_admin",
@@ -981,7 +981,7 @@
       ],
       "inline_role_checks": [],
       "resource": "link",
-      "write_gate": false,
+      "write_gate": true,
       "access": {
         "dpo": "ALL",
         "admin": "NO",
@@ -991,12 +991,12 @@
         "rnd_user": "NO",
         "data_subject": "NO",
         "breach_holder": "NO",
-        "legal": "ALL",
+        "legal": "NO",
         "hr_user": "SCOPED"
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "Uses LinkReader; every currently admitted link role also has the matrix write grant. Remint/revoke are still mutations, not read-only calls."
+        "Uses LinkWriter (platform review, 2026-12-17): the Legal PoC reads links but does not revoke or replace them."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L263",
@@ -1013,8 +1013,8 @@
       "in_openapi": true,
       "authentication": "Full session",
       "anonymous": "NO",
-      "gate": "LinkReader",
-      "resolved_gate": "RequireResource(link, write=False)",
+      "gate": "LinkWriter",
+      "resolved_gate": "RequireResource(link, write=True)",
       "route_roles": [
         "dco",
         "dco_admin",
@@ -1023,7 +1023,7 @@
       ],
       "inline_role_checks": [],
       "resource": "link",
-      "write_gate": false,
+      "write_gate": true,
       "access": {
         "dpo": "ALL",
         "admin": "NO",
@@ -1033,12 +1033,12 @@
         "rnd_user": "NO",
         "data_subject": "NO",
         "breach_holder": "NO",
-        "legal": "ALL",
+        "legal": "NO",
         "hr_user": "SCOPED"
       },
       "conditions": [
         "Links and individual consent rows are scoped to the collection site: DPO all; DCO/RCO sites they run or cover; DCO Admin non-in-house sites; R&D own-created projects (consent reads only).",
-        "Uses LinkReader; every currently admitted link role also has the matrix write grant. Remint/revoke are still mutations, not read-only calls."
+        "Uses LinkWriter (platform review, 2026-12-17): the Legal PoC reads links but does not revoke or replace them."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/consents.py#L335",
@@ -19907,6 +19907,11 @@
       "on": "2026-11-30",
       "commit": "Consent link terms (0077) and the portal's employee check before the code, uncommitted",
       "note": "3 operations added: POST /links/{link_uuid}/terms (link, write), GET /links/{link_uuid}/changes (link, read), POST /auth/employee-check (public, rate limited). POST /links/{link_uuid}/remint takes an optional body with the replacement's expires_at and max_uses; GET /links gains expiring (days). No existing guard changed. Evidence links point at HEAD."
+    },
+    {
+      "on": "2026-12-17",
+      "commit": "Platform review fixes",
+      "note": "POST /links/{link_uuid}/remint and /revoke now use LinkWriter: Legal PoC loses them (read-only grant)."
     }
   ]
 }

@@ -1682,6 +1682,21 @@
         }
       }
     },
+    "/holder-tickets/session": {
+      "get": {
+        "tags": [
+          "holder tickets"
+        ],
+        "summary": "Whether this browser holds an open ticket",
+        "description": "For the portal's decryption route (platform review, 2026-12-17): it\nopens ciphertext only for a browser the API has let in, and an outside\nholder's only proof is this cookie. A holder's ticket and a retention\nlink's action share the cookie; either one open is an answer of yes.\nNothing about which ticket is said.",
+        "operationId": "session_holder_tickets_session_get",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
     "/holder-tickets/{token}": {
       "get": {
         "tags": [

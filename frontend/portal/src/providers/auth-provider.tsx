@@ -114,6 +114,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // request lands here rather than in thirty catch blocks.
   React.useEffect(() => {
     setUnauthenticatedHandler(() => {
+      // Everything cached was fetched for the session that just ended. On a
+      // shared device the next person signs in in this same tab, and must not
+      // be shown the last person's consents while their own load (platform
+      // review, 2026-12-17).
+      queryClient.clear();
       queryClient.setQueryData(ME_QUERY_KEY, null);
       if (!isPublic(window.location.pathname)) {
         const next = encodeURIComponent(window.location.pathname + window.location.search);

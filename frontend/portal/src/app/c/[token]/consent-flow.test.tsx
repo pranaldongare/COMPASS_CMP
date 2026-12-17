@@ -75,6 +75,12 @@ describe("opening the link", () => {
     expect(await screen.findByText(/this link is not valid/i)).toBeInTheDocument();
   });
 
+  it("says a token the API cannot read is not valid (a link cut short)", async () => {
+    server.use(http.get(`${API}/c/${TOKEN}`, () => failing(422, "validation_failed")));
+    render(<ConsentPage />);
+    expect(await screen.findByText(/this link is not valid/i)).toBeInTheDocument();
+  });
+
   it("says an outage is an outage, and tries again when asked", async () => {
     let calls = 0;
     server.use(

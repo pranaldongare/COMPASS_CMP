@@ -52,7 +52,7 @@ import {
   toApiParams,
 } from "@/features/audit/components/audit-filters";
 import { AuditSummaryStrip } from "@/features/audit/components/audit-summary";
-import { formatDateTime, humanise } from "@/lib/format";
+import { formatDateTime, humanise, saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { AuditEntry } from "@/types";
 
@@ -101,12 +101,7 @@ function AuditPage() {
     setDownloading(true);
     try {
       const file = await downloadAudit(apiParams);
-      const url = URL.createObjectURL(file.blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = file.filename;
-      a.click();
-      URL.revokeObjectURL(url);
+      saveBlob(file.blob, file.filename);
       toast.success(
         "Audit trail exported",
         `${file.filename} - the download is itself recorded in the trail.`,

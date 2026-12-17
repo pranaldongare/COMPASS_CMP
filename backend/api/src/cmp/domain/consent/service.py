@@ -20,6 +20,7 @@ from typing import Any
 from cmp.auth.authentication import otp
 from cmp.auth.rate_limit import service as ratelimit
 from cmp.core.config import settings
+from cmp.core.enums import ActionType, LanguageCode
 from cmp.core.errors import (
     AccountNotFound,
     BadRequest,
@@ -43,6 +44,7 @@ from cmp.domain.audit import service as audit
 from cmp.domain.audit.service import Event
 from cmp.domain.users import age
 from cmp.validation import normalise_contact, normalise_mobile
+from cmp.validation.choices import choice
 
 log = get_logger("cmp.consent")
 
@@ -427,6 +429,9 @@ async def serve_notice(
     It is not taken from the client: a client-supplied `served_at` could claim
     the notice was shown at any convenient moment.
     """
+    # A language the platform does not know is the caller's mistake (422),
+    # not a failed cast (500).
+    language_code = choice(LanguageCode, language_code, field="language_code").value
     link = await resolve_link(conn, token)
     await _refuse_former_employee(conn, link, user_id)
     language = await notice_repo.language_row(
@@ -565,6 +570,8 @@ async def capture(
     from the request: the notice must have been rendered to this person,
     through this link, in this language, within `NOTICE_SERVING_TTL`.
     """
+    language_code = choice(LanguageCode, language_code, field="language_code").value
+    action_type = choice(ActionType, action_type, field="action_type").value
     link = await resolve_link(conn, token)
     await _refuse_former_employee(conn, link, user_id)
     language = await notice_repo.language_row(

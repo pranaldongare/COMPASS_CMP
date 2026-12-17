@@ -144,8 +144,8 @@ Roles refer to the **effective session role**. A staff account signed in through
 | GET | `/consents/{consent_uuid}/grants` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | GET | `/links` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
 | GET | `/links/{link_uuid}` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
-| POST | `/links/{link_uuid}/remint` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
-| POST | `/links/{link_uuid}/revoke` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
+| POST | `/links/{link_uuid}/remint` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | NO | SCOPED |
+| POST | `/links/{link_uuid}/revoke` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | NO | SCOPED |
 | GET | `/links/{link_uuid}/stats` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | NO | NO | NO | ALL | SCOPED |
 | GET | `/projects/{project_uuid}/consents` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |
 | GET | `/projects/{project_uuid}/consents/summary` | NO | ALL | NO | SCOPED | SCOPED | SCOPED | OWN | NO | NO | ALL | SCOPED |

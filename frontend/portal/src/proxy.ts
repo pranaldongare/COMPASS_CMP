@@ -100,7 +100,10 @@ function contentSecurityPolicy(nonce: string, isDev: boolean): string {
     "font-src": ["'self'", "data:"],
     // Same-origin only. The console talks to `/api` on its own origin — that is
     // the whole point of the rewrite — so there is no third party to allow.
-    "connect-src": ["'self'", ...(isDev ? ["ws:", "wss:"] : [])],
+    // An absolute NEXT_PUBLIC_API_URL (the client supports one, "used exactly
+    // as configured") is the one other origin calls go to; without it here
+    // every request, sign-in included, is blocked by the browser.
+    "connect-src": ["'self'", ...apiOrigin(), ...(isDev ? ["ws:", "wss:"] : [])],
     // Nothing may frame us, and we frame nothing.
     "frame-ancestors": ["'none'"],
     "frame-src": ["'none'"],
@@ -119,6 +122,17 @@ function contentSecurityPolicy(nonce: string, isDev: boolean): string {
   return Object.entries(directives)
     .map(([key, values]) => (values.length ? `${key} ${values.join(" ")}` : key))
     .join("; ");
+}
+
+/** The configured API's origin when it is on another one, for connect-src. */
+function apiOrigin(): string[] {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!configured || !/^https?:\/\//i.test(configured)) return [];
+  try {
+    return [new URL(configured).origin];
+  } catch {
+    return [];
+  }
 }
 
 export function proxy(request: NextRequest) {

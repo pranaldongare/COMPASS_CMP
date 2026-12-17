@@ -63,10 +63,12 @@ class TestTheRefusal:
 
     def test_a_pdf_is_named_and_the_reason_given(self) -> None:
         """Naming it matters: somebody who exported to PDF believes they have
-        uploaded the notice, and the words are what cannot be read out of it."""
+        uploaded the notice. Since 2026-12-11 a PDF has a way in of its own -
+        the upload dialog reads its wording into the New notice form - and the
+        refusal says so."""
         message = _not_a_docx(b"%PDF-1.7\n")
         assert "a PDF" in message
-        assert "cannot be" in message
+        assert "upload dialog" in message
 
     def test_an_unknown_file_still_says_what_to_do(self) -> None:
         message = _not_a_docx(b"\x00\x01\x02\x03")

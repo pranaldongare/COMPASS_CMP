@@ -318,6 +318,29 @@ async def attach_purpose(
     return row
 
 
+async def lock_code(conn: Conn, notice_code: str) -> None:
+    """Serialise work on one notice code until the transaction ends."""
+    await conn.execute(
+        "SELECT pg_advisory_xact_lock(hashtext('notice_code:' || %s))", (notice_code,)
+    )
+
+
+async def copy_purposes(conn: Conn, *, from_notice_id: int, to_notice_id: int) -> None:
+    """Attach one notice's purposes to another, overrides and attribution included."""
+    await conn.execute(
+        """
+        INSERT INTO notice_purpose (notice_id, purpose_id, display_order, is_mandatory,
+                                    data_categories_override, uses_override,
+                                    overridden_by, overridden_at)
+        SELECT %s, purpose_id, display_order, is_mandatory,
+               data_categories_override, uses_override, overridden_by, overridden_at
+          FROM notice_purpose WHERE notice_id = %s
+        ON CONFLICT (notice_id, purpose_id) DO NOTHING
+        """,
+        (to_notice_id, from_notice_id),
+    )
+
+
 async def detach_purpose(conn: Conn, *, notice_id: int, purpose_id: int) -> int:
     cur = await conn.execute(
         "DELETE FROM notice_purpose WHERE notice_id = %s AND purpose_id = %s",
@@ -410,6 +433,19 @@ async def approve_language(
         """,
         (approved_by, notice_id, language_code),
     )
+
+
+async def unapprove_languages(conn: Conn, *, notice_id: int, except_language: str) -> int:
+    """Clear the legal approval of a draft's renditions other than one."""
+    cur = await conn.execute(
+        """
+        UPDATE notice_language SET approved_by = NULL, approved_at = NULL
+         WHERE notice_id = %s AND language_code <> %s::language_code
+           AND approved_at IS NOT NULL
+        """,
+        (notice_id, except_language),
+    )
+    return cur.rowcount
 
 
 async def languages_of(conn: Conn, notice_id: int, *, with_text: bool = False) -> list[Row]:

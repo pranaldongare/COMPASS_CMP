@@ -52,7 +52,7 @@ import { useDrill } from "@/features/analytics/drill";
 import { overviewHref, registerFor } from "@/features/analytics/links";
 import { useCatalogue, useFigures } from "@/features/analytics/queries";
 import { canSee } from "@/lib/permissions";
-import { cn } from "@/lib/format";
+import { cn, saveBlob } from "@/lib/format";
 import { useAuth } from "@/providers";
 import type { Catalogue, Figure, MetricInfo } from "@/types";
 
@@ -444,12 +444,7 @@ function TrendCard({
     ]
       .map((line) => line.map((c) => quote(String(c))).join(","))
       .join("\r\n");
-    const url = URL.createObjectURL(new Blob([body], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${fig.key}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    saveBlob(new Blob([body], { type: "text/csv;charset=utf-8" }), `${fig.key}.csv`);
   }
 
   return (

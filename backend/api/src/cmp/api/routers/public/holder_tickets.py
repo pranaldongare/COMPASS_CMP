@@ -27,7 +27,9 @@ from cmp.api.routers.v1.rights import (
 )
 from cmp.auth.rate_limit import service as ratelimit
 from cmp.core.config import settings
+from cmp.core.errors import Unauthenticated
 from cmp.db.pool import transaction
+from cmp.domain.retention import links as retention_links
 from cmp.domain.rights import holder_link, reach, service, tickets
 from cmp.schemas.common import Acknowledged, OtpCode, Out, Schema
 
@@ -72,6 +74,24 @@ async def _per_address(request: Request, bucket: str, limit: int, window_s: int)
 
 def _cookie(request: Request) -> str | None:
     return request.cookies.get(settings.holder_ticket_cookie)
+
+
+# Before "/{token}", which would otherwise claim the path.
+@router.get(
+    "/session",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Whether this browser holds an open ticket",
+)
+async def session(request: Request, response: Response) -> None:
+    """For the portal's decryption route (platform review, 2026-12-17): it
+    opens ciphertext only for a browser the API has let in, and an outside
+    holder's only proof is this cookie. A holder's ticket and a retention
+    link's action share the cookie; either one open is an answer of yes.
+    Nothing about which ticket is said."""
+    _guard(response)
+    cookie = _cookie(request)
+    if not (await holder_link.any_open(cookie) or await retention_links.any_open(cookie)):
+        raise Unauthenticated("No ticket is open in this browser", code="no_ticket")
 
 
 @router.get(

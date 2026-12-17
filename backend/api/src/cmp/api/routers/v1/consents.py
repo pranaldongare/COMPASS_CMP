@@ -472,7 +472,7 @@ async def link_changes(link_uuid: UUID, principal: LinkReader) -> list[dict[str,
 
 @router.post("/links/{link_uuid}/remint", summary="Replace a link with a fresh one")
 async def remint_link(
-    link_uuid: UUID, principal: LinkReader, body: RemintIn | None = None
+    link_uuid: UUID, principal: LinkWriter, body: RemintIn | None = None
 ) -> dict[str, Any]:
     """Revoke this link and mint a replacement for the same site.
 
@@ -520,7 +520,7 @@ async def remint_link(
 
 
 @router.post("/links/{link_uuid}/revoke", response_model=Acknowledged)
-async def revoke_link(link_uuid: UUID, principal: LinkReader) -> dict[str, Any]:
+async def revoke_link(link_uuid: UUID, principal: LinkWriter) -> dict[str, Any]:
     async with transaction() as conn:
         await consent_service.revoke_link(
             conn, str(link_uuid), role=principal.role, actor_id=principal.user_id

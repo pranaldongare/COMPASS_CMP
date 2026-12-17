@@ -236,15 +236,12 @@ async def copy_from(
         change_class=None,
     )
 
-    purposes = await repo.purposes_of(conn, source["notice_id"])
-    for purpose in purposes:
-        await repo.attach_purpose(
-            conn,
-            notice_id=notice["notice_id"],
-            purpose_id=purpose["purpose_id"],
-            display_order=purpose.get("display_order") or 0,
-            is_mandatory=bool(purpose.get("is_mandatory")),
-        )
+    # The Rule 3(b) narrowing travels with the purposes: a copy that dropped it
+    # would itemise more than the notice it came from, a widening nobody chose.
+    await repo.copy_purposes(
+        conn, from_notice_id=source["notice_id"], to_notice_id=notice["notice_id"]
+    )
+    purposes = await repo.purposes_of(conn, notice["notice_id"])
 
     languages = await repo.languages_of(conn, source["notice_id"], with_text=True)
     for language in languages:
@@ -317,8 +314,18 @@ async def new_version(
     approvals do not, as with a copy. One draft per code at a time: two would
     race to supersede the same version.
     """
-    if source["status"] not in ("published", "superseded"):
+    if source["status"] == "superseded":
+        # A later version corrected this one; drafting from it would bring
+        # back the words that were corrected away.
+        raise Conflict(
+            "A later version replaced this notice. Start from the version in force.",
+            code="notice_superseded",
+        )
+    if source["status"] != "published":
         raise Conflict("This notice is still a draft - edit it instead.", code="notice_is_draft")
+    # One caller at a time per code: two clicks would both see no draft and
+    # race to the same version number.
+    await repo.lock_code(conn, source["notice_code"])
     open_draft = await repo.open_draft_of_code(conn, source["notice_code"])
     if open_draft:
         raise Conflict(
@@ -344,15 +351,11 @@ async def new_version(
         template_id=refs["template_id"],
         template_version_id=refs["template_version_id"],
     )
-    purposes = await repo.purposes_of(conn, source["notice_id"])
-    for purpose in purposes:
-        await repo.attach_purpose(
-            conn,
-            notice_id=notice["notice_id"],
-            purpose_id=purpose["purpose_id"],
-            display_order=purpose.get("display_order") or 0,
-            is_mandatory=bool(purpose.get("is_mandatory")),
-        )
+    # The Rule 3(b) narrowing travels with the purposes: a copy that dropped it
+    # would itemise more than the notice it came from, a widening nobody chose.
+    await repo.copy_purposes(
+        conn, from_notice_id=source["notice_id"], to_notice_id=notice["notice_id"]
+    )
     languages = await repo.languages_of(conn, source["notice_id"], with_text=True)
     for language in languages:
         await set_language(
@@ -507,7 +510,10 @@ async def approve_language(
     """Approval is per language, not once per notice.
 
     A DPO who reads English and approves eight renditions has approved one.
+    A published notice's approvals are part of what was served, and stay.
     """
+    language_code = choice(LanguageCode, language_code, field="language_code").value
+    await _require_draft(conn, notice_id)
     row = await repo.approve_language(
         conn, notice_id=notice_id, language_code=language_code, approved_by=actor_id
     )

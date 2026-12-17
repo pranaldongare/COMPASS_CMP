@@ -216,6 +216,12 @@ async def commit(
     if draft:
         notice = await _refresh_draft(conn, draft=draft, parsed=parsed, actor_id=actor_id)
         superseded = await _detach_all(conn, notice_id=notice["notice_id"])
+        # The other renditions were approved against the old document. Their
+        # text stays for the translator to revise, but an approval of words
+        # that no longer match the purposes is not an approval of this notice.
+        await repo.unapprove_languages(
+            conn, notice_id=notice["notice_id"], except_language=parsed.language_code
+        )
     else:
         notice = await service.create(
             conn,

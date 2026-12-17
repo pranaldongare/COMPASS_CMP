@@ -179,14 +179,27 @@ async def set_link_terms(
 ) -> Row | None:
     """A live or expired link's date and use limit, changed in place: the URL
     stays the same. An expired link comes back to life; a revoked one never
-    does - revoking is for a link that must stop."""
+    does - revoking is for a link that must stop.
+
+    A renewed link serves the notice in force on its project: while it was
+    expired, a new version may have been published, and publishing moves only
+    live links (`move_links_to_notice`)."""
     return await fetch_one(
         conn,
         """
-        UPDATE consent_link
+        UPDATE consent_link cl
            SET expires_at = %s, max_uses = %s,
-               status = CASE WHEN status = 'expired' THEN 'active'::link_status ELSE status END
-         WHERE link_id = %s AND status IN ('active', 'expired')
+               notice_id = CASE WHEN cl.status = 'expired'
+                                THEN COALESCE(
+                                  (SELECT p.current_notice_id
+                                     FROM project_site s
+                                     JOIN project p ON p.project_id = s.project_id
+                                    WHERE s.site_id = cl.site_id),
+                                  cl.notice_id)
+                                ELSE cl.notice_id END,
+               status = CASE WHEN cl.status = 'expired' THEN 'active'::link_status
+                             ELSE cl.status END
+         WHERE cl.link_id = %s AND cl.status IN ('active', 'expired')
         RETURNING link_uuid, status, expires_at, max_uses, use_count
         """,
         (expires_at, max_uses, link_id),
@@ -483,11 +496,19 @@ async def grants_of(conn: Conn, consent_id: int) -> list[Row]:
     return await fetch_all(
         conn,
         """
-        SELECT p.purpose_uuid, p.purpose_code, p.name, p.description, p.uses,
-               p.lawful_basis, p.data_categories, p.retention_period,
+        -- What the notice she was served said (Rule 3(b) overrides), not what
+        -- the register says about the purpose today.
+        SELECT p.purpose_uuid, p.purpose_code, p.name, p.description,
+               COALESCE(np.uses_override, p.uses) AS uses,
+               p.lawful_basis,
+               COALESCE(np.data_categories_override, p.data_categories) AS data_categories,
+               p.retention_period,
                g.granted
         FROM consent_purpose_grant g
+        JOIN consent_artefact ca ON ca.consent_id = g.consent_id
         JOIN purpose p ON p.purpose_id = g.purpose_id
+        LEFT JOIN notice_purpose np
+               ON np.notice_id = ca.notice_id AND np.purpose_id = g.purpose_id
         WHERE g.consent_id = %s
         ORDER BY p.name
         """,

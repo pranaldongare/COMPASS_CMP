@@ -71,11 +71,13 @@ def _from_text(payload: bytes) -> str:
 
 def _from_pdf(payload: bytes) -> tuple[str, int]:
     from pypdf import PdfReader
-    from pypdf.errors import PdfReadError
 
     try:
         reader = PdfReader(io.BytesIO(payload))
-        if reader.is_encrypted:
+        # A PDF restricted only by an owner password (Word's "restrict
+        # editing" export) opens with an empty user password; only one that
+        # needs a password to open is refused.
+        if reader.is_encrypted and not reader.decrypt(""):
             raise ValidationFailed(
                 "This PDF is password-protected. Upload an unprotected copy.",
                 field="document",
@@ -83,7 +85,10 @@ def _from_pdf(payload: bytes) -> tuple[str, int]:
         pages = [page.extract_text() or "" for page in reader.pages]
     except ValidationFailed:
         raise
-    except (PdfReadError, ValueError, KeyError, TypeError) as exc:
+    except Exception as exc:
+        # pypdf raises more than PdfReadError on a broken file (RecursionError,
+        # AssertionError, zlib errors): every one of them is a file that
+        # cannot be read, not a fault of the platform.
         raise ValidationFailed(
             "This PDF could not be read. Export it again from the program that made it.",
             field="document",

@@ -177,6 +177,13 @@ async def signed_in(action: Row, raw: str, cookie: str | None) -> bool:
     )
 
 
+async def any_open(cookie: str | None) -> bool:
+    """Whether this cookie holds a live hour on some retention link, whichever."""
+    if not cookie:
+        return False
+    return bool(await get_redis().exists(rkey(K_RETENTION_LINK, token_fingerprint(cookie))))
+
+
 async def holder_in(conn: Conn, raw: str, cookie: str | None) -> tuple[Row, Row]:
     action, review = await open_link(conn, raw)
     if not await signed_in(action, raw, cookie):

@@ -70,3 +70,28 @@ def test_anything_else_is_refused() -> None:
         plain.extract(b"\x89PNG\r\n\x1a\n....", "notice.png")
     with pytest.raises(ValidationFailed):
         plain.extract(b"   \n ", "empty.txt")
+
+
+def _encrypted(user_password: str) -> bytes:
+    from pypdf import PdfReader
+
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(_pdf(WORDING))))
+    writer.encrypt(user_password=user_password, owner_password="owner", algorithm="RC4-128")
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def test_a_pdf_restricted_only_for_editing_is_read() -> None:
+    """Word's "restrict editing" export: an owner password, no password to open."""
+    assert "heart rate" in plain.extract(_encrypted(""), "notice.pdf").text
+
+
+def test_a_pdf_that_needs_a_password_to_open_is_refused() -> None:
+    with pytest.raises(ValidationFailed, match="password-protected"):
+        plain.extract(_encrypted("secret"), "notice.pdf")
+
+
+def test_a_broken_pdf_is_the_uploaders_problem_not_a_500() -> None:
+    with pytest.raises(ValidationFailed):
+        plain.extract(_pdf(WORDING)[:300], "notice.pdf")
