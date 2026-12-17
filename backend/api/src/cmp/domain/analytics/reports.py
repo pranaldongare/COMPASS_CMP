@@ -25,7 +25,7 @@ from typing import Any
 from cmp.core import metrics as cat
 from cmp.core.errors import Forbidden, NotFound, ValidationFailed
 from cmp.core.logging import get_logger
-from cmp.core.permissions import OFFICE_TITLES, ROLE_TITLES, Role
+from cmp.core.permissions import OFFICE_ROLES, OFFICE_TITLES, ROLE_TITLES, Role
 from cmp.db.repositories import analytics as repo
 from cmp.db.sql import Conn, Row
 from cmp.domain.analytics import periods, service
@@ -223,7 +223,8 @@ async def delete(conn: Conn, reader: Reader, report_uuid: str) -> None:
         entity_type="report",
         entity_id=int(row["report_id"]),
         actor_user_id=reader.user_id,
-        detail={"kind": row["kind"], "sha256": row["file_sha256"]},
+        # Gone from the table, so its office is named here.
+        detail={"kind": row["kind"], "sha256": row["file_sha256"], "office": row.get("office")},
     )
     if row["file_ref"]:
         from cmp.core import after_commit
@@ -545,7 +546,7 @@ async def _trail_rows(
     filters = audit_repo.AuditFilters(
         event_types=events,
         date_from=period.start if period else None,
-        date_to=period.end if period else None,
+        date_before=period.end if period else None,
         entity_type=entity[0] if entity else None,
         entity_id=entity[1] if entity else None,
         office=reader.office,
@@ -604,13 +605,16 @@ async def make(conn: Conn, report_uuid: str) -> Row | None:
         person = await user_repo.by_id(conn, reader.user_id) if reader.user_id else None
         reader = Reader(reader.role, reader.user_id, (person or {}).get("office_code"))
     try:
-        await repo.read_as(conn, reader.office)
-        content = await build(conn, row, reader)
-        data = render(content, str(row["format"]))
-        ref = storage().save(data, subdir="reports", suggested_name=f"report.{row['format']}")
-        await repo.report_ready(
-            conn, int(row["report_id"]), file_ref=ref, sha256=file_hash(data), size=len(data)
-        )
+        # In a savepoint: a statement that fails aborts only what the build
+        # did, and the failure can still be written on the row.
+        async with conn.transaction():
+            await repo.read_as(conn, reader.office)
+            content = await build(conn, row, reader)
+            data = render(content, str(row["format"]))
+            ref = storage().save(data, subdir="reports", suggested_name=f"report.{row['format']}")
+            await repo.report_ready(
+                conn, int(row["report_id"]), file_ref=ref, sha256=file_hash(data), size=len(data)
+            )
     except Exception as exc:  # recorded, and the worker goes on
         log.error("report.failed", report=report_uuid, error=type(exc).__name__)
         await repo.report_failed(conn, int(row["report_id"]), f"{type(exc).__name__}: {exc}"[:300])
@@ -648,6 +652,15 @@ async def schedule(
     if kind.private:
         raise ValidationFailed("A report of your own work is not mailed to others", field="kind")
     clean, office, title = await _clean(conn, reader, kind, fmt, {**params, "period": "last_month"})
+    in_office = [r for r in roles if r in OFFICE_ROLES]
+    if office is None and in_office:
+        # An office's people never read a report of both offices (`may_read`).
+        raise ValidationFailed(
+            "A report of both offices is not sent to "
+            + ", ".join(ROLE_TITLES.get(r, r) for r in in_office)
+            + ": choose one office, or other roles",
+            field="recipient_roles",
+        )
     clean.pop("period", None)
     clean.pop("start", None)
     clean.pop("end", None)
@@ -734,7 +747,8 @@ async def delete_schedule(conn: Conn, reader: Reader, schedule_uuid: str) -> Non
         entity_type="report_schedule",
         entity_id=int(row["schedule_id"]),
         actor_user_id=reader.user_id,
-        detail={"kind": row["kind"]},
+        # Gone from the table, so its office is named here.
+        detail={"kind": row["kind"], "office": row.get("office")},
     )
 
 

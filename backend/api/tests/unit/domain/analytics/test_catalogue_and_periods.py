@@ -112,6 +112,35 @@ class TestPeriods:
             periods.resolve("fortnight")
 
     @pytest.mark.parametrize(
+        ("start", "end"),
+        [
+            (date.min, date.min),
+            (date(1999, 12, 31), date(2000, 1, 2)),
+            (date.max, date.max),
+            (date(2027, 12, 1), date(2027, 12, 19)),
+        ],
+    )
+    def test_custom_dates_far_from_today_are_refused_not_overflowed(
+        self, start: date, end: date
+    ) -> None:
+        # Before, `date.min` and `date.max` overflowed into a 500 when the
+        # instant or the period before it was counted.
+        from cmp.core.errors import ValidationFailed
+
+        with pytest.raises(ValidationFailed):
+            periods.resolve("custom", start=start, end=end, today=date(2026, 12, 17))
+
+    def test_custom_dates_at_the_bounds_are_counted_with_the_period_before(self) -> None:
+        first = periods.resolve(
+            "custom", start=periods.EARLIEST, end=date(2000, 1, 31), today=date(2026, 12, 17)
+        )
+        assert periods.previous(first).end == first.start
+        last = periods.resolve(
+            "custom", start=date(2027, 12, 1), end=date(2027, 12, 18), today=date(2026, 12, 17)
+        )
+        assert periods.previous(last).end == last.start
+
+    @pytest.mark.parametrize(
         ("cadence", "next_day", "covered"),
         [
             ("weekly", date(2026, 11, 30), "16 Nov 2026 - 22 Nov 2026"),

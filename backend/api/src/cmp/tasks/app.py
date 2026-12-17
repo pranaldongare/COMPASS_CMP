@@ -208,11 +208,12 @@ def _bind_task_context(task_id: str | None = None, task: object = None, **kw: ob
 def _log_task_failure(
     task_id: str | None = None, exception: BaseException | None = None, **kw: object
 ) -> None:
+    # The type only: an exception's words may carry what the task was about -
+    # smtplib's name the recipient's address.
     log.error(
         "task.failed",
         task_id=task_id,
         exc_type=type(exception).__name__ if exception else None,
-        error=str(exception) if exception else None,
     )
 
 

@@ -643,7 +643,8 @@ async def delete_schedule(conn: Conn, schedule_id: int) -> None:
 
 async def emails_for_roles(conn: Conn, roles: list[str], *, office: str | None) -> list[str]:
     """The active accounts of these roles, each once - of the office named for
-    an office's own roles, of any for the rest."""
+    an office's own roles, of any for the rest. A report of both offices
+    (`office` None) goes to no office's people: they may not read it."""
     if not roles:
         return []
     from cmp.core.permissions import OFFICE_ROLES
@@ -653,9 +654,9 @@ async def emails_for_roles(conn: Conn, roles: list[str], *, office: str | None) 
         """SELECT DISTINCT u.email, u.id FROM auth_user u
              LEFT JOIN office o ON o.office_id = u.office_id
             WHERE u.status = 'active' AND u.role::text = ANY(%s) AND u.email IS NOT NULL
-              AND (%s::text IS NULL OR NOT (u.role::text = ANY(%s)) OR o.office_code = %s)
+              AND (NOT (u.role::text = ANY(%s)) OR (%s::text IS NOT NULL AND o.office_code = %s))
             ORDER BY u.id""",
-        (roles, office, list(OFFICE_ROLES), office),
+        (roles, list(OFFICE_ROLES), office, office),
     )
     return [str(r["email"]) for r in rows]
 

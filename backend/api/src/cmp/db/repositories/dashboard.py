@@ -484,6 +484,14 @@ async def ready_to_collect(conn: Conn, role: Role, user_id: int) -> list[Row]:
 #: How many days a dashboard figure's trend line covers, today included.
 TREND_DAYS = 7
 
+#: Today in India: a trend's days are India's (ADR 0045), not the server's.
+_TODAY = "(now() AT TIME ZONE 'Asia/Kolkata')::date"
+
+
+def _day(column: str) -> str:
+    """The India day an instant falls on, as a trend's `day`."""
+    return f"({column} AT TIME ZONE 'Asia/Kolkata')::date AS day"
+
 
 async def _daily(conn: Conn, events_sql: str, params: Params) -> list[int]:
     """New items per day over the last ``TREND_DAYS`` days, oldest first.
@@ -496,7 +504,7 @@ async def _daily(conn: Conn, events_sql: str, params: Params) -> list[int]:
         conn,
         f"""WITH ev AS ({events_sql})
             SELECT count(ev.day) AS n
-              FROM generate_series(current_date - {TREND_DAYS - 1}, current_date,
+              FROM generate_series({_TODAY} - {TREND_DAYS - 1}, {_TODAY},
                                    interval '1 day') AS d
               LEFT JOIN ev ON ev.day = d::date
              GROUP BY d ORDER BY d""",
@@ -505,7 +513,8 @@ async def _daily(conn: Conn, events_sql: str, params: Params) -> list[int]:
     return [int(r["n"]) for r in rows]
 
 
-_SINCE = f"current_date - {TREND_DAYS - 1}"
+#: Midnight in India at the start of the first day of the line, as an instant.
+_SINCE = f"(({_TODAY} - {TREND_DAYS - 1})::timestamp AT TIME ZONE 'Asia/Kolkata')"
 
 
 async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
@@ -519,46 +528,46 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
             return {
                 "requests_open": await _daily(
                     conn,
-                    f"SELECT received_at::date AS day FROM rights_request"
+                    f"SELECT {_day('received_at')} FROM rights_request"
                     f" WHERE request_type <> 'grievance' AND received_at >= {_SINCE}"
                     " AND (office_id IS NULL OR cmp_office_visible(office_id))",
                     p,
                 ),
                 "open_breaches": await _daily(
                     conn,
-                    f"SELECT detected_at::date AS day FROM breach WHERE detected_at >= {_SINCE}"
+                    f"SELECT {_day('detected_at')} FROM breach WHERE detected_at >= {_SINCE}"
                     " AND cmp_office_visible(office_id)",
                     p,
                 ),
                 "total_consents": await _daily(
                     conn,
-                    f"SELECT created_at::date AS day FROM v_current_consent"
+                    f"SELECT {_day('created_at')} FROM v_current_consent"
                     f" WHERE created_at >= {_SINCE}",
                     p,
                 ),
                 "pending_approval": await _daily(
                     conn,
-                    f"SELECT created_at::date AS day FROM project WHERE created_at >= {_SINCE}",
+                    f"SELECT {_day('created_at')} FROM project WHERE created_at >= {_SINCE}",
                     p,
                 ),
             }
         case Role.ADMIN:
             accounts = await _daily(
                 conn,
-                f"SELECT created_at::date AS day FROM auth_user WHERE created_at >= {_SINCE}",
+                f"SELECT {_day('created_at')} FROM auth_user WHERE created_at >= {_SINCE}",
                 p,
             )
             return {
                 "users_active": accounts,
                 "users_pending": await _daily(
                     conn,
-                    f"SELECT created_at::date AS day FROM auth_user"
+                    f"SELECT {_day('created_at')} FROM auth_user"
                     f" WHERE status = 'pending' AND created_at >= {_SINCE}",
                     p,
                 ),
                 "grievances_about_dpo": await _daily(
                     conn,
-                    f"SELECT received_at::date AS day FROM rights_request"
+                    f"SELECT {_day('received_at')} FROM rights_request"
                     f" WHERE request_type = 'grievance' AND about_dpo"
                     f" AND received_at >= {_SINCE}",
                     p,
@@ -568,7 +577,7 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
             return {
                 "active_links": await _daily(
                     conn,
-                    f"""SELECT cl.created_at::date AS day FROM consent_link cl
+                    f"""SELECT {_day("cl.created_at")} FROM consent_link cl
                           JOIN notice n ON n.notice_id = cl.notice_id
                           JOIN project pr ON pr.project_id = n.project_id
                          WHERE pr.dco_user_id = %(u)s AND cl.created_at >= {_SINCE}""",
@@ -576,7 +585,7 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
                 ),
                 "consents": await _daily(
                     conn,
-                    f"""SELECT vc.created_at::date AS day FROM v_current_consent vc
+                    f"""SELECT {_day("vc.created_at")} FROM v_current_consent vc
                           JOIN notice n ON n.notice_id = vc.notice_id
                           JOIN project pr ON pr.project_id = n.project_id
                          WHERE pr.dco_user_id = %(u)s AND vc.created_at >= {_SINCE}""",
@@ -587,7 +596,7 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
             return {
                 "projects": await _daily(
                     conn,
-                    f"""SELECT p.created_at::date AS day FROM project p
+                    f"""SELECT {_day("p.created_at")} FROM project p
                          WHERE p.created_at >= {_SINCE} AND EXISTS (
                            SELECT 1 FROM project_processor pp
                              JOIN processor pr ON pr.processor_id = pp.processor_id
@@ -599,20 +608,20 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
             return {
                 "requests_open": await _daily(
                     conn,
-                    f"SELECT received_at::date AS day FROM rights_request"
+                    f"SELECT {_day('received_at')} FROM rights_request"
                     f" WHERE request_type <> 'grievance' AND received_at >= {_SINCE}"
                     " AND (office_id IS NULL OR cmp_office_visible(office_id))",
                     p,
                 ),
                 "open_breaches": await _daily(
                     conn,
-                    f"SELECT detected_at::date AS day FROM breach WHERE detected_at >= {_SINCE}"
+                    f"SELECT {_day('detected_at')} FROM breach WHERE detected_at >= {_SINCE}"
                     " AND cmp_office_visible(office_id)",
                     p,
                 ),
                 "activities_live": await _daily(
                     conn,
-                    f"SELECT p.created_at::date AS day FROM project p"
+                    f"SELECT {_day('p.created_at')} FROM project p"
                     f" WHERE p.template_version_id IS NOT NULL AND p.created_at >= {_SINCE}"
                     " AND cmp_office_visible(p.office_id)",
                     p,
@@ -622,7 +631,7 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
             return {
                 "consents": await _daily(
                     conn,
-                    f"""SELECT vc.created_at::date AS day FROM v_current_consent vc
+                    f"""SELECT {_day("vc.created_at")} FROM v_current_consent vc
                           JOIN notice n ON n.notice_id = vc.notice_id
                           JOIN project p ON p.project_id = n.project_id
                          WHERE NOT vc.is_withdrawal AND vc.created_at >= {_SINCE}
@@ -634,7 +643,7 @@ async def trends(conn: Conn, role: Role, user_id: int) -> dict[str, list[int]]:
             return {
                 "total": await _daily(
                     conn,
-                    f"SELECT created_at::date AS day FROM project"
+                    f"SELECT {_day('created_at')} FROM project"
                     f" WHERE created_by = %(u)s AND created_at >= {_SINCE}",
                     p,
                 ),
