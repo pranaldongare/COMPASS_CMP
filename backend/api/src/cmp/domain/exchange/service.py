@@ -42,7 +42,6 @@ from cmp.core.errors import (
 )
 from cmp.core.logging import get_logger
 from cmp.core.security import file_hash, unseal_token
-from cmp.db.repositories import consent as consent_repo
 from cmp.db.repositories import exchange as repo
 from cmp.db.repositories import projects as project_repo
 from cmp.db.repositories import registry as registry_repo
@@ -642,6 +641,9 @@ async def validate(
         raise NotFound("Data source")
     if source["status"] != "active":
         raise Conflict("That data source is suspended", code="source_suspended")
+    from cmp.domain.registry import service as registry_service
+
+    await registry_service.require_in_reach(conn, source, role=role, user_id=actor_id)
 
     rows, parse_errors = parse_manifest(raw)
     errors = [*parse_errors, *validate_rows(rows)]
@@ -677,7 +679,25 @@ async def import_manifest(
     if source["status"] != "active":
         raise Conflict("That data source is suspended", code="source_suspended")
 
+    from cmp.domain.registry import service as registry_service
+
+    # The caller's own source: a collection owner reaches only their
+    # processors' sources, and to them any other is not there.
+    await registry_service.require_in_reach(conn, source, role=role, user_id=actor_id)
+    # A suspended processor's collection has stopped; a manifest of it is not
+    # taken in.
+    await registry_service.refuse_suspended_processor(conn, source.get("processor_id"))
+
     project = await project_repo.require(conn, project_uuid, role=role, user_id=actor_id)
+    # And it collects for this project - deployed at one of its sites, or under
+    # a processor the DPO approved on it. Otherwise a manifest would attach
+    # assets from a rig the project never had to the project's people.
+    if not await repo.source_serves_project(
+        conn, source_id=int(source["source_id"]), project_id=int(project["project_id"])
+    ):
+        raise ValidationFailed(
+            "That data source does not collect for this project", field="source_uuid"
+        )
     digest = file_hash(raw)
 
     # Idempotency short-circuit: the same bytes from the same source were already
@@ -746,6 +766,8 @@ async def import_manifest(
                     source_id=source["source_id"],
                     project_id=project["project_id"],
                     batch_id=batch["batch_id"],
+                    role=role,
+                    actor_id=actor_id,
                 )
             accepted += 1
         except (ValidationFailed, NotFound, Conflict) as exc:
@@ -790,11 +812,21 @@ async def import_manifest(
 
 
 async def _ingest_row(
-    conn: Conn, *, row: dict[str, str], source_id: int, project_id: int, batch_id: int
+    conn: Conn,
+    *,
+    row: dict[str, str],
+    source_id: int,
+    project_id: int,
+    batch_id: int,
+    role: str,
+    actor_id: int,
 ) -> None:
     site_id = None
+    collected_on = date.fromisoformat(row["collected_on"])
     if row.get("site_uuid"):
-        site = await project_repo.site_by_uuid(conn, row["site_uuid"], role="dpo", user_id=0)
+        # Looked up as the importer, not as a DPO: a site they cannot see is
+        # not one they may file a collection under.
+        site = await project_repo.site_by_uuid(conn, row["site_uuid"], role=role, user_id=actor_id)
         if not site or site["project_id"] != project_id:
             raise ValidationFailed("site_uuid is not a site of this project", field="site_uuid")
         site_id = site["site_id"]
@@ -807,20 +839,21 @@ async def _ingest_row(
         site_id=site_id,
         batch_id=batch_id,
         agent_ref=row.get("agent_ref") or None,
-        collected_on=date.fromisoformat(row["collected_on"]),
+        collected_on=collected_on,
         declared_asset_count=int(row.get("declared_asset_count") or 0),
     )
 
     subject_role = row["subject_role"]
     consent_id = None
     if subject_role == "consented":
-        artefact = await consent_repo.artefact_by_uuid(conn, row["consent_uuid"])
+        artefact = await repo.consent_for_import(conn, row["consent_uuid"])
         if not artefact:
             raise NotFound("Consent artefact")
         if artefact["project_id"] != project_id:
             raise ValidationFailed(
                 "That consent belongs to a different project", field="consent_uuid"
             )
+        _refuse_consent_not_in_force(artefact, collected_on)
         consent_id = artefact["consent_id"]
 
     # An asset with any non-consented subject is flagged, which is what makes the
@@ -844,6 +877,31 @@ async def _ingest_row(
             subject_role=subject_role,
             disposition="active",
         )
+
+
+def _refuse_consent_not_in_force(artefact: dict[str, Any], collected_on: date) -> None:
+    """A row is "consented" only against a consent that covered the collection.
+
+    Not a withdrawal, not one a later artefact has replaced (the current one is
+    the one to cite), granting at least one purpose, given on or before the day
+    of collection and not lapsed by it.
+    """
+
+    def refuse(message: str) -> None:
+        raise ValidationFailed(message, field="consent_uuid")
+
+    if artefact["is_withdrawal"]:
+        refuse("That consent is a withdrawal")
+    if artefact["superseded"]:
+        refuse("That consent has been replaced by a later one")
+    if not int(artefact["granted_count"] or 0):
+        refuse("That consent grants no purpose")
+    given = artefact["affirmative_action_at"]
+    if given is not None and given.date() > collected_on:
+        refuse("That consent was given after the collection date")
+    lapses = artefact.get("lapses_at")
+    if lapses is not None and lapses.date() <= collected_on:
+        refuse("That consent had lapsed by the collection date")
 
 
 # ------------------------------------------- moved from the router (ARCH-5)

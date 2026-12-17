@@ -105,6 +105,30 @@ async def suspend_processor(conn: Conn, processor_id: int) -> None:
     )
 
 
+async def processor_status(conn: Conn, processor_id: int) -> str | None:
+    row = await fetch_one(
+        conn,
+        "SELECT status::text AS status FROM processor WHERE processor_id = %s",
+        (processor_id,),
+    )
+    return str(row["status"]) if row else None
+
+
+async def site_processor_status(conn: Conn, site_id: int) -> str | None:
+    """The status of the processor collecting at a site: its source's, or the
+    site's own where it has no source."""
+    row = await fetch_one(
+        conn,
+        """SELECT pr.status::text AS status
+             FROM project_site s
+             LEFT JOIN data_source ds ON ds.source_id = s.source_id
+             JOIN processor pr ON pr.processor_id = coalesce(ds.processor_id, s.processor_id)
+            WHERE s.site_id = %s""",
+        (site_id,),
+    )
+    return str(row["status"]) if row else None
+
+
 async def reinstate_processor(conn: Conn, processor_id: int) -> None:
     await conn.execute(
         "UPDATE processor SET status = 'active' WHERE processor_id = %s AND status = 'suspended'",
@@ -509,7 +533,19 @@ async def create_purpose(conn: Conn, *, created_by: int, office: str, **f: Any) 
     return row
 
 
-async def update_purpose(conn: Conn, purpose_id: int, **f: Any) -> Row:
+async def update_purpose(
+    conn: Conn,
+    purpose_id: int,
+    *,
+    s7_clause_sent: bool = True,
+    consent_validity_sent: bool = True,
+    **f: Any,
+) -> Row:
+    """Write a draft purpose. NULL keeps a column as it is - except the two a
+    NULL is a value for, the s.7 clause and the consent validity, which change
+    only when the request sent them (`*_sent`). Writing them unconditionally
+    meant a PUT that named only the description cleared both, and an s.7
+    purpose then failed its CHECK."""
     row = await fetch_one(
         conn,
         """
@@ -518,12 +554,15 @@ async def update_purpose(conn: Conn, purpose_id: int, **f: Any) -> Row:
           description             = COALESCE(%(description)s, description),
           uses                    = COALESCE(%(uses)s, uses),
           lawful_basis            = COALESCE(%(lawful_basis)s::lawful_basis, lawful_basis),
-          s7_clause               = %(s7_clause)s::s7_clause,
+          s7_clause               = CASE WHEN %(s7_clause_sent)s
+                                         THEN %(s7_clause)s::s7_clause ELSE s7_clause END,
           data_categories         = COALESCE(%(data_categories)s, data_categories),
           retention_period        = COALESCE(%(retention_period)s::interval, retention_period),
           retention_basis         = COALESCE(%(retention_basis)s::retention_basis, retention_basis),
           erasure_trigger         = COALESCE(%(erasure_trigger)s::erasure_trigger, erasure_trigger),
-          consent_validity_period = %(consent_validity_period)s::interval,
+          consent_validity_period = CASE WHEN %(consent_validity_sent)s
+                                         THEN %(consent_validity_period)s::interval
+                                         ELSE consent_validity_period END,
           cross_border_permitted  = COALESCE(%(cross_border_permitted)s, cross_border_permitted),
           permitted_for_minors    = COALESCE(%(permitted_for_minors)s, permitted_for_minors),
           lapse_behaviour         = COALESCE(%(lapse_behaviour)s::lapse_behaviour, lapse_behaviour),
@@ -535,7 +574,13 @@ async def update_purpose(conn: Conn, purpose_id: int, **f: Any) -> Row:
                   cross_border_permitted, permitted_for_minors, lapse_behaviour,
                   notify_before_erasure, created_at, updated_at
         """,
-        {"notify_before_erasure": None, **f, "purpose_id": purpose_id},
+        {
+            "notify_before_erasure": None,
+            **f,
+            "purpose_id": purpose_id,
+            "s7_clause_sent": s7_clause_sent,
+            "consent_validity_sent": consent_validity_sent,
+        },
     )
     assert row is not None
     return row

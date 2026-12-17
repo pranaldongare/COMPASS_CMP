@@ -5674,7 +5674,9 @@
         "rco",
         "rnd_user"
       ],
-      "inline_role_checks": [],
+      "inline_role_checks": [
+        "principal.role not in SITE_EDITORS"
+      ],
       "resource": "project",
       "write_gate": false,
       "access": {
@@ -5692,7 +5694,7 @@
       "conditions": [
         "Project scope: DPO all; R&D own-created projects; DCO/RCO assigned project or a project with a site they run (including active cover); DCO Admin third-party projects.",
         "Site-level lookup further limits DCO/RCO to sites they run; DCO Admin to non-in-house sites; R&D to sites on own projects.",
-        "Implemented with ProjectReader plus a scoped site lookup, with no site write-grant check. R&D can update an own-project site. See implementation notes."
+        "Implemented with ProjectReader plus a scoped site lookup. Since 2026-12-17 the route admits only the roles that may add a site (SITE_EDITORS: DPO, DCO, DCO Admin, RCO, R&D User); a Legal PoC or HR PoC who can see the site gets 403. R&D can update an own-project site."
       ],
       "evidence": [
         "https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/projects.py#L654",

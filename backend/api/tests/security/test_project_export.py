@@ -424,7 +424,9 @@ class TestTheGeneratedExportCanBeFound:
             role=Role.DCO,
         )
 
-        rows = await exchange_repo.exports_for_project(conn, seeded["project"]["project_id"])
+        rows = await exchange_repo.exports_for_project(
+            conn, seeded["project"]["project_id"], role=Role.DCO, user_id=dco
+        )
         assert str(export["export_uuid"]) in {str(r["export_uuid"]) for r in rows}
 
 

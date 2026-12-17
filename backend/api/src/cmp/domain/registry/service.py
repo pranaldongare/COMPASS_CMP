@@ -13,6 +13,7 @@ collection that named it, and "who processed this?" stops having an answer.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from datetime import date
 from typing import Any
 
@@ -58,8 +59,19 @@ async def _purpose(conn: Conn, purpose_uuid: str) -> dict[str, Any]:
 
 
 async def update_purpose(
-    conn: Conn, purpose_uuid: str, *, fields: dict[str, Any]
+    conn: Conn,
+    purpose_uuid: str,
+    *,
+    fields: dict[str, Any],
+    sent: Collection[str] | None = None,
 ) -> dict[str, Any]:
+    """Edit a draft purpose. `sent` names the fields the request carried
+    (`model_fields_set`); None means every one of them.
+
+    A field left out keeps its value. The s.7 clause and the consent validity
+    are the two where an explicit null is a value, so they are the two that
+    need telling apart from "not sent".
+    """
     purpose = await _purpose(conn, purpose_uuid)
     if purpose["status"] != "draft":
         raise Conflict(
@@ -67,7 +79,36 @@ async def update_purpose(
             code="purpose_not_draft",
             details={"status": purpose["status"]},
         )
-    updated = await repo.update_purpose(conn, purpose["purpose_id"], **fields)
+    s7_sent = sent is None or "s7_clause" in sent
+    validity_sent = (
+        sent is None or "consent_validity_days" in sent or ("consent_validity_period" in sent)
+    )
+    fields = dict(fields)
+
+    # The s.7 coherence the CHECK constraint holds, as a field error rather
+    # than a 500 - against the purpose as it will be, not only the request.
+    basis = fields.get("lawful_basis") or purpose["lawful_basis"]
+    clause = fields.get("s7_clause") if s7_sent else purpose.get("s7_clause")
+    if basis == "legitimate_use_s7" and not clause:
+        raise ValidationFailed(
+            "An s.7 purpose must name the clause it relies on", field="s7_clause"
+        )
+    if basis == "consent_s6" and clause:
+        if s7_sent:
+            raise ValidationFailed(
+                "A consent purpose must not carry an s.7 clause", field="s7_clause"
+            )
+        # Moved to consent without naming the clause: the clause goes with it.
+        fields["s7_clause"] = None
+        s7_sent = True
+
+    updated = await repo.update_purpose(
+        conn,
+        purpose["purpose_id"],
+        s7_clause_sent=s7_sent,
+        consent_validity_sent=validity_sent,
+        **fields,
+    )
     await audit.record(
         conn, event=Event.PURPOSE_UPDATED, entity_type="purpose", entity_id=purpose["purpose_id"]
     )
@@ -325,6 +366,38 @@ async def require_in_reach(conn: Conn, source: dict[str, Any], *, role: Any, use
         conn, user_id, source.get("processor_id")
     ):
         raise NotFound("Data source")
+
+
+def _suspended() -> Conflict:
+    return Conflict(
+        "That processor is suspended. Nothing collects under it until it is reinstated",
+        code="processor_suspended",
+    )
+
+
+def refuse_if_suspended(processor: dict[str, Any]) -> None:
+    """A processor row in hand: refuse unless it is active."""
+    if str(processor.get("status") or "active") != "active":
+        raise _suspended()
+
+
+async def refuse_suspended_processor(conn: Conn, processor_id: int | None) -> None:
+    """Suspending a processor stops collection through it. Deploying one of its
+    sources, routing a site to one, approving it on a project, minting a link
+    or importing a manifest under it would all be collection carrying on, so
+    each is refused while it is suspended."""
+    if processor_id is None:
+        return
+    status = await repo.processor_status(conn, int(processor_id))
+    if status is not None and status != "active":
+        raise _suspended()
+
+
+async def refuse_suspended_site(conn: Conn, site_id: int) -> None:
+    """`refuse_suspended_processor` for whoever collects at a site."""
+    status = await repo.site_processor_status(conn, int(site_id))
+    if status is not None and status != "active":
+        raise _suspended()
 
 
 def refuse_foreign_processor(role: Any, processor: dict[str, Any]) -> None:

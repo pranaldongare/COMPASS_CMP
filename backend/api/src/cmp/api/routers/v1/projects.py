@@ -643,6 +643,11 @@ async def download_proof(approval_uuid: UUID, principal: ProjectReader) -> Respo
 
 
 # ==================================================================== sites
+#: Who may add a site, and change one: the DPO, the collection owners and the
+#: R&D User who designed the study.
+SITE_EDITORS = frozenset({Role.DPO, Role.DCO, Role.DCO_ADMIN, Role.RCO, Role.RND_USER})
+
+
 @router.get("/projects/{project_uuid}/sites")
 async def list_sites(project_uuid: UUID, principal: ProjectReader) -> list[dict[str, Any]]:
     async with connection() as conn:
@@ -673,7 +678,7 @@ async def add_site(project_uuid: UUID, body: SiteIn, principal: ProjectReader) -
     project's processors - not a name typed by hand. A site is where one of
     those sources stands.
     """
-    if principal.role not in (Role.DPO, Role.DCO, Role.DCO_ADMIN, Role.RCO, Role.RND_USER):
+    if principal.role not in SITE_EDITORS:
         raise Forbidden("Only a DPO, a collection owner or an R&D User may add a site")
     async with transaction() as conn:
         return await service.add_site(
@@ -701,6 +706,14 @@ async def get_site(site_uuid: UUID, principal: ProjectReader) -> dict[str, Any]:
 async def update_site(
     site_uuid: UUID, body: SiteUpdate, principal: ProjectReader
 ) -> dict[str, Any]:
+    """Change a site's label or location: the roles that may add one.
+
+    Without the gate any reader who could see the site could rename it - a
+    Legal PoC sees every site of their office - and the label is what the
+    notice's recipient list copies.
+    """
+    if principal.role not in SITE_EDITORS:
+        raise Forbidden("Only a DPO, a collection owner or an R&D User may change a site")
     async with transaction() as conn:
         return await service.update_site(
             conn,

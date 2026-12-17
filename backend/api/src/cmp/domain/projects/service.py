@@ -264,6 +264,12 @@ async def decide_processor(
             "Say why. A refusal with no reason is one the R&D User cannot act on",
             field="reason",
         )
+    if approved:
+        # Approving makes its sources deployable; a suspended processor's must
+        # not become so while it is suspended.
+        from cmp.domain.registry import service as registry_service
+
+        registry_service.refuse_if_suspended(processor)
 
     decided = await repo.decide_processor(
         conn,
@@ -449,6 +455,7 @@ async def transition(
         )
 
     await repo.set_status(conn, project["project_id"], permitted.to.value)
+
     history = await repo.record_transition(
         conn,
         project_id=project["project_id"],
@@ -469,6 +476,25 @@ async def transition(
             "published_notice": str(published_notice["notice_uuid"]) if published_notice else None,
         },
     )
+    # Closing revokes the project's live links, by whichever endpoint it is
+    # reached: a closed project whose links still resolve keeps collecting
+    # after the population was told it had ended. Doing it only in `close()`
+    # left the generic transition as a way to close without it.
+    links_revoked: int | None = None
+    if permitted.to is ProjectStatus.CLOSED:
+        from cmp.db.repositories import consent as consent_repo
+
+        links_revoked = await consent_repo.revoke_links_for_project(
+            conn, project_uuid=project_uuid, actor_id=actor_id
+        )
+        await audit.record(
+            conn,
+            event=Event.PROJECT_CLOSED,
+            entity_type="project",
+            entity_id=project["project_id"],
+            detail={"links_revoked": links_revoked, "reason_given": bool(reason)},
+        )
+
     # Who is emailed about it, after the commit (2026-10-08).
     from cmp.domain import alerts
 
@@ -484,13 +510,16 @@ async def transition(
         project=project_uuid,
         **{"from": current, "to": permitted.to.value},
     )
-    return {
+    result: dict[str, Any] = {
         "project_uuid": project_uuid,
         "from": current,
         "to": permitted.to.value,
         "occurred_at": history["occurred_at"],
         "published_notice_uuid": published_notice["notice_uuid"] if published_notice else None,
     }
+    if links_revoked is not None:
+        result["links_revoked"] = links_revoked
+    return result
 
 
 async def assign_source(
@@ -530,6 +559,9 @@ async def assign_source(
             raise NotFound("Data source")
         if source["status"] != "active":
             raise ValidationFailed("That data source is not active", field="source_uuid")
+        from cmp.domain.registry import service as registry_service
+
+        await registry_service.refuse_suspended_processor(conn, source.get("processor_id"))
         # The source must sit under a processor the DPO has *agreed to* - not
         # merely one somebody put on the list. Otherwise a project approved for
         # collection by one organisation would start collecting through another
@@ -675,7 +707,8 @@ async def close(
     """Close a project and revoke its live links in the same transaction.
 
     A closed project whose consent links still resolve is a project that keeps
-    collecting after the population was told it had ended.
+    collecting after the population was told it had ended. The revocation lives
+    in `transition`, so closing by the generic endpoint does it too.
     """
     result = await transition(
         conn,
@@ -685,21 +718,7 @@ async def close(
         actor_id=actor_id,
         reason=reason,
     )
-    from cmp.db.repositories import consent as consent_repo
-
-    revoked = await consent_repo.revoke_links_for_project(
-        conn, project_uuid=project_uuid, actor_id=actor_id
-    )
-    await audit.record(
-        conn,
-        event=Event.PROJECT_CLOSED,
-        entity_type="project",
-        entity_id=(await repo.require(conn, project_uuid, role=role, user_id=actor_id, write=True))[
-            "project_id"
-        ],
-        detail={"links_revoked": revoked, "reason_given": bool(reason)},
-    )
-    return {**result, "links_revoked": revoked}
+    return {**result, "links_revoked": int(result.get("links_revoked") or 0)}
 
 
 # ---------------------------------------------------------------- approvals
@@ -800,6 +819,9 @@ async def add_site(
         raise NotFound("Data source")
     if source["status"] != "active":
         raise ValidationFailed("That data source is not active", field="source_uuid")
+    from cmp.domain.registry import service as registry_service
+
+    await registry_service.refuse_suspended_processor(conn, source.get("processor_id"))
 
     # Under one of this project's own processors, or the project would be
     # collecting through an organisation the DPO never reviewed.
@@ -816,7 +838,12 @@ async def add_site(
     # Unfiltered on purpose: a site the caller cannot see is still a site, and
     # a duplicate check that skipped it would let the same rig be deployed twice
     # and put a duplicate in the notice's recipient list.
+    # A deactivated site is not a deployment any longer - its links are revoked
+    # and it is off the recipient list - so it does not count: the same source
+    # can be deployed again after its site was closed.
     for existing in await repo.list_sites(conn, project["project_id"]):
+        if existing.get("status") != "active":
+            continue
         if existing.get("source_uuid") and str(existing["source_uuid"]) == str(source_uuid):
             raise Conflict(
                 f"{source['name']} is already a collection site on this project",

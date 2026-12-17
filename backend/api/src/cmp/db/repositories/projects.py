@@ -1291,10 +1291,16 @@ async def list_all_sites(
     project_uuid: str | None = None,
 ) -> tuple[list[Row], str | None, int]:
     """Every collection site this caller may see, across projects - or one
-    project's (2026-10-09)."""
+    project's (2026-10-09).
+
+    The project predicate and the site predicate both: reaching a project
+    because you run one of its sites is not reaching its other sites, which is
+    what `list_sites` already enforced and this listing did not.
+    """
     pred, sparams = scope_predicate(role, user_id)
-    where = [pred]
-    params: list[Any] = [*sparams]
+    site_pred, site_params = site_scope_predicate(role, user_id, alias="st")
+    where = [pred, site_pred]
+    params: list[Any] = [*sparams, *site_params]
 
     if status:
         where.append("st.status = %s::record_status")
