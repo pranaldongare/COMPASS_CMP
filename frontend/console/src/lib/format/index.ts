@@ -99,6 +99,27 @@ export function formatDuration(value: string | null | undefined): string {
   return value;
 }
 
+/**
+ * A stored interval as a whole number of days, for a form that edits it in
+ * days. The API writes a `timedelta` as ISO 8601 with a year of 365 days
+ * (`P1Y35D` is 400); Postgres's own text (`400 days`) is read too. `null`
+ * when there is no value or it is not one of those.
+ */
+export function durationDays(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const iso = value.match(/^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T.*)?$/);
+  if (iso && (iso[1] || iso[2] || iso[3] || iso[4])) {
+    return (
+      Number(iso[1] ?? 0) * 365 +
+      Number(iso[2] ?? 0) * 30 +
+      Number(iso[3] ?? 0) * 7 +
+      Number(iso[4] ?? 0)
+    );
+  }
+  const days = value.match(/^(\d+)\s*days?\b/i);
+  return days ? Number(days[1]) : null;
+}
+
 function plural(n: number, unit: string): string {
   return `${n} ${unit}${n === 1 ? "" : "s"}`;
 }

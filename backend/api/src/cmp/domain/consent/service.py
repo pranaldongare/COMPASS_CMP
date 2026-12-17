@@ -107,6 +107,10 @@ async def create_link(
         )
     if expires_at <= datetime.now(UTC):
         raise ValidationFailed("expires_at must be in the future", field="expires_at")
+    # A suspended processor's collection has stopped; a new link would restart it.
+    from cmp.domain.registry import service as registry_service
+
+    await registry_service.refuse_suspended_site(conn, int(site["site_id"]))
 
     project = await project_repo.require(
         conn, str(site["project_uuid"]), role=role, user_id=actor_id

@@ -280,7 +280,7 @@ Add Site.
 - **Who:** `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user`.
 - **Route guard:** `ProjectReader`.
 - **Resolved gate:** `RequireResource(project, write=False)`.
-- **Additional role checks:** `principal.role not in (Role.DPO, Role.DCO, Role.DCO_ADMIN, Role.RCO, Role.RND_USER)`.
+- **Additional role checks:** `principal.role not in SITE_EDITORS` (DPO, DCO, DCO Admin, RCO, R&D User).
 - **Rules:** Project scope: DPO all; R&D own-created projects; DCO/RCO assigned project or a project with a site they run (including active cover); DCO Admin third-party projects.
 - Site-level lookup further limits DCO/RCO to sites they run; DCO Admin to non-in-house sites; R&D to sites on own projects.
 - The service uses project write scope: DCO/RCO must own the primary site/project (or cover its owner), not merely another site.
@@ -372,9 +372,10 @@ Update Site.
 - **Who:** `dco`, `dco_admin`, `dpo`, `rco`, `rnd_user`.
 - **Route guard:** `ProjectReader`.
 - **Resolved gate:** `RequireResource(project, write=False)`.
+- **Additional role checks:** `principal.role not in SITE_EDITORS`.
 - **Rules:** Project scope: DPO all; R&D own-created projects; DCO/RCO assigned project or a project with a site they run (including active cover); DCO Admin third-party projects.
 - Site-level lookup further limits DCO/RCO to sites they run; DCO Admin to non-in-house sites; R&D to sites on own projects.
-- Implemented with ProjectReader plus a scoped site lookup, with no site write-grant check. R&D can update an own-project site. See implementation notes.
+- Implemented with ProjectReader plus a scoped site lookup. Since 2026-12-17 the route admits only the roles that may add a site (`SITE_EDITORS`: DPO, DCO, DCO Admin, RCO, R&D User); a Legal PoC or HR PoC who can see the site gets 403. R&D can update an own-project site.
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/v1/projects.py#L654), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/projects.py#L82), [source 3](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/db/repositories/projects.py#L140).
 
 ## POST /sites/{site_uuid}/agent

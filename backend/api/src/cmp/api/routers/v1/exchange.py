@@ -260,7 +260,9 @@ async def list_exports(project_uuid: UUID, principal: ExportReader) -> list[dict
         project = await project_repo.require(
             conn, str(project_uuid), role=principal.role, user_id=principal.user_id
         )
-        return await repo.exports_for_project(conn, project["project_id"])
+        return await repo.exports_for_project(
+            conn, project["project_id"], role=principal.role, user_id=principal.user_id
+        )
 
 
 @router.get("/exports/{export_uuid}", response_model=ExportOut)
@@ -480,7 +482,11 @@ async def list_collections(
             conn, str(project_uuid), role=principal.role, user_id=principal.user_id
         )
         items, cursor, total = await repo.list_collections(
-            conn, page, project_id=project["project_id"]
+            conn,
+            page,
+            project_id=project["project_id"],
+            role=principal.role,
+            user_id=principal.user_id,
         )
     return {"items": items, "next_cursor": cursor, "total": total}
 

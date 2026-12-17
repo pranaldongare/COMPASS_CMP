@@ -50,6 +50,91 @@ def _scope(resource: str, role: Role | str, user_id: int) -> tuple[str, list[Any
             return "FALSE", []
 
 
+#: The collection owners: their project scope is "a project I run a site of",
+#: which is wider than what they may see *inside* it. Exports and collections
+#: carry people from particular sites, so for these roles the project predicate
+#: is narrowed to the sites they run (`site_scope_predicate`).
+_SITE_BOUND = frozenset({Role.DCO, Role.DCO_ADMIN, Role.RCO})
+
+
+def _site_bound(role: Role | str) -> bool:
+    try:
+        return Role(role) in _SITE_BOUND
+    except ValueError:
+        return False
+
+
+def _export_scope(role: Role | str, user_id: int) -> tuple[str, list[Any]]:
+    """Which exports this caller may see.
+
+    The project predicate alone let a DCO running one site of a project open,
+    list and download an export another owner generated for another site - a
+    file of names, contacts and live consent links. A collection owner sees an
+    export they (or somebody they cover for) generated, or one every line of
+    which falls within the sites they run.
+    """
+    pred, params = _scope("export", role, user_id)
+    if not _site_bound(role):
+        return pred, params
+    from cmp.db.repositories.projects import site_scope_predicate
+
+    line_site, line_params = site_scope_predicate(role, user_id, alias="s_xl")
+    own_site, own_params = site_scope_predicate(role, user_id, alias="s_xo")
+    return (
+        f"""({pred}) AND (
+            e.exported_by = %s
+            OR e.exported_by IN (SELECT delegator_user_id FROM cmp_delegators_of(%s))
+            OR (NOT EXISTS (
+                    SELECT 1 FROM export_line el_x
+                      JOIN consent_artefact ca_x ON ca_x.consent_id = el_x.consent_id
+                      JOIN consent_link cl_x     ON cl_x.link_id = ca_x.link_id
+                      JOIN project_site s_xl     ON s_xl.site_id = cl_x.site_id
+                     WHERE el_x.export_id = e.export_id AND NOT ({line_site}))
+                AND (e.site_id IS NULL OR EXISTS (
+                    SELECT 1 FROM project_site s_xo
+                     WHERE s_xo.site_id = e.site_id AND ({own_site}))))
+        )""",
+        [*params, user_id, user_id, *line_params, *own_params],
+    )
+
+
+def _collection_site_scope(role: Role | str, user_id: int) -> tuple[str, list[Any]]:
+    """For a collection owner, the collections (alias `c`) of the sites they run.
+
+    A collection names the site it was taken at; one imported without a site
+    falls back on its source - the owner's own (DCO, RCO), or a third party's
+    (DCO Admin). Everyone else: no further narrowing.
+    """
+    if not _site_bound(role):
+        return "TRUE", []
+    from cmp.db.repositories.projects import site_scope_predicate
+
+    site_pred, site_params = site_scope_predicate(role, user_id, alias="s_cs")
+    if Role(role) is Role.DCO_ADMIN:
+        source_pred = """NOT EXISTS (SELECT 1 FROM processor pr_cs
+                                      WHERE pr_cs.processor_id = ds_cs.processor_id
+                                        AND pr_cs.is_in_house)"""
+        source_params: list[Any] = []
+    else:
+        source_pred = """(ds_cs.owner_user_id = %s OR ds_cs.owner_user_id IN
+                          (SELECT delegator_user_id FROM cmp_delegators_of(%s)))"""
+        source_params = [user_id, user_id]
+    return (
+        f"""(EXISTS (SELECT 1 FROM project_site s_cs
+                      WHERE s_cs.site_id = c.site_id AND ({site_pred}))
+             OR (c.site_id IS NULL AND EXISTS (
+                   SELECT 1 FROM data_source ds_cs
+                    WHERE ds_cs.source_id = c.source_id AND {source_pred})))""",
+        [*site_params, *source_params],
+    )
+
+
+def _collection_scope(resource: str, role: Role | str, user_id: int) -> tuple[str, list[Any]]:
+    pred, params = _scope(resource, role, user_id)
+    site_pred, site_params = _collection_site_scope(role, user_id)
+    return f"({pred}) AND {site_pred}", [*params, *site_params]
+
+
 # ------------------------------------------------------------------- exports
 async def create_export(
     conn: Conn,
@@ -119,7 +204,7 @@ async def add_export_lines(
 async def export_by_uuid(
     conn: Conn, export_uuid: str, *, role: Role | str, user_id: int
 ) -> Row | None:
-    pred, params = _scope("export", role, user_id)
+    pred, params = _export_scope(role, user_id)
     return await fetch_one(
         conn,
         f"""
@@ -137,20 +222,24 @@ async def export_by_uuid(
     )
 
 
-async def exports_for_project(conn: Conn, project_id: int) -> list[Row]:
+async def exports_for_project(
+    conn: Conn, project_id: int, *, role: Role | str, user_id: int
+) -> list[Row]:
+    pred, params = _export_scope(role, user_id)
     return await fetch_all(
         conn,
-        """
+        f"""
         SELECT e.export_uuid, e.export_type, e.exported_at, e.row_count, e.file_hash,
                s.site_uuid, s.site_label,
                u.uuid AS exported_by_uuid, u.full_name AS exported_by_name
         FROM export_log e
+        JOIN project p      ON p.project_id = e.project_id
         LEFT JOIN project_site s ON s.site_id = e.site_id
         JOIN auth_user u    ON u.id = e.exported_by
-        WHERE e.project_id = %s
+        WHERE e.project_id = %s AND ({pred})
         ORDER BY e.exported_at DESC
         """,
-        (project_id,),
+        [project_id, *params],
     )
 
 
@@ -218,9 +307,14 @@ async def project_consents(
 
     pred, params = site_scope_predicate(role, user_id, alias="s")
 
+    # Each person's latest chain head first, refusals included, and only then
+    # the filter. Filtering in the grouping dropped a later full refusal on v2
+    # before the choice, so an older consent on v1 won and the person went out
+    # in the file as consenting.
     return await fetch_all(
         conn,
         f"""
+        SELECT * FROM (
         SELECT u.id AS auth_user_id, u.uuid AS subject_uuid, u.full_name, u.email,
                u.mobile, u.organization_id, u.person_type,
                ca.consent_id, ca.consent_uuid, ca.affirmative_action_at,
@@ -237,7 +331,10 @@ async def project_consents(
                  FILTER (WHERE g.granted) AS granted_purposes,
                array_agg(p.purpose_code ORDER BY p.purpose_code)
                  FILTER (WHERE g.granted AND NOT p.cross_border_permitted)
-                 AS granted_not_cross_border
+                 AS granted_not_cross_border,
+               row_number() OVER (PARTITION BY u.id
+                                  ORDER BY ca.affirmative_action_at DESC, ca.consent_id DESC)
+                 AS head_rank
           FROM v_current_consent ca
           JOIN notice n        ON n.notice_id = ca.notice_id
           JOIN consent_link cl ON cl.link_id = ca.link_id
@@ -255,9 +352,11 @@ async def project_consents(
                   s.site_uuid, s.site_label, ds.source_code,
                   s.processor_id, dp.legal_name, dp.location_country,
                   cl.link_uuid, cl.status, cl.expires_at, cl.token_sealed
-        HAVING ca.is_withdrawal OR count(*) FILTER (WHERE g.granted) > 0
+        ) heads
+         WHERE heads.head_rank = 1
+           AND (heads.is_withdrawal OR heads.granted_count > 0)
          -- Not by name: the name is sealed. The service sorts once it is open.
-         ORDER BY u.id, ca.affirmative_action_at
+         ORDER BY heads.auth_user_id, heads.affirmative_action_at
         """,
         [project_id, *params],
     )
@@ -286,9 +385,12 @@ async def dct_consents(conn: Conn, *, project_id: int, role: Role | str, user_id
 
     pred, params = site_scope_predicate(role, user_id, alias="s")
 
+    # The latest head per person is chosen before refusals are dropped, as in
+    # `project_consents`: a later full refusal must beat an older consent.
     return await fetch_all(
         conn,
         f"""
+        SELECT * FROM (
         SELECT u.id AS auth_user_id, u.uuid AS person_uuid, u.full_name, u.mobile,
                cmp_person_is_minor(u.minor_until, u.adult_confirmed_at) AS is_minor,
                ca.consent_id, ca.consent_uuid, ca.affirmative_action_at, ca.is_withdrawal,
@@ -300,7 +402,10 @@ async def dct_consents(conn: Conn, *, project_id: int, role: Role | str, user_id
                  FILTER (WHERE g.granted) AS consent_expires_at,
                array_agg(p.purpose_code ORDER BY p.purpose_code)
                  FILTER (WHERE g.granted AND NOT p.cross_border_permitted)
-                 AS granted_not_cross_border
+                 AS granted_not_cross_border,
+               row_number() OVER (PARTITION BY u.id
+                                  ORDER BY ca.affirmative_action_at DESC, ca.consent_id DESC)
+                 AS head_rank
           FROM v_current_consent ca
           JOIN notice n        ON n.notice_id = ca.notice_id
           JOIN consent_link cl ON cl.link_id = ca.link_id
@@ -313,8 +418,10 @@ async def dct_consents(conn: Conn, *, project_id: int, role: Role | str, user_id
          GROUP BY u.id, u.uuid, u.full_name, u.mobile, u.minor_until,
                   ca.consent_id, ca.consent_uuid, ca.affirmative_action_at, ca.is_withdrawal,
                   s.processor_id, dp.location_country
-        HAVING ca.is_withdrawal OR count(*) FILTER (WHERE g.granted) > 0
-         ORDER BY u.id, ca.affirmative_action_at, ca.consent_id
+        ) heads
+         WHERE heads.head_rank = 1
+           AND (heads.is_withdrawal OR heads.granted_count > 0)
+         ORDER BY heads.auth_user_id, heads.affirmative_action_at, heads.consent_id
         """,
         [project_id, *params],
     )
@@ -535,6 +642,52 @@ async def list_batches(
 
 
 # --------------------------------------------------- collections and assets
+async def source_serves_project(conn: Conn, *, source_id: int, project_id: int) -> bool:
+    """Whether a source collects for a project: deployed at one of its active
+    sites, or under a processor the DPO approved on it."""
+    return bool(
+        await fetch_val(
+            conn,
+            """
+            SELECT EXISTS (
+                     SELECT 1 FROM project_site ps
+                      WHERE ps.project_id = %s AND ps.source_id = %s AND ps.status = 'active')
+                OR EXISTS (
+                     SELECT 1 FROM project_processor pp
+                       JOIN data_source ds ON ds.processor_id = pp.processor_id
+                      WHERE pp.project_id = %s AND ds.source_id = %s
+                        AND pp.status = 'approved')
+            """,
+            (project_id, source_id, project_id, source_id),
+        )
+    )
+
+
+async def consent_for_import(conn: Conn, consent_uuid: str) -> Row | None:
+    """What a manifest row's consent reference must be checked against: its
+    project, whether it is a withdrawal, whether a later artefact replaced it,
+    how many purposes it grants, when it was given and when the first of them
+    lapses."""
+    return await fetch_one(
+        conn,
+        """
+        SELECT ca.consent_id, n.project_id, ca.is_withdrawal, ca.affirmative_action_at,
+               EXISTS (SELECT 1 FROM consent_artefact nx
+                        WHERE nx.supersedes_consent_id = ca.consent_id) AS superseded,
+               (SELECT count(*) FROM consent_purpose_grant g
+                 WHERE g.consent_id = ca.consent_id AND g.granted) AS granted_count,
+               (SELECT min(ca.affirmative_action_at + p.consent_validity_period)
+                  FROM consent_purpose_grant g
+                  JOIN purpose p ON p.purpose_id = g.purpose_id
+                 WHERE g.consent_id = ca.consent_id AND g.granted) AS lapses_at
+          FROM consent_artefact ca
+          JOIN notice n ON n.notice_id = ca.notice_id
+         WHERE ca.consent_uuid = %s
+        """,
+        (consent_uuid,),
+    )
+
+
 async def upsert_collection(
     conn: Conn,
     *,
@@ -647,8 +800,10 @@ COLLECTION_SORTS = ("collected_on", "created_at")
 
 
 async def list_collections(
-    conn: Conn, req: PageRequest, *, project_id: int
+    conn: Conn, req: PageRequest, *, project_id: int, role: Role | str, user_id: int
 ) -> tuple[list[Row], str | None, int]:
+    """A project's collections - for a collection owner, those of their sites."""
+    pred, sparams = _collection_site_scope(role, user_id)
     keyset, kparams = keyset_clause(req, alias="c", id_column="collection_id")
     rows = await fetch_all(
         conn,
@@ -662,12 +817,14 @@ async def list_collections(
         FROM collection c
         JOIN data_source ds ON ds.source_id = c.source_id
         LEFT JOIN project_site s ON s.site_id = c.site_id
-        WHERE c.project_id = %s{keyset}
+        WHERE c.project_id = %s AND {pred}{keyset}
         """,
-        [project_id, *kparams],
+        [project_id, *sparams, *kparams],
     )
     total = await fetch_one(
-        conn, "SELECT count(*) AS n FROM collection c WHERE c.project_id = %s", (project_id,)
+        conn,
+        f"SELECT count(*) AS n FROM collection c WHERE c.project_id = %s AND {pred}",
+        [project_id, *sparams],
     )
     items, cursor = build_page(rows, req)
     return items, cursor, int((total or {}).get("n", 0))
@@ -676,7 +833,7 @@ async def list_collections(
 async def collection_by_uuid(
     conn: Conn, collection_uuid: str, *, role: Role | str, user_id: int
 ) -> Row | None:
-    pred, params = _scope("collection", role, user_id)
+    pred, params = _collection_scope("collection", role, user_id)
     return await fetch_one(
         conn,
         f"""
@@ -769,7 +926,7 @@ async def collection_exceptions(conn: Conn, collection_id: int) -> dict[str, Any
 async def asset_by_uuid(
     conn: Conn, asset_uuid: str, *, role: Role | str, user_id: int
 ) -> Row | None:
-    pred, params = _scope("asset", role, user_id)
+    pred, params = _collection_scope("asset", role, user_id)
     return await fetch_one(
         conn,
         f"""
@@ -822,7 +979,7 @@ async def list_all_exports(
     This is the disclosure register: what left the platform, when, to which site,
     and how many people were in it.
     """
-    pred, sparams = _scope("export", role, user_id)
+    pred, sparams = _export_scope(role, user_id)
     where = [pred]
     params: list[Any] = [*sparams]
 
@@ -872,7 +1029,7 @@ async def list_all_collections(
     Surfacing it in the list means nobody has to open each collection to find the
     one with twenty assets in an unlawful state.
     """
-    pred, sparams = _scope("collection", role, user_id)
+    pred, sparams = _collection_scope("collection", role, user_id)
     # Narrowing (2026-11-30): words, a project, the ones with a gap, a period.
     where = [pred]
     params: list[Any] = [*sparams]

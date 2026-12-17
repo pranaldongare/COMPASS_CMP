@@ -34,6 +34,10 @@ A processor or a data source is **suspended**, never deleted: projects and
 consents point at it. A suspension made by mistake is undone with **Reinstate**
 (2026-12-11), by whoever may suspend it, on the record's page or the register's
 row menu; both are on the trail (`processor.reinstated`, `source.reinstated`).
+While a processor is suspended nothing new collects under it (2026-12-17):
+deploying or routing one of its sources, approving it on a project, minting a
+link at a site it collects for and importing a manifest from its sources are
+each refused with 409 `processor_suspended`.
 
 ## A project's life
 
@@ -123,7 +127,9 @@ the collection owner who runs it, including the DCO Admin (2026-12-11).
 Deactivating revokes that site's live consent links and no others. Until
 2026-12-11 it revoked every live link on the project, so closing one campus
 stopped collection at all of them. A deactivated site is kept, because consents
-point at it, and it is not edited or deactivated again.
+point at it, and it is not edited or deactivated again. Its source is free to
+be deployed on the project again as a new site (2026-12-17); before, the
+duplicate check counted the deactivated site and the source could never return.
 
 ## Consent links
 
@@ -236,7 +242,23 @@ run first (`POST /imports/validate` writes nothing), then written as a batch
 that upserts on the source's own reference so a redelivered manifest cannot
 duplicate. Errors are kept per line, and a line that is rejected changes
 nothing: each runs in a savepoint, so a refused row cannot leave a collection
-behind or alter one's declared count.
+behind or alter one's declared count. Since 2026-12-17 the source must be the
+importer's own (a collection owner reaches only their processors' sources) and
+must collect for the project - deployed at one of its active sites or under a
+processor approved on it; a row's site is looked up as the importer sees
+sites; and a `consented` row's consent must be the person's current artefact,
+not a withdrawal, granting at least one purpose, given on or before the
+collection date and not lapsed by it.
+
+**Who sees an export, a collection or an asset.** Reaching the project is not
+enough for a collection owner (DCO, DCO Admin, RCO): an export is theirs if
+they (or somebody they cover for) generated it or every person in it is from
+a site they run, and a collection or asset is theirs if it was taken at a site
+they run (2026-12-17). Before, a DCO running one campus of a project could
+list, open and download an export another owner generated for another site.
+The export picks each person's latest consent on the project before dropping
+refusals, so a later refusal on a new notice version is not outvoted by an
+older consent on the previous one.
 
 **Collections and assets.** A collection is what a site gathered under a
 project; an asset is one collected thing, which may hold several people. The

@@ -208,7 +208,9 @@ async def update_purpose(
     purpose_uuid: UUID, body: PurposeUpdate, principal: PurposeWriter
 ) -> dict[str, Any]:
     async with transaction() as conn:
-        return await registry.update_purpose(conn, str(purpose_uuid), fields=_purpose_fields(body))
+        return await registry.update_purpose(
+            conn, str(purpose_uuid), fields=_purpose_fields(body), sent=body.model_fields_set
+        )
 
 
 @router.post("/purposes/{purpose_uuid}/activate", response_model=Acknowledged)

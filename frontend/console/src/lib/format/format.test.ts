@@ -12,6 +12,7 @@ import {
   formatBytes,
   formatDate,
   formatDateTime,
+  durationDays,
   formatDuration,
   humanise,
   inNameOrder,
@@ -52,6 +53,21 @@ describe("dates", () => {
       expect(formatDateTime(value)).toBe("—");
       expect(formatDate(value)).toBe("—");
     }
+  });
+});
+
+describe("durationDays", () => {
+  it("reads the API's ISO interval, a year being 365 days", () => {
+    expect(durationDays("P1Y")).toBe(365);
+    expect(durationDays("P1Y35D")).toBe(400);
+    expect(durationDays("P90D")).toBe(90);
+    expect(durationDays("P2W")).toBe(14);
+  });
+
+  it("reads Postgres's own text, and nothing else", () => {
+    expect(durationDays("400 days")).toBe(400);
+    expect(durationDays(null)).toBeNull();
+    expect(durationDays("indefinite")).toBeNull();
   });
 });
 

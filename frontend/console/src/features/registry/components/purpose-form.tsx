@@ -25,6 +25,7 @@ import { CheckboxGroup, FormError, useApiForm } from "@/components/forms";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { DialogFooter } from "@/components/ui/dialog";
 import { useDataCategories, useEnums } from "@/features/meta";
+import { durationDays } from "@/lib/format";
 import { type PurposeInput, useCreatePurpose, useUpdatePurpose } from "@/features/registry";
 import type { Purpose } from "@/types";
 import { useToast } from "@/providers";
@@ -82,10 +83,12 @@ export function PurposeForm({
     lawful_basis: purpose?.lawful_basis ?? "consent_s6",
     s7_clause: purpose?.s7_clause ?? null,
     data_categories: purpose?.data_categories ?? [],
-    retention_days: 365,
+    // The purpose's own values when editing. Seeding 365 and "none" sent
+    // those back on any edit and quietly changed how long the data is kept.
+    retention_days: durationDays(purpose?.retention_period) ?? 365,
     retention_basis: purpose?.retention_basis ?? "business_policy",
     erasure_trigger: purpose?.erasure_trigger ?? "withdrawal",
-    consent_validity_days: null,
+    consent_validity_days: durationDays(purpose?.consent_validity_period),
     cross_border_permitted: purpose?.cross_border_permitted ?? false,
     permitted_for_minors: purpose?.permitted_for_minors ?? false,
     lapse_behaviour: purpose?.lapse_behaviour ?? "quarantine",
