@@ -256,7 +256,16 @@ def why_not_complete(
 
 
 def unreturned(holders: list[Row]) -> list[Row]:
-    return [h for h in holders if h.get("ticket_status") in (Ticket.ISSUED, Ticket.ESCALATED)]
+    """Holders whose answer the response does not have: an open ticket, a
+    return the office has not accepted (0048), or a confirmed holder never
+    sent its ticket."""
+    return [
+        h
+        for h in holders
+        if h.get("ticket_status") in (Ticket.ISSUED, Ticket.ESCALATED)
+        or (h.get("ticket_status") == Ticket.RETURNED and h.get("accepted_at") is None)
+        or (h.get("ticket_status") == Ticket.PENDING and h.get("confirmed_at") is not None)
+    ]
 
 
 def unreturned_reason(holders: list[Row]) -> str | None:
@@ -264,7 +273,7 @@ def unreturned_reason(holders: list[Row]) -> str | None:
     if not gap:
         return None
     return (
-        "A holder has not returned its ticket: "
+        "A holder's answer is not in (not sent, not returned, or not yet accepted): "
         + ", ".join(str(h["label"]) for h in gap)
         + ". The response can go out on time, but it is partial and the gap is named."
     )

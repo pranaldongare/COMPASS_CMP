@@ -43,6 +43,7 @@ from cmp.core.portal_address import portal_base
 from cmp.core.security import new_token, token_fingerprint
 from cmp.db.repositories import breach_tickets as breach_ticket_repo
 from cmp.db.repositories import holdings
+from cmp.db.repositories import legal_holds as hold_repo
 from cmp.db.repositories import registry as registry_repo
 from cmp.db.repositories import rights as repo
 from cmp.db.repositories import users as user_repo
@@ -738,6 +739,15 @@ async def classify(
         if str(request_type) == row["request_type"]
         else taken(request_type)
     )
+    if kind.value != row["request_type"] and Status(row["status"]) is not Status.RECEIVED:
+        # What was settled before work began - erasure rather than withdrawal,
+        # a reviewer for a complaint about the office - was settled for the
+        # kind it was. A different kind is a different request.
+        raise Conflict(
+            "Work on this request has started, so its kind can no longer change. "
+            "Refuse it and ask for a new request of the right kind.",
+            code="classification_settled",
+        )
     cols: dict[str, Any] = {"classified_at": datetime.now(UTC), "classified_by": actor_id}
     if kind.value != row["request_type"]:
         cols["original_type"] = row["original_type"] or row["request_type"]
@@ -749,7 +759,9 @@ async def classify(
         row,
         Event.RIGHTS_CLASSIFIED,
         actor_user_id=actor_id,
-        detail={"request_type": kind.value, "note": note},
+        # Whether a note was given, never its words: free text stays out of
+        # the trail she reads (ADR 0015).
+        detail={"request_type": kind.value, "note_given": bool(note and note.strip())},
     )
     return row
 
@@ -890,7 +902,7 @@ async def reclassify_as_withdrawal(
         row,
         Event.RIGHTS_CLOSED,
         actor_user_id=actor_id,
-        detail={"outcome": "reclassified_withdrawal", "note": note},
+        detail={"outcome": "reclassified_withdrawal", "note_given": bool(note and note.strip())},
     )
     contact = contact_for(row)
     if contact:
@@ -929,7 +941,11 @@ async def record_event_evidence(
         await repo.update(conn, int(row["request_id"]), trigger_evidenced_at=datetime.now(UTC))
         row = await reload(conn, row)
         await _record(
-            conn, row, Event.RIGHTS_EVENT_EVIDENCED, actor_user_id=actor_id, detail={"note": note}
+            conn,
+            row,
+            Event.RIGHTS_EVENT_EVIDENCED,
+            actor_user_id=actor_id,
+            detail={"note_given": bool(note and note.strip())},
         )
         if row["trigger_event"] == "death":
             await _close_account_on_death(conn, row, actor_id=actor_id)
@@ -1556,6 +1572,8 @@ async def issue_tickets(
             "No confirmed holder is waiting for a ticket. Confirm the holders first.",
             code="no_holders",
         )
+    if row["request_type"] == Kind.ERASURE:
+        await _refuse_under_hold(conn, row)
     nobody = [str(h["label"]) for h in to_issue if not _reachable(h)]
     if nobody:
         raise Conflict(
@@ -1655,6 +1673,30 @@ async def issue_tickets(
     return await repo.holders_of(conn, int(row["request_id"]))
 
 
+async def _refuse_under_hold(conn: Conn, row: Row) -> None:
+    """No erasure instruction goes to a holder while a legal hold covers her,
+    or any asset in the request's scope - the same holds that stop the
+    executor (`erasure.execute`)."""
+    subject = row.get("subject_user_id")
+    if subject is not None:
+        # Serialised with a hold being placed on her (review ARCH-8).
+        await hold_repo.lock_person(conn, int(subject))
+        if await hold_repo.active_covering(conn, asset_id=None, subject_user_id=int(subject)):
+            raise Conflict(
+                "A legal hold covers this person. No erasure ticket goes out until it is released.",
+                code="legal_hold",
+            )
+    for item in await repo.items_of(conn, int(row["request_id"])):
+        if await hold_repo.active_covering(
+            conn, asset_id=int(item["asset_id"]), subject_user_id=None
+        ):
+            raise Conflict(
+                f"A legal hold covers {execution.label(item)}. No erasure ticket goes out "
+                "until it is released, or the item is taken out of scope.",
+                code="legal_hold",
+            )
+
+
 async def _settle(conn: Conn, row: Row, *, actor_id: int | None) -> None:
     """The last open ticket is back: the request moves on by itself.
 
@@ -1671,6 +1713,9 @@ async def _settle(conn: Conn, row: Row, *, actor_id: int | None) -> None:
         return
     # An answer counts once the office accepts it (0048).
     if int(fresh.get("tickets_to_review") or 0) > 0:
+        return
+    # A confirmed holder not yet sent its ticket is still to be asked.
+    if int(fresh.get("holders_unsent") or 0) > 0:
         return
     await repo.update(conn, int(fresh["request_id"]), status=Status.COLLATING.value)
     fresh = await reload(conn, fresh)

@@ -23,33 +23,39 @@ Row = dict[str, Any]
 #: Every (consent chain, purpose ever granted in it): where it stands now.
 _ENDS = """
 WITH RECURSIVE chain AS (
-  SELECT h.consent_id AS head_id, h.consent_id, h.supersedes_consent_id
+  -- depth 0 is the head; each step back is one artefact earlier.
+  SELECT h.consent_id AS head_id, h.consent_id, h.supersedes_consent_id, 0 AS depth
     FROM v_current_consent h
   UNION ALL
-  SELECT c.head_id, a.consent_id, a.supersedes_consent_id
+  SELECT c.head_id, a.consent_id, a.supersedes_consent_id, c.depth + 1
     FROM chain c JOIN consent_artefact a ON a.consent_id = c.supersedes_consent_id
 ),
 ever AS (
-  SELECT DISTINCT c.head_id, g.purpose_id
+  -- The latest artefact that granted the purpose.
+  SELECT c.head_id, g.purpose_id, min(c.depth) AS granted_depth
     FROM chain c JOIN consent_purpose_grant g ON g.consent_id = c.consent_id AND g.granted
+   GROUP BY c.head_id, g.purpose_id
 ),
 standing AS (
   SELECT h.consent_id, h.auth_user_id, pr.project_id, pr.office_id, pu.purpose_id,
          pu.consent_validity_period, pu.retention_period, h.affirmative_action_at,
-         EXISTS (SELECT 1 FROM consent_purpose_grant g
-                  WHERE g.consent_id = h.consent_id AND g.purpose_id = e.purpose_id
-                    AND g.granted) AS in_force
+         e.granted_depth = 0 AS in_force,
+         -- Where it stopped being granted: the artefact right after its last
+         -- grant, not whatever the head is now.
+         st.affirmative_action_at AS stopped_at
     FROM ever e
     JOIN consent_artefact h ON h.consent_id = e.head_id
     JOIN notice n           ON n.notice_id = h.notice_id
     JOIN project pr         ON pr.project_id = n.project_id
     JOIN purpose pu         ON pu.purpose_id = e.purpose_id
+    LEFT JOIN chain sc      ON sc.head_id = e.head_id AND sc.depth = e.granted_depth - 1
+    LEFT JOIN consent_artefact st ON st.consent_id = sc.consent_id
 ),
 ends AS (
   SELECT consent_id, auth_user_id, project_id, office_id, purpose_id, retention_period,
          CASE WHEN in_force THEN 'validity' ELSE 'withdrawal' END AS ended_by,
          CASE WHEN in_force THEN affirmative_action_at + consent_validity_period
-              ELSE affirmative_action_at END AS ended_at
+              ELSE coalesce(stopped_at, affirmative_action_at) END AS ended_at
     FROM standing
    WHERE NOT in_force OR consent_validity_period IS NOT NULL
 ),
@@ -141,22 +147,34 @@ async def sweep(conn: Conn, *, horizon_days: int, lookback_days: int) -> dict[st
              RETURNING 1)
            SELECT count(*) FROM added""",
     )
-    # A legal hold keeps a person out of every action while it stands.
+    # A legal hold keeps a person out of every action while it stands: one on
+    # her, or one on an asset collected under any consent in her chain (the
+    # same person, the same notice).
     held = await fetch_val(
         conn,
-        """WITH changed AS (
-             UPDATE retention_review_person m
-                SET state = CASE WHEN EXISTS (
-                                   SELECT 1 FROM legal_hold h
-                                    WHERE h.subject_user_id = m.auth_user_id
-                                      AND h.released_at IS NULL)
-                                 THEN 'held' ELSE 'in' END
+        """WITH wanted AS (
+             SELECT m.member_id,
+                    CASE WHEN EXISTS (
+                           SELECT 1 FROM legal_hold h
+                            WHERE h.subject_user_id = m.auth_user_id
+                              AND h.released_at IS NULL)
+                         OR EXISTS (
+                           SELECT 1 FROM consent_artefact named
+                             JOIN consent_artefact ca
+                               ON ca.auth_user_id = named.auth_user_id
+                              AND ca.notice_id = named.notice_id
+                             JOIN asset_consent ac ON ac.consent_id = ca.consent_id
+                             JOIN legal_hold h
+                               ON h.asset_id = ac.asset_id AND h.released_at IS NULL
+                            WHERE named.consent_id = m.consent_id)
+                         THEN 'held' ELSE 'in' END AS state
+               FROM retention_review_person m
               WHERE m.state IN ('in', 'held')
-                AND m.state <> CASE WHEN EXISTS (
-                                   SELECT 1 FROM legal_hold h
-                                    WHERE h.subject_user_id = m.auth_user_id
-                                      AND h.released_at IS NULL)
-                                 THEN 'held' ELSE 'in' END
+           ),
+           changed AS (
+             UPDATE retention_review_person m SET state = w.state
+               FROM wanted w
+              WHERE w.member_id = m.member_id AND m.state <> w.state
              RETURNING 1)
            SELECT count(*) FROM changed""",
     )

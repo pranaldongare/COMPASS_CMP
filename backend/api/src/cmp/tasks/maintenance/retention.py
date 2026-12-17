@@ -51,6 +51,34 @@ def _run(coro: Any) -> Any:
     return asyncio.run(wrapper())
 
 
+#: The asset rows whose consent's validity has lapsed, and what to do with them.
+LAPSED = """
+WITH RECURSIVE chain AS (
+  SELECT vc.consent_id AS head_id, vc.consent_id, vc.supersedes_consent_id
+    FROM v_current_consent vc
+  UNION ALL
+  SELECT c.head_id, a.consent_id, a.supersedes_consent_id
+    FROM chain c
+    JOIN consent_artefact a ON a.consent_id = c.supersedes_consent_id
+)
+SELECT DISTINCT ac.asset_consent_id, ac.asset_id, ac.consent_id,
+       p.lapse_behaviour, p.purpose_code
+FROM v_current_consent vc
+JOIN consent_purpose_grant g ON g.consent_id = vc.consent_id
+JOIN purpose p ON p.purpose_id = g.purpose_id
+-- An asset still points at the artefact it was collected under; the head's
+-- lapse reaches the whole chain.
+JOIN chain ch ON ch.head_id = vc.consent_id
+JOIN asset_consent ac ON ac.consent_id = ch.consent_id
+WHERE g.granted
+  AND p.consent_validity_period IS NOT NULL
+  AND vc.affirmative_action_at + p.consent_validity_period < now()
+  AND ac.disposition = 'active'
+  AND p.lapse_behaviour <> 'none'
+LIMIT 5000
+"""
+
+
 @shared_task(name="cmp.maintenance.apply_retention_lapse", acks_late=True)
 def apply_retention_lapse() -> dict[str, Any]:
     """Act on `purpose.lapse_behaviour` where a consent's validity has elapsed.
@@ -70,23 +98,7 @@ def apply_retention_lapse() -> dict[str, Any]:
             from cmp.db.sql import fetch_all
 
             async with transaction() as conn:
-                lapsed = await fetch_all(
-                    conn,
-                    """
-                    SELECT DISTINCT ac.asset_consent_id, ac.asset_id, ac.consent_id,
-                           p.lapse_behaviour, p.purpose_code
-                    FROM v_current_consent vc
-                    JOIN consent_purpose_grant g ON g.consent_id = vc.consent_id
-                    JOIN purpose p ON p.purpose_id = g.purpose_id
-                    JOIN asset_consent ac ON ac.consent_id = vc.consent_id
-                    WHERE g.granted
-                      AND p.consent_validity_period IS NOT NULL
-                      AND vc.affirmative_action_at + p.consent_validity_period < now()
-                      AND ac.disposition = 'active'
-                      AND p.lapse_behaviour <> 'none'
-                    LIMIT 5000
-                    """,
-                )
+                lapsed = await fetch_all(conn, LAPSED)
 
                 quarantined, erase_due = 0, 0
                 by_purpose: dict[str, dict[str, int]] = {}
