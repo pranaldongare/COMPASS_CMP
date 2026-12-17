@@ -86,6 +86,8 @@ async def test_an_employee_signs_in_by_sso_and_reads_the_notice(
         "GET",
         "/auth/sso/callback",
         params={"state": query["state"][0], "code": code},
+        # The browser that started it (2026-12-17): the callback is bound to it.
+        cookies={sso_state.BINDING_COOKIE: start.cookies.get(sso_state.BINDING_COOKIE)},
         expect=303,
     )
     assert back.headers["location"].endswith(f"/c/{token}?sso=mobile")
