@@ -21,7 +21,6 @@ from collections.abc import Awaitable, Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from cmp.core.config import settings
 from cmp.core.constants import REQUEST_ID_HEADER
 from cmp.core.context import RequestContext, new_request_id, reset_context, set_context
 from cmp.infrastructure import devcodes
@@ -59,18 +58,22 @@ def clean_request_id(value: str) -> str:
 
 
 def client_ip(request: Request) -> str | None:
-    """The client address, trusting the proxy only where we run one.
+    """The client address: the socket's, as the server resolved it.
 
-    `X-Forwarded-For` is client-controlled unless something in front overwrites
-    it. A reverse proxy does; a direct caller does not. Outside production we
-    take the socket address, so a developer cannot spoof an address into the
-    audit trail by setting a header - and a production deployment that trusts
-    the header is asserting that a proxy it controls is the only way in.
+    Never read from `X-Forwarded-For` here. That header is client-controlled:
+    every proxy in front (the ALB, CloudFront, the console's `/api` rewrite)
+    appends to it or passes it on, so its *leftmost* entry is whatever the
+    visitor typed, and it used to be what production recorded - in the audit
+    trail and in every per-address budget, the failed sign-in one included.
+
+    uvicorn (under gunicorn, `forwarded_allow_ips` in `gunicorn.conf.py`, from
+    `FORWARDED_ALLOW_IPS`) replaces the socket address with the header's value
+    only for a connection from a trusted address, and then takes the
+    *rightmost* entry that is not itself trusted: the address the last proxy
+    we run was connected from. The relay collector sends exactly one entry
+    (the visitor, as the bridge read it). So one rule serves every environment,
+    and a caller reaching the API directly can choose nothing.
     """
-    if settings.is_production:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        if forwarded:
-            return forwarded.split(",")[0].strip()[:45]
     return request.client.host if request.client else None
 
 

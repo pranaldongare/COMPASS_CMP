@@ -83,6 +83,26 @@ async def revoke(conn: Conn, delegation_id: int, *, revoked_by: int) -> None:
     )
 
 
+async def live_involving(conn: Conn, user_id: int) -> list[Row]:
+    """Every arrangement not yet over in which this person is either party.
+
+    "Not yet over" rather than "active": one that has not started yet would
+    start on its own, and it rests on the same role the account is losing.
+    """
+    return await fetch_all(
+        conn,
+        f"""
+        SELECT d.delegation_id, d.delegator_user_id, d.delegate_user_id,
+               dr.role AS role, {_SELECT}{_FROM}
+         WHERE (d.delegator_user_id = %s OR d.delegate_user_id = %s)
+           AND d.revoked_at IS NULL
+           AND (d.ends_at IS NULL OR d.ends_at > now())
+         ORDER BY d.delegation_id
+        """,
+        (user_id, user_id),
+    )
+
+
 async def granted_by(conn: Conn, user_id: int) -> list[Row]:
     """Cover this person has arranged for their own work."""
     return await fetch_all(

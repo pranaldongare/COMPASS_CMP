@@ -89,16 +89,18 @@ async def _sso_link(conn: Conn, token: str) -> dict[str, Any]:
     return link
 
 
-async def start(conn: Conn, *, token: str) -> str:
+async def start(conn: Conn, *, token: str, binder: str) -> str:
     """Where to send the browser: the provider's sign-in, with this sign-in's
-    state, nonce and PKCE challenge, which the server keeps."""
+    state, nonce and PKCE challenge, which the server keeps. `binder` is the
+    value the caller puts in the browser's httpOnly cookie
+    (`sso_state.BINDING_COOKIE`); the callback asks for it back."""
     await _sso_link(conn, token)
     provider = _provider()
     if not provider.configured():
         raise SsoUnavailable("not configured")
     verifier, challenge = oidc.pkce_pair()
     nonce = secrets.token_urlsafe(32)
-    state = await sso_state.begin(link_token=token, nonce=nonce, verifier=verifier)
+    state = await sso_state.begin(link_token=token, nonce=nonce, verifier=verifier, binder=binder)
     try:
         url: str = await provider.authorize_url(state=state, nonce=nonce, challenge=challenge)
         return url
@@ -114,12 +116,23 @@ async def callback(
     error: str | None,
     ip_address: str | None,
     user_agent: str | None,
+    binder: str | None,
 ) -> Outcome:
-    """Continue the sign-in `state` names. Unknown or used: `NotFound`."""
+    """Continue the sign-in `state` names. Unknown or used: `NotFound`.
+
+    Only in the browser that began it (`binder`, from its cookie): otherwise
+    anyone could begin a sign-in, finish it at the provider as themselves,
+    and hand the callback address to somebody else, whose browser would then
+    be signed in as them - and whatever that person consented to next would
+    be recorded against the wrong principal. Refused as an invalid sign-in,
+    before the code is exchanged; the state is spent either way."""
     started = await sso_state.take(state)
     if not started:
         raise NotFound("Sign-in")
     token = str(started["link_token"])
+    if not sso_state.binder_matches(started, binder):
+        log.warning("sso.callback_unbound")
+        return Outcome("invalid", token)
     if error or not code:
         # The person cancelled at the provider, or the provider refused.
         return Outcome("cancelled", token)
@@ -167,7 +180,11 @@ async def callback(
         )
         return Outcome("mobile_needed", token, pending_id=pending_id)
 
-    if account["status"] == "pending":
+    if account["status"] == "pending" and account["role"] == "data_subject":
+        # As on every other path: only a data principal mid-sign-up is made
+        # active here. A pending *staff* account is one whose owner has not
+        # set a password yet; signing in on a consent link is no reason to
+        # switch the console login on.
         await user_repo.set_status(conn, account["id"], "active")
     raw, session = await open_principal_session(
         user=account, ip_address=ip_address, user_agent=user_agent

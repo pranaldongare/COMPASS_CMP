@@ -706,6 +706,10 @@ change outside this document. None of them is done yet.
    confirm in staging with a header echo), or take CloudFront's
    `CloudFront-Viewer-Address` header, which a client cannot set. Owner: the
    backend lead. This also concerns the console, which proxies the same way.
+   *Changed 2026-12-17:* `client_ip` no longer reads the header; it takes the
+   address uvicorn resolved (the rightmost entry not in `FORWARDED_ALLOW_IPS`,
+   for a peer in it). Behind CloudFront that is CloudFront's address, not the
+   visitor's, until the hop count is confirmed in staging.
 2. **Access logs contain capability tokens.** CloudFront and ALB access logs
    record the request path, which for `/c/{token}`, `/ticket/{token}` and
    `/rights/nominations/{token}` *is* the access token. Decide with the DPO

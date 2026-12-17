@@ -216,3 +216,38 @@ async def revoke(
         "ok": True,
         "message": f"{row['delegate_name']} is no longer covering for {row['delegator_name']}.",
     }
+
+
+async def end_for_account(conn: Conn, *, user_id: int, actor_id: int, cause: str) -> int:
+    """End every arrangement this account is a party to, as its role changes.
+
+    Cover is only ever arranged between two people in the same role, and the
+    scope predicate (`cmp_delegators_of`) reads the arrangement, not the roles.
+    So an account that changes role, loses its staff access or is switched off
+    must take its arrangements with it: left alone, a DCO made an RCO would
+    keep reaching the DCO rows they were covering, and a colleague covering
+    for somebody who has left would go on reading rows nobody is accountable
+    for. Called *before* the role changes, so the record says what role the
+    cover was in. Returns how many were ended.
+    """
+    rows = await repo.live_involving(conn, user_id)
+    if not rows:
+        return 0
+    from cmp.domain import alerts
+
+    for row in rows:
+        await repo.revoke(conn, row["delegation_id"], revoked_by=actor_id)
+        await audit.record(
+            conn,
+            event=Event.DELEGATION_REVOKED,
+            entity_type="delegation",
+            entity_id=row["delegation_id"],
+            subject_user_id=row["delegate_user_id"],
+            detail={
+                "delegator": str(row["delegator_uuid"]),
+                "delegate": str(row["delegate_uuid"]),
+                "cause": cause,
+            },
+        )
+        await alerts.delegation_ended(conn, row=row, actor_id=actor_id)
+    return len(rows)

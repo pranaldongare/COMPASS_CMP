@@ -149,6 +149,34 @@ async def record_login_failure(account: str) -> int:
     return fails
 
 
+async def record_mfa_failure(account: str) -> int:
+    """Count a wrong second-factor code against the account, and lock it at
+    the same threshold as wrong passwords.
+
+    A code's own budget (`otp.require`) dies with the code, and a correct
+    password issues a fresh one - so with only that, sign in, guess five
+    times, sign in again was an unlimited loop for anyone holding the
+    password. This counter is the account's, outlives every code, and is not
+    cleared by a correct password (only by a completed second factor). The
+    lock it sets is the login lockout itself: the password is refused too.
+    """
+    r = get_redis()
+    k = key(K_LOGIN_FAILS, "mfa", account)
+    pipe = r.pipeline()
+    pipe.incr(k)
+    pipe.expire(k, settings.login_lockout_window_s)
+    fails = int((await pipe.execute())[0])
+
+    if fails >= settings.login_max_attempts:
+        await r.setex(key(K_LOCKOUT, account), settings.login_lockout_duration_s, "1")
+        log.warning("auth.mfa_locked_out", account_hash=_obscure(account), failures=fails)
+    return fails
+
+
+async def clear_mfa_failures(account: str) -> None:
+    await get_redis().delete(key(K_LOGIN_FAILS, "mfa", account))
+
+
 async def clear_login_failures(account: str) -> None:
     r = get_redis()
     await r.delete(key(K_LOGIN_FAILS, account), key(K_LOCKOUT, account))

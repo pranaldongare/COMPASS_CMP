@@ -302,20 +302,32 @@ async def revoke_by_sid(user_id: int, sid: str) -> bool:
     return False
 
 
-async def revoke_all(user_id: int) -> int:
+async def revoke_all(user_id: int, *, keep_sid: str | None = None) -> int:
     """Terminate every session for a user - immediately.
 
     Called by deactivate and by force-logout. "Immediately" is the requirement:
     a deactivation that leaves a live session open has not deactivated anything.
+
+    `keep_sid` spares one session - the caller's own, when the person changes
+    their password and means "sign out everywhere else".
     """
     r = get_redis()
     fps = await r.smembers(_ukey(user_id))
     if not fps:
         return 0
+    kept: set[str] = set()
+    if keep_sid is not None:
+        for fp in fps:
+            if await r.hget(_skey(fp), "sid") == keep_sid:
+                kept.add(fp)
+    ended = [fp for fp in fps if fp not in kept]
     pipe = r.pipeline()
-    for fp in fps:
+    for fp in ended:
         pipe.delete(_skey(fp))
-    pipe.delete(_ukey(user_id))
+    if not kept:
+        pipe.delete(_ukey(user_id))
+    elif ended:
+        pipe.srem(_ukey(user_id), *ended)
     await pipe.execute()
-    log.info("session.revoked_all", user_id=user_id, count=len(fps))
-    return len(fps)
+    log.info("session.revoked_all", user_id=user_id, count=len(ended), kept=len(kept))
+    return len(ended)

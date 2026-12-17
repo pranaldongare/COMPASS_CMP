@@ -257,21 +257,18 @@ rewrite adds no entry), and is to be confirmed in staging with a header echo
 ([portal-frontend-aws.md §12](../deployment/portal-frontend-aws.md#12-must-be-resolved-before-go-live)).
 What the API records from the collector's header:
 
-- *Outside production* `client_ip` takes the socket address, which uvicorn
-  replaces with the `X-Forwarded-For` value only for a connection from an
-  address in `FORWARDED_ALLOW_IPS`. A collector on the API's own host, calling
-  `http://127.0.0.1:8000`, needs nothing set. A collector on another host
-  needs its address there (comma-separated for several), or every relayed
-  request is recorded as coming from the collector - one address, which the
-  per-address sign-in budget (`AUTH_FAILURES_PER_ADDRESS`) then charges for
-  every visitor at once. Never `*`: any caller on the inside network could
-  then choose the address written to the audit trail.
-- *In production* `client_ip` reads the first `X-Forwarded-For` entry itself,
-  from any caller ([ADR 0018](../decisions/0018-pip-and-a-virtualenv-no-containers.md)).
-  The collector's single header makes that the visitor for relayed traffic.
-  A caller that reaches the API directly can still set its own; that is the
-  open item in [portal-frontend-aws.md §12](../deployment/portal-frontend-aws.md#12-must-be-resolved-before-go-live),
-  which the relay narrows to the inside network but does not close.
+- `client_ip` takes the socket address in every environment, which uvicorn
+  replaces with an `X-Forwarded-For` value only for a connection from an
+  address in `FORWARDED_ALLOW_IPS` - and then the *rightmost* entry that is
+  not itself in that list, never the leftmost, which is whatever the visitor
+  sent. A collector on the API's own host, calling `http://127.0.0.1:8000`,
+  needs nothing set. A collector on another host needs its address there
+  (comma-separated for several), or every relayed request is recorded as
+  coming from the collector - one address, which the per-address sign-in
+  budget (`AUTH_FAILURES_PER_ADDRESS`) then charges for every visitor at
+  once. Never `*`: any caller on the inside network could then choose the
+  address written to the audit trail. (Until 2026-12-17 production read the
+  first `X-Forwarded-For` entry itself, from any caller.)
 
 **Timeouts on the way in.** The bridge waits for a reply until the deadline
 plus 2 s: 25 s for a request, 50 s for any `multipart/form-data` request

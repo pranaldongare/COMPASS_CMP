@@ -8,14 +8,12 @@ them. `client_ip` is the one place that decides which address is the caller's.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastapi import Response
 from starlette.requests import Request
 
-from cmp.api.middleware import request_context
 from cmp.api.routers.public import incident_reports as public
 from cmp.domain.breach import intake
 
@@ -64,14 +62,35 @@ async def _both(request: Request) -> None:
     await public.report_incident(body, request, Response())
 
 
-async def test_in_production_the_limits_count_the_caller_behind_the_collector(
-    seen: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+async def test_behind_the_collector_the_limits_count_the_caller_the_server_resolved(
+    seen: dict[str, Any],
 ) -> None:
-    monkeypatch.setattr(request_context, "settings", SimpleNamespace(is_production=True))
-    await _both(_request("203.0.113.7, 10.0.0.1"))
+    """uvicorn's proxy-header handling has already put the visitor in the
+    socket address (a trusted peer, the rightmost untrusted hop); the header
+    left on the request is not read again."""
+    request = _request("198.51.100.1, 203.0.113.7")
+    request.scope["client"] = ("203.0.113.7", 0)
+    await _both(request)
     assert seen == {"code": "203.0.113.7", "report": "203.0.113.7"}
 
 
-async def test_elsewhere_a_header_cannot_choose_the_bucket(seen: dict[str, Any]) -> None:
+async def test_a_header_cannot_choose_the_bucket(seen: dict[str, Any]) -> None:
+    """In production as anywhere: the leftmost `X-Forwarded-For` entry is
+    whatever the visitor sent, as every proxy in front appends to it."""
     await _both(_request("203.0.113.7"))
     assert seen == {"code": "10.0.0.9", "report": "10.0.0.9"}
+
+
+async def test_the_server_believes_only_a_trusted_peer_and_takes_the_rightmost_hop() -> None:
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    seen_client: list[Any] = []
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        seen_client.append(scope["client"])
+
+    proxied = ProxyHeadersMiddleware(app, trusted_hosts="127.0.0.1")
+    spoofed = [(b"x-forwarded-for", b"1.2.3.4, 203.0.113.7")]
+    await proxied({"type": "http", "headers": spoofed, "client": ("127.0.0.1", 1)}, None, None)
+    await proxied({"type": "http", "headers": spoofed, "client": ("10.0.0.9", 1)}, None, None)
+    assert [c[0] for c in seen_client] == ["203.0.113.7", "10.0.0.9"]

@@ -33,6 +33,17 @@ other endpoint answers 401 with
 (`PartialUser`) rather than a flag on the full one, because a flag is one missed
 `if` away from an MFA bypass.
 
+A wrong second-factor code counts against the **account's** lockout as well as
+the code's own five tries: at `LOGIN_MAX_ATTEMPTS` wrong codes within the
+lockout window the account is locked exactly as for wrong passwords, the
+password is refused too, and the partial session ends. A correct password does
+not clear this count (only a completed second factor does), because each
+password sign-in issues a fresh code with a fresh budget of its own: without
+it, whoever held the password could sign in, guess, and sign in again forever.
+
+Changing one's password (`POST /auth/password/change`) ends every other
+session of the account and keeps the one that made the change.
+
 ## Outside holders of a rights ticket
 
 A vendor or third-party processor asked to answer a rights ticket has no
@@ -84,9 +95,15 @@ organisation's identity provider instead of a code
 
 1. `GET /c/{token}/sso/start` writes the sign-in's state, nonce and PKCE
    verifier to Redis (`sso:state:*`, ten minutes) and answers the provider's
-   authorisation URL; the portal sends the browser there.
+   authorisation URL; the portal sends the browser there. It also sets a
+   random *binder* in an httpOnly, `SameSite=Lax` cookie (under the name
+   `cmp_sso_pending`, which the relay already carries) and keeps its digest
+   with the state.
 2. The provider returns to `GET /auth/sso/callback?code=&state=` (through the
-   portal's `/api/` path). The state is taken once; unknown or used, 404.
+   portal's `/api/` path). The state is taken once; unknown or used, 404. A
+   callback without the binder of the browser that began it - a sign-in begun
+   by somebody else and its callback address handed on (login CSRF) - is
+   refused as `?sso=invalid` before the code is exchanged.
 3. The code is exchanged with the verifier, and the ID token validated:
    signature against the provider's published keys (refetched on an unknown
    key id), issuer, audience, expiry, nonce; `none` and HMAC are refused.
@@ -100,7 +117,8 @@ organisation's identity provider instead of a code
    (`auth.sso_identity_conflict`): the administrator resolves it.
 5. The session is a data principal's (`open_principal_session`, ADR 0013),
    whatever the account's role: the organisation's word on a consent link is
-   worth exactly what a code is.
+   worth exactly what a code is. A `pending` account is made active only if it is a
+   data principal's; a pending staff account stays pending.
 
 The callback sends the browser back to the link with `?sso=` saying what
 happened; a failed assertion lands on the same neutral page as an invalid

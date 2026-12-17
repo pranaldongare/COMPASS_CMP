@@ -34,6 +34,9 @@ pytestmark = pytest.mark.integration
 
 MOBILE = "+919811112222"
 
+#: The cookie the start puts in the browser, handed back at the callback.
+BINDER = "binder-of-the-browser-that-began"
+
 
 @pytest.fixture
 def stub(monkeypatch: pytest.MonkeyPatch) -> Iterator[StubProvider]:
@@ -81,9 +84,9 @@ def _employee(tag: str) -> str:
 
 
 async def _through_provider(
-    conn: Any, stub: StubProvider, token: str, **claims: Any
+    conn: Any, stub: StubProvider, token: str, *, returning: str | None = BINDER, **claims: Any
 ) -> sso.Outcome:
-    url = await sso.start(conn, token=token)
+    url = await sso.start(conn, token=token, binder=BINDER)
     query = parse_qs(urlparse(url).query)
     code = stub.code_for(stub.id_token(nonce=query["nonce"][0], **claims))
     return await sso.callback(
@@ -93,6 +96,7 @@ async def _through_provider(
         error=None,
         ip_address="203.0.113.9",
         user_agent="test",
+        binder=returning,
     )
 
 
@@ -180,6 +184,42 @@ class TestAFirstSignIn:
 
 
 class TestRefusals:
+    @pytest.mark.parametrize("returning", [None, "a-binder-from-another-browser"])
+    async def test_a_callback_in_another_browser_signs_nobody_in(
+        self, conn: Any, stub: StubProvider, link: str, returning: str | None
+    ) -> None:
+        """Login CSRF: somebody begins a sign-in, finishes it at the provider
+        as themselves and hands the callback to somebody else. That browser
+        does not hold the binder the start set, and continues nothing."""
+        employee = _employee(f"A10C{len(returning or '')}")
+        outcome = await _through_provider(
+            conn, stub, link, returning=returning, employee_id=employee, email=None
+        )
+        assert outcome.kind == "invalid"
+        assert outcome.session_token is None and outcome.pending_id is None
+        assert await user_repo.by_employee_id(conn, employee) is None
+
+    async def test_a_pending_staff_account_is_not_switched_on(
+        self, conn: Any, stub: StubProvider, link: str
+    ) -> None:
+        """Signing in on a consent link makes only a data principal active; a
+        staff account whose owner has not set a password stays pending."""
+        employee = _employee("A10P1")
+        staff = await user_repo.create(
+            conn,
+            full_name="Pending Admin",
+            email=f"pending-{employee.lower()}@test.local",
+            role=Role.ADMIN.value,
+            organization_id=employee,
+            person_type="employee",
+            status="pending",
+        )
+        outcome = await _through_provider(conn, stub, link, employee_id=employee, email=None)
+        assert outcome.kind == "signed_in"
+        assert outcome.session is not None and outcome.session.role == Role.DATA_SUBJECT.value
+        after = await user_repo.by_id(conn, int(staff["id"]))
+        assert after is not None and after["status"] == "pending"
+
     async def test_an_address_on_another_account_is_a_conflict(
         self, conn: Any, stub: StubProvider, link: str, seeded: dict[str, Any]
     ) -> None:
@@ -237,7 +277,7 @@ class TestRefusals:
     async def test_a_provider_that_does_not_answer_is_reported_as_such(
         self, conn: Any, stub: StubProvider, link: str
     ) -> None:
-        url = await sso.start(conn, token=link)
+        url = await sso.start(conn, token=link, binder=BINDER)
         query = parse_qs(urlparse(url).query)
         stub.down = True
         outcome = await sso.callback(
@@ -247,18 +287,31 @@ class TestRefusals:
             error=None,
             ip_address=None,
             user_agent=None,
+            binder=BINDER,
         )
         assert outcome.kind == "unavailable"
 
     async def test_a_state_is_used_once(self, conn: Any, stub: StubProvider, link: str) -> None:
-        url = await sso.start(conn, token=link)
+        url = await sso.start(conn, token=link, binder=BINDER)
         state = parse_qs(urlparse(url).query)["state"][0]
         await sso.callback(
-            conn, state=state, code=None, error="access_denied", ip_address=None, user_agent=None
+            conn,
+            state=state,
+            code=None,
+            error="access_denied",
+            ip_address=None,
+            user_agent=None,
+            binder=BINDER,
         )
         with pytest.raises(NotFound):
             await sso.callback(
-                conn, state=state, code="x", error=None, ip_address=None, user_agent=None
+                conn,
+                state=state,
+                code="x",
+                error=None,
+                ip_address=None,
+                user_agent=None,
+                binder=BINDER,
             )
         with pytest.raises(NotFound):
             await sso.callback(
@@ -268,6 +321,7 @@ class TestRefusals:
                 error=None,
                 ip_address=None,
                 user_agent=None,
+                binder=BINDER,
             )
 
     async def test_a_mobile_on_another_account_is_refused(
@@ -385,5 +439,5 @@ class TestTheLinkItself:
             role=Role.DPO.value,
             audience_mode="sso",
         )
-        url = await sso.start(conn, token=minted["token"])
+        url = await sso.start(conn, token=minted["token"], binder=BINDER)
         assert "code_challenge" in url

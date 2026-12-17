@@ -391,6 +391,12 @@ async def change_role(
         raise Conflict("You cannot change your own role", code="self_role_change")
     office = await _office_for(conn, role, office_uuid, current=user.get("office_code"))
 
+    # Cover is same-role only; it cannot outlive the role it was arranged in.
+    from cmp.domain.delegations import service as delegations
+
+    cover_ended = await delegations.end_for_account(
+        conn, user_id=int(user["id"]), actor_id=actor_id, cause="role changed"
+    )
     await repo.set_role(conn, user["id"], role, office=office)
     # The processors were a DCO's third parties or an RCO's own teams; in any
     # other role, or the other of the two, they are the wrong kind or no kind.
@@ -409,6 +415,7 @@ async def change_role(
             "reason_given": bool(reason),
             "processors_cleared": cleared,
             "categories_cleared": categories_cleared,
+            "cover_ended": cover_ended,
             "account_office": {"from": user.get("office_code"), "to": office},
         },
     )
@@ -445,6 +452,11 @@ async def deactivate(conn: Conn, user_uuid: str, *, actor_id: int) -> tuple[dict
 
         await alerts.staff_access_ended(conn, user=user)
         return user, True
+    from cmp.domain.delegations import service as delegations
+
+    await delegations.end_for_account(
+        conn, user_id=int(user["id"]), actor_id=actor_id, cause="account deactivated"
+    )
     await repo.set_status(conn, user["id"], "deactivated")
     await audit.record(
         conn,
