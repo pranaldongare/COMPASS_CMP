@@ -8,6 +8,7 @@ letters of a name into the record to filter on.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
@@ -253,3 +254,76 @@ class TestLookup:
 
     async def test_the_term_is_matched_literally(self, conn: Any, seeded: dict[str, Any]) -> None:
         assert await audit_lookup.lookup(conn, "project", "%%%zzz") == []
+
+
+class TestReviewFixes:
+    """Fixes from the platform review (2026-12-17)."""
+
+    async def test_the_system_role_reads_the_rows_no_account_did(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        await _write_some(conn, seeded)
+        await audit.record(conn, event=Event.AUDIT_VERIFIED, entity_type="audit_log", entity_id=0)
+        filters = repo.AuditFilters(actor_role=repo.SYSTEM_ACTOR, event_type="audit.verified")
+        items, _, total = await repo.search(conn, _page(), filters)
+        assert total >= 1 and all(r["actor_role"] is None for r in items)
+        s = await repo.summary(conn, filters)
+        assert [c["key"] for c in s["by_actor_role"]] == [repo.SYSTEM_ACTOR]
+
+    async def test_a_periods_end_is_left_out_and_the_trails_to_kept_in(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        await _write_some(conn, seeded)
+        row = await fetch_one(conn, "SELECT max(occurred_at) AS at FROM audit_log")
+        assert row is not None
+        at = row["at"]
+        kept = repo.AuditFilters(date_from=at, date_to=at)
+        _, _, inclusive = await repo.search(conn, _page(), kept)
+        assert inclusive >= 1
+        _, _, exclusive = await repo.search(
+            conn, _page(), repo.AuditFilters(date_from=at, date_before=at)
+        )
+        assert exclusive == 0
+
+    async def test_the_days_are_indias_and_end_where_the_period_ends(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        from cmp.domain.analytics.periods import IST
+
+        await _write_some(conn, seeded)
+        now = datetime.now(UTC)
+        dpo = repo.AuditFilters(actor_uuid=str(seeded["users"]["dpo"]["uuid"]))
+        row = await fetch_one(conn, "SELECT now() AS at")
+        assert row is not None
+        today = row["at"].astimezone(IST).date()
+        s = await repo.summary(
+            conn,
+            replace(dpo, date_from=now - timedelta(days=1), date_before=now + timedelta(hours=1)),
+        )
+        assert s["by_day"][-1]["day"] == today, "the day is India's, not UTC's"
+        # A period that ended later than its last `days`: the days counted
+        # are those before its end, not before now.
+        later = replace(dpo, date_before=now + timedelta(days=3))
+        assert (await repo.summary(conn, later, days=1))["by_day"] == []
+        assert (await repo.summary(conn, later, days=5))["by_day"]
+
+    async def test_the_nightly_walk_is_not_held_to_a_requests_limit(
+        self, conn: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import psycopg
+
+        # Stands in for a trail too long to walk within the pool's limit.
+        monkeypatch.setattr(
+            audit,
+            "_VERIFY",
+            "SELECT x FROM (SELECT pg_sleep(0.3)::text AS x, %s::int AS f OFFSET 0) s"
+            " WHERE x = 'never'",
+        )
+        monkeypatch.setattr(audit, "_COUNT", "SELECT 0 AS n, NULL::bigint AS last_id")
+        await conn.execute("SET LOCAL statement_timeout = 100")
+        with pytest.raises(psycopg.errors.QueryCanceled):
+            await audit.verify_chain(conn)
+        result = await audit.verify_chain(conn, statement_timeout_ms=0)
+        assert result["intact"]
+        row = await fetch_one(conn, "SELECT current_setting('statement_timeout') AS t")
+        assert row is not None and row["t"] == "100ms", "the limit is back after the walk"

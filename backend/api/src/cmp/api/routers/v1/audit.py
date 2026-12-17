@@ -220,7 +220,13 @@ async def _filters(
         raise ValidationFailed("from must not be after to", field="from")
     return repo.AuditFilters(
         actor_uuid=str(actor) if actor else None,
-        actor_role=choice(Role, actor_role, field="actor_role").value if actor_role else None,
+        actor_role=(
+            repo.SYSTEM_ACTOR
+            if actor_role == repo.SYSTEM_ACTOR
+            else choice(Role, actor_role, field="actor_role").value
+            if actor_role
+            else None
+        ),
         subject_uuid=str(subject) if subject else None,
         entity_type=entity_type,
         entity_id=entity_id,

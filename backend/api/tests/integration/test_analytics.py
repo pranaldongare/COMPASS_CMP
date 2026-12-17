@@ -400,13 +400,25 @@ class TestSchedules:
                 recipient_roles=["admin"],
                 params={},
             )
+        with pytest.raises(ValidationFailed):
+            # A report of both offices is not the DPO's to read (`may_read`),
+            # so it is not mailed to them either.
+            await reports.schedule(
+                conn,
+                boss,
+                kind_key="management_scorecard",
+                fmt="pdf",
+                cadence="monthly",
+                recipient_roles=["management", "dpo"],
+                params={},
+            )
         made = await reports.schedule(
             conn,
             boss,
             kind_key="management_scorecard",
             fmt="pdf",
             cadence="monthly",
-            recipient_roles=["management", "dpo"],
+            recipient_roles=["management"],
             params={},
         )
         assert made["next_run_at"] > datetime.now(UTC)
@@ -423,6 +435,121 @@ class TestSchedules:
         assert fresh["active"] is False
         await reports.delete_schedule(conn, boss, str(made["schedule_uuid"]))
         assert await reports.readable(conn, boss, report_uuid), "its reports are kept"
+
+    async def test_a_report_of_both_offices_is_mailed_to_no_offices_people(
+        self, conn: Any, seeded: dict[str, Any], queued: list[Any]
+    ) -> None:
+        from cmp.db.repositories import analytics as repo
+
+        boss_id = await _user(conn, "management", None)
+        dpo_id = await _user(conn, "dpo", "rnd")
+        legal_id = await _user(conn, "legal", "hr")
+        emails = {}
+        for uid in (boss_id, dpo_id, legal_id):
+            row = await (
+                await conn.execute("SELECT email FROM auth_user WHERE id = %s", (uid,))
+            ).fetchone()
+            emails[uid] = str(row["email"])
+        roles = ["management", "dpo", "legal"]
+        both = set(await repo.emails_for_roles(conn, roles, office=None))
+        assert emails[boss_id] in both
+        assert not {emails[dpo_id], emails[legal_id]} & both
+        rnd = set(await repo.emails_for_roles(conn, roles, office="rnd"))
+        assert {emails[boss_id], emails[dpo_id]} <= rnd and emails[legal_id] not in rnd
+
+        # A schedule made before the refusal is still sent to nobody who may
+        # not read it.
+        boss = Reader("management", boss_id, None)
+        made = await reports.schedule(
+            conn,
+            boss,
+            kind_key="management_scorecard",
+            fmt="pdf",
+            cadence="monthly",
+            recipient_roles=["management"],
+            params={},
+        )
+        await conn.execute(
+            "UPDATE report_schedule SET next_run_at = now() - interval '1 minute',"
+            " recipient_roles = %s WHERE schedule_uuid = %s",
+            (roles, made["schedule_uuid"]),
+        )
+        due = await reports.run_due(conn, datetime.now(UTC))
+        [(_uuid, sent, _label)] = [d for d in due if d[0]]
+        assert emails[boss_id] in sent and emails[dpo_id] not in sent
+        assert emails[legal_id] not in sent
+
+
+class TestReviewFixes:
+    async def test_a_report_whose_query_fails_is_marked_failed(
+        self, conn: Any, seeded: dict[str, Any], queued: list[Any], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        boss = Reader("management", await _user(conn, "management", None), None)
+        row = await reports.request(
+            conn, boss, kind_key="analytics_summary", fmt="xlsx", params={"period": PERIOD}
+        )
+
+        async def broken(conn: Any, row: Any, reader: Any) -> Any:
+            await conn.execute("SELECT 1 / 0")
+
+        monkeypatch.setattr(reports, "build", broken)
+        made = await reports.make(conn, str(row["report_uuid"]))
+        assert made and made["status"] == "failed"
+        assert "DivisionByZero" in str(made["error"])
+
+    async def test_an_audit_report_by_role_takes_the_platform_and_refuses_the_unknown(
+        self, conn: Any, seeded: dict[str, Any]
+    ) -> None:
+        from cmp.api.routers.v1.analytics import audit_paging
+
+        admin = Reader("admin", int(seeded["users"]["admin"]["id"]), None)
+        page = await audit_paging(limit=50, cursor=None, sort=None)
+        period = periods.resolve(PERIOD)
+        for role in ("system", "dpo"):
+            out = await service.audit_report(
+                conn, admin, "privileged", period=period, page=page, role=role
+            )
+            assert all(
+                (r["actor_role"] is None) if role == "system" else r["actor_role"] == role
+                for r in out["items"]
+            )
+        with pytest.raises(ValidationFailed):
+            await service.audit_report(
+                conn, admin, "privileged", period=period, page=page, role="wizard"
+            )
+
+    async def test_a_reports_trail_names_its_office(
+        self, conn: Any, seeded: dict[str, Any], queued: list[Any]
+    ) -> None:
+        boss = Reader("management", await _user(conn, "management", None), None)
+        row = await reports.request(
+            conn,
+            boss,
+            kind_key="management_scorecard",
+            fmt="pdf",
+            params={"period": PERIOD, "office": "hr"},
+        )
+        made = await reports.schedule(
+            conn,
+            boss,
+            kind_key="management_scorecard",
+            fmt="pdf",
+            cadence="monthly",
+            recipient_roles=["management", "legal"],
+            params={"office": "hr"},
+        )
+        await reports.set_active(conn, boss, str(made["schedule_uuid"]), active=False)
+        await reports.delete_schedule(conn, boss, str(made["schedule_uuid"]))
+        await reports.delete(conn, boss, str(row["report_uuid"]))
+        cur = await conn.execute(
+            """SELECT event_type, detail_json ->> 'office' AS office FROM audit_log
+                WHERE (entity_type = 'report' AND entity_id = %s)
+                   OR (entity_type = 'report_schedule' AND entity_id = %s)""",
+            (row["report_id"], made["schedule_id"]),
+        )
+        rows = await cur.fetchall()
+        assert len(rows) == 5
+        assert all(r["office"] == "hr" for r in rows), rows
 
 
 class TestAuditReports:

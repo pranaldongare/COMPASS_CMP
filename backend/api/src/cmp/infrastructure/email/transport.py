@@ -279,6 +279,14 @@ class EmailRejected(RuntimeError):
     busy, a 4xx - stays the `OSError` smtplib raised, and is retried."""
 
 
+class EmailDeferred(ConnectionError):
+    """The mail server said "try later" (a 4xx): retried by the task, as any
+    `OSError` is. Raised in place of smtplib's own exception, whose words
+    carry the recipient's address and the server's reply - and a retry or a
+    failure is logged with the exception's words. This one carries the
+    exception's type and the reply codes only."""
+
+
 def connection_for(port: int) -> str:
     """How a port is spoken to: 465 is SSL from the first byte, 587 is
     STARTTLS, anything else (25) a plain connection to an internal relay."""
@@ -385,7 +393,10 @@ class SmtpEmailTransport:
                     f"The mail server refused the recipient (code {codes[0]})"
                 ) from exc
             log.warning("email.deferred", reason="recipient deferred", code=codes[0], **where)
-            raise
+            raise EmailDeferred(
+                f"The mail server deferred the recipient ({type(exc).__name__}, "
+                f"code {', '.join(str(c) for c in codes)})"
+            ) from None
         except smtplib.SMTPResponseException as exc:
             # Sender refused, data refused, anything with a reply code: 5xx is
             # the server's final word, 4xx is "try later".
@@ -395,7 +406,9 @@ class SmtpEmailTransport:
                     f"The mail server refused the message (code {exc.smtp_code})"
                 ) from exc
             log.warning("email.deferred", reason="busy", code=exc.smtp_code, **where)
-            raise
+            raise EmailDeferred(
+                f"The mail server deferred the message ({type(exc).__name__}, code {exc.smtp_code})"
+            ) from None
         except OSError as exc:
             # Unreachable, timed out, dropped: retried by the task.
             log.warning("email.unavailable", error=type(exc).__name__, **where)

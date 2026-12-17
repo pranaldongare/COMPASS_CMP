@@ -40,6 +40,13 @@ PRESETS: Final[dict[str, str]] = {
 #: The longest span a custom period may cover.
 MAX_DAYS: Final = 3 * 366
 
+#: The earliest day a custom period may start on: before the platform, and
+#: far enough from `date.min` that the period before it can be counted.
+EARLIEST: Final = date(2000, 1, 1)
+
+#: How far past today a custom period may end.
+AHEAD_DAYS: Final = 366
+
 
 @dataclass(frozen=True, slots=True)
 class Period:
@@ -120,6 +127,10 @@ def resolve(
             raise ValidationFailed("The last day is before the first", field="end")
         if (end - start).days > MAX_DAYS:
             raise ValidationFailed("A period may cover at most three years", field="end")
+        if start < EARLIEST:
+            raise ValidationFailed(f"Start on {_fmt(EARLIEST)} or later", field="start")
+        if end > now + timedelta(days=AHEAD_DAYS):
+            raise ValidationFailed("End within a year from today", field="end")
         return Period(
             preset, _at(start), _at(end + timedelta(days=1)), f"{_fmt(start)} - {_fmt(end)}"
         )

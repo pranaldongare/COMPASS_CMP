@@ -576,6 +576,9 @@ _OFFICE_ID_OF: Final[dict[str, str]] = {
                         WHERE n.notice_id = %(id)s""",
     "breach_ticket": """SELECT b.office_id FROM breach_ticket t JOIN breach b USING (breach_id)
                         WHERE t.ticket_id = %(id)s""",
+    # A report and a schedule name their office, or none for both (ADR 0045).
+    "report": "SELECT office_id FROM report WHERE report_id = %(id)s",
+    "report_schedule": "SELECT office_id FROM report_schedule WHERE schedule_id = %(id)s",
 }
 
 #: The same insert, with the office found in the same statement: one round
@@ -688,16 +691,35 @@ _VERIFY = "SELECT * FROM cmp_audit_verify(%s)"
 _COUNT = "SELECT count(*) AS n, max(log_id) AS last_id FROM audit_log"
 
 
-async def verify_chain(conn: Conn, *, from_log_id: int = 0) -> dict[str, Any]:
+async def verify_chain(
+    conn: Conn, *, from_log_id: int = 0, statement_timeout_ms: int | None = None
+) -> dict[str, Any]:
     """Recompute the hash chain. Backs GET /audit/verify.
 
     Each row carries a digest over its own content and its predecessor's digest.
     Editing row N changes its digest, which no longer matches what N+1 recorded,
     and every row after it fails too - so the answer is not "something changed"
     but "the trail is sound up to exactly here".
+
+    `statement_timeout_ms` replaces the pool's per-statement limit for these
+    two statements only (0: none): the nightly walk of the whole trail takes
+    longer than a request may.
     """
-    breaks = await fetch_all(conn, _VERIFY, (from_log_id,))
-    totals = await fetch_one(conn, _COUNT) or {"n": 0, "last_id": None}
+    async with conn.transaction():
+        was = None
+        if statement_timeout_ms is not None:
+            was = await fetch_one(
+                conn,
+                "SELECT current_setting('statement_timeout') AS was,"
+                " set_config('statement_timeout', %s, true)",
+                (str(statement_timeout_ms),),
+            )
+        breaks = await fetch_all(conn, _VERIFY, (from_log_id,))
+        totals = await fetch_one(conn, _COUNT) or {"n": 0, "last_id": None}
+        if was is not None:
+            await conn.execute(
+                "SELECT set_config('statement_timeout', %s, true)", (str(was["was"]),)
+            )
     return {
         "intact": not breaks,
         "rows_checked": totals["n"],

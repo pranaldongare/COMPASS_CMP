@@ -18,6 +18,10 @@ from cmp.db.sql import Conn, Row, fetch_all, fetch_one, keyset_clause
 
 LIST_SORTS = ("occurred_at",)
 
+#: The actor role a row done by no account - the platform itself - is counted
+#: and filtered under (the summary's `by_actor_role`).
+SYSTEM_ACTOR: Final = "system"
+
 #: The most rows one CSV export carries. Enough for a month of a busy
 #: deployment; a question larger than that is a query, not a download.
 EXPORT_LIMIT = 10_000
@@ -110,7 +114,10 @@ class AuditFilters:
     #: Any of these event types: an audit report's set (ADR 0045).
     event_types: tuple[str, ...] | None = None
     date_from: datetime | None = None
+    #: The last instant, included: the trail's own `to`.
     date_to: datetime | None = None
+    #: The end of a half-open period `[date_from, date_before)`: a report's.
+    date_before: datetime | None = None
     #: Free text, matched against the event type, the recorded detail (a
     #: reference, a purpose name, a reason) and the names and addresses of
     #: the actor and the subject. Not indexed; narrow the dates first on a
@@ -207,7 +214,10 @@ def _where(f: AuditFilters) -> tuple[str, list[Any]]:
     if f.actor_uuid:
         where.append("actor.uuid = %s")
         params.append(f.actor_uuid)
-    if f.actor_role:
+    if f.actor_role == SYSTEM_ACTOR:
+        # What the summary counts as `system`: no account did it.
+        where.append("actor.role IS NULL")
+    elif f.actor_role:
         where.append("actor.role = %s")
         params.append(f.actor_role)
     if f.subject_uuid:
@@ -240,6 +250,9 @@ def _where(f: AuditFilters) -> tuple[str, list[Any]]:
     if f.date_to:
         where.append("l.occurred_at <= %s")
         params.append(f.date_to)
+    if f.date_before:
+        where.append("l.occurred_at < %s")
+        params.append(f.date_before)
     if f.q and f.q.strip():
         # The event type and the recorded details. Not the actor's or the
         # subject's name or address: those columns are sealed, so a pattern
@@ -272,9 +285,10 @@ async def search(
 async def summary(conn: Conn, filters: AuditFilters, *, days: int = 30) -> dict[str, Any]:
     """Counts over the rows the filters select: the shape of the answer.
 
-    By event, by group, by the actor's role, and by day for the last `days`;
-    plus the span. The same WHERE as the list, so the numbers describe the
-    rows on the page and not some other question.
+    By event, by group, by the actor's role, and by day - India's day - for
+    the last `days` up to the end the filters set (now, if none); plus the
+    span. The same WHERE as the list, so the numbers describe the rows on the
+    page and not some other question.
     """
     clause, params = _where(filters)
     span = await fetch_one(
@@ -303,10 +317,11 @@ async def summary(conn: Conn, filters: AuditFilters, *, days: int = 30) -> dict[
     )
     by_day = await fetch_all(
         conn,
-        f"SELECT (l.occurred_at AT TIME ZONE 'UTC')::date AS day, count(*) AS n {_FROM}"
-        f" WHERE {clause} AND l.occurred_at >= now() - make_interval(days => %s)"
+        f"SELECT (l.occurred_at AT TIME ZONE 'Asia/Kolkata')::date AS day, count(*) AS n {_FROM}"
+        f" WHERE {clause}"
+        " AND l.occurred_at >= coalesce(%s::timestamptz, now()) - make_interval(days => %s)"
         " GROUP BY 1 ORDER BY 1",
-        [*params, days],
+        [*params, filters.date_before or filters.date_to, days],
     )
     return {
         "total": int(span["n"] or 0),

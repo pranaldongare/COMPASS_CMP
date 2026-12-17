@@ -25,6 +25,11 @@ from cmp.domain.audit.service import Event
 
 log = get_logger("cmp.tasks.maintenance")
 
+#: How long the nightly walk may hold the lock, and how long its statements
+#: may run: the whole chain is read in one, which outgrows a request's limit.
+VERIFY_LOCK_S = 3600
+VERIFY_TIMEOUT_MS = 45 * 60 * 1000
+
 
 def _run(coro: Any) -> Any:
     """Run one async unit of work inside a synchronous Celery task.
@@ -59,12 +64,14 @@ def verify_audit_chain() -> dict[str, Any]:
     """
 
     async def work() -> dict[str, Any]:
-        async with ratelimit.lock("verify_audit", ttl_s=900) as acquired:
+        async with ratelimit.lock("verify_audit", ttl_s=VERIFY_LOCK_S) as acquired:
             if not acquired:
                 return {"skipped": True}
 
             async with transaction() as conn:
-                result = await audit.verify_chain(conn)
+                # The whole trail, past the pool's per-statement limit - and
+                # within the lock, so no second walk starts beside it.
+                result = await audit.verify_chain(conn, statement_timeout_ms=VERIFY_TIMEOUT_MS)
                 if not result["intact"]:
                     brk = result["first_break"]
                     log.error(

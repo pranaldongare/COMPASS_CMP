@@ -518,11 +518,13 @@ async def audit_report(
     filters = audit_repo.AuditFilters(
         event_types=spec.events,
         date_from=period.start,
-        date_to=period.end,
+        date_before=period.end,
         office=reader.office,
     )
     if event is not None and event not in spec.events:
         raise ValidationFailed("That event is not in this report.", field="event")
+    if role and role != audit_repo.SYSTEM_ACTOR and role not in {r.value for r in Role}:
+        raise ValidationFailed("That is not a role.", field="role")
     narrowed = dataclasses.replace(
         filters,
         event_type=event,

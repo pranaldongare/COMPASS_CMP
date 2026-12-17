@@ -8,6 +8,7 @@ from cmp.infrastructure.email.layout import quoted
 from cmp.infrastructure.email.transport import (
     Attachment,
     ConsoleEmailTransport,
+    EmailDeferred,
     EmailRejected,
     EmailTransport,
     NullEmailTransport,
@@ -18,6 +19,7 @@ from cmp.infrastructure.email.transport import (
 __all__ = [
     "Attachment",
     "ConsoleEmailTransport",
+    "EmailDeferred",
     "EmailRejected",
     "EmailTransport",
     "NullEmailTransport",

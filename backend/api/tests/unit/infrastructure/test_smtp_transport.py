@@ -158,8 +158,29 @@ def test_a_refusal_no_retry_will_mend_is_not_retried(step: str, error: BaseExcep
 )
 def test_a_passing_failure_is_left_for_the_task_to_retry(step: str, error: BaseException) -> None:
     FakeServer.fail = {step: error}
-    with pytest.raises(OSError):
+    with pytest.raises(OSError) as deferred:
         send(transport(username="svc-cmp", password="secret"))
+    # A retry and a failure are logged with the exception's words: they name
+    # no address and repeat no reply from the server.
+    assert "asha.rao" not in str(deferred.value) and "asha.rao" not in repr(deferred.value)
+    assert "Mailbox busy" not in str(deferred.value)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        smtplib.SMTPRecipientsRefused({"asha.rao@corp.example": (450, b"Mailbox busy")}),
+        smtplib.SMTPDataError(451, b"4.7.1 <asha.rao@corp.example>: greylisted"),
+    ],
+)
+def test_a_deferral_carries_its_type_and_codes_and_no_address(error: BaseException) -> None:
+    FakeServer.fail = {"send": error}
+    with pytest.raises(t.EmailDeferred) as deferred:
+        send(transport())
+    words = str(deferred.value)
+    assert type(error).__name__ in words and "45" in words
+    assert "@" not in words and "greylisted" not in words
+    assert deferred.value.__cause__ is None and deferred.value.__suppress_context__
 
 
 def test_a_failed_upgrade_closes_the_connection() -> None:

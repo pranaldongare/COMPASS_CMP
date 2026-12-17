@@ -44,3 +44,24 @@ async def test_a_collector_sees_only_their_own_projects(conn: Any) -> None:
 
 async def test_a_role_without_figures_gets_no_lines(conn: Any) -> None:
     assert await dashboard_repo.trends(conn, Role.DATA_SUBJECT, user_id=0) == {}
+
+
+async def test_a_day_is_indias_day(conn: Any) -> None:
+    """An account made a minute after midnight in India is today's, though
+    it is still yesterday in UTC (2026-12-17)."""
+    from uuid import uuid4
+
+    from tests.conftest import hashed
+
+    before = (await dashboard_repo.trends(conn, Role.ADMIN, user_id=0))["users_active"]
+    email = f"midnight-{uuid4().hex[:6]}@test.local"
+    await conn.execute(
+        """INSERT INTO auth_user (full_name, email, email_hash, role, status, password_hash,
+                                  created_at)
+           VALUES ('Midnight', %s, %s, 'management', 'active', 'x',
+                   ((now() AT TIME ZONE 'Asia/Kolkata')::date + time '00:01')
+                     AT TIME ZONE 'Asia/Kolkata')""",
+        (email, hashed("email", email)),
+    )
+    after = (await dashboard_repo.trends(conn, Role.ADMIN, user_id=0))["users_active"]
+    assert after[-1] == before[-1] + 1 and after[:-1] == before[:-1]
