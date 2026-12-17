@@ -166,7 +166,13 @@ def _start(f: RequestFacts) -> Transition:
 
 
 def _close(f: RequestFacts) -> Transition:
-    requirements: list[Requirement] = []
+    requirements: list[Requirement] = [
+        # An answer that came back after collating began counts once accepted.
+        Requirement(
+            f.tickets_to_review == 0,
+            "An answer is waiting for review - accept it or send it back",
+        ),
+    ]
     if f.request_type == Kind.ERASURE:
         requirements.append(
             Requirement(

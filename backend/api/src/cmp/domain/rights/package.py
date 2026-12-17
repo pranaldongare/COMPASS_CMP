@@ -107,6 +107,8 @@ async def build_response(
     # the names of the files released with it - both are hers to read.
     request = await unseal("rights_request", dict(request))
     attachments = await unseal_many("rights_response_file", [dict(a) for a in (attachments or [])])
+    # What each holder wrote back is sealed on its row (ADR 0015); she reads it.
+    holders = await unseal_many("rights_request_holder", [dict(h) for h in holders])
     scope = consent_scope(request)
     scope_ids: list[int] | None = (
         await rights_repo.consent_chain_ids(conn, int(request["consent_id"])) if scope else None
@@ -176,7 +178,7 @@ async def build_response(
             "consents_withdrawn": sum(1 for c in consents if c.get("is_withdrawal")),
             "disclosures": len(disclosures),
             "holders": len(holders),
-            "holders_returned": sum(1 for h in holders if h["ticket_status"] == "returned"),
+            "holders_returned": sum(1 for h in holders if _accepted(h)),
             "reports_from_the_public_link": len(reports),
         },
         "consents": consents,
@@ -186,20 +188,22 @@ async def build_response(
             {
                 "holder": h["label"],
                 "derived_from": h["derived_from"],
-                "ticket_status": h["ticket_status"],
+                # A return the office has not accepted is not an answer yet (0048).
+                "ticket_status": (
+                    "awaiting_review"
+                    if h["ticket_status"] == "returned" and not _accepted(h)
+                    else h["ticket_status"]
+                ),
                 "issued_at": h["issued_at"],
-                "returned_at": h["returned_at"],
-                "return_summary": h["return_summary"],
-                "return_outcome": h.get("return_outcome"),
-                "return_evidence_sha256": h["return_evidence_hash"],
+                "returned_at": h["returned_at"] if _accepted(h) else None,
+                "return_summary": h["return_summary"] if _accepted(h) else None,
+                "return_outcome": h.get("return_outcome") if _accepted(h) else None,
+                "return_evidence_sha256": h["return_evidence_hash"] if _accepted(h) else None,
             }
             for h in holders
         ],
-        "gaps": [
-            h["label"]
-            for h in holders
-            if h["ticket_status"] in ("issued", "escalated", "unreturned")
-        ],
+        "gaps": [str(h["label"]) for h in execution.unreturned(holders)]
+        + [str(h["label"]) for h in holders if h["ticket_status"] == "unreturned"],
         # What was carried out, item by item, for a correction or an erasure -
         # never "erased" for what was only decided (S2-02).
         "execution": execution.account(
@@ -228,6 +232,10 @@ async def build_response(
         },
     }
     return package
+
+
+def _accepted(holder: dict[str, Any]) -> bool:
+    return holder.get("ticket_status") == "returned" and holder.get("accepted_at") is not None
 
 
 def digest_text(package: dict[str, Any]) -> str:

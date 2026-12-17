@@ -191,6 +191,11 @@ async def _holder_copy(conn: Conn, request: Row, item: Row) -> tuple[str, Row]:
             "holder": str(holder["holder_uuid"]),
             "reason": f"holder_reported_{outcome}",
         }
+    if status == Ticket.RETURNED and not _after_floor(item, holder):
+        # A retained item: the return on file answered "keep it until the
+        # floor", not "erase it". Only an answer given after the floor passed
+        # can say the holder's copy is gone.
+        return "waiting", {"holder": str(holder["holder_uuid"]), "reason": "erase_not_asked"}
     if status == Ticket.RETURNED:
         return "done", {
             "holder": str(holder["holder_uuid"]),
@@ -203,6 +208,28 @@ async def _holder_copy(conn: Conn, request: Row, item: Row) -> tuple[str, Row]:
         Ticket.UNRETURNED: "ticket_unreturned",
     }.get(Ticket(status), "awaiting_return")
     return "waiting", {"holder": str(holder["holder_uuid"]), "reason": reason}
+
+
+def _after_floor(item: Row, holder: Row) -> bool:
+    """For a retained item, whether the holder's return came after the floor.
+
+    Every other decision asked the holder to erase or redact on its ticket, so
+    its return answers that. A retention asked the holder to keep the data
+    until a date; that answer does not become an erasure when the date passes.
+    """
+    if item.get("decision") != Decision.RETAIN:
+        return True
+    passed = item.get("floor_passed_at")
+    if passed is None and item.get("retain_until") is not None:
+        passed = datetime.combine(item["retain_until"], datetime.min.time(), tzinfo=UTC)
+    returned = holder.get("returned_at")
+    accepted = holder.get("accepted_at")
+    return (
+        passed is not None
+        and returned is not None
+        and returned >= passed
+        and (accepted is None or accepted >= passed)
+    )
 
 
 async def _note(
