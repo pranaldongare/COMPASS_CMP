@@ -810,7 +810,8 @@ async def add_colleague(
 
     The answer is the adder's own ticket whatever happened to the colleague's
     account, so nobody learns from it whether an address has one. Somebody who
-    already holds a ticket here is a neutral 409.
+    already holds a ticket here is a neutral 409, and so is an account that
+    cannot be given one (suspended, or staff not active): the same answer.
     """
     row = await _holder_row(conn, user_id, ticket_uuid)
     breach = await service.locked_open(conn, str(row["breach_uuid"]))
@@ -820,6 +821,16 @@ async def add_colleague(
     text = _text(note)
     if not text:
         raise ValidationFailed("Say what you are asking them to do", field="note")
+    # What is checked here is checked the same for every address, so a refusal
+    # says nothing about whether it has an account. Their name is asked for
+    # always, not only when nobody has an account at the address.
+    if not _text(full_name):
+        raise ValidationFailed("Give their name", field="full_name")
+    address = (email or "").strip().lower()
+    if not address or "@" not in address:
+        raise ValidationFailed("Give their email address", field="email")
+    if not await access.internal(conn, address):
+        access.refuse_external()
     try:
         made = await _ask_by_email(
             conn,
@@ -839,6 +850,14 @@ async def add_colleague(
                 "That person cannot be added to this ticket", code="colleague_not_added"
             ) from exc
         raise
+    except ValidationFailed as exc:
+        # Past the checks above, a refusal is about the account at the address
+        # - suspended, or staff not active - and said in the account's words
+        # would tell the holder there is one (review, 2026-12). The same
+        # neutral answer as somebody who holds a ticket here already.
+        raise Conflict(
+            "That person cannot be added to this ticket", code="colleague_not_added"
+        ) from exc
     colleague = await repo.on_breach(conn, int(breach["breach_id"]), str(made["ticket_uuid"]))
     assert colleague is not None
     await _trail(

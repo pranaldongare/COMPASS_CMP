@@ -90,6 +90,43 @@ class TestEditing:
         assert out["subject"] and "482913" in out["subject"]
         assert out["body"] == "Use 482913"
 
+    def test_an_sms_preview_cuts_values_as_a_real_text_does(self) -> None:
+        """Review 2026-12: the preview showed a value whole that the text sent
+        cuts to 40 characters."""
+        out = service.preview(
+            "breach_notice", "sms", None, "{breach_reference}: {what_happened} {portal_url}"
+        )
+        assert "..." in out["body"]
+        assert "On 28 September a copy of a lab's contact list" not in out["body"]
+        email = service.preview("breach_notice", "email", "{breach_reference}", "{what_happened}")
+        assert email["body"].endswith("sent to the wrong address.")
+
+    async def test_the_workers_copy_is_dropped_only_once_the_change_commits(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Review 2026-12: cleared before the commit, a worker reading in
+        between filled it again with the old words."""
+        from cmp.core import after_commit
+
+        cleared: list[tuple[str, ...]] = []
+
+        class Mirror:
+            def delete(self, *keys: str) -> int:
+                cleared.append(keys)
+                return len(keys)
+
+        monkeypatch.setattr(messaging, "_redis", lambda: Mirror())
+        with after_commit.unit_of_work():
+            await service._forget_mirror()
+            assert cleared == [], "not while the change may still roll back"
+        assert cleared == [(messaging.MIRROR_KEY, messaging.COPIES_KEY)]
+
+        cleared.clear()
+        with pytest.raises(RuntimeError), after_commit.unit_of_work():
+            await service._forget_mirror()
+            raise RuntimeError("rolled back")
+        assert cleared == []
+
 
 class TestWorkerSide:
     def test_the_stored_words_are_what_the_worker_renders(self) -> None:
@@ -132,7 +169,7 @@ class TestWorkerSide:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Review SCALE-7, then TRAI DLT (2026-12-07): a value in a registered
-        SMS template is at most 40 characters, a link 120. An office that puts
+        SMS template is at most 40 characters (a link is never cut). An office that puts
         the breach's words back into the text has them cut, not the text
         refused or blocked by the operator."""
         from cmp.infrastructure import sms
@@ -161,10 +198,41 @@ class TestWorkerSide:
         assert "x" * 37 + "..." in sent[0] and "x" * 38 not in sent[0]
         assert len(sent[0]) <= messaging.MAX_RENDERED_SMS_CHARS
 
-    def test_a_link_is_kept_whole_up_to_120_characters(self) -> None:
-        values = messaging.clamp_sms_values(
-            {"notice_url": "https://p.example.org/" + "a" * 90, "author": "b" * 41, "n": 7}
-        )
-        assert values["notice_url"].endswith("a" * 90)
+    def test_a_link_is_never_cut(self) -> None:
+        """Review 2026-12: a breach-notice link (portal + /breach-notice/ + a
+        64-character token) cut with "..." opens nothing. A link goes whole,
+        however long; a plain value is still cut to 40."""
+        url = "https://portal.a-long-organisation-name.example.org/breach-notice/" + "a" * 64
+        assert len(url) > 120
+        values = messaging.clamp_sms_values({"notice_url": url, "author": "b" * 41, "n": 7})
+        assert values["notice_url"] == url
         assert values["author"] == "b" * 37 + "..."
         assert values["n"] == 7
+
+    def test_a_text_too_long_with_its_link_whole_is_refused_not_sent(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from cmp.infrastructure import sms
+
+        sent: list[str] = []
+
+        class Gateway:
+            def send(self, *, to: str, body: str) -> dict[str, object]:
+                sent.append(body)
+                return {"delivered": True}
+
+        monkeypatch.setattr(sms, "build_sms_transport", lambda: Gateway())
+        monkeypatch.setattr(
+            messaging,
+            "load_overrides",
+            lambda: {"breach_notice_direct:sms": {"body": "{breach_reference}: {notice_url}"}},
+        )
+        url = "https://portal.example.org/breach-notice/" + "a" * 2000
+        with pytest.raises(messaging.MessageTooLong):
+            messaging.deliver(
+                Message.BREACH_NOTICE_DIRECT,
+                to="+919000000001",
+                notice_url=url,
+                **self._direct("x"),
+            )
+        assert sent == []

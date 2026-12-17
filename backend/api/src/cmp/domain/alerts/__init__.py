@@ -280,6 +280,10 @@ async def breach_duties(conn: Conn, *, now: datetime | None = None) -> int:
             )
             if not await redis.set(marker, "1", nx=True, ex=30 * 24 * 3600):
                 continue
+            # The alert is queued for after the commit; if the sweep rolls
+            # back it is dropped, and so must the memory of it be, or it is
+            # never said (review, 2026-12).
+            _forget_on_rollback(marker)
             office = breach.get("office_code")
             if office not in officers:
                 officers[office] = await _officers(conn, office)
@@ -512,14 +516,34 @@ async def _oversight(conn: Conn) -> list[str]:
     return _unique(out)
 
 
+def _forget_on_rollback(marker: str) -> None:
+    """An alert remembered as said is queued only once the transaction commits
+    (`dispatch_optional`). If it rolls back instead, the alert is dropped, and
+    the memory goes with it so the next run says it."""
+    from cmp.core import after_commit
+
+    def forget() -> None:
+        from cmp.infrastructure.messaging import _redis
+
+        try:
+            _redis().delete(marker)
+        except Exception as exc:  # it runs out by itself
+            log.warning("alerts.marker_not_cleared", error=str(exc))
+
+    after_commit.on_rollback(forget)
+
+
 async def _once(*parts: str, hours: int) -> bool:
     """True the first time in `hours` this is said; False after."""
     try:
         marker = rkey(K_CACHE, "alert", *parts)
-        return bool(await get_redis().set(marker, "1", nx=True, ex=hours * 3600))
+        said = bool(await get_redis().set(marker, "1", nx=True, ex=hours * 3600))
     except Exception as exc:  # no memory: say it rather than stay silent
         log.warning("alerts.once_unavailable", error=str(exc))
         return True
+    if said:
+        _forget_on_rollback(marker)
+    return said
 
 
 # ------------------------------------------------------------------ security

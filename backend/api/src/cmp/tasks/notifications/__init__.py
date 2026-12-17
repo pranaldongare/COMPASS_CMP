@@ -27,7 +27,7 @@ from cmp.tasks.notifications.alerts import (
     send_staff_role_changed,
 )
 from cmp.tasks.notifications.batch import send_office_note
-from cmp.tasks.notifications.breach import send_breach_notice
+from cmp.tasks.notifications.breach import record_breach_notice_result, send_breach_notice
 from cmp.tasks.notifications.breach_reports import (
     record_breach_report_result,
     send_breach_report,
@@ -117,6 +117,7 @@ from cmp.tasks.notifications.withdrawal import (
 # queues it by name, the worker answers "unregistered task", and the message is
 # lost quietly. `tests/unit/tasks/test_registry.py` checks the roster.
 __all__ = [
+    "record_breach_notice_result",
     "record_breach_report_result",
     "send_account_locked",
     "send_audit_chain_broken",

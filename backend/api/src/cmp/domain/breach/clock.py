@@ -139,6 +139,9 @@ def fold(obligation: dict[str, Any], events: Iterable[dict[str, Any]]) -> dict[s
             due_at = event["due_at"]
             anchored_at = event["anchored_at"]
             completed = None
+            # A new clock from its own anchor: an extension of the old one no
+            # longer says when it falls due.
+            extension = None
         elif kind == EventKind.EXTENDED:
             due_at = event["due_at"]
             extension = event

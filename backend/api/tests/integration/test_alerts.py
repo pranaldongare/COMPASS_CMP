@@ -214,6 +214,50 @@ async def test_a_breach_duty_is_said_once_when_due_soon_and_once_when_overdue(
     assert [a[4].split(" ")[0] for a in mine()] == ["due", "overdue"]
 
 
+async def test_a_sweep_that_rolls_back_forgets_what_it_would_have_said(
+    conn: Any, seeded: dict[str, Any], queued: list[Any], redis_conn: Any
+) -> None:
+    """Review 2026-12: the memory of an alert was kept when the sweep's
+    transaction rolled back, and the alert - queued for after the commit, so
+    dropped with it - was never said."""
+    from cmp.core import after_commit
+
+    detected = datetime.now(UTC) - timedelta(minutes=10)
+    made = await breach_service.record(
+        conn,
+        title="A list sent to the wrong address",
+        detected_at=detected,
+        began_at=None,
+        location_kind="platform",
+        processor_uuid=None,
+        source_uuid=None,
+        location_detail=None,
+        actor_id=int(seeded["users"]["dpo"]["id"]),
+    )
+    validated = await breach_service.determine(
+        conn,
+        breach_uuid=str(made["breach_uuid"]),
+        outcome="yes",
+        reasoning="Yes",
+        became_aware_at=detected,
+        actor_id=int(seeded["users"]["dpo"]["id"]),
+    )
+    [due] = [d["due_at"] for d in validated["obligations"] if d["duty"] == "org_board"]
+
+    def mine() -> list[tuple[Any, ...]]:
+        return [
+            a for n, a in queued if n == "send_breach_duty_due" and a[5] == str(made["breach_uuid"])
+        ]
+
+    with pytest.raises(RuntimeError), after_commit.unit_of_work():
+        await alerts.breach_duties(conn, now=due + timedelta(minutes=1))
+        raise RuntimeError("the sweep's transaction rolled back")
+    rolled_back = len(mine())
+    assert rolled_back > 0
+    await alerts.breach_duties(conn, now=due + timedelta(minutes=2))
+    assert len(mine()) == 2 * rolled_back, "said by the next run"
+
+
 async def test_a_reinstated_duty_is_a_new_clock_and_says_so_again(
     conn: Any, seeded: dict[str, Any], queued: list[Any], redis_conn: Any
 ) -> None:

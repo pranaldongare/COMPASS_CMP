@@ -163,20 +163,26 @@ def render(
     return (render_text(subject, values) if subject else None), render_text(body, values)
 
 
-#: The longest value a registered SMS template takes (TRAI DLT): a link 120
-#: characters, anything else 40. A value longer is cut, so the text still
-#: matches its template and is delivered rather than blocked by the operator.
+#: The longest plain value a registered SMS template takes (TRAI DLT): 40
+#: characters. A value longer is cut, so the text still matches its template
+#: and is delivered rather than blocked by the operator.
+#:
+#: A link is never cut (review, 2026-12): a shortened breach-notice link opens
+#: nothing, and a text that says "delivered" while carrying a dead link is
+#: worse than one refused. A link goes whole; if the text it makes is too long
+#: to send, `deliver` refuses it with `MessageTooLong`, a permanent failure.
 MAX_SMS_VALUE_CHARS: Final = 40
-MAX_SMS_URL_CHARS: Final = 120
+
+
+def _is_link(name: str) -> bool:
+    return name.endswith(("url", "link"))
 
 
 def clamp_sms_values(values: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for name, value in values.items():
-        if isinstance(value, str):
-            limit = MAX_SMS_URL_CHARS if name.endswith(("url", "link")) else MAX_SMS_VALUE_CHARS
-            if len(value) > limit:
-                value = value[: limit - 3].rstrip() + "..."
+        if isinstance(value, str) and not _is_link(name) and len(value) > MAX_SMS_VALUE_CHARS:
+            value = value[: MAX_SMS_VALUE_CHARS - 3].rstrip() + "..."
         out[name] = value
     return out
 

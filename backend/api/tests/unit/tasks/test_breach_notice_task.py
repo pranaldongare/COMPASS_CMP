@@ -179,3 +179,67 @@ def test_a_claim_it_could_not_ask_for_is_a_retry_and_no_send(
     with pytest.raises(Retry):
         _run()
     assert recorded == []
+
+
+class TestANoticeThatHasGone:
+    """Review 2026-12: a notice sent and then not recorded stayed queued, and
+    Send again (or the outage sweep) wrote to the person a second time."""
+
+    @pytest.fixture
+    def left(self, monkeypatch: pytest.MonkeyPatch) -> list[tuple[Any, ...]]:
+        out: list[tuple[Any, ...]] = []
+        monkeypatch.setattr(breach, "dispatch_optional", lambda _task, *args: out.append(args))
+        return out
+
+    def test_a_recording_that_fails_is_retried_by_itself(
+        self, monkeypatch: pytest.MonkeyPatch, left: list[tuple[Any, ...]], claims: Claims
+    ) -> None:
+        sent: list[str] = []
+        monkeypatch.setattr(breach, "_job", lambda uuid: dict(JOB))
+        monkeypatch.setattr(breach, "deliver", lambda key, to, **_: sent.append(to))
+
+        def stuck(*_: Any) -> None:
+            raise OSError("the breach's row is held")
+
+        monkeypatch.setattr(breach, "_record", stuck)
+        monkeypatch.setattr(
+            breach.send_breach_notice, "retry", lambda **_: pytest.fail("the notice went again")
+        )
+        assert _run() == {"delivered": True}
+        assert len(sent) == 1
+        assert left == [("d-uuid", "delivered", {})]
+        assert claims.held == {KEY: breach.CLAIM_KEPT_S}, "Send again must meet this claim"
+
+    def test_only_the_recording_is_tried_again(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def stuck(*_: Any) -> None:
+            raise OSError("not now")
+
+        monkeypatch.setattr(breach, "_record", stuck)
+        monkeypatch.setattr(breach, "deliver", lambda *a, **k: pytest.fail("the notice went again"))
+        monkeypatch.setattr(
+            breach.record_breach_notice_result, "retry", lambda **kw: Retry(str(kw["exc"]))
+        )
+        with pytest.raises(Retry):
+            breach.record_breach_notice_result.run("d-uuid", "delivered", {})
+
+    def test_it_is_recorded_when_it_can_be(self, recorded: list[Any]) -> None:
+        assert breach.record_breach_notice_result.run("d-uuid", "delivered", {}) == {
+            "recorded": "delivered"
+        }
+        assert recorded == [("delivered", {})]
+
+    def test_a_failure_that_cannot_be_recorded_is_left_the_same_way(
+        self, monkeypatch: pytest.MonkeyPatch, left: list[tuple[Any, ...]]
+    ) -> None:
+        monkeypatch.setattr(breach, "_job", lambda uuid: dict(JOB))
+
+        def broken(*_: Any, **__: Any) -> None:
+            raise ValueError("not a contact")
+
+        def stuck(*_: Any) -> None:
+            raise OSError("not now")
+
+        monkeypatch.setattr(breach, "deliver", broken)
+        monkeypatch.setattr(breach, "_record", stuck)
+        assert _run() == {"failed": "ValueError"}
+        assert left == [("d-uuid", "failed", {"error": "ValueError", "attempts": 1})]
