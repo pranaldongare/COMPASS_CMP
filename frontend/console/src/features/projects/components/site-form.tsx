@@ -28,7 +28,7 @@ import { Alert, Button, Field, Input, Select } from "@/components/ui/primitives"
 import { useCreateSite } from "@/features/projects";
 import { useProjectProcessors } from "@/features/projects/queries";
 import { siteSchema } from "@/features/projects/schemas";
-import { useSources } from "@/features/registry";
+import { useAllSources } from "@/features/registry";
 import { useToast } from "@/providers";
 
 export function SiteForm({
@@ -46,10 +46,9 @@ export function SiteForm({
   const create = useCreateSite(projectUuid);
 
   const processors = useProjectProcessors(projectUuid);
-  const { data: sources, isLoading: sourcesLoading } = useSources({
-    status: "active",
-    limit: 100,
-  });
+  // Every active source, not the newest page: a project's processor may have
+  // registered its source long before the latest hundred.
+  const { data: sources, isLoading: sourcesLoading } = useAllSources({ status: "active" });
 
   const form = useApiForm(siteSchema, { source_uuid: "", location: "" });
 
@@ -57,7 +56,7 @@ export function SiteForm({
   // per processor: a project can name several, and one request that filters is
   // simpler than N that concatenate.
   const named = new Set((processors.data ?? []).map((p) => p.processor_uuid));
-  const eligible = (sources?.items ?? []).filter(
+  const eligible = (sources ?? []).filter(
     (s) => s.processor_uuid && named.has(s.processor_uuid),
   );
 

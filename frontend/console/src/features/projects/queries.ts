@@ -19,6 +19,7 @@ import {
   listProjectApprovals,
   listProjectProcessors,
   listProjectSites,
+  listAllProjects,
   listProjects,
   listSites,
   type CollectionOwner,
@@ -46,6 +47,16 @@ export function useProjects(filters: ProjectFilters = {}) {
   return useQuery<Page<Project>, ApiError>({
     queryKey: keys.project.list(filters),
     queryFn: () => listProjects(filters),
+  });
+}
+
+/** Every project matching `filters`, by name, for a picker: under the list's
+ *  key family, so whatever refreshes the project lists refreshes it too. */
+export function useAllProjects(filters: Omit<ProjectFilters, "limit" | "cursor" | "sort"> = {}) {
+  return useQuery<Project[], ApiError>({
+    queryKey: keys.project.list({ ...filters, every: true }),
+    queryFn: () => listAllProjects(filters),
+    staleTime: 60_000,
   });
 }
 

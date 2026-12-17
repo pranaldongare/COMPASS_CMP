@@ -38,8 +38,8 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Mono, Select, Table, Td, Th, Tr } from "@/components/ui/primitives";
 import { downloadManifestTemplate } from "@/features/exchange/api";
 import { useSubmitImport, useValidateImport } from "@/features/exchange/mutations";
-import { useProjects } from "@/features/projects";
-import { useSources } from "@/features/registry";
+import { useAllProjects } from "@/features/projects";
+import { useAllSources } from "@/features/registry";
 import { saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { ImportValidation } from "@/types";
@@ -60,8 +60,10 @@ export function ImportWizard({ onDone }: { onDone: () => void }) {
   const validate = useValidateImport();
   const submit = useSubmitImport();
 
-  const sources = useSources({ status: "active", limit: 100 });
-  const { data: projects } = useProjects({ status: "approved", limit: 100 });
+  // Every active source and approved project, not the newest hundred: an
+  // older one is as valid a target as a new one.
+  const sources = useAllSources({ status: "active" });
+  const { data: projects } = useAllProjects({ status: "approved" });
 
   const [source, setSource] = React.useState("");
   const [project, setProject] = React.useState("");
@@ -191,7 +193,7 @@ export function ImportWizard({ onDone }: { onDone: () => void }) {
               {(p) => (
                 <Select {...p} value={source} onChange={(e) => reset(setSource)(e.target.value)}>
                   <option value="">Choose a source…</option>
-                  {sources.data?.items.map((s) => (
+                  {sources.data?.map((s) => (
                     <option key={s.source_uuid} value={s.source_uuid}>
                       {s.name} · {s.source_code}
                     </option>
@@ -208,7 +210,7 @@ export function ImportWizard({ onDone }: { onDone: () => void }) {
               {(p) => (
                 <Select {...p} value={project} onChange={(e) => reset(setProject)(e.target.value)}>
                   <option value="">Choose a project…</option>
-                  {projects?.items.map((pr) => (
+                  {projects?.map((pr) => (
                     <option key={pr.project_uuid} value={pr.project_uuid}>
                       {pr.project_name}
                     </option>

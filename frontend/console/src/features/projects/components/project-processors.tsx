@@ -42,7 +42,7 @@ import {
   useSetProcessors,
 } from "@/features/projects/mutations";
 import { useProjectProcessors } from "@/features/projects/queries";
-import { useProcessors } from "@/features/registry";
+import { useAllProcessors } from "@/features/registry";
 import { formatDate } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { ProjectProcessor, ProjectStatus } from "@/types";
@@ -289,7 +289,7 @@ function RequestDialog({
 }) {
   const toast = useToast();
   const request = useRequestProcessor(projectUuid);
-  const { data: processors } = useProcessors({ status: "active", limit: 100 });
+  const { data: processors } = useAllProcessors({ status: "active" });
   const [selected, setSelected] = React.useState("");
 
   // A refused one may be asked for again — a DPO who said no in March should not
@@ -298,7 +298,7 @@ function RequestDialog({
   const settled = new Set(
     alreadyNamed.filter((p) => p.status !== "rejected").map((p) => p.processor_uuid),
   );
-  const available = (processors?.items ?? []).filter((p) => !settled.has(p.processor_uuid));
+  const available = (processors ?? []).filter((p) => !settled.has(p.processor_uuid));
   const chosen = available.find((p) => p.processor_uuid === selected);
 
   async function submit(event: React.FormEvent) {

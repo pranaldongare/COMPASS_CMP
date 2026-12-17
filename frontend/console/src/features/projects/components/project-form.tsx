@@ -24,7 +24,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
 import { useCreateProject, useUpdateProject } from "@/features/projects";
 import { projectSchema, registerProjectSchema } from "@/features/projects/schemas";
-import { useProcessors } from "@/features/registry";
+import { useAllProcessors } from "@/features/registry";
 import { useToast } from "@/providers";
 import type { Project } from "@/types";
 
@@ -46,7 +46,7 @@ export function ProjectForm({
   // up as an error on submit rather than an option that was never there.
   // Every active processor, not the first page of them: this is a list of
   // checkboxes, and a processor on page two is one nobody can pick.
-  const { data: processors } = useProcessors({ status: "active", limit: 200 });
+  const { data: processors } = useAllProcessors({ status: "active" });
 
   // Judged by what this form actually asks for: registering names who will
   // collect, editing does not show that field at all.
@@ -163,7 +163,7 @@ export function ProjectForm({
               time. The data sources under each are chosen later, once it is approved.
             </p>
 
-            {!processors?.items.length ? (
+            {!processors?.length ? (
               <Alert tone="info">
                 No active processors are registered yet, and a project cannot be registered
                 without one. The Privacy Office registers them; ask them, then come back.
@@ -178,7 +178,7 @@ export function ProjectForm({
               </Alert>
             ) : (
               <div className="grid gap-1.5 sm:grid-cols-2">
-                {processors.items.map((pr) => (
+                {processors.map((pr) => (
                   <label
                     key={pr.processor_uuid}
                     className="grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 rounded-lg border border-border px-2.5 py-2 text-sm transition-colors hover:bg-bg-inset has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle"
@@ -212,9 +212,9 @@ export function ProjectForm({
             )}
 
             <RoutingNote
-              inHouse={chosen.some((u) => byUuid(processors?.items, u)?.is_in_house)}
+              inHouse={chosen.some((u) => byUuid(processors, u)?.is_in_house)}
               thirdParty={chosen.some(
-                (u) => byUuid(processors?.items, u)?.is_in_house === false,
+                (u) => byUuid(processors, u)?.is_in_house === false,
               )}
             />
           </fieldset>

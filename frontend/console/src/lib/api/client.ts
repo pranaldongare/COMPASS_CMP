@@ -100,6 +100,16 @@ export const http: AxiosInstance = axios.create({
   paramsSerializer: { indexes: null },
 });
 
+/**
+ * An absolute link to an API path, for an `<a href>` the browser follows
+ * itself (a download) rather than a request through `http`. Built on the same
+ * base as the client, so the loopback fallback applies here too.
+ */
+export function apiHref(path: string): string {
+  const base = http.defaults.baseURL ?? config.apiUrl;
+  return `${base.replace(/\/+$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 /* ------------------------------------------------------------------ request */
 http.interceptors.request.use((request: InternalAxiosRequestConfig) => {
   const method = (request.method ?? "get").toLowerCase();

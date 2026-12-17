@@ -25,7 +25,7 @@ import {
   useUpdateSource,
 } from "@/features/registry";
 import { useDataCategories, useEnums } from "@/features/meta";
-import { useProcessors } from "@/features/registry";
+import { useAllProcessors } from "@/features/registry";
 import type { DataSource, Processor } from "@/types";
 import { useAuth, useToast } from "@/providers";
 import { todayLocal } from "@/lib/dates";
@@ -199,10 +199,9 @@ export function SourceForm({
   // A DCO or an RCO registers only under the processors they collect for
   // (0050), which the administrator assigns: `mine` is that list.
   const collector = me?.role === "dco" || me?.role === "rco";
-  const { data: processors } = useProcessors(
-    collector
-      ? { status: "active", mine: true, limit: 100 }
-      : { status: "active", limit: 100 },
+  // Every one, not the newest hundred: an older processor is as valid a home.
+  const { data: processors } = useAllProcessors(
+    collector ? { status: "active", mine: true } : { status: "active" },
   );
 
   // A collection owner registers under their own kind of processor: a DCO is
@@ -215,7 +214,7 @@ export function SourceForm({
   // rather than claiming accountability by doing it.
   const ownKind = me?.role === "dco" ? false : me?.role === "rco" ? true : null;
   const mustChooseProcessor = ownKind !== null;
-  const availableProcessors = (processors?.items ?? []).filter(
+  const availableProcessors = (processors ?? []).filter(
     (proc) => ownKind === null || proc.is_in_house === ownKind,
   );
 

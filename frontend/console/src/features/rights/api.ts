@@ -8,8 +8,7 @@
  * the answer back.
  */
 
-import { BACKGROUND, apiDelete, apiDownload, apiGet, apiPost, apiPut, queryString } from "@/lib/api";
-import { config } from "@/lib/config";
+import { BACKGROUND, apiDelete, apiDownload, apiGet, apiHref, apiPost, apiPut, queryString } from "@/lib/api";
 import type { ListFilters } from "@/lib/query";
 import type {
   AuditEntry,
@@ -211,9 +210,16 @@ export const reassignHolder = (uuid: Uuid, holderUuid: Uuid, body: ReassignInput
   apiPost<RightsHolder>(action(uuid, `holders/${holderUuid}/reassign`), body);
 export const remindHolder = (uuid: Uuid, holderUuid: Uuid) =>
   apiPost<RightsHolder>(action(uuid, `holders/${holderUuid}/remind`), {});
+/** Where the evidence filed with a request's closing event is downloaded. */
+export const requestEvidenceUrl = (uuid: Uuid) => apiHref(`/requests/${uuid}/event/evidence`);
+
+/** Where the evidence a holder filed when answering is downloaded. */
+export const holderEvidenceUrl = (uuid: Uuid, holderUuid: Uuid) =>
+  apiHref(`/requests/${uuid}/holders/${holderUuid}/evidence`);
+
 /** Where a file attached to a message is downloaded from, on the office's side. */
 export const holderMessageAttachmentUrl = (uuid: Uuid, holderUuid: Uuid, messageUuid: Uuid) =>
-  `${config.apiUrl}/requests/${uuid}/holders/${holderUuid}/messages/${messageUuid}/evidence`;
+  apiHref(`/requests/${uuid}/holders/${holderUuid}/messages/${messageUuid}/evidence`);
 export const issueTickets = (uuid: Uuid, body: { instruction?: string | null; due_at?: string | null }) =>
   apiPost<RightsHolder[]>(action(uuid, "tickets"), body);
 export function returnTicket(
@@ -341,4 +347,4 @@ export function messageOffice(holderUuid: Uuid, input: MessageInput): Promise<Ti
 
 /** Where a file attached to a message is downloaded from, on the team's side. */
 export const myMessageAttachmentUrl = (holderUuid: Uuid, messageUuid: Uuid) =>
-  `${config.apiUrl}/tickets/${holderUuid}/messages/${messageUuid}/evidence`;
+  apiHref(`/tickets/${holderUuid}/messages/${messageUuid}/evidence`);

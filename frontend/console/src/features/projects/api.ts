@@ -14,6 +14,7 @@
  */
 
 import { apiDownload, apiGet, apiPost, apiPut, http, queryString } from "@/lib/api";
+import { everyPage } from "@/lib/api/every-page";
 import { inNameOrder } from "@/lib/format";
 import type {
   Acknowledged,
@@ -72,6 +73,11 @@ export interface ProjectFilters extends Record<string, unknown> {
 export function listProjects(filters: ProjectFilters = {}): Promise<Page<Project>> {
   return apiGet<Page<Project>>(`/projects${queryString(filters)}`);
 }
+
+/** Every project matching `filters`, by name - for a picker or a filter that
+ *  must offer every project in scope, not the newest page of them. */
+export const listAllProjects = (filters: Omit<ProjectFilters, "limit" | "cursor" | "sort"> = {}) =>
+  everyPage(listProjects, "project_name", filters);
 
 export function getProject(uuid: Uuid): Promise<Project> {
   return apiGet<Project>(`/projects/${uuid}`);

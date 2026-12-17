@@ -25,7 +25,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { useChangeRole, useCreateUser, useOffices, useUpdateUser } from "@/features/users";
 import { useEnums } from "@/features/meta";
-import { useSources } from "@/features/registry";
+import { useAllSources } from "@/features/registry";
 import type { Office, User } from "@/types";
 import { useToast } from "@/providers";
 import { roleSchema, userSchema } from "@/features/users/schemas";
@@ -62,15 +62,18 @@ export function UserForm({ user, onDone }: { user?: User; onDone: () => void }) 
   // Both rules are the server's; mirroring them here means the wrong option is
   // absent rather than offered and then refused.
   const ownsSources = role === "dco" || role === "rco";
-  const { data: sources } = useSources(
-    ownsSources ? { status: "active", in_house: role === "rco", limit: 100 } : { limit: 1 },
+  // Every matching source, not the newest hundred: an older unassigned one is
+  // as much theirs to take.
+  const { data: sources } = useAllSources(
+    { status: "active", in_house: role === "rco" },
+    { enabled: ownsSources },
   );
   // The processors they collect for (0050). Sources are offered from these
   // once any is chosen; a source picked with none chosen brings its processor.
   const [processors, setProcessors] = React.useState<PickedProcessor[]>([]);
   const chosen = new Set(processors.map((p) => p.processor_uuid));
   const eligible = ownsSources
-    ? (sources?.items ?? []).filter(
+    ? (sources ?? []).filter(
         (s) => !chosen.size || (s.processor_uuid && chosen.has(s.processor_uuid)),
       )
     : [];

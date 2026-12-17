@@ -556,12 +556,38 @@ export function ResourceList<T>({
   const [bodyRef, rememberRow] = useReturnToRow(rowKeys);
 
   if (query.error) {
+    const error = query.error;
     return (
-      <Alert tone="danger" title="Could not load this list">
-        {query.error.isForbidden
-          ? "You don't have access to this list. Go back to your dashboard, or ask your administrator if you need it."
-          : query.error.userMessage()}
-      </Alert>
+      <>
+        <Alert tone="danger" title="Could not load this list">
+          {error.isForbidden ? (
+            "You don't have access to this list. Go back to your dashboard, or ask your administrator if you need it."
+          ) : (
+            <>
+              {error.userMessage()}
+              {error.code && error.status > 0 && error.status < 500 && (
+                <span className="ml-1 font-mono text-xs text-text-subtle">({error.code})</span>
+              )}
+            </>
+          )}
+        </Alert>
+        {/* A failed page past the first (a stale or tampered cursor in the
+            URL, say) must not strand the reader: the pager would be gone with
+            the table, so offer the way back here. */}
+        {stack.cursor !== undefined && (
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+            {stack.page > 2 && (
+              <Button variant="secondary" size="sm" onClick={stack.back}>
+                <ChevronLeft aria-hidden="true" />
+                Previous
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" onClick={stack.reset}>
+              Back to first page
+            </Button>
+          </div>
+        )}
+      </>
     );
   }
 

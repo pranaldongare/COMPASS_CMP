@@ -60,9 +60,9 @@ import {
   Th,
   Tr,
 } from "@/components/ui/primitives";
-import { useProcessors, useRespondents } from "@/features/registry";
+import { useAllProcessors, useRespondents } from "@/features/registry";
 import { useStaff } from "@/features/users/queries";
-import { holderMessageAttachmentUrl } from "@/features/rights/api";
+import { holderEvidenceUrl, holderMessageAttachmentUrl } from "@/features/rights/api";
 import { ConfinedNote } from "@/features/rights/components/consent-scope";
 import { BriefPanel } from "@/features/rights/components/thread";
 import { TicketItems } from "@/features/rights/components/ticket-items";
@@ -87,7 +87,6 @@ import {
   useWithdrawTicket,
 } from "@/features/rights/mutations";
 import { useHolderThread } from "@/features/rights/queries";
-import { config } from "@/lib/config";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useToast } from "@/providers";
 import type {
@@ -712,7 +711,7 @@ function TicketPanel({
           {h.return_evidence_hash && (
             <a
               className="mt-2 inline-flex items-center gap-1 text-sm text-accent-text underline underline-offset-2"
-              href={`${config.apiUrl}/requests/${r.request_uuid}/holders/${h.holder_uuid}/evidence`}
+              href={holderEvidenceUrl(r.request_uuid, h.holder_uuid)}
             >
               {h.return_evidence_name ?? "Their proof"} <ExternalLink className="size-3" aria-hidden="true" />
             </a>
@@ -1463,7 +1462,7 @@ function ReturnForm({ request: r, holder: h, onDone }: { request: RightsRequestD
 function AddHolderForm({ request: r, onDone }: { request: RightsRequestDetail; onDone: () => void }) {
   const toast = useToast();
   const add = useAddHolder(r.request_uuid);
-  const processors = useProcessors({ limit: 100 });
+  const processors = useAllProcessors();
   const [processor, setProcessor] = React.useState("");
   const [label, setLabel] = React.useState("");
   const [name, setName] = React.useState("");
@@ -1488,7 +1487,7 @@ function AddHolderForm({ request: r, onDone }: { request: RightsRequestDetail; o
           {(p) => (
             <Select {...p} value={processor} onChange={(e) => setProcessor(e.target.value)}>
               <option value="">Not in the registry</option>
-              {(processors.data?.items ?? []).map((pr) => (
+              {(processors.data ?? []).map((pr) => (
                 <option key={pr.processor_uuid} value={pr.processor_uuid}>
                   {pr.legal_name}
                 </option>
