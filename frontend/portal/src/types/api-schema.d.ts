@@ -786,6 +786,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/holder-tickets/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether this browser holds an open ticket
+         * @description For the portal's decryption route (platform review, 2026-12-17): it
+         *     opens ciphertext only for a browser the API has let in, and an outside
+         *     holder's only proof is this cookie. A holder's ticket and a retention
+         *     link's action share the cookie; either one open is an answer of yes.
+         *     Nothing about which ticket is said.
+         */
+        get: operations["session_holder_tickets_session_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/holder-tickets/{token}": {
         parameters: {
             query?: never;
@@ -3166,7 +3190,14 @@ export interface paths {
         };
         /** Get Site */
         get: operations["get_site_sites__site_uuid__get"];
-        /** Update Site */
+        /**
+         * Update Site
+         * @description Change a site's label or location: the roles that may add one.
+         *
+         *     Without the gate any reader who could see the site could rename it - a
+         *     Legal PoC sees every site of their office - and the label is what the
+         *     notice's recipient list copies.
+         */
         put: operations["update_site_sites__site_uuid__put"];
         post?: never;
         delete?: never;
@@ -10888,7 +10919,7 @@ export interface components {
         /** ColleagueIn */
         ColleagueIn: {
             /** Full Name */
-            full_name?: string | null;
+            full_name: string;
             /** Email */
             email: string;
             /** Mobile */
@@ -13977,6 +14008,12 @@ export interface components {
              */
             end_date: string;
         };
+        /**
+         * PersonType
+         * @description Who someone is to the organisation. Never consulted for permission.
+         * @enum {string}
+         */
+        PersonType: "external" | "employee" | "ex_employee" | "vendor" | "candidate" | "visitor";
         /** PersonTypeChange */
         PersonTypeChange: {
             /** Person Type */
@@ -16658,6 +16695,11 @@ export interface components {
             /** Categories */
             categories?: components["schemas"]["PocCategory"][] | null;
         };
+        /**
+         * UserStatus
+         * @enum {string}
+         */
+        UserStatus: "pending" | "active" | "suspended" | "deactivated";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -18422,6 +18464,24 @@ export interface operations {
             };
         };
     };
+    session_holder_tickets_session_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     open_link_holder_tickets__token__get: {
         parameters: {
             query?: never;
@@ -19171,9 +19231,9 @@ export interface operations {
     list_users_users_get: {
         parameters: {
             query?: {
-                role?: string | null;
-                status?: string | null;
-                person_type?: string | null;
+                role?: components["schemas"]["Role"] | null;
+                status?: components["schemas"]["UserStatus"] | null;
+                person_type?: components["schemas"]["PersonType"] | null;
                 q?: string | null;
                 person?: string | null;
                 limit?: number | null;

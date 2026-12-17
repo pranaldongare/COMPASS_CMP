@@ -1417,6 +1417,12 @@ No request body.
 - **Operation ID:** `update_site_sites__site_uuid__put`
 - **Access:** Role-controlled `projects` operation. See [`../../roles/README.md`](../../roles/README.md).
 
+Change a site's label or location: the roles that may add one.
+
+Without the gate any reader who could see the site could rename it - a
+Legal PoC sees every site of their office - and the label is what the
+notice's recipient list copies.
+
 ### Validation
 
 | Parameter | Location | Required | Type | Constraints | Description |

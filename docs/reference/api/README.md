@@ -1,6 +1,6 @@
 # API documentation
 
-Reference for **472 operations over 412 paths**, grouped by OpenAPI module/tag.
+Reference for **473 operations over 413 paths**, grouped by OpenAPI module/tag.
 
 ## How to read an endpoint
 
@@ -31,7 +31,7 @@ Generated values are structural examples, not production credentials or semantic
 | Delegations | 6 | [`modules/delegations/api.md`](modules/delegations/api.md) |
 | Employee-Check | 5 | [`modules/employee_check/api.md`](modules/employee_check/api.md) |
 | Exchange | 20 | [`modules/exchange/api.md`](modules/exchange/api.md) |
-| Holder Tickets | 9 | [`modules/holder_tickets/api.md`](modules/holder_tickets/api.md) |
+| Holder Tickets | 10 | [`modules/holder_tickets/api.md`](modules/holder_tickets/api.md) |
 | Hr | 13 | [`modules/hr/api.md`](modules/hr/api.md) |
 | Incident Reports | 2 | [`modules/incident_reports/api.md`](modules/incident_reports/api.md) |
 | Legal Holds | 3 | [`modules/legal_holds/api.md`](modules/legal_holds/api.md) |

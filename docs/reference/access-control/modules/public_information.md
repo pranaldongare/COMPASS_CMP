@@ -16,6 +16,7 @@
 | POST | `/rights/nominee/start` | public | No session required; anonymous COND |
 | POST | `/rights/requests` | public | No session required; anonymous COND |
 | POST | `/rights/requests/verify` | public | No session required; anonymous COND |
+| GET | `/holder-tickets/session` | `dpo`, `admin`, `dco`, `dco_admin`, `rco`, `rnd_user`, `data_subject`, `breach_holder` | No session required; anonymous COND |
 | GET | `/holder-tickets/{token}` | `dpo`, `admin`, `dco`, `dco_admin`, `rco`, `rnd_user`, `data_subject`, `breach_holder` | No session required; anonymous COND |
 | POST | `/holder-tickets/{token}/code` | `dpo`, `admin`, `dco`, `dco_admin`, `rco`, `rnd_user`, `data_subject`, `breach_holder` | No session required; anonymous COND |
 | POST | `/holder-tickets/{token}/verify` | `dpo`, `admin`, `dco`, `dco_admin`, `rco`, `rnd_user`, `data_subject`, `breach_holder` | No session required; anonymous COND |
@@ -155,6 +156,20 @@ Confirm the code.
 - **Route guard:** `Public; no session dependency`.
 - **Rules:** The request reference/contact verification code must match; no session required. Accepts, for a request with no account, the code sent to a dismissed reporter's stored address (0065). Every failure of a well-formed body answers 400 otp_invalid "Invalid or expired code": an unknown reference, one no code was sent for, a wrong code, a code of four to ten digits other than six and a spent budget of five tries, after which the code is discarded; the tries never answer 429, only the limit of 30 an hour per address does. A malformed body - a code of fewer than four or more than ten digits or not digits, or a reference shorter than six or longer than 24 characters - answers 422 validation_failed before anything is looked up, the same for every caller. Verifying stamps nothing on the account: it proves that whoever made the request holds the address it went to, not that the account's holder does, and `users.by_contact` may have attached the request to an account carrying somebody else's address unproved (2026-11-08).
 - **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/api/routers/public/rights.py#L235), [source 2](https://github.com/pranaldongare/COMPASS_CMP/blob/1757d5069ba723f260c88c45419c1286261a127f/backend/api/src/cmp/domain/rights/service.py#L1).
+
+## GET /holder-tickets/session
+
+Whether this browser holds an open ticket.
+
+| DPO | Admin | DCO | DCO Admin | RCO | R&D | Principal | Temporary holder | Legal PoC | HR PoC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PUBLIC | PUBLIC | PUBLIC | PUBLIC | PUBLIC | PUBLIC | PUBLIC | PUBLIC | NO | NO |
+
+- **Who:** `dpo`, `admin`, `dco`, `dco_admin`, `rco`, `rnd_user`, `data_subject`, `breach_holder`.
+- **Route guard:** `Public; no session dependency`.
+- **Resolved gate:** `Public; no session dependency`.
+- **Rules:** Answers 204 when the browser's `cmp_ticket` cookie holds a live hour on an outside holder's ticket or a retention link's action, 401 `no_ticket` otherwise; says nothing about which ticket. Asked by the portals' `/dkms/decrypt` route before it opens any value for a ticket holder. On the relay allow-list. (Platform review, 2026-12-17)
+- **Evidence:** [source 1](https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/public/holder_tickets.py).
 
 ## GET /holder-tickets/{token}
 

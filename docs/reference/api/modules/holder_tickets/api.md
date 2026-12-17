@@ -1,23 +1,52 @@
 # Holder Tickets API
 
-Generated from `backend/api/openapi.json`. **9 operations.**
+Generated from `backend/api/openapi.json`. **10 operations.**
 
 For each operation the information is deliberately ordered as **API → Validation → Payload → Response**.
 
 ## Contents
 
-1. [`GET /holder-tickets/{token}`](#1_get_holder_tickets_token)
-2. [`POST /holder-tickets/{token}/code`](#2_post_holder_tickets_token_code)
-3. [`POST /holder-tickets/{token}/verify`](#3_post_holder_tickets_token_verify)
-4. [`POST /holder-tickets/{token}/sign-out`](#4_post_holder_tickets_token_sign_out)
-5. [`GET /holder-tickets/{token}/ticket`](#5_get_holder_tickets_token_ticket)
-6. [`POST /holder-tickets/{token}/messages`](#6_post_holder_tickets_token_messages)
-7. [`POST /holder-tickets/{token}/answer`](#7_post_holder_tickets_token_answer)
-8. [`POST /holder-tickets/{token}/answer-by`](#8_post_holder_tickets_token_answer_by)
-9. [`GET /holder-tickets/{token}/messages/{message_uuid}/evidence`](#9_get_holder_tickets_token_messages_message_uuid_evidence)
+1. [`GET /holder-tickets/session`](#1_get_holder_tickets_session)
+2. [`GET /holder-tickets/{token}`](#2_get_holder_tickets_token)
+3. [`POST /holder-tickets/{token}/code`](#3_post_holder_tickets_token_code)
+4. [`POST /holder-tickets/{token}/verify`](#4_post_holder_tickets_token_verify)
+5. [`POST /holder-tickets/{token}/sign-out`](#5_post_holder_tickets_token_sign_out)
+6. [`GET /holder-tickets/{token}/ticket`](#6_get_holder_tickets_token_ticket)
+7. [`POST /holder-tickets/{token}/messages`](#7_post_holder_tickets_token_messages)
+8. [`POST /holder-tickets/{token}/answer`](#8_post_holder_tickets_token_answer)
+9. [`POST /holder-tickets/{token}/answer-by`](#9_post_holder_tickets_token_answer_by)
+10. [`GET /holder-tickets/{token}/messages/{message_uuid}/evidence`](#10_get_holder_tickets_token_messages_message_uuid_evidence)
 
-<a id="1_get_holder_tickets_token"></a>
-## 1. `GET /holder-tickets/{token}` — What the link opens, before the code
+<a id="1_get_holder_tickets_session"></a>
+## 1. `GET /holder-tickets/session` — Whether this browser holds an open ticket
+
+### API
+
+- **Operation ID:** `session_holder_tickets_session_get`
+- **Access:** Role-controlled `holder tickets` operation. See [`../../roles/README.md`](../../roles/README.md).
+
+For the portal's decryption route (platform review, 2026-12-17): it
+opens ciphertext only for a browser the API has let in, and an outside
+holder's only proof is this cookie. A holder's ticket and a retention
+link's action share the cookie; either one open is an answer of yes.
+Nothing about which ticket is said.
+
+### Validation
+
+No path, query, header, or cookie parameters are declared for this operation.
+
+### Payload
+
+No request body.
+
+### Response
+
+| Status | Description | Content type | Schema |
+|---:|---|---|---|
+| `204` | Successful Response | — | — |
+
+<a id="2_get_holder_tickets_token"></a>
+## 2. `GET /holder-tickets/{token}` — What the link opens, before the code
 
 ### API
 
@@ -74,8 +103,8 @@ No request body.
 }
 ```
 
-<a id="2_post_holder_tickets_token_code"></a>
-## 2. `POST /holder-tickets/{token}/code` — Send a code to the ticket's address
+<a id="3_post_holder_tickets_token_code"></a>
+## 3. `POST /holder-tickets/{token}/code` — Send a code to the ticket's address
 
 ### API
 
@@ -126,8 +155,8 @@ No request body.
 }
 ```
 
-<a id="3_post_holder_tickets_token_verify"></a>
-## 3. `POST /holder-tickets/{token}/verify` — Enter the code
+<a id="4_post_holder_tickets_token_verify"></a>
+## 4. `POST /holder-tickets/{token}/verify` — Enter the code
 
 ### API
 
@@ -187,8 +216,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="4_post_holder_tickets_token_sign_out"></a>
-## 4. `POST /holder-tickets/{token}/sign-out` — Close the ticket here
+<a id="5_post_holder_tickets_token_sign_out"></a>
+## 5. `POST /holder-tickets/{token}/sign-out` — Close the ticket here
 
 ### API
 
@@ -230,8 +259,8 @@ No request body.
 }
 ```
 
-<a id="5_get_holder_tickets_token_ticket"></a>
-## 5. `GET /holder-tickets/{token}/ticket` — The ticket, after the code
+<a id="6_get_holder_tickets_token_ticket"></a>
+## 6. `GET /holder-tickets/{token}/ticket` — The ticket, after the code
 
 ### API
 
@@ -350,8 +379,8 @@ No request body.
 }
 ```
 
-<a id="6_post_holder_tickets_token_messages"></a>
-## 6. `POST /holder-tickets/{token}/messages` — Write to the Privacy Office, with a file if it helps
+<a id="7_post_holder_tickets_token_messages"></a>
+## 7. `POST /holder-tickets/{token}/messages` — Write to the Privacy Office, with a file if it helps
 
 ### API
 
@@ -477,8 +506,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="7_post_holder_tickets_token_answer"></a>
-## 7. `POST /holder-tickets/{token}/answer` — Give the answer: what was done, what is held, and proof
+<a id="8_post_holder_tickets_token_answer"></a>
+## 8. `POST /holder-tickets/{token}/answer` — Give the answer: what was done, what is held, and proof
 
 ### API
 
@@ -607,8 +636,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="8_post_holder_tickets_token_answer_by"></a>
-## 8. `POST /holder-tickets/{token}/answer-by` — Change the date the answer is due, with the reason
+<a id="9_post_holder_tickets_token_answer_by"></a>
+## 9. `POST /holder-tickets/{token}/answer-by` — Change the date the answer is due, with the reason
 
 ### API
 
@@ -736,8 +765,8 @@ Request body required: **yes**.
 }
 ```
 
-<a id="9_get_holder_tickets_token_messages_message_uuid_evidence"></a>
-## 9. `GET /holder-tickets/{token}/messages/{message_uuid}/evidence` — Download a file on the ticket's messages
+<a id="10_get_holder_tickets_token_messages_message_uuid_evidence"></a>
+## 10. `GET /holder-tickets/{token}/messages/{message_uuid}/evidence` — Download a file on the ticket's messages
 
 ### API
 

@@ -27,7 +27,7 @@ Each cell is **GET / non-GET endpoint counts** for which that role is eligible. 
 | [Portal address](modules/portal_address.md) | 2 | 0 / 0 | 1 / 1 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | [Projects](modules/projects.md) | 27 | 13 / 9 | 0 / 0 | 12 / 5 | 12 / 7 | 12 / 5 | 13 / 10 | 0 / 0 | 0 / 0 | 13 / 14 | 13 / 14 |
 | [Public Consent](modules/public_consent.md) | 9 | 3 / 5 | 3 / 5 | 3 / 5 | 3 / 5 | 3 / 5 | 3 / 5 | 3 / 6 | 3 / 5 | 0 / 0 | 0 / 0 |
-| [Public Information](modules/public_information.md) | 19 | 6 / 13 | 6 / 13 | 6 / 13 | 6 / 13 | 6 / 13 | 6 / 13 | 6 / 13 | 6 / 13 | 0 / 0 | 0 / 0 |
+| [Public Information](modules/public_information.md) | 20 | 7 / 13 | 7 / 13 | 7 / 13 | 7 / 13 | 7 / 13 | 7 / 13 | 7 / 13 | 7 / 13 | 0 / 0 | 0 / 0 |
 | [Registry](modules/registry.md) | 29 | 10 / 13 | 12 / 13 | 8 / 4 | 8 / 4 | 8 / 4 | 8 / 0 | 1 / 0 | 0 / 0 | 3 / 4 | 0 / 0 |
 | [Rights](modules/rights.md) | 54 | 13 / 40 | 13 / 40 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 13 / 40 | 0 / 0 |
 | [System](modules/system.md) | 8 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 0 / 0 | 0 / 0 |

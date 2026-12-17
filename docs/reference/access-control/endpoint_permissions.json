@@ -1,7 +1,7 @@
 {
   "commit": "1757d5069ba723f260c88c45419c1286261a127f",
-  "documented_operations": 470,
-  "registered_business_and_system_operations": 473,
+  "documented_operations": 471,
+  "registered_business_and_system_operations": 474,
   "verification": "Static source review, not a live authorization penetration test. Network-level and deployment policy are outside this snapshot.",
   "endpoints": [
     {
@@ -14507,6 +14507,50 @@
     {
       "module": "public_information",
       "method": "GET",
+      "path": "/holder-tickets/session",
+      "summary": "Whether this browser holds an open ticket",
+      "function": "session",
+      "operation_id": "",
+      "in_openapi": true,
+      "authentication": "No session required",
+      "anonymous": "COND",
+      "gate": "Public; no session dependency",
+      "resolved_gate": "Public; no session dependency",
+      "route_roles": [
+        "dpo",
+        "admin",
+        "dco",
+        "dco_admin",
+        "rco",
+        "rnd_user",
+        "data_subject",
+        "breach_holder"
+      ],
+      "inline_role_checks": [],
+      "resource": "",
+      "write_gate": false,
+      "access": {
+        "dpo": "PUBLIC",
+        "admin": "PUBLIC",
+        "dco": "PUBLIC",
+        "dco_admin": "PUBLIC",
+        "rco": "PUBLIC",
+        "rnd_user": "PUBLIC",
+        "data_subject": "PUBLIC",
+        "breach_holder": "PUBLIC",
+        "legal": "NO",
+        "hr_user": "NO"
+      },
+      "conditions": [
+        "Answers 204 when the browser's `cmp_ticket` cookie holds a live hour on an outside holder's ticket or a retention link's action, 401 `no_ticket` otherwise; says nothing about which ticket. Asked by the portals' `/dkms/decrypt` route before it opens any value for a ticket holder. On the relay allow-list. (Platform review, 2026-12-17)"
+      ],
+      "evidence": [
+        "https://github.com/pranaldongare/COMPASS_CMP/blob/HEAD/backend/api/src/cmp/api/routers/public/holder_tickets.py"
+      ]
+    },
+    {
+      "module": "public_information",
+      "method": "GET",
       "path": "/holder-tickets/{token}",
       "summary": "What an outside holder's ticket link opens, before the code",
       "function": "open_link",
@@ -19913,7 +19957,7 @@
     {
       "on": "2026-12-17",
       "commit": "Platform review fixes",
-      "note": "POST /links/{link_uuid}/remint and /revoke now use LinkWriter: Legal PoC loses them (read-only grant)."
+      "note": "POST /links/{link_uuid}/remint and /revoke now use LinkWriter: Legal PoC loses them (read-only grant). GET /holder-tickets/session is new (public; 204 when a ticket cookie is live, else 401), for the portals' decryption route. PUT /projects/sites/{site_uuid} takes the add-site role set (SITE_EDITORS)."
     }
   ]
 }

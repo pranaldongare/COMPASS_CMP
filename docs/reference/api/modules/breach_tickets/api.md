@@ -576,7 +576,7 @@ Request body required: **yes**.
 
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
-| `full_name` | `string` or `null` | No | max length: `200` | — |
+| `full_name` | `string` | Yes | min length: `1`; max length: `200` | — |
 | `email` | `string` | Yes | min length: `3`; max length: `320` | — |
 | `mobile` | `string` or `null` | No | max length: `32` | — |
 | `note` | `string` | Yes | min length: `1`; max length: `20000` | — |

@@ -170,9 +170,9 @@ No request body.
 
 | Parameter | Location | Required | Type | Constraints | Description |
 |---|---|---:|---|---|---|
-| `role` | query | No | `string` or `null` | — | — |
-| `status` | query | No | `string` or `null` | — | — |
-| `person_type` | query | No | `string` or `null` | — | — |
+| `role` | query | No | [`Role`](#schema-role) or `null` | — | — |
+| `status` | query | No | [`UserStatus`](#schema-userstatus) or `null` | — | — |
+| `person_type` | query | No | [`PersonType`](#schema-persontype) or `null` | — | — |
 | `q` | query | No | `string` or `null` | max length: `100` | — |
 | `person` | query | No | `string` or `null` | format: `uuid` | — |
 | `limit` | query | No | `integer` or `null` | minimum: `1`; maximum: `200` | — |

@@ -2838,7 +2838,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/Role"
                 },
                 {
                   "type": "null"
@@ -2854,7 +2854,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/UserStatus"
                 },
                 {
                   "type": "null"
@@ -2870,7 +2870,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/PersonType"
                 },
                 {
                   "type": "null"
@@ -8778,6 +8778,7 @@
           "projects"
         ],
         "summary": "Update Site",
+        "description": "Change a site's label or location: the roles that may add one.\n\nWithout the gate any reader who could see the site could rename it - a\nLegal PoC sees every site of their office - and the label is what the\nnotice's recipient list copies.",
         "operationId": "update_site_sites__site_uuid__put",
         "parameters": [
           {
@@ -32702,15 +32703,9 @@
       "ColleagueIn": {
         "properties": {
           "full_name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
             "title": "Full Name"
           },
           "email": {
@@ -32741,6 +32736,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "full_name",
           "email",
           "note"
         ],
@@ -41440,6 +41436,19 @@
         ],
         "title": "PeriodOut"
       },
+      "PersonType": {
+        "type": "string",
+        "enum": [
+          "external",
+          "employee",
+          "ex_employee",
+          "vendor",
+          "candidate",
+          "visitor"
+        ],
+        "title": "PersonType",
+        "description": "Who someone is to the organisation. Never consulted for permission."
+      },
       "PersonTypeChange": {
         "properties": {
           "person_type": {
@@ -50024,6 +50033,16 @@
           "updated_at"
         ],
         "title": "UserOut"
+      },
+      "UserStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "active",
+          "suspended",
+          "deactivated"
+        ],
+        "title": "UserStatus"
       },
       "ValidationError": {
         "properties": {

@@ -134,7 +134,9 @@ NOTES: list[tuple[str, str]] = [
         "Variables",
         "Every variable is typed: {#numeric#} (digits, at most 40), {#alphanumeric#} (at most "
         "40 characters, never a link) and {#url#} (a link, at most 120 characters). The "
-        "application cuts a longer value to fit, so a text always matches its template. If "
+        "application cuts a longer number or word to fit, so a text always matches its "
+        "template; a link is never cut, since a cut link does not open, and a text whose link "
+        "would make it too long is not sent. Keep the portal and console addresses short. If "
         "your operator's portal still shows only {#var#}, replace each typed tag with {#var#}; "
         "the words do not change.",
     ),

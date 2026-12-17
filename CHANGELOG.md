@@ -7,6 +7,63 @@ as a release yet.
 
 ## [Unreleased]
 
+### Fixed (2026-12-17): platform-wide review
+A read of every area of the platform found 64 defects; all are fixed, each
+with a regression test.
+- **Notices and consent.** A consent given under an earlier notice version can
+  be withdrawn after a new version is published (was a 500; migration 0079). A
+  renewed expired link serves the notice in force. A published notice's
+  language approvals are frozen. A re-import clears the other renditions'
+  approval. The consent record lists what the notice said (Rule 3(b)
+  overrides), and New version and copy keep the narrowing. New version refuses
+  a superseded source and is serialised. The Legal PoC can no longer revoke or
+  replace a link. An unknown language or action type is a 422. A PDF
+  restricted only for editing is read, and a broken PDF is a 422.
+- **Projects, sites and exports.** An export, a collection and an asset are
+  reachable only within the sites a collection owner runs. A manifest import
+  checks the source's reach and project, the row's site, and that the consent
+  was in force. Nothing collects under a suspended processor (409
+  `processor_suspended`). The DCT list and the project export take each
+  person's latest decision, refusals included. `GET /sites` keeps to the
+  caller's sites. Editing a purpose keeps what was not sent, and the console's
+  form starts from the purpose's own retention and validity. A source can be
+  deployed again after its site closed. Closing through the generic transition
+  revokes links. Editing a site takes the add-site roles.
+- **Rights and retention.** A retained item is not recorded as erased until a
+  holder answers after its floor. A request does not move on, or close, with a
+  holder unsent or an answer unreviewed. A started request cannot be
+  reclassified. The response no longer carries ciphertext. No erasure ticket
+  goes out under a legal hold. Internal notes are not copied into the
+  person's trail. Retention honours holds on assets, ends a withdrawn purpose
+  where it stopped being granted, and quarantines assets under earlier
+  artefacts of a lapsed chain.
+- **Sign-in and accounts.** Cover arrangements end when either side's role
+  changes or access ends. Changing a password keeps the session that did it.
+  Second-factor guesses count against the account. The client address is the
+  proxy-resolved peer, not the first X-Forwarded-For entry. SSO activates only
+  a data principal's account, and its callback is bound to the browser that
+  started it. Unknown user filters and naive cover times are 422s.
+- **Breaches and messages.** A link in a text is never cut (a text too long is
+  refused instead). A notice is not sent twice when recording it fails. Adding
+  a colleague answers the same way whoever the address is. Template and alert
+  caches follow the transaction. The board brief counts contacts with no
+  account. A reinstated duty drops its old extension. The SMS preview cuts as a
+  real text does.
+- **Analytics, audit and tasks.** A both-offices report is not mailed to
+  office staff. A report whose query fails is marked failed. The audit role
+  filter takes "system". Mail deferrals log no address. Custom periods are
+  bounded. Audit and dashboard days are India's. The nightly chain walk is not
+  held to a request's timeout. Report audit rows carry their office.
+- **Portals.** `/dkms/decrypt` opens values only for a session the API
+  recognises (new `GET /holder-tickets/session` for a ticket holder). The
+  portal clears its cache when a session ends. A cut-short consent link says
+  it is not valid. The content security policy allows an absolute API URL.
+  Downloads keep their object URL long enough for Safari.
+- **Console.** Pickers load every row, not the newest 100 or 200. A list whose
+  page fails keeps a way back to the first page and shows the API's error
+  (the likely face of "Next does nothing"). The Projects list uses the shared
+  pager. Evidence downloads use the API client's base.
+
 ### Fixed (2026-12-11): issues the testing team reported
 - **Collectors can be changed until submission.** On a draft project, the R&D
   User can now remove a collector on **Who is collecting**, or swap one by
