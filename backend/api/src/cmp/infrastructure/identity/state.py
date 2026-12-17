@@ -5,7 +5,11 @@ Two records, both in Redis and both short-lived:
 * **The sign-in** (`sso:state:<state>`, ten minutes): the nonce, the PKCE
   verifier and the link it was started on, written by `/c/{token}/sso/start`
   and taken - read and deleted in one step - by the callback. A callback
-  whose state is unknown or already used has nothing to continue.
+  whose state is unknown or already used has nothing to continue. It also
+  holds the digest of a random *binder* that the start put in an httpOnly
+  cookie in the browser that began it: a callback arriving without it - in
+  somebody else's browser, sent there by whoever started the sign-in with
+  their own organisation account - continues nothing (login CSRF).
 * **The pending employee** (`sso:pending:<id>`, fifteen minutes): an
   assertion that matched no account, held until the person confirms a
   mobile, because an account of a data principal cannot exist without one
@@ -16,6 +20,8 @@ Two records, both in Redis and both short-lived:
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import secrets
 from typing import Any, Final
@@ -28,12 +34,41 @@ STATE_TTL_S: Final = 600
 PENDING_TTL_S: Final = 900
 #: The cookie the pending employee's id travels in, on the portal's origin.
 PENDING_COOKIE: Final = "cmp_sso_pending"
+#: The cookie the sign-in's binder travels in between the start and the
+#: callback. The same name as the pending cookie, deliberately: the relay
+#: carries only the cookies it names (`RELAY_COOKIE_NAMES`), and the two are
+#: never needed at once - the callback replaces the binder with the pending
+#: id, or removes it. A binder read as a pending id finds nothing.
+BINDING_COOKIE: Final = PENDING_COOKIE
 
 
-async def begin(*, link_token: str, nonce: str, verifier: str) -> str:
+def new_binder() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def binder_digest(binder: str) -> str:
+    return hashlib.sha256(binder.encode()).hexdigest()
+
+
+def binder_matches(started: dict[str, Any], binder: str | None) -> bool:
+    """Whether the browser at the callback is the one that began the sign-in."""
+    expected = started.get("binder")
+    if not expected or not binder:
+        return False
+    return hmac.compare_digest(str(expected), binder_digest(binder))
+
+
+async def begin(*, link_token: str, nonce: str, verifier: str, binder: str) -> str:
     """A new sign-in's state, which the browser carries to the provider and back."""
     state = secrets.token_urlsafe(32)
-    payload = json.dumps({"link_token": link_token, "nonce": nonce, "verifier": verifier})
+    payload = json.dumps(
+        {
+            "link_token": link_token,
+            "nonce": nonce,
+            "verifier": verifier,
+            "binder": binder_digest(binder),
+        }
+    )
     await get_redis().set(
         key(K_SSO, "state", state),
         seal_token(payload).hex(),

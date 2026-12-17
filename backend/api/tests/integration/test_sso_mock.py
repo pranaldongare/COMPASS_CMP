@@ -28,6 +28,9 @@ from tests.integration.hr_world import approved_version, legal_office
 
 pytestmark = pytest.mark.integration
 
+#: The cookie the start puts in the browser, handed back at the callback.
+BINDER = "binder-of-the-browser-that-began"
+
 
 @pytest.fixture(autouse=True)
 def stand_in(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
@@ -74,7 +77,7 @@ def _address() -> str:
 
 
 async def _state(conn: Any, token: str) -> str:
-    url = urlparse(await sso.start(conn, token=token))
+    url = urlparse(await sso.start(conn, token=token, binder=BINDER))
     assert url.path == "/sso-mock"
     return parse_qs(url.query)["state"][0]
 
@@ -93,6 +96,7 @@ async def _signed_in_as(conn: Any, codes: list[Any], token: str, address: str) -
         error=None,
         ip_address="203.0.113.9",
         user_agent="test",
+        binder=BINDER,
     )
 
 
@@ -148,6 +152,7 @@ async def test_cancelling_returns_to_the_link_as_cancelled(conn: Any, link: str)
         error=back["error"][0],
         ip_address=None,
         user_agent=None,
+        binder=BINDER,
     )
     assert outcome.kind == "cancelled" and outcome.link_token == link
 
@@ -158,7 +163,7 @@ async def test_its_addresses_are_paths_on_the_portal_the_person_has_open(
     """Neither the sign-in page nor the way back names a host (2026-11-16):
     the portal opened by IP from another machine, or through the relay, is not
     at `PUBLIC_BASE_URL`, and the stand-in sent the browser there."""
-    start = await sso.start(conn, token=link)
+    start = await sso.start(conn, token=link, binder=BINDER)
     assert start.startswith("/sso-mock?state=")
     state = parse_qs(urlparse(start).query)["state"][0]
     address = _address()

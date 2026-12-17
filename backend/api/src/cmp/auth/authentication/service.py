@@ -235,9 +235,17 @@ async def verify_mfa(conn: Conn, *, user_uuid: str, code: str, token: str) -> di
     it. Both are required, which is what makes it a second factor rather than a
     second password.
     """
+    # The account's lockout covers the second factor too: wrong codes count
+    # towards it (`record_mfa_failure`), and a locked account takes no guesses.
+    account = ratelimit.account_key(user_uuid)
+    locked_for = await ratelimit.is_locked_out(account)
+    if locked_for:
+        log.warning("auth.mfa_attempt_while_locked")
+        raise RateLimited("Too many failed attempts. Try again later.", retry_after_s=locked_for)
     try:
         await otp.require(otp.Scope.STAFF_MFA, user_uuid, code)
     except (BadRequest, RateLimited) as refused:
+        fails = await ratelimit.record_mfa_failure(account)
         user = await _user_by_uuid_id(conn, user_uuid)
         if user:
             await audit.record(
@@ -247,8 +255,40 @@ async def verify_mfa(conn: Conn, *, user_uuid: str, code: str, token: str) -> di
                 entity_id=user["id"],
                 subject_user_id=user["id"],
                 actor_user_id=user["id"],
+                detail={"failures": fails},
             )
+            if fails >= settings.login_max_attempts:
+                await audit.record(
+                    conn,
+                    event=Event.LOGIN_LOCKED_OUT,
+                    entity_type="auth_user",
+                    entity_id=user["id"],
+                    subject_user_id=user["id"],
+                    actor_user_id=user["id"],
+                    detail={"failures": fails, "cause": "mfa"},
+                )
+                if fails == settings.login_max_attempts:
+                    # Once, as the pause begins, as for wrong passwords: this
+                    # one means somebody holds the password.
+                    from cmp.domain import alerts
+
+                    await alerts.account_locked(
+                        conn,
+                        user=user,
+                        failures=fails,
+                        minutes=max(1, settings.login_lockout_duration_s // 60),
+                    )
+        if fails >= settings.login_max_attempts:
+            # The code is spent with the account locked; so is this sign-in.
+            await sessions.destroy(token)
+            raise with_evidence(
+                RateLimited(
+                    "Too many failed attempts. Try again later.",
+                    retry_after_s=settings.login_lockout_duration_s,
+                )
+            ) from None
         raise with_evidence(refused) from None
+    await ratelimit.clear_mfa_failures(account)
 
     session = await sessions.promote(token)
     if session is None:
@@ -477,7 +517,12 @@ async def open_principal_session(
 
 # ------------------------------------------------------------------ password
 async def change_password(
-    conn: Conn, *, user_id: int, current_password: str, new_password: str
+    conn: Conn,
+    *,
+    user_id: int,
+    current_password: str,
+    new_password: str,
+    current_sid: str | None = None,
 ) -> None:
     user = await user_repo.by_id(conn, user_id)
     if not user:
@@ -504,8 +549,9 @@ async def change_password(
         actor_user_id=user_id,
     )
     # Every other session is invalidated. A password change is usually a response
-    # to suspicion, and leaving other sessions alive defeats the point.
-    await sessions.revoke_all(user_id)
+    # to suspicion, and leaving other sessions alive defeats the point. The one
+    # making the change is kept: it has just proved the current password.
+    await sessions.revoke_all(user_id, keep_sid=current_sid)
     from cmp.domain import alerts
 
     await alerts.password_changed(conn, user=user, how="changed from your account page")
@@ -724,6 +770,12 @@ async def end_staff_access(conn: Conn, *, user: dict[str, Any], actor_user_id: i
     if user["role"] == Role.DATA_SUBJECT.value:
         raise ValidationFailed("That account holds no staff role", field="role")
 
+    # Cover arranged in the role goes with it, both ways (see end_for_account).
+    from cmp.domain.delegations import service as delegations
+
+    await delegations.end_for_account(
+        conn, user_id=int(user["id"]), actor_id=actor_user_id, cause="staff access ended"
+    )
     await user_repo.set_role(conn, user["id"], Role.DATA_SUBJECT.value)
     await user_repo.clear_password(conn, user["id"])
     if user.get("person_type") in (None, "employee"):

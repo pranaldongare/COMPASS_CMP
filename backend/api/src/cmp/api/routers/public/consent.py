@@ -329,14 +329,29 @@ async def sso_start(token: TokenPath, request: Request, response: Response) -> d
         window_s=60,
         fail_open=False,
     )
+    binder = sso_state.new_binder()
     try:
         async with transaction() as conn:
-            url = await sso.start(conn, token=token)
+            url = await sso.start(conn, token=token, binder=binder)
     except sso.SsoUnavailable as exc:
         raise ServiceUnavailable(
             "Signing in with your organisation account is not available just now",
             code="sso_unavailable",
         ) from exc
+    # Ties the sign-in to this browser: the callback continues it only with
+    # this cookie (login CSRF). The portal calls this through its own `/api`
+    # with credentials, so the cookie lands on the origin the provider
+    # returns to; `lax` is what lets it ride that cross-site top-level GET.
+    response.set_cookie(
+        sso_state.BINDING_COOKIE,
+        binder,
+        max_age=sso_state.STATE_TTL_S,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        domain=settings.cookie_domain,
+        path="/",
+    )
     return {"redirect_url": url}
 
 

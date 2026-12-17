@@ -16,7 +16,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from cmp.api.dependencies import CurrentUser, RequireDPOorAdmin, RequireStaff
 from cmp.db.pool import connection, transaction
@@ -39,11 +39,12 @@ class DelegationIn(Schema):
     delegate_user_uuid: UUID
     delegator_user_uuid: UUID | None = None
     reason: Annotated[str | None, Field(default=None, max_length=1000)] = None
-    starts_at: datetime | None = None
+    #: With an offset: a bare local time names no instant, and is a 422.
+    starts_at: AwareDatetime | None = None
     #: Null is open-ended cover. Allowed, because "until further notice" is a
     #: real arrangement, but a known return date is the better one: cover that
     #: expires by itself is cover nobody has to remember to end.
-    ends_at: datetime | None = None
+    ends_at: AwareDatetime | None = None
 
 
 class DelegationOut(Out):

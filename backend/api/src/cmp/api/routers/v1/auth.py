@@ -373,6 +373,7 @@ async def password_change(body: PasswordChange, principal: CurrentUser) -> dict[
             user_id=principal.user_id,
             current_password=body.current_password,
             new_password=body.new_password,
+            current_sid=principal.session.sid,
         )
     return {"ok": True, "message": "Password changed. Other sessions have been signed out."}
 
@@ -450,6 +451,7 @@ async def sso_callback(
             error=error,
             ip_address=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent"),
+            binder=request.cookies.get(sso_state.BINDING_COOKIE),
         )
     shown = {"signed_in": "ok", "mobile_needed": "mobile"}.get(outcome.kind, outcome.kind)
     # With the stand-in (`SSO_MOCK`) the browser never left the portal, so it
@@ -478,4 +480,8 @@ async def sso_callback(
             domain=settings.cookie_domain,
             path="/",
         )
+    else:
+        # The binder has done its work (the cookie name is shared with the
+        # pending id, which replaces it above when there is one).
+        response.delete_cookie(sso_state.BINDING_COOKIE, path="/", domain=settings.cookie_domain)
     return response

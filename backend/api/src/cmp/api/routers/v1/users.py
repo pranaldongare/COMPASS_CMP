@@ -22,6 +22,7 @@ from cmp.api.dependencies import (
     reject_unknown_filters,
 )
 from cmp.auth.sessions import service as sessions
+from cmp.core.enums import PersonType, UserStatus
 from cmp.core.errors import NotFound
 from cmp.core.pagination import PageRequest
 from cmp.core.permissions import Role
@@ -228,9 +229,11 @@ async def list_users(
     request: Request,
     principal: UserReader,
     page: Annotated[PageRequest, Depends(user_paging)],
-    role: Annotated[str | None, Query()] = None,
-    user_status: Annotated[str | None, Query(alias="status")] = None,
-    person_type: Annotated[str | None, Query()] = None,
+    # Typed so an unknown value is a 422 naming the field, not a failed cast
+    # to the database enum.
+    role: Annotated[Role | None, Query()] = None,
+    user_status: Annotated[UserStatus | None, Query(alias="status")] = None,
+    person_type: Annotated[PersonType | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
     person: Annotated[UUID | None, Query()] = None,
 ) -> dict[str, Any]:
@@ -240,9 +243,9 @@ async def list_users(
         items, cursor, total = await repo.list_users(
             conn,
             page,
-            role=role,
-            status=user_status,
-            person_type=person_type,
+            role=role.value if role else None,
+            status=user_status.value if user_status else None,
+            person_type=person_type.value if person_type else None,
             q=q,
             person=str(person) if person else None,
         )
