@@ -355,7 +355,7 @@ function AddColleague({ ticket: t, onClose }: { ticket: MyBreachTicket; onClose:
         description={`A colleague on the organisation's email domains who can help with ${t.breach_reference}. They receive their own ticket, which opens with your instruction. If they have no console account, they receive a login for this breach only.`}
       >
         <div className="space-y-3">
-          <Field label="Name" hint="Required when the address has no account.">
+          <Field label="Name" required>
             {(p) => <Input {...p} autoComplete="off" value={person.full_name} onChange={set("full_name")} />}
           </Field>
           <Field label="Work email" required hint="Must be on one of the organisation's domains.">
@@ -373,7 +373,7 @@ function AddColleague({ ticket: t, onClose }: { ticket: MyBreachTicket; onClose:
             </Button>
             <Button
               variant="primary"
-              disabled={!person.email.trim() || !person.note.trim()}
+              disabled={!person.full_name.trim() || !person.email.trim() || !person.note.trim()}
               loading={add.isPending}
               onClick={save}
             >

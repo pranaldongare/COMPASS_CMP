@@ -121,7 +121,9 @@ async def my_ticket_file(
 
 
 class ColleagueIn(Schema):
-    full_name: Annotated[str, Field(max_length=200)] | None = None
+    #: Always asked for, so the form says nothing about whether the address
+    #: has an account.
+    full_name: Annotated[str, Field(min_length=1, max_length=200)]
     email: Annotated[str, Field(min_length=3, max_length=320)]
     mobile: Annotated[str, Field(max_length=32)] | None = None
     #: What you are asking them; their ticket opens with it. Sealed.

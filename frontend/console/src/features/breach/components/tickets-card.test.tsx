@@ -605,10 +605,20 @@ describe("BreachTicketCard", () => {
     const dialog = await screen.findByRole("dialog");
     await user.type(within(dialog).getByLabelText(/^work email/i), "ravi@cmp.local");
     await user.type(within(dialog).getByLabelText(/^instruction/i), "Check the VPN logs");
-    await user.click(within(dialog).getByRole("button", { name: "Add colleague" }));
+    // Their name is asked for always, so the form says nothing about whether
+    // the address has an account.
+    const addButton = within(dialog).getByRole("button", { name: "Add colleague" });
+    expect(addButton).toBeDisabled();
+    await user.type(within(dialog).getByLabelText(/^name/i), "Ravi Kumar");
+    await user.click(addButton);
 
     await vi.waitFor(() =>
-      expect(sent).toEqual({ full_name: "", email: "ravi@cmp.local", mobile: null, note: "Check the VPN logs" }),
+      expect(sent).toEqual({
+        full_name: "Ravi Kumar",
+        email: "ravi@cmp.local",
+        mobile: null,
+        note: "Check the VPN logs",
+      }),
     );
   });
 

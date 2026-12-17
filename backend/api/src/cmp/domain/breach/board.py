@@ -24,7 +24,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from cmp.db.repositories import breaches as breach_repo
 from cmp.db.sql import Conn
 from cmp.domain.breach import clock, notices, service
 from cmp.domain.breach.clock import Duty, State
@@ -157,7 +156,9 @@ async def org_board_brief(conn: Conn, *, breach_uuid: str) -> Row:
     """
     detail = await service.detail(conn, breach_uuid)
     account = await notices.account_for_report(conn, breach_uuid=breach_uuid)
-    listed = await breach_repo.count_affected(
+    # Everybody listed: those with an account and those without (0045), as the
+    # report the office writes counts them - not accounts alone.
+    listed = await notices.listed_count(
         conn, int((await service.require(conn, breach_uuid))["breach_id"])
     )
     duties = detail["obligations"]

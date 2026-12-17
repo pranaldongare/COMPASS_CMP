@@ -25,7 +25,7 @@ If the re-read still fails, Try again runs it for an `org_board` report.
 
 from __future__ import annotations
 
-from typing import Any, Final
+from typing import Any
 
 from celery import shared_task
 
@@ -37,7 +37,9 @@ from cmp.infrastructure.email import Attachment, quoted
 from cmp.infrastructure.messaging import deliver
 from cmp.tasks.dispatch import dispatch_optional
 from cmp.tasks.notifications.breach import (
+    CLAIM_KEPT_S,
     MAX_RETRIES,
+    RECORD_RETRIES,
     RETRYABLE,
     _run,
     drop_claim,
@@ -46,14 +48,6 @@ from cmp.tasks.notifications.breach import (
 )
 
 log = get_logger("cmp.tasks.breach_reports")
-
-#: About a quarter of an hour, from five seconds, doubling, at most five
-#: minutes: what a lock held by a long upload or a key-service blip needs.
-RECORD_RETRIES: Final = 8
-
-#: Longer than the recording is retried, so Try again finds the claim held and
-#: stands down rather than mailing the person again.
-CLAIM_KEPT_S: Final = 3600
 
 
 def _claim(delivery_uuid: str, owner: str) -> str | None:

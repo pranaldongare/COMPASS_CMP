@@ -510,6 +510,71 @@ class TestColleagues:
             )
         assert again.value.code == "colleague_not_added"
 
+    async def test_an_account_that_cannot_hold_one_is_the_same_neutral_answer(
+        self, conn: Any, seeded: dict[str, Any], mailed: list[str]
+    ) -> None:
+        """Review 2026-12: "that account is suspended" or "that member of
+        staff's account is not active" told a holder the address had an
+        account. Now every refusal past the domain check is the one 409."""
+        uuid = await _recorded(conn, seeded)
+        first = await tickets.assign(
+            conn,
+            breach_uuid=uuid,
+            user_uuid=str(seeded["users"]["dco"]["uuid"]),
+            instruction="Look",
+            answer_by=None,
+            actor_id=_dpo(seeded),
+        )
+        mine = str(first["ticket"]["ticket_uuid"])
+        await conn.execute(
+            "UPDATE auth_user SET status = 'suspended' WHERE id = %s",
+            (int(seeded["users"]["rco"]["id"]),),
+        )
+        await conn.execute(
+            "UPDATE auth_user SET status = 'deactivated' WHERE id = %s",
+            (int(seeded["users"]["rnd_user"]["id"]),),
+        )
+        for email in ("rco@test.local", "rnd@test.local"):
+            with pytest.raises(Conflict) as refused:
+                await tickets.add_colleague(
+                    conn,
+                    user_id=int(seeded["users"]["dco"]["id"]),
+                    ticket_uuid=mine,
+                    full_name="Someone",
+                    email=email,
+                    mobile=None,
+                    note="x",
+                )
+            assert refused.value.code == "colleague_not_added"
+
+    async def test_a_name_is_asked_for_whoever_the_address_is(
+        self, conn: Any, seeded: dict[str, Any], mailed: list[str]
+    ) -> None:
+        uuid = await _recorded(conn, seeded)
+        first = await tickets.assign(
+            conn,
+            breach_uuid=uuid,
+            user_uuid=str(seeded["users"]["dco"]["uuid"]),
+            instruction="Look",
+            answer_by=None,
+            actor_id=_dpo(seeded),
+        )
+        mine = str(first["ticket"]["ticket_uuid"])
+        fields = []
+        for email in ("rco@test.local", "nobody.yet@test.local"):
+            with pytest.raises(ValidationFailed) as refused:
+                await tickets.add_colleague(
+                    conn,
+                    user_id=int(seeded["users"]["dco"]["id"]),
+                    ticket_uuid=mine,
+                    full_name="  ",
+                    email=email,
+                    mobile=None,
+                    note="x",
+                )
+            fields.append((refused.value.field, str(refused.value)))
+        assert fields[0] == fields[1] and fields[0][0] == "full_name"
+
 
 async def test_a_grant_is_ended_once_and_never_deleted(
     conn: Any, seeded: dict[str, Any], mailed: list[str]

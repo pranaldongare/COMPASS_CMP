@@ -132,3 +132,16 @@ async def test_the_text_carries_the_link_not_the_notice(
     assert "/breach-notice/" + notice_link.token(notice_uuid, contact_uuid) in body
     assert "A very long account" not in body
     assert len(body) <= 320, "two text parts at most"
+
+
+async def test_the_board_brief_counts_people_with_no_account_as_listed(
+    conn: Any, seeded: dict[str, Any], codes: list[Any]
+) -> None:
+    """Review 2026-12: the brief counted accounts alone, and said nobody was
+    listed - and "no list has been confirmed" - for a list of contacts."""
+    from cmp.domain.breach import board
+
+    uuid, _, _ = await _approved(conn, seeded)
+    brief = await board.org_board_brief(conn, breach_uuid=uuid)
+    assert brief["affected"]["listed"] == 1
+    assert not any("no list has been confirmed" in m for m in brief["missing"])

@@ -653,7 +653,13 @@ listed, on the platform or not.
   after it was sent was lost before the worker saw it - a broker that dropped
   it after the commit - and Send queues the same delivery again. Each task
   claims what it sends to first (below, for a report), so the two together send
-  once.
+  once. A notice that has gone is never sent again to get it on the record: if
+  recording it fails, `cmp.notifications.record_breach_notice_result` retries the
+  recording alone, and the claim is kept for an hour meanwhile, as for a report.
+- **A link in a text is never cut.** A value in a text is cut to the 40
+  characters a registered template takes; a link, such as the one to a notice
+  for somebody with no account, goes whole. A text too long to send with it is
+  recorded failed (`MessageTooLong`), never sent with a link that opens nothing.
 - **An update is a new version**, approved like the first and sent to everyone
   listed, the people already notified included. Her portal shows the latest
   above the earlier.
@@ -1136,13 +1142,15 @@ change has committed. Asked again later, they get a new access email.
 ### Colleagues
 
 A holder whose ticket is open - issued or returned - on an open breach can
-**Add a colleague** (BD-05, BD-14): a name, an email, an optional mobile, and a
-required note, sealed. The same domain check and three-way lookup apply. The
+**Add a colleague** (BD-05, BD-14): a name (always required, so the form says
+nothing about whether the address has an account), an email, an optional mobile,
+and a required note, sealed. The same domain check and three-way lookup apply. The
 colleague gets **their own ticket** on the breach, with `parent_ticket_id`
 pointing at the adder's, opening with the adder's note rather than the DPO's
 instruction, and can add colleagues in turn. The adder's answer is their own
 ticket whatever happened to the colleague's account, so it never says whether
-the address had one; somebody who already holds a ticket on the breach is a
+the address had one; somebody who already holds a ticket on the breach, and an
+account that cannot be given one (suspended, or staff not active), are the same
 neutral 409 `colleague_not_added`. The DPO sees each colleague indented under
 the person who added them, and the bell says who added whom; additions are
 visible, not approved.

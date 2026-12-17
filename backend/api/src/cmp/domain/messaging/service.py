@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from cmp.core import after_commit
 from cmp.core.errors import Forbidden, NotFound, ValidationFailed
 from cmp.core.logging import get_logger
 from cmp.core.messages import (
@@ -25,7 +26,12 @@ from cmp.db.sql import Conn, Row
 from cmp.domain.audit import service as audit
 from cmp.domain.audit.service import Event
 from cmp.infrastructure.email.transport import MAX_CC
-from cmp.infrastructure.messaging import COPIES_KEY, MIRROR_KEY, common_variables
+from cmp.infrastructure.messaging import (
+    COPIES_KEY,
+    MIRROR_KEY,
+    clamp_sms_values,
+    common_variables,
+)
 
 log = get_logger("cmp.messaging")
 
@@ -133,6 +139,10 @@ def preview(key: str, channel: str, subject: str | None, body: str) -> dict[str,
     if problems:
         raise ValidationFailed("; ".join(problems), field="body", details={"problems": problems})
     values = {**common_variables(), **junction.samples}
+    if ch is Channel.SMS:
+        # As a real text is rendered (`messaging.render`), so the preview shows
+        # the values cut as the text will carry them.
+        values = clamp_sms_values(values)
     return {
         "channel": ch.value,
         "subject": render_text(subject, values) if subject else None,
@@ -148,7 +158,25 @@ async def _told(conn: Conn, setting: str, actor_id: int) -> None:
     await alerts.setting_changed(conn, setting=setting, actor_id=actor_id)
 
 
+def _clear_mirror() -> None:
+    from cmp.infrastructure.messaging import _redis
+
+    try:
+        _redis().delete(MIRROR_KEY, COPIES_KEY)
+    except Exception as exc:  # the worker refreshes within MIRROR_TTL_S anyway
+        log.warning("messages.mirror_not_cleared", error=str(exc))
+
+
 async def _forget_mirror() -> None:
+    """Drop the workers' copy of the words - once the change is committed.
+
+    Cleared before the commit, a worker reading in between fills the mirror
+    again from the rows as they were, and sends the old words until it runs
+    out (review, 2026-12); and a change that then rolls back has cleared it
+    for nothing. So it waits for the commit, as a queued task does.
+    """
+    if after_commit.defer(_clear_mirror):
+        return
     try:
         await get_redis().delete(MIRROR_KEY, COPIES_KEY)
     except Exception as exc:  # the worker refreshes within MIRROR_TTL_S anyway

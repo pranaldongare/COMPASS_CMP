@@ -27,6 +27,11 @@ accepts, a second copy, for a kill that came after the send, or a broker
 connection lost in the middle of one, when the message comes back while the
 first run is still going. A claim nobody comes back for runs out by itself, and
 a Send again pressed before it does stands down with it.
+
+**A message that has gone is never sent again to get it on the record.** What
+follows `deliver` is only recording, so if that fails it is left to
+`record_breach_notice_result`, which retries the recording and nothing else,
+while the claim is kept for it (as `breach_reports.py` does for a report).
 """
 
 from __future__ import annotations
@@ -42,6 +47,7 @@ from cmp.core.messages import Message
 from cmp.db.pool import close_pool, open_pool, transaction
 from cmp.infrastructure.dkms.client import DkmsUnavailable
 from cmp.infrastructure.messaging import _redis, deliver
+from cmp.tasks.dispatch import dispatch_optional
 
 log = get_logger("cmp.tasks.breach")
 
@@ -54,6 +60,14 @@ MAX_RETRIES = 5
 #: below `STALE_AFTER`, so a task that started on time and died has let go by
 #: the time its delivery reads as held up.
 CLAIM_TTL_S: Final = 660
+
+#: About a quarter of an hour, from five seconds, doubling, at most five
+#: minutes: what a lock held by a long send or a key-service blip needs.
+RECORD_RETRIES: Final = 8
+
+#: Longer than the recording is retried, so Send again finds the claim held and
+#: stands down rather than writing to the person again.
+CLAIM_KEPT_S: Final = 3600
 
 
 def _run(coro: Any) -> Any:
@@ -135,6 +149,23 @@ def _record(delivery_uuid: str, status: str, detail: dict[str, Any]) -> None:
     _run(work)
 
 
+def _outcome(delivery_uuid: str, status: str, detail: dict[str, Any]) -> bool:
+    """Record an outcome, or leave it to the task that retries that alone.
+    Whether it is on the record."""
+    try:
+        _record(delivery_uuid, status, detail)
+    except Exception as exc:
+        log.error(
+            "breach.notice_unrecorded",
+            delivery=delivery_uuid,
+            status=status,
+            error=type(exc).__name__,
+        )
+        dispatch_optional(record_breach_notice_result, delivery_uuid, status, detail)
+        return False
+    return True
+
+
 @shared_task(
     bind=True, name="cmp.notifications.send_breach_notice", max_retries=MAX_RETRIES, acks_late=True
 )
@@ -151,7 +182,7 @@ def send_breach_notice(self: Any, delivery_uuid: str) -> dict[str, Any]:
         contact = job["email"] if job["channel"] == "email" else job["mobile"]
         if not contact:
             # The contact was removed between the send and now.
-            _record(delivery_uuid, "failed", {"error": "NoContact", "attempts": 1})
+            _outcome(delivery_uuid, "failed", {"error": "NoContact", "attempts": 1})
             return {"failed": "NoContact"}
         words = {
             "breach_reference": job["reference"],
@@ -174,17 +205,43 @@ def send_breach_notice(self: Any, delivery_uuid: str) -> dict[str, Any]:
     except RETRYABLE as exc:
         tries = int(self.request.retries) + 1
         if tries > MAX_RETRIES:
-            _record(delivery_uuid, "failed", {"error": type(exc).__name__, "attempts": tries})
+            _outcome(delivery_uuid, "failed", {"error": type(exc).__name__, "attempts": tries})
             return {"failed": type(exc).__name__}
         raise self.retry(exc=exc, countdown=min(300, 5 * 2**self.request.retries)) from exc
     except Exception as exc:
         log.error("breach.notice_failed", delivery=delivery_uuid, error=type(exc).__name__)
-        _record(delivery_uuid, "failed", {"error": type(exc).__name__, "attempts": 1})
+        _outcome(delivery_uuid, "failed", {"error": type(exc).__name__, "attempts": 1})
         return {"failed": type(exc).__name__}
     finally:
         # Kept once it has gone: the claim runs out, and until then a task that
         # read before the outcome was recorded still stands down.
         if held and not sent:
             drop_claim(held)
-    _record(delivery_uuid, "delivered", {})
+    if not _outcome(delivery_uuid, "delivered", {}) and held:
+        keep_claim(held, CLAIM_KEPT_S)
     return {"delivered": True}
+
+
+@shared_task(
+    bind=True,
+    name="cmp.notifications.record_breach_notice_result",
+    max_retries=RECORD_RETRIES,
+    acks_late=True,
+)
+def record_breach_notice_result(
+    self: Any, delivery_uuid: str, status: str, detail: dict[str, Any]
+) -> dict[str, Any]:
+    """An outcome, and only that: this never goes back through `deliver`. An
+    outcome already there is left as it is (the delivery's row is written once),
+    so it may run as often as it has to."""
+    try:
+        _record(delivery_uuid, status, detail)
+    except Exception as exc:
+        log.error(
+            "breach.notice_unrecorded",
+            delivery=delivery_uuid,
+            status=status,
+            error=type(exc).__name__,
+        )
+        raise self.retry(exc=exc, countdown=min(300, 5 * 2**self.request.retries)) from exc
+    return {"recorded": status}
