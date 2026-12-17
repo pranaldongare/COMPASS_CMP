@@ -4,7 +4,8 @@
  * Cursor-paginated, because the API is. Offset pagination silently skips or
  * repeats rows when the underlying set changes between pages, which it will
  * during a collection campaign - so "page 2" is not a concept here. The cursor
- * stack below is what gives users a Back button without inventing one.
+ * stack lives in the URL (`useCursorStack`, like every other list), so Back,
+ * reload and a shared link all land on the same page.
  */
 "use client";
 
@@ -20,26 +21,19 @@ import {
   FilterBar,
   FilterDate,
   FilterSelect,
+  ResourceList,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyProjects } from "@/components/ui/graphics";
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  Table,
-  TableSkeleton,
-  Td,
-  Th,
-  Tr,
-} from "@/components/ui/primitives";
+import { Button, Td, Tr } from "@/components/ui/primitives";
 import { ProjectForm } from "@/features/projects/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useProjects } from "@/features/projects";
+import type { Project } from "@/types";
 import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
 
@@ -58,12 +52,11 @@ function ProjectsPageView() {
   const [from, setFrom] = useFilterParam("from");
   const [to, setTo] = useFilterParam("to");
 
-  // The cursor stack: each entry is the cursor that produced that page, so
-  // "Back" is a pop rather than a recomputation.
+  // The cursor stack, in the URL. Every filter setter above resets it, since a
+  // cursor describes a position in one particular result set.
+  const stack = useCursorStack();
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
-  const [cursors, setCursors] = React.useState<Array<string | undefined>>([undefined]);
-  const cursor = cursors[cursors.length - 1];
 
   const { data: enums } = useEnums();
 
@@ -71,23 +64,18 @@ function ProjectsPageView() {
   // value: "Pending approval", not "pending_approval".
   const statusLabel =
     enums?.project_status?.find((item) => item.value === status)?.label ?? status;
-  const { data, isLoading, isFetching, error } = useProjects({
+  const projects = useProjects({
     status: status || undefined,
     q: query || undefined,
     from: from ? `${from}T00:00:00+05:30` : undefined,
     to: to ? `${to}T23:59:59.999+05:30` : undefined,
-    cursor,
+    cursor: stack.cursor,
     limit: 25,
   });
 
-  // Any filter change invalidates the whole stack: a cursor describes a position
-  // in one particular result set. Reset it where the filter changes rather than
-  // in an effect reacting to it - an effect renders once with the new filter and
-  // the stale cursor, which is a wasted request against the wrong page.
-  const changeStatus = (next: string) => {
-    setStatus(next);
-    setCursors([undefined]);
-  };
+  // Any filter change invalidates the whole stack; `useFilterParam` clears the
+  // page in the same URL write, so no request goes out for the stale cursor.
+  const changeStatus = (next: string) => setStatus(next);
 
   const canCreate = me?.role === "rnd_user";
 
@@ -110,10 +98,7 @@ function ProjectsPageView() {
         <SearchBox
           value={query}
           placeholder="Project name"
-          onSubmit={(term) => {
-            setQuery(term);
-            setCursors([undefined]);
-          }}
+          onSubmit={(term) => setQuery(term)}
         />
         <FilterSelect
           label="Status"
@@ -126,19 +111,13 @@ function ProjectsPageView() {
           label="Registered from"
           value={from}
           max={to || undefined}
-          onChange={(v) => {
-            setFrom(v);
-            setCursors([undefined]);
-          }}
+          onChange={(v) => setFrom(v)}
         />
         <FilterDate
           label="Registered to"
           value={to}
           min={from || undefined}
-          onChange={(v) => {
-            setTo(v);
-            setCursors([undefined]);
-          }}
+          onChange={(v) => setTo(v)}
         />
       </FilterBar>
 
@@ -156,118 +135,60 @@ function ProjectsPageView() {
           {
             label: "Search",
             value: query,
-            onClear: () => {
-              setQuery("");
-              setCursors([undefined]);
-            },
+            onClear: () => setQuery(""),
           },
         ]}
         onClearAll={() => {
           setStatus("");
           setQuery("");
-          setCursors([undefined]);
         }}
       />
 
-      {error && (
-        <Alert tone="danger" title="Could not load projects">
-          {error.userMessage()}
-        </Alert>
-      )}
-
-      {isLoading ? (
-        <Card>
-          <TableSkeleton rows={6} cols={5} />
-        </Card>
-      ) : !data?.items.length ? (
-        <Card>
-          <EmptyState
-            illustration={<EmptyProjects />}
-            title={status || query ? "No projects match those filters" : "No projects yet"}
-            description={
-              status || query
-                ? "Try widening the filters."
-                : canCreate
-                  ? "Register one to begin. You will need a name, a description, and at least one processor to collect through."
-                  : "Projects you are assigned to will appear here."
-            }
-          />
-        </Card>
-      ) : (
-        <>
-          <Table>
-            <caption className="sr-only">
-              Projects visible to you, most recently created first
-            </caption>
-            <thead>
-              <tr>
-                <Th>Project ID</Th>
-                <Th>Project</Th>
-                <Th>Status</Th>
-                <Th>Data Collection Owner</Th>
-                <Th>Created by</Th>
-                <Th>Updated</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((project) => (
-                <Tr key={project.project_uuid}>
-                  <Td className="tabular whitespace-nowrap text-text-muted">
-                    {project.project_no ?? "—"}
-                  </Td>
-                  <Td>
-                    <Link
-                      href={withFrom(`/projects/${project.project_uuid}`, here)}
-                      className="font-medium text-text hover:text-accent-text hover:underline"
-                    >
-                      {project.project_name}
-                    </Link>
-                    {project.internal_project_name && (
-                      <p className="mt-0.5 text-xs text-text-subtle">
-                        {project.internal_project_name}
-                      </p>
-                    )}
-                  </Td>
-                  <Td>
-                    <StatusBadge kind="project" value={project.project_status} />
-                  </Td>
-                  <Td className="text-text-muted">{project.dco_name ?? "—"}</Td>
-                  <Td className="text-text-muted">{project.created_by_name ?? "—"}</Td>
-                  <Td className="whitespace-nowrap text-text-muted">
-                    {formatDateTime(project.updated_at)}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
-
-          <div className="mt-3 flex items-center justify-between">
-            <p className="text-xs text-text-subtle">
-              Showing {data.items.length}
-              {data.total !== null && ` of ${data.total}`}
-              {isFetching && " · refreshing"}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={cursors.length === 1}
-                onClick={() => setCursors((s) => s.slice(0, -1))}
+      <ResourceList<Project>
+        query={projects}
+        stack={stack}
+        caption="Projects visible to you, most recently created first"
+        columns={["Project ID", "Project", "Status", "Data Collection Owner", "Created by", "Updated"]}
+        keyOf={(project) => project.project_uuid}
+        empty={{
+          illustration: <EmptyProjects />,
+          title: status || query ? "No projects match those filters" : "No projects yet",
+          description:
+            status || query
+              ? "Try widening the filters."
+              : canCreate
+                ? "Register one to begin. You will need a name, a description, and at least one processor to collect through."
+                : "Projects you are assigned to will appear here.",
+        }}
+        row={(project) => (
+          <Tr>
+            <Td className="tabular whitespace-nowrap text-text-muted">
+              {project.project_no ?? "—"}
+            </Td>
+            <Td>
+              <Link
+                href={withFrom(`/projects/${project.project_uuid}`, here)}
+                className="font-medium text-text hover:text-accent-text hover:underline"
               >
-                Previous
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!data.next_cursor}
-                onClick={() => setCursors((s) => [...s, data.next_cursor ?? undefined])}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-        </>
-      )}
+                {project.project_name}
+              </Link>
+              {project.internal_project_name && (
+                <p className="mt-0.5 text-xs text-text-subtle">
+                  {project.internal_project_name}
+                </p>
+              )}
+            </Td>
+            <Td>
+              <StatusBadge kind="project" value={project.project_status} />
+            </Td>
+            <Td className="text-text-muted">{project.dco_name ?? "—"}</Td>
+            <Td className="text-text-muted">{project.created_by_name ?? "—"}</Td>
+            <Td className="whitespace-nowrap text-text-muted">
+              {formatDateTime(project.updated_at)}
+            </Td>
+          </Tr>
+        )}
+      />
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent

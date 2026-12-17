@@ -62,22 +62,30 @@ export function useProcessors(filters: Record<string, unknown> = {}) {
   });
 }
 
-/** Every processor, for a picker: under the same key family, so creating or
- *  editing one refreshes it. */
-export function useAllProcessors() {
+/** Every processor matching `filters`, for a picker: under the same key
+ *  family, so creating or editing one refreshes it. */
+export function useAllProcessors(
+  filters: Record<string, unknown> = {},
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery<Processor[], ApiError>({
-    queryKey: keys.registry.processors({ every: true }),
-    queryFn: listAllProcessors,
+    queryKey: keys.registry.processors({ ...filters, every: true }),
+    queryFn: () => listAllProcessors(filters),
     staleTime: 60_000,
+    enabled,
   });
 }
 
-/** Every data source, for a picker. */
-export function useAllSources() {
+/** Every data source matching `filters`, for a picker. */
+export function useAllSources(
+  filters: Record<string, unknown> = {},
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery<DataSource[], ApiError>({
-    queryKey: keys.registry.sources({ every: true }),
-    queryFn: listAllSources,
+    queryKey: keys.registry.sources({ ...filters, every: true }),
+    queryFn: () => listAllSources(filters),
     staleTime: 60_000,
+    enabled,
   });
 }
 

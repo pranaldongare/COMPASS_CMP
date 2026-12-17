@@ -26,7 +26,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useAssignSiteSource } from "@/features/projects/mutations";
 import { useProjectProcessors } from "@/features/projects/queries";
-import { useSources } from "@/features/registry";
+import { useAllSources } from "@/features/registry";
 import { useToast } from "@/providers";
 import type { SiteWithOwner, Uuid } from "@/types";
 
@@ -122,7 +122,7 @@ function AssignSiteOwnerBody({
 }) {
   const toast = useToast();
   const processors = useProjectProcessors(projectUuid);
-  const sources = useSources({ status: "active" });
+  const sources = useAllSources({ status: "active" });
   const assign = useAssignSiteSource();
   const [selected, setSelected] = React.useState<string>(site.source_uuid ?? "");
 
@@ -131,7 +131,7 @@ function AssignSiteOwnerBody({
   // refuses it — so offering it would produce an error where an absence is
   // clearer.
   const named = new Set((processors.data ?? []).map((p) => p.processor_uuid));
-  const eligible = (sources.data?.items ?? []).filter(
+  const eligible = (sources.data ?? []).filter(
     (s) => s.processor_uuid && named.has(s.processor_uuid),
   );
 

@@ -9,10 +9,14 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useQuery } from "@tanstack/react-query";
+
 import { ResourceList, useCursorStack } from "@/components/data-display/resource-list";
+import { apiGet } from "@/lib/api";
 import { ApiError } from "@/lib/errors";
 import { render, renderHook, screen, act } from "@/test/render";
 import { makeNoticeRow, makePage } from "@/test/fixtures";
+import { API, HttpResponse, errorResponse, http, server } from "@/test/server";
 
 vi.mock("next/navigation", () => ({
   // The stack lives in the URL (UX-5); the mock reads it as Next would.
@@ -102,6 +106,54 @@ describe("ResourceList", () => {
     expect(screen.getByText(/don't have access to this list/i)).toBeInTheDocument();
     expect(screen.getByText(/back to your dashboard|ask your administrator/i)).toBeInTheDocument();
     expect(screen.queryByText("No notices yet")).not.toBeInTheDocument();
+  });
+});
+
+describe("a page that fails past the first", () => {
+  it("says what the API said and offers a way back to the first page", async () => {
+    server.use(
+      http.get(`${API}/notices`, ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get("cursor");
+        if (cursor === "stale") {
+          return errorResponse("bad_cursor", "That page of results no longer exists.", 400);
+        }
+        return HttpResponse.json(
+          makePage([makeNoticeRow({ notice_code: "NOT-0001" })], { nextCursor: "stale" }),
+        );
+      }),
+    );
+
+    function Harness() {
+      const stack = useCursorStack();
+      const query = useQuery<ReturnType<typeof makePage<Row>>, ApiError>({
+        queryKey: ["notices", stack.cursor ?? ""],
+        queryFn: () =>
+          apiGet(`/notices${stack.cursor ? `?cursor=${stack.cursor}` : ""}`),
+      });
+      return (
+        <ResourceList
+          query={{ ...query, error: query.error ?? null }}
+          columns={columns}
+          row={row}
+          caption="Notices"
+          empty={{ title: "No notices yet" }}
+          stack={stack}
+          keyOf={(n) => n.notice_uuid}
+        />
+      );
+    }
+    const { user } = render(<Harness />);
+
+    expect(await screen.findByText("NOT-0001")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /next/i }));
+
+    expect(await screen.findByText(/no longer exists/i)).toBeInTheDocument();
+    expect(screen.getByText(/bad_cursor/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Back to first page" }));
+
+    expect(await screen.findByText("NOT-0001")).toBeInTheDocument();
+    expect(window.location.search).toBe("");
   });
 });
 

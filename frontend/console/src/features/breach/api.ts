@@ -6,8 +6,7 @@
  * the reference the regulator returned.
  */
 
-import { apiDelete, apiDownload, apiGet, apiPost, apiPut, queryString } from "@/lib/api";
-import { config } from "@/lib/config";
+import { apiDelete, apiDownload, apiGet, apiHref, apiPost, apiPut, queryString } from "@/lib/api";
 import type {
   BreachAttachmentKind,
   Breach,
@@ -404,7 +403,7 @@ function evidenceForm(file: File, kind: string, note?: string | null): FormData 
 
 /** Where a file kept with an incident is downloaded; every download is audited. */
 export const breachAttachmentUrl = (uuid: Uuid, attachmentUuid: Uuid) =>
-  `${config.apiUrl}/breaches/${uuid}/attachments/${attachmentUuid}`;
+  apiHref(`/breaches/${uuid}/attachments/${attachmentUuid}`);
 
 export function listBreachTickets(uuid: Uuid): Promise<BreachTicket[]> {
   return apiGet<BreachTicket[]>(tickets(uuid));
@@ -461,7 +460,7 @@ export function changeBreachTicketDate(
 
 /** Where the office downloads a file on a ticket's thread. */
 export const breachTicketFileUrl = (uuid: Uuid, ticketUuid: Uuid, messageUuid: Uuid) =>
-  `${config.apiUrl}${tickets(uuid)}/${ticketUuid}/messages/${messageUuid}/evidence`;
+  apiHref(`${tickets(uuid)}/${ticketUuid}/messages/${messageUuid}/evidence`);
 
 export function myBreachTickets(): Promise<MyBreachTicket[]> {
   return apiGet<MyBreachTicket[]>("/breach-tickets");
@@ -505,4 +504,4 @@ export function addBreachColleague(
 
 /** Where a holder downloads a file on their breach ticket's thread. */
 export const myBreachTicketFileUrl = (ticketUuid: Uuid, messageUuid: Uuid) =>
-  `${config.apiUrl}/breach-tickets/${ticketUuid}/messages/${messageUuid}/evidence`;
+  apiHref(`/breach-tickets/${ticketUuid}/messages/${messageUuid}/evidence`);

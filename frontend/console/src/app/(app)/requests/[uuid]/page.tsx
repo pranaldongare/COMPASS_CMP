@@ -81,8 +81,8 @@ import {
   RequestTransitions,
   VerificationCard,
 } from "@/features/rights/components/staff-actions";
+import { requestEvidenceUrl } from "@/features/rights/api";
 import { useRequest, useRequestTrail } from "@/features/rights/queries";
-import { config } from "@/lib/config";
 import { cn, formatDate, formatDateTime, humanise } from "@/lib/format";
 import type { RightsRequestDetail } from "@/types";
 
@@ -413,7 +413,7 @@ export default function RequestDetailPage() {
                           {r.trigger_evidence_hash && (
                             <a
                               className="ml-2 inline-flex items-center gap-1 text-accent-text underline underline-offset-2"
-                              href={`${config.apiUrl}/requests/${r.request_uuid}/event/evidence`}
+                              href={requestEvidenceUrl(r.request_uuid)}
                             >
                               <Download className="size-3.5" aria-hidden="true" /> evidence
                             </a>
