@@ -203,9 +203,6 @@ class ConsoleEmailTransport:
         copies, files = _checked(cc, attachments)
         self._write(to=to, subject=subject, body=body, cc=copies, files=files)
         preview = self._preview(subject=subject, body=body)
-        from cmp.infrastructure import devcodes
-
-        devcodes.record(channel="email", to=to, text=f"{subject}\n{body}")
         log.info(
             "email.delivered",
             to=obscure(to),

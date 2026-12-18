@@ -221,7 +221,6 @@ def env_files(
         f"RELAY_ENDPOINT_URL={endpoint_url}",
         f"RELAY_REQUEST_QUEUE_URL={result.request_queue_url}",
         f"RELAY_BUCKET={result.bucket}",
-        "RELAY_ALLOW_DEV_ROUTES=true",
         "AWS_ACCESS_KEY_ID=testing",
         "AWS_SECRET_ACCESS_KEY=testing",
     ]

@@ -5,7 +5,7 @@ nothing tied the two together: the HR track's SSO steps were new portal calls,
 answered 404 through the relay, with every suite green. These tests read the
 portal's source and the API's OpenAPI document from this repository:
 
-* every call the portal makes matches a row, or a development row;
+* every call the portal makes matches a row;
 * every row is an operation the API has.
 
 A call whose path is not written out where it is made must be named here: in
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from cmp_relay.allowlist import DEV_ROUTES, PUBLIC_ROUTES, RouteTable
+from cmp_relay.allowlist import PUBLIC_ROUTES, RouteTable
 
 REPO = Path(__file__).resolve().parents[4]
 PORTAL = REPO / "frontend" / "portal" / "src"
@@ -162,7 +162,7 @@ def test_the_scan_finds_the_portals_calls() -> None:
 
 
 def test_every_call_the_portal_makes_crosses_the_relay() -> None:
-    routes = RouteTable(allow_dev_routes=True)
+    routes = RouteTable()
     missing = []
     for call in CALLS:
         if not call.literal and (call.file, call.written) in PASS_THROUGH:
@@ -225,12 +225,3 @@ def test_every_row_is_an_operation_the_api_has(method: str, template: str) -> No
     operations = _operations()
     shape = re.sub(r"\{[^}]+\}", "{}", template)
     assert method in operations.get(shape, set()), f"{method} {template} is not in openapi.json"
-
-
-@pytest.mark.parametrize(("method", "template"), DEV_ROUTES)
-def test_a_dev_row_is_absent_from_the_document_or_right(method: str, template: str) -> None:
-    # Development routes are mounted only in local and test, so the committed
-    # document may leave them out; when it has one, the method must agree.
-    operations = _operations()
-    if template in operations:
-        assert method in operations[template]

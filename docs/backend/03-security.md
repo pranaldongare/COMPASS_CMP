@@ -278,8 +278,7 @@ nonce CSP (`src/proxy.ts`) and the same frame and referrer rules.
 `core/config.py` refuses to start in production with a development
 `SECRET_KEY` or `BLIND_INDEX_KEY` (or one under 32 characters), a default
 database password, insecure cookies, debug on, `*` in CORS, the console mail
-or SMS transport, or encryption switched off. `DEV_SHOW_CODES` is refused
-outside local/test in every environment. The key service has its own
+or SMS transport, or encryption switched off. The key service has its own
 refusals for development keys.
 
 ## Logging

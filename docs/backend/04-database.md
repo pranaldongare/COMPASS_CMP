@@ -251,11 +251,8 @@ WHERE p.project_uuid = %s AND (<scope predicate>)
 
 | Script (`backend/api/scripts/`) | Does |
 |---|---|
-| `seed.py` | The administrator (`admin@cmp.local`) and the reference configuration, directly in SQL; safe to re-run |
-| `seed_demo.py` | After `seed.py`: ten and more of everything, through the API, as each role would make it; runs once per database |
-| `reset_dev.py` | Drops and recreates the schema, migrates, seeds; asks you to type the database name |
+| `seed.py` | The first administrator (email and name as arguments, password from `CMP_ADMIN_PASSWORD` or a prompt) and the system configuration: processors, data sources, purposes; safe to re-run, never creates a second administrator |
 | `db.py` | Read-only inspector: list tables, describe one, show recent rows, run a query in a rolled-back transaction |
 | `reseal.py` | Seals any personal value still in the clear |
-| `create_admin.py` | The first administrator of a real deployment |
 
-`seed.py`, `seed_demo.py` and `reset_dev.py` refuse outside local/test; `reseal.py` refuses when encryption is switched off; `db.py` only reads.
+`reseal.py` refuses when encryption is switched off; `db.py` only reads.

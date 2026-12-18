@@ -110,7 +110,6 @@ class TestProvisionTool:
             assert bridge_config.bridge_settings(bridge).common.is_local
         settings = collector_config.collector_settings(load(env_dir / "collector.env"))
         assert settings.reply_queue_urls == {b["RELAY_REPLY_QUEUE_URL"] for b in bridges}
-        assert settings.common.allow_dev_routes
 
     def test_without_keys_the_public_key_line_is_a_comment(
         self, emulator: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]

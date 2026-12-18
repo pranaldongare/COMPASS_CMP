@@ -14,7 +14,6 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 
 from cmp_relay import allowlist, config, envelope, sealing
 from cmp_relay.allowlist import (
-    DEV_ROUTES,
     PUBLIC_ROUTES,
     RouteTable,
     carries_sealed_value,
@@ -459,7 +458,7 @@ class TestAllowlist:
         ],
     )
     def test_everything_else_is_refused(self, method: str, path: str) -> None:
-        assert RouteTable(allow_dev_routes=True).match(method, path) is None
+        assert RouteTable().match(method, path) is None
 
     @pytest.mark.parametrize(
         "path",
@@ -490,11 +489,18 @@ class TestAllowlist:
     def test_a_trailing_newline_is_refused(self) -> None:
         assert RouteTable().match("GET", "/c/tok\n") is None
 
-    @pytest.mark.parametrize(("method", "path"), DEV_ROUTES)
-    def test_dev_routes_only_when_enabled(self, method: str, path: str) -> None:
+    @pytest.mark.parametrize(
+        ("method", "path"),
+        [
+            ("GET", "/dev/codes"),
+            ("GET", "/dev/seed-accounts"),
+            ("POST", "/dev/sso/code"),
+            ("POST", "/dev/sso/confirm"),
+            ("POST", "/dev/sso/cancel"),
+        ],
+    )
+    def test_dev_routes_never_cross(self, method: str, path: str) -> None:
         assert RouteTable().match(method, path) is None
-        assert RouteTable(allow_dev_routes=False).match(method, path) is None
-        assert RouteTable(allow_dev_routes=True).match(method, path) == path
 
     def test_unsafe_methods(self) -> None:
         assert {"POST", "PUT", "PATCH", "DELETE"} == allowlist.UNSAFE_METHODS
@@ -524,7 +530,6 @@ class TestAllowlist:
             ],
             csrf_header="X-CSRF-Token",
             cookie_names=frozenset({"cmp_session"}),
-            extra=frozenset({"X-Dev-Client"}),
         )
         assert kept == [
             ("accept", "application/json"),
@@ -533,7 +538,6 @@ class TestAllowlist:
             ("user-agent", "Firefox"),
             ("x-request-id", "abc"),
             ("x-csrf-token", "t"),
-            ("x-dev-client", "portal"),
         ]
 
     def test_cookies_are_filtered_to_the_named_ones(self) -> None:
@@ -964,12 +968,9 @@ class TestConfig:
 
     @pytest.mark.parametrize("environment", ["production", "staging"])
     def test_local_only_settings_are_refused_outside_local(self, environment: str) -> None:
-        for extra in (
-            {"RELAY_ENDPOINT_URL": "http://127.0.0.1:5000"},
-            {"RELAY_ALLOW_DEV_ROUTES": "true"},
-        ):
-            with pytest.raises(config.ConfigError, match=next(iter(extra))):
-                config.common_settings(_common_env(RELAY_ENVIRONMENT=environment, **extra))
+        extra = {"RELAY_ENDPOINT_URL": "http://127.0.0.1:5000"}
+        with pytest.raises(config.ConfigError, match=next(iter(extra))):
+            config.common_settings(_common_env(RELAY_ENVIRONMENT=environment, **extra))
 
     @pytest.mark.parametrize("environment", ["local", "test", "LOCAL"])
     def test_local_only_settings_are_allowed_locally(self, environment: str) -> None:
@@ -977,12 +978,10 @@ class TestConfig:
             _common_env(
                 RELAY_ENVIRONMENT=environment,
                 RELAY_ENDPOINT_URL="http://127.0.0.1:5000",
-                RELAY_ALLOW_DEV_ROUTES="true",
             )
         )
         assert s.is_local
         assert s.endpoint_url == "http://127.0.0.1:5000"
-        assert s.allow_dev_routes
 
     def test_an_unknown_environment_is_refused(self) -> None:
         with pytest.raises(config.ConfigError, match="RELAY_ENVIRONMENT"):

@@ -135,44 +135,22 @@ unset, every name and contact on the page shows as `SE::…`.
 
 ## Signing in
 
-`scripts/seed.py` creates **one account, the administrator** -
-`admin@cmp.local`, password `SeedPassw0rd!2026` - and the configuration the
-rest is set up against: three processors (two third-party, one in-house),
-their five data sources, two purposes, and an approved project with a
-published notice (English and Hindi) and a live consent link, printed at the
-end of the run. Each is a table at the top of the script; edit it and re-run.
+`scripts/seed.py` creates the **administrator** and the configuration the rest
+is set up against: processors, their data sources and purposes. Each is a
+table at the top of the script; edit it and re-run.
 
-Every other account is created by the administrator: **Users → Provision account** in
-the console. The invitation carries a code that sets the password (with
-`DEV_SHOW_CODES=true` it pops up on the page). Invite a DPO first: the
-project and the notice are the DPO's to open, not the administrator's.
+```bash
+cd backend/api
+CMP_ADMIN_PASSWORD='…' python scripts/seed.py --email you@your-org.example --name "Your Name"
+```
 
-**A populated platform, optionally.** `scripts/seed_demo.py`, run after
-`seed.py`, fills the database the way a deployment fills up - through the API,
-each row written by the person whose job it is: fifteen staff (password
-`SeedPassw0rd!2026`, e.g. `kavitha.raman@cmp.local` as a DPO and
-`meera.nair@cmp.local` as the Legal office's PoC), one management login
-(`sanjay.kapoor@cmp.local`, no office, always asked for a second factor;
-ADR 0045), and ten or more
-processors, sources, purposes, projects with notices, sites, consent links,
-data principals and their consents (a few partial, declined or withdrawn),
-exports, imports and rights requests. It runs once per database and stops
-before writing if its people are already there; `POSTGRES_DB=…` points it at
-another database.
+There is no default password; with `CMP_ADMIN_PASSWORD` unset the script asks
+for one (12+ characters). Re-running brings the configuration into line and
+never creates a second administrator.
 
-Re-running the seed never deletes anything, so a database seeded before
-2026-09-25 keeps its `dpo@`, `dco@`, `rnd@`, `rco@`, `dcoadmin@` and
-`subject@cmp.local` accounts. **The browser suites sign in as those**; on a
-freshly seeded database, invite them first (same addresses, password
-`SeedPassw0rd!2026`) or the suites' setup step fails.
-
-**Testing as management on a database seeded earlier.** `seed_demo.py` does
-not run twice, so a database it filled before management existed has no such
-login. Provision one as the administrator: **Users → Provision account**, role
-*Management*, office left empty (the server refuses one). It signs in with a
-second factor, lands on **Analytics** - the combined view, an office chooser,
-the scorecard and the reports - and has **Tickets** for anything addressed to
-it, and nothing else.
+Every other account is created by the administrator: **Users → Provision
+account** in the console. The invitation carries a code that sets the
+password. Invite a DPO first: projects and notices are the DPO's to create.
 
 **Reading a code.** In `local` and `test`, every email and SMS is appended to
 `backend/api/var/outbox.log` instead of being sent. The newest entry is at the
@@ -182,97 +160,26 @@ bottom:
 tail -n 20 backend/api/var/outbox.log
 ```
 
-**Or have the portal show it.** From a phone, or another machine opening the
-portal by IP, the outbox is out of reach. Switch on the development popup
-and each code appears in the top-right corner of the page that asked for it,
-with who it went to and a Copy button:
-
-```bash
-# backend/api/.env
-DEV_SHOW_CODES=true
-# frontend/console/.env.local and frontend/portal/.env.local
-NEXT_PUBLIC_DEV_SHOW_CODES=true
-```
-
-Restart the API, the worker and both `npm run dev`.
-
-A code shows in the browser tab whose request caused it and in no other -
-not another tab, not another person's machine. Each tab names itself in an
-`X-CMP-Dev-Client` header (kept in the tab's sessionStorage), the API keeps
-that name with the code, through the worker that sends it, and `/dev/codes`
-answers a tab with its own codes only. So an invitation code shows to the
-administrator who created the account, in that tab; open the invitation link
-in another tab and read the code from the outbox, or copy it from there. A
-request without the header (curl, a script) is shown nothing.
-
-The API refuses to start
-with `DEV_SHOW_CODES` outside `ENVIRONMENT=local`/`test`, and `/dev/codes`
-does not exist unless it is on - a code shown on the screen that asks for it
-proves nothing about who holds the phone, so this never goes near a real
-deployment.
-
-**The seed accounts, on the sign-in page.** With the same switch on, the
-console's sign-in page has a **Development accounts** panel: the seed's own
-logins - `admin@`, `dpo@`, `dcoadmin@`, `dco@`, `rco@`, `rnd@cmp.local` and
-`seed_demo.py`'s fifteen staff and its management login - that are active and still have the seed
-password, with the password and a **Use** button that fills the form. Each is
-checked against the password it has now (`GET /dev/seed-accounts`), so one
-whose password was changed disappears from the list, and an account the seed
-did not make - a breach-only login, an invited colleague - is never shown.
-`DEV_SEED_PASSWORD` and `DEV_SEED_LOGINS` change what it looks for; the
-seed script reads the same password setting.
-
 A code is valid for ten minutes (five for MFA) and five attempts. Five codes
 per contact per hour; if you hit that during manual testing, clear the
 counters:
 
 ```bash
 redis-cli --scan --pattern 'rate:*' | xargs -r redis-cli del
-# or, if Redis is the container: docker exec compass-redis-1 redis-cli --scan --pattern 'rate:*' | xargs -r docker exec -i compass-redis-1 redis-cli del
 ```
 
-**Employee links without an identity provider.** A consent link minted
-`sso` (ADR 0034) signs in only through the organisation's provider, so with
-none configured it says the sign-in is not available. For local testing,
-switch on the stand-in:
-
-```bash
-# backend/api/.env - then restart the API
-SSO_MOCK=true
-```
-
-"Continue with your organisation account" then opens the portal's
-`/sso-mock` page: type any email address, and a code is sent to it (the
-development popup shows it). From there the sign-in is the real one - the
-callback, the match on the employee ID, the mobile and date-of-birth steps,
-the notice. The employee ID is derived from the address (`MOCK-` and eight
-hex digits), so the same address is the same employee every time. An
-address already on an account that has no employee ID - a registered data
-principal, a member of staff - is refused as a conflict, as it would be
-from a real provider. The setting takes the provider's place while it is on,
-and the API refuses to start with it outside `local` and `test`.
+**Employee links.** A consent link minted `sso` (ADR 0034) signs in only
+through the organisation's provider (`SSO_ENABLED` and the `SSO_*` settings);
+until it is connected the link takes the normal route (ADR 0044).
 
 ## Trying the employee check
 
 VerifyEmail ([ADR 0046](../decisions/0046-an-employee-is-checked-with-verifyemail-at-sign-in.md))
-is the organisation's; on your machine a stand-in answers instead. Switch it on
-with `DEV_VERIFY_EMAIL=true` in `backend/api/.env` (refused outside `local`
-and `test`) and restart the API. As the administrator, open **Employee check**, set
-the address to `http://localhost:8000/dev/verify-email`, tick **Check
-employees at sign-in** and save. The domains start as
-`BREACH_TICKET_EMAIL_DOMAINS` (`cmp.local`). The stand-in answers by the
-address's local part:
-
-| Local part starts with | Answer | Console sign-in | Portal sign-in |
-|---|---|---|---|
-| `left` | known, not employed | refused | signs in; employee links refuse |
-| `unknown` | not known | refused | signs in; employee links refuse |
-| `down` | no answer (503) | refused | signs in |
-| anything else | active employee | signs in | signs in |
-
-**Check an address** on the same page asks without signing in. The
-administrator is never checked; staff on other domains sign in while **Let
-staff on other domains sign in to the console** is ticked.
+is the organisation's. As the administrator, open **Employee check**, set the
+address to the organisation's VerifyEmail service, tick **Check employees at
+sign-in** and save. **Check an address** on the same page asks without
+signing in. The administrator is never checked; staff on other domains sign
+in while **Let staff on other domains sign in to the console** is ticked.
 
 ## Looking at the database
 
@@ -285,16 +192,6 @@ python scripts/db.py "select reference, status from rights_request order by 1"
 
 Read-only by construction: every statement runs in a transaction that is
 rolled back.
-
-## Starting over
-
-```bash
-cd backend/api
-python scripts/reset_dev.py    # drops the public schema of the configured DB, migrates, seeds
-```
-
-It asks for confirmation and refuses outside `local` and `test`. It has no
-`--force`, on purpose.
 
 ## Checks before you push
 

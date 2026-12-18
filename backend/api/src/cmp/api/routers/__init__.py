@@ -81,29 +81,3 @@ ROUTERS: tuple[APIRouter, ...] = (
 )
 
 __all__ = ["ROUTERS"]
-
-
-def _development_routers() -> tuple[APIRouter, ...]:
-    """Routers that exist only on a developer's machine, and only when asked."""
-    from cmp.core.config import settings
-    from cmp.infrastructure import devcodes
-
-    routers: list[APIRouter] = []
-    if devcodes.enabled():
-        from cmp.api.routers.public.devcodes import router as devcodes_router
-
-        routers.append(devcodes_router)
-    if settings.sso_mock and settings.environment in ("local", "test"):
-        from cmp.api.routers.public.devsso import router as devsso_router
-
-        routers.append(devsso_router)
-    if settings.dev_verify_email and settings.environment in ("local", "test"):
-        # A stand-in for VerifyEmail (ADR 0046), so the employee check can be
-        # tried end to end before the organisation's address is known.
-        from cmp.api.routers.public.devverify import router as devverify_router
-
-        routers.append(devverify_router)
-    return tuple(routers)
-
-
-ROUTERS = (*ROUTERS, *_development_routers())

@@ -338,7 +338,7 @@ REFUSED_ROUTES = [
     ("POST", "/auth/login"),
     ("GET", "/metrics"),
     ("GET", "/docs"),
-    ("GET", "/dev/codes"),  # dev routes are off
+    ("GET", "/dev/codes"),  # no dev routes
     ("DELETE", "/c/abc"),  # right path, wrong method
     ("GET", "/c/abc%2Fnotice"),  # encoded separator
     ("GET", "/c/abc/%2e%2e/notice"),  # encoded dot segment
@@ -678,16 +678,6 @@ def test_only_allowed_headers_and_cookies_cross_either_way(world: World) -> None
         "content-length",
     ):
         assert dropped not in headers
-
-
-def test_dev_routes_and_dev_header_cross_only_when_enabled(world: World) -> None:
-    common = dataclasses.replace(world.settings.common, allow_dev_routes=True)
-    collector = FakeCollector(world, lambda req, body: ok_json({"codes": []}))
-    with running(world, collector, common=common) as (client, _bridge, _sqs):
-        response = client.get("/dev/codes", headers={"x-cmp-dev-client": "portal"})
-        assert response.status_code == 200
-    [request] = collector.seen
-    assert ("x-cmp-dev-client", "portal") in request.headers
 
 
 def test_a_send_that_fails_answers_502(world: World) -> None:

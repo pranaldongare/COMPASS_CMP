@@ -1,63 +1,51 @@
-"""Development seed: one administrator, and the configuration a platform starts from.
+"""Seed a new deployment: the first administrator and the system configuration.
 
-Creates exactly one account - the administrator - and the reference data
-every other part of the platform is set up against:
+Creates
 
-* **processors** - who collects, and whether they are us or a third party;
-* **data sources** - each processor's collection rigs and feeds;
-* **purposes** - what data is collected for, on what lawful basis, for how long;
-* **a notice** - published, in English and Hindi, naming those purposes, on a
-  project that is approved and has a live consent link.
+* **the administrator** - the one account a fresh database needs, so somebody
+  can sign in to the console and provision everyone else (Users -> Provision
+  account), where each act is audited and attributable;
+* **processors and their data sources** - who collects, and whether they are
+  us or a third party;
+* **purposes** - what data is collected for, on what lawful basis, for how
+  long.
 
-Every other account - the DPO, collection owners, R&D users, data principals -
-is created by the administrator from the console (Users → Provision account), which is
-how a real deployment gets them. Until a DPO exists, nobody can open the
-project or the notice: those are the DPO's, and the administrator's role
-reads purposes, processors and sources but not projects.
+Projects, notices and consent links are not seeded: the DPO creates them in
+the console.
 
-Everything is data in the tables below: edit a table, re-run, and the
-database comes back into line. Re-running never duplicates anything and
-never touches an account other than the administrator's.
+The configuration is data in the tables below: edit a table and re-run, and
+the database comes back into line. Re-running never duplicates anything. Once
+any administrator exists, no other is created; the configuration is still
+brought into line.
 
-Refuses to run outside local/test. A seed that can run in production is a
-production database with a known password in it.
+    python scripts/seed.py --email admin@your-org.example --name "Full Name"
 
-    python scripts/seed.py
+The password is read from `CMP_ADMIN_PASSWORD`, or prompted for. It is never
+an argument: arguments end up in shell history and in `ps`.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
+import getpass
+import os
 import sys
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Any
 
-from cmp.core.config import settings
 from cmp.core.context import RequestContext, use_context
 from cmp.core.logging import configure_logging, get_logger
-from cmp.core.security import content_hash, hash_password, new_token, token_fingerprint
+from cmp.core.security import hash_password
 from cmp.db.pool import close_pool, open_pool, transaction
 from cmp.db.redis import close_redis, open_redis
 from cmp.db.repositories import users as user_repo
 from cmp.db.sql import fetch_one
+from cmp.domain.audit import service as audit
 
 log = get_logger("cmp.seed")
 
-#: Development only, guarded below. One setting, so the console's sign-in page
-#: (DEV_SHOW_CODES) shows the same password the seed gave.
-PASSWORD = settings.dev_seed_password
-
-# =============================================================================
-#  The administrator - the only account the seed creates
-# =============================================================================
-
-ADMIN: dict[str, str] = {
-    "full_name": "System Admin",
-    "email": "admin@cmp.local",
-    "username": "admin",
-    "organization_id": "ORG-ADM-001",
-    "person_type": "employee",
-}
+MIN_PASSWORD_LENGTH = 12
 
 # =============================================================================
 #  Processors and their data sources
@@ -197,122 +185,60 @@ PURPOSES: list[dict[str, Any]] = [
 ]
 
 # =============================================================================
-#  The notice, and the project it belongs to
-# =============================================================================
-#
-# A notice cannot exist without a project (notice.project_id is NOT NULL), so
-# the seed keeps one, approved, with a site per source it names and a live
-# consent link on the first site. `applicable_to`: data_subject | employee |
-# ex_employee | others.
-
-PROJECT: dict[str, Any] = {
-    "project_name": "Gait Identification Study 2026",
-    "internal_project_name": "GAIT-2026",
-    "description": "Collection of gait video and facial images for model training.",
-    "requesting_team": "Computer Vision",
-    # Where it is collected: (source_code, site location). The site takes the
-    # source's name, as the console does when a site is added.
-    "sites": [
-        ("SRC-PUNE-01", "Pune, Maharashtra"),
-        ("SRC-SEED-CIT", "CIT campus, Coimbatore"),
-        ("SRC-SRIB-SE", "SRIB lab, Bengaluru"),
-    ],
-    "approval": {
-        "approval_type": "security",
-        "reference_no": "SEC-2026-0142",
-        "approved_on": date(2026, 2, 10),
-    },
-    "consent_link_days": 60,
-    "consent_link_max_uses": 500,
-}
-
-NOTICE: dict[str, Any] = {
-    "notice_code": "NTC-GAIT-2026",
-    "applicable_to": "data_subject",
-    "withdraw_url": "https://cmp.local/withdraw",
-    "exercise_rights_url": "https://cmp.local/rights",
-    "board_complaint_url": "https://dpb.gov.in/complaint",
-    "dpo_contact": "privacy@bharatresearch.example",
-    "purposes": ["PUR-GAIT-TRAIN", "PUR-QUALITY"],
-    "languages": {
-        "english": """\
-NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023
-
-Who is asking. Bharat Research Labs, acting as Data Fiduciary.
-
-What we will collect. Your name, mobile number, and a facial image and short
-gait video recorded at the collection site.
-
-Why. To build and evaluate machine-learning models for gait-based
-identification, and to verify the quality of the recordings we collect.
-
-How long we keep it. Three years from the date of collection, after which the
-recordings are erased.
-
-Who else sees it. The recipients named at the end of this notice.
-
-Your rights. You may ask for a summary of your data, ask us to correct or erase
-it, nominate someone to act for you, and withdraw your consent. Withdrawing is
-as easy as giving consent was. Withdrawal stops future processing; it does not
-by itself delete recordings already made - ask for erasure if that is what you
-want.
-
-If you are not satisfied. Contact our Data Protection Officer first. You may
-also complain to the Data Protection Board of India, independently of us.
-""",
-        "hindi": """\
-धारा 5, डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम 2023 के अंतर्गत सूचना
-
-कौन पूछ रहा है। भारत रिसर्च लैब्स, डेटा फ़िड्यूशियरी के रूप में।
-
-हम क्या एकत्र करेंगे। आपका नाम, मोबाइल नंबर, तथा संग्रह स्थल पर रिकॉर्ड किया गया
-चेहरे का चित्र और चाल का लघु वीडियो।
-
-क्यों। चाल-आधारित पहचान के लिए मशीन लर्निंग मॉडल बनाने और उनका मूल्यांकन करने हेतु।
-
-हम इसे कितने समय तक रखेंगे। संग्रह की तिथि से तीन वर्ष।
-
-आपके अधिकार। आप अपने डेटा का सारांश मांग सकते हैं, सुधार या मिटाने के लिए कह सकते
-हैं, किसी को नामित कर सकते हैं, और अपनी सहमति वापस ले सकते हैं।
-""",
-    },
-}
-
-
-# =============================================================================
 #  Seeding - each step brings the database into line with a table above
 # =============================================================================
 
 
-async def seed_admin(conn: Any) -> int:
-    """The administrator, through the repository so the personal columns are
-    sealed and indexed on the way in. Found by its index on a re-run and left
-    as it is - including its password, if somebody changed it."""
-    row = await user_repo.by_email(conn, ADMIN["email"])
-    if row is None:
-        row = await user_repo.create(
-            conn,
-            full_name=ADMIN["full_name"],
-            email=ADMIN["email"],
-            role="admin",
-            username=ADMIN["username"],
-            organization_id=ADMIN["organization_id"],
-            person_type=ADMIN["person_type"],
-            status="active",
-            password_hash=hash_password(PASSWORD),
-        )
-    log.info("seed.admin", email=ADMIN["email"])
-    return int(row["id"])
+async def seed_admin(
+    conn: Any, *, email: str, full_name: str, employee_id: str | None, password: str | None
+) -> tuple[int, bool]:
+    """The first administrator, through the repository so the personal columns
+    are sealed and indexed on the way in. Audited like any provisioning, with
+    no actor: nobody was signed in.
+
+    Returns (admin id, created). An existing administrator is left as it is,
+    its password included."""
+    existing = await fetch_one(
+        conn, "SELECT id FROM auth_user WHERE role = 'admin' ORDER BY id LIMIT 1"
+    )
+    if existing is not None:
+        log.info("seed.admin_exists")
+        return int(existing["id"]), False
+    if await user_repo.by_email(conn, email) is not None:
+        sys.exit(f"An account already exists for {email}, and it is not an administrator.")
+    if password is None:
+        sys.exit("No password given.")
+    row = await user_repo.create(
+        conn,
+        full_name=full_name,
+        email=email,
+        role="admin",
+        username=email.split("@")[0],
+        organization_id=employee_id,
+        person_type="employee",
+        status="active",
+        password_hash=hash_password(password),
+    )
+    await audit.record(
+        conn,
+        event=audit.Event.USER_CREATED,
+        entity_type="auth_user",
+        entity_id=int(row["id"]),
+        subject_user_id=int(row["id"]),
+        actor_user_id=None,
+        detail={"role": "admin", "via": "scripts/seed.py", "bootstrap": True},
+    )
+    log.info("seed.admin_created")
+    return int(row["id"]), True
 
 
-async def seed_processors(conn: Any) -> dict[str, dict[str, Any]]:
+async def seed_processors(conn: Any) -> None:
     """Every processor and source in PROCESSORS, created or brought into line.
 
-    Returns the sources by code. Idempotent on `legal_name`, which carries no
+    Idempotent on `legal_name`, which carries no
     unique constraint - two organisations may genuinely share a name, and the
     seed should not be the thing that decides they cannot.
     """
-    sources: dict[str, dict[str, Any]] = {}
     for p in PROCESSORS:
         proc = await fetch_one(
             conn,
@@ -338,8 +264,9 @@ async def seed_processors(conn: Any) -> dict[str, dict[str, Any]]:
                LIMIT 1""",
             p,
         )
+        assert proc is not None
         for s in p["sources"]:
-            sources[s["source_code"]] = await fetch_one(
+            await fetch_one(
                 conn,
                 """INSERT INTO data_source (source_code, name, source_role, exchange_mode,
                                             id_scheme, processor_id, is_authoritative_for)
@@ -362,14 +289,12 @@ async def seed_processors(conn: Any) -> dict[str, dict[str, Any]]:
             in_house=p["is_in_house"],
             sources=len(p["sources"]),
         )
-    return sources
 
 
-async def seed_purposes(conn: Any, admin_id: int) -> dict[str, dict[str, Any]]:
+async def seed_purposes(conn: Any, admin_id: int) -> None:
     """Every purpose in PURPOSES, created or brought into line, by code."""
-    purposes: dict[str, dict[str, Any]] = {}
     for p in PURPOSES:
-        purposes[p["purpose_code"]] = await fetch_one(
+        await fetch_one(
             conn,
             """INSERT INTO purpose (purpose_code, name, description, uses, lawful_basis,
                                     data_categories, retention_period, retention_basis,
@@ -404,241 +329,70 @@ async def seed_purposes(conn: Any, admin_id: int) -> dict[str, dict[str, Any]]:
             },
         )
         log.info("seed.purpose", code=p["purpose_code"])
-    return purposes
 
 
-async def seed_notice(
-    conn: Any,
-    admin_id: int,
-    sources: dict[str, dict[str, Any]],
-    purposes: dict[str, dict[str, Any]],
-) -> dict[str, Any]:
-    """The project, its sites, the published notice and a consent link.
-
-    Created once. A second run finds the project and leaves it: re-running is
-    how a developer repairs a database, and it should not leave them with a
-    second study, a second published notice and a second live link.
-    """
-    existing = await fetch_one(
-        conn,
-        """SELECT p.project_uuid, n.notice_uuid, s.site_uuid
-             FROM project p
-             LEFT JOIN notice n       ON n.project_id = p.project_id
-             LEFT JOIN project_site s ON s.project_id = p.project_id
-            WHERE p.internal_project_name = %s
-            ORDER BY n.notice_id, s.site_id
-            LIMIT 1""",
-        (PROJECT["internal_project_name"],),
-    )
-    if existing:
-        log.info("seed.project.exists", internal_name=PROJECT["internal_project_name"])
-        return {**existing, "raw_token": None}
-
-    # ------------------------------------------------------------ project
-    project = await fetch_one(
-        conn,
-        """INSERT INTO project (project_name, internal_project_name, description,
-                                requesting_team, created_by, project_status, office_id)
-           VALUES (%s, %s, %s, %s, %s, 'in_draft',
-                   (SELECT office_id FROM office WHERE office_code = 'rnd'))
-           RETURNING project_id, project_uuid""",
-        (
-            PROJECT["project_name"],
-            PROJECT["internal_project_name"],
-            PROJECT["description"],
-            PROJECT["requesting_team"],
-            admin_id,
-        ),
-    )
-    await conn.execute(
-        """INSERT INTO project_status_history (project_id, to_status, actor_user_id)
-           VALUES (%s, 'in_draft', %s)""",
-        (project["project_id"], admin_id),
-    )
-
-    # --------------------------------------------- processors and sites
-    # Each site is a source standing somewhere: its label is the source's
-    # name and its processor the source's, and that processor is named on
-    # the project, approved - a site under a processor the project never
-    # approved is a state the console refuses to create. The sources carry no
-    # owner yet: owners are DCOs and RCOs, which the administrator invites.
-    first_site = None
-    for code, location in PROJECT["sites"]:
-        src = sources[code]
-        await conn.execute(
-            """INSERT INTO project_processor (project_id, processor_id, added_by,
-                                              decided_by, decided_at)
-               SELECT %s, %s, %s, %s, now()
-                WHERE NOT EXISTS (SELECT 1 FROM project_processor
-                                   WHERE project_id = %s AND processor_id = %s)""",
-            (
-                project["project_id"],
-                src["processor_id"],
-                admin_id,
-                admin_id,
-                project["project_id"],
-                src["processor_id"],
-            ),
-        )
-        site = await fetch_one(
-            conn,
-            """INSERT INTO project_site (project_id, processor_id, source_id,
-                                         site_label, location)
-               VALUES (%s, %s, %s, %s, %s)
-               RETURNING site_id, site_uuid, site_label""",
-            (project["project_id"], src["processor_id"], src["source_id"], src["name"], location),
-        )
-        first_site = first_site or site
-
-    # ------------------------------------------------------------- notice
-    notice = await fetch_one(
-        conn,
-        """INSERT INTO notice (notice_code, project_id, version, withdraw_url,
-                               exercise_rights_url, board_complaint_url, dpo_contact,
-                               applicable_to)
-           VALUES (%s, %s, 1, %s, %s, %s, %s, %s::notice_audience)
-           RETURNING notice_id, notice_uuid""",
-        (
-            NOTICE["notice_code"],
-            project["project_id"],
-            NOTICE["withdraw_url"],
-            NOTICE["exercise_rights_url"],
-            NOTICE["board_complaint_url"],
-            NOTICE["dpo_contact"],
-            NOTICE["applicable_to"],
-        ),
-    )
-    for order, code in enumerate(NOTICE["purposes"]):
-        await conn.execute(
-            """INSERT INTO notice_purpose (notice_id, purpose_id, display_order)
-               VALUES (%s, %s, %s)""",
-            (notice["notice_id"], purposes[code]["purpose_id"], order),
-        )
-    for lang, text in NOTICE["languages"].items():
-        await conn.execute(
-            """INSERT INTO notice_language (notice_id, language_code, rendered_text,
-                                            content_hash, created_by, approved_by,
-                                            approved_at)
-               VALUES (%s, %s::language_code, %s, %s, %s, %s, now())""",
-            (notice["notice_id"], lang, text, content_hash(text), admin_id, admin_id),
-        )
-
-    # Published last: the freeze triggers refuse purposes and languages on a
-    # published notice.
-    recipients = "; ".join(
-        f"{sources[code]['name']} ({location})" for code, location in PROJECT["sites"]
-    )
-    await conn.execute(
-        """UPDATE notice SET status = 'published', recipients_text = %s,
-                  approved_by = %s, published_at = now() WHERE notice_id = %s""",
-        (recipients, admin_id, notice["notice_id"]),
-    )
-    await conn.execute(
-        "UPDATE project SET current_notice_id = %s WHERE project_id = %s",
-        (notice["notice_id"], project["project_id"]),
-    )
-
-    # ---------------------------------------- approval, then to approved
-    approval = PROJECT["approval"]
-    await conn.execute(
-        """INSERT INTO project_approval (project_id, approval_type, reference_no,
-                                         approved_on, proof_file_ref, proof_file_hash,
-                                         uploaded_by)
-           VALUES (%s, %s, %s, %s, 'approvals/seed-proof.pdf', %s, %s)""",
-        (
-            project["project_id"],
-            approval["approval_type"],
-            approval["reference_no"],
-            approval["approved_on"],
-            content_hash("seed proof document"),
-            admin_id,
-        ),
-    )
-    for frm, to in (("in_draft", "pending_approval"), ("pending_approval", "approved")):
-        await conn.execute(
-            "UPDATE project SET project_status = %s::project_status WHERE project_id = %s",
-            (to, project["project_id"]),
-        )
-        await conn.execute(
-            """INSERT INTO project_status_history (project_id, from_status, to_status,
-                                                   actor_user_id)
-               VALUES (%s, %s::project_status, %s::project_status, %s)""",
-            (project["project_id"], frm, to, admin_id),
-        )
-
-    # -------------------------------------------------------- consent link
-    raw_token = new_token(32)
-    await conn.execute(
-        """INSERT INTO consent_link (notice_id, site_id, token, expires_at, max_uses,
-                                     created_by)
-           VALUES (%s, %s, %s, %s, %s, %s)""",
-        (
-            notice["notice_id"],
-            first_site["site_id"],
-            token_fingerprint(raw_token)[:64],
-            datetime.now(UTC) + timedelta(days=PROJECT["consent_link_days"]),
-            PROJECT["consent_link_max_uses"],
-            admin_id,
-        ),
-    )
-    await conn.execute(
-        """INSERT INTO audit_log (event_type, actor_user_id, entity_type, entity_id,
-                                  detail_json)
-           VALUES ('project.created', %s, 'project', %s, '{"seed": true}'::jsonb)""",
-        (admin_id, project["project_id"]),
-    )
-    return {
-        "project_uuid": project["project_uuid"],
-        "notice_uuid": notice["notice_uuid"],
-        "site_uuid": first_site["site_uuid"],
-        "raw_token": raw_token,
-    }
+async def admin_exists() -> bool:
+    async with transaction() as conn:
+        row = await fetch_one(conn, "SELECT count(*) AS n FROM auth_user WHERE role = 'admin'")
+    return bool(row and row["n"])
 
 
-async def seed() -> None:
-    if settings.environment not in ("local", "test"):
-        log.error("seed.refused", environment=settings.environment)
-        sys.exit(f"Refusing to seed a {settings.environment} database.")
-
+async def seed(args: argparse.Namespace) -> int:
     await open_pool()
     await open_redis()
+    try:
+        password: str | None = None
+        if not await admin_exists():
+            password = os.environ.get("CMP_ADMIN_PASSWORD") or getpass.getpass(
+                f"Password for {args.email} (min {MIN_PASSWORD_LENGTH} characters): "
+            )
+            if len(password) < MIN_PASSWORD_LENGTH:
+                sys.stderr.write(f"The password must be {MIN_PASSWORD_LENGTH}+ characters.\n")
+                return 1
 
-    with use_context(RequestContext(request_id="seed", ip_address="127.0.0.1")):
-        async with transaction() as conn:
-            admin_id = await seed_admin(conn)
-            sources = await seed_processors(conn)
-            purposes = await seed_purposes(conn, admin_id)
-            demo = await seed_notice(conn, admin_id, sources, purposes)
+        with use_context(RequestContext(request_id="seed", ip_address="127.0.0.1")):
+            async with transaction() as conn:
+                admin_id, created = await seed_admin(
+                    conn,
+                    email=args.email,
+                    full_name=args.name,
+                    employee_id=args.employee_id,
+                    password=password,
+                )
+                await seed_processors(conn)
+                await seed_purposes(conn, admin_id)
+    finally:
+        await close_redis()
+        await close_pool()
 
-    portal = settings.public_base_url.rstrip("/")
     print("\n" + "=" * 72)
     print("  SEED COMPLETE")
     print("=" * 72)
-    print(f"  Administrator : {ADMIN['email']}   password {PASSWORD}")
-    print("  (the only account; invite the DPO and the rest from Users in the console)")
-    print()
+    if created:
+        print(f"  Administrator : {args.email}  (created)")
+    else:
+        print("  Administrator : already present, left unchanged")
     for p in PROCESSORS:
         whose = "in-house" if p["is_in_house"] else "third party"
         codes = ", ".join(s["source_code"] for s in p["sources"])
         print(f"  Processor     : {p['legal_name']:26} {whose:12} {codes}")
     for p in PURPOSES:
         print(f"  Purpose       : {p['purpose_code']:16} {p['name']}")
-    print(f"  Project       : {PROJECT['project_name']}  ({demo['project_uuid']}, approved)")
-    print(f"  Notice        : {NOTICE['notice_code']} v1, published  ({demo['notice_uuid']})")
-    if demo["raw_token"]:
-        print("\n  Consent link (the token is not recoverable from the database):")
-        print(f"    {portal}/c/{demo['raw_token']}")
-    else:
-        print("\n  The project was already there, so no new consent link was minted;")
-        print("  the stored token is a keyed digest and cannot be read back.")
     print("=" * 72 + "\n")
-
-    await close_redis()
-    await close_pool()
+    return 0
 
 
-if __name__ == "__main__":
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Seed the first administrator and configuration.")
+    parser.add_argument("--email", required=True, help="the administrator's sign-in email")
+    parser.add_argument("--name", required=True, help="full name, as it should appear")
+    parser.add_argument("--employee-id", default=None, help="organisation employee ID (optional)")
+    args = parser.parse_args()
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     configure_logging()
-    asyncio.run(seed())
+    return asyncio.run(seed(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -163,13 +163,16 @@ rather than red — it is a right being exercised, not an error.
 
 ```bash
 npm test                                    # unit
-E2E_API_URL=http://127.0.0.1:8000 E2E_STAFF_LOGIN=dpo@cmp.local E2E_STAFF_PASSWORD='SeedPassw0rd!2026' \
+E2E_API_URL=http://127.0.0.1:8000 E2E_PASSWORD=<staff password> \
+  E2E_STAFF_LOGIN=<staff login> E2E_STAFF_PASSWORD=<staff password> \
   npx playwright test --workers=1           # end-to-end, serially
 ```
 
 The suite builds the console and serves it on `127.0.0.1:3100` itself; the
 API, the worker and the key service must be running, and `.env.local` must
-carry a working `DKMS_URL`. Without `E2E_STAFF_LOGIN` and
+carry a working `DKMS_URL`. Without `E2E_PASSWORD` the `setup`
+project's sign-ins skip (each role's login can be set with
+`E2E_<ROLE>_LOGIN`). Without `E2E_STAFF_LOGIN` and
 `E2E_STAFF_PASSWORD` the session-cookie tests in `auth.spec.ts` skip; without
 `E2E_API_URL` on `127.0.0.1`, a `controls.spec.ts` test fails on the cookie's
 origin. The rest of the variables are in

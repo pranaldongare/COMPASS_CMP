@@ -73,13 +73,10 @@ class TestCollectorConfig:
     def test_local_only_settings_are_refused_outside_local(
         self, key_files: dict[str, Path], environment: str
     ) -> None:
-        for extra in (
-            {"RELAY_ENDPOINT_URL": "http://127.0.0.1:5000"},
-            {"RELAY_ALLOW_DEV_ROUTES": "true"},
-        ):
-            env = _collector_env(key_files, RELAY_ENVIRONMENT=environment, **extra)
-            with pytest.raises(config.ConfigError, match=next(iter(extra))):
-                collector_config.collector_settings(env)
+        extra = {"RELAY_ENDPOINT_URL": "http://127.0.0.1:5000"}
+        env = _collector_env(key_files, RELAY_ENVIRONMENT=environment, **extra)
+        with pytest.raises(config.ConfigError, match=next(iter(extra))):
+            collector_config.collector_settings(env)
 
     def test_a_short_ingress_key_is_refused(
         self, key_files: dict[str, Path], tmp_path: Path

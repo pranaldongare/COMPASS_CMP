@@ -163,17 +163,6 @@ PUBLIC_ROUTES: tuple[tuple[str, str], ...] = (
     ("GET", "/notifications"),
 )
 
-#: Development only: the one-time-code popup (DEV_SHOW_CODES) and the stand-in
-#: for the organisation's sign-in (SSO_MOCK). Refused unless the relay runs
-#: with RELAY_ENVIRONMENT=local and RELAY_ALLOW_DEV_ROUTES=true.
-DEV_ROUTES: tuple[tuple[str, str], ...] = (
-    ("GET", "/dev/codes"),
-    ("GET", "/dev/seed-accounts"),
-    ("POST", "/dev/sso/code"),
-    ("POST", "/dev/sso/confirm"),
-    ("POST", "/dev/sso/cancel"),
-)
-
 #: An encoded slash, backslash or dot inside a segment: a token never needs one,
 #: and a path that does is trying to change which route the API sees.
 _ENCODED_SEPARATOR = re.compile(r"%(2f|5c|2e)", re.IGNORECASE)
@@ -205,9 +194,8 @@ class RouteTable:
     """The allow-list, compiled. `match` returns the template, which is also what
     gets logged - never the path itself, which can carry a capability token."""
 
-    def __init__(self, *, allow_dev_routes: bool = False) -> None:
-        routes = PUBLIC_ROUTES + (DEV_ROUTES if allow_dev_routes else ())
-        self._routes = [(m, t, _compile(t)) for m, t in routes]
+    def __init__(self) -> None:
+        self._routes = [(m, t, _compile(t)) for m, t in PUBLIC_ROUTES]
 
     def match(self, method: str, path: str) -> str | None:
         method = method.upper()
@@ -272,10 +260,9 @@ def request_headers(
     *,
     csrf_header: str,
     cookie_names: frozenset[str],
-    extra: frozenset[str] = frozenset(),
 ) -> list[tuple[str, str]]:
     """The request headers that may cross, names lower-cased."""
-    allowed = _REQUEST_HEADERS | {csrf_header.lower()} | {h.lower() for h in extra}
+    allowed = _REQUEST_HEADERS | {csrf_header.lower()}
     out: list[tuple[str, str]] = []
     for name, value in headers:
         lower = name.lower()

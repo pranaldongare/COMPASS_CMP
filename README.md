@@ -115,16 +115,21 @@ no proxy to configure
 the platform was once meant to be containerised is kept in
 [docs/history/](docs/history/README.md) for the record.
 
-## Seeded accounts
+## First administrator
 
-`scripts/seed.py` (refuses to run outside `local` and `test`) creates one
-account - the **administrator**, `admin@cmp.local`, password
-`SeedPassw0rd!2026` - and the configuration: processors, data sources,
-purposes, and an approved project with a published notice and a consent
-link. Every other account is invited by the administrator from **Users** in
-the console, as in a real deployment; invite a DPO first. Staff sign-ins ask
-for a code, which a local deployment writes to `backend/api/var/outbox.log`
-(or shows in a popup with `DEV_SHOW_CODES=true`). See
+`scripts/seed.py` creates the **administrator** and the system configuration
+(processors, data sources, purposes). The email and name are arguments; the
+password is read from `CMP_ADMIN_PASSWORD` or prompted for, never a default:
+
+```bash
+cd backend/api
+CMP_ADMIN_PASSWORD='…' python scripts/seed.py --email admin@your-org.example --name "Full Name"
+```
+
+Re-running brings the configuration back into line and never creates a
+second administrator. Every other account is invited by the administrator
+from **Users** in the console; invite a DPO first. Staff sign-ins ask for a
+code, which a local deployment writes to `backend/api/var/outbox.log`. See
 [local development](docs/operations/local-development.md#signing-in).
 
 ## Tests

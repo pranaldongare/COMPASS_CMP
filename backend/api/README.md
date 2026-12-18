@@ -183,13 +183,10 @@ at-least-once and every task is idempotent; imports upsert on
 Operator scripts:
 
 ```bash
-python scripts/seed.py                 # development data; refuses outside local/test
-python scripts/create_admin.py         # the bootstrap administrator; refuses if one exists
-python scripts/reset_dev.py            # drop and rebuild the configured database; local/test only, asks first
+python scripts/seed.py --email E --name N   # first administrator + system configuration; password from CMP_ADMIN_PASSWORD or prompt
 python scripts/healthcheck.py          # checks a running instance; read-only
 python scripts/db.py [table|SQL]        # read the database; every statement rolled back
 python scripts/reseal.py [--check] [--table T]   # seal plaintext left in sealed columns; --check only reports
-python scripts/seed_demo.py            # demo data through the API, as the people who would make it; local/test only
 python scripts/send_test_email.py --to you@example.org   # one email through the configured transport
 ```
 
@@ -229,7 +226,7 @@ src/cmp/
 
 migrations/          49 Alembic revisions, raw SQL; 0028 and 0030 also backfill hashes in Python
 tests/               unit/, integration/ (with enforcement/, database/, auth/), security/, http/
-scripts/             seed, seed_demo, create_admin, reset_dev, healthcheck, db, reseal, send_test_email
+scripts/             seed, healthcheck, db, reseal, send_test_email
 dev-services.yml     PostgreSQL and Redis for development; the one Docker file
 requirements*.txt    the runtime, pinned; and the tools on top of it
 openapi.json         the generated API document; regenerate after a route change

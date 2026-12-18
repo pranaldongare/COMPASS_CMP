@@ -45,8 +45,6 @@ src/features/account/components/sessions-card.tsx
 src/features/account/index.ts
 src/features/account/queries.ts
 src/features/auth/index.ts
-src/features/dev/dev-code-popup.tsx
-src/features/dev/index.ts
 src/features/dkms/dkms.test.tsx
 src/features/dkms/index.ts
 src/features/dkms/use-decrypted.ts
@@ -76,7 +74,6 @@ src/lib/brand-font.ts
 src/lib/brand-font.test.ts
 src/lib/dates/dates.test.ts
 src/lib/dates/index.ts
-src/lib/dev/dev-client.ts
 src/lib/dkms/api.ts
 src/lib/dkms/deep.test.ts
 src/lib/dkms/deep.ts

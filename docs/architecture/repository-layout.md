@@ -57,8 +57,7 @@ backend/api/
       routers/public/     consent (the /c/{token} flow), rights (public pages,
                           nominations, the nominee's entry point, the notice viewer),
                           holder_tickets (an outside holder's /holder-tickets/{token}),
-                          incident_reports (reporting an incident with no account),
-                          devcodes (development only: /dev/codes)
+                          incident_reports (reporting an incident with no account)
       dependencies/       sessions, csrf, authentication, authorization, paging, filters
       middleware/         request context, security headers, body limit, access log
       errors/             one error contract: responses, handlers, status mapping
@@ -93,7 +92,7 @@ backend/api/
                           back: every personal-data endpoint called, every response
                           checked against the contract in contract.py
     fixtures/             files the suites upload
-  scripts/                seed, create_admin, reset_dev, healthcheck, db, reseal
+  scripts/                seed, healthcheck, db, reseal
   dev-services.yml        PostgreSQL and Redis for development; the one Docker file
   requirements*.txt       the runtime, pinned; and the tools on top of it
   openapi.json            generated from the application; the API reference

@@ -107,7 +107,7 @@ for a reply that cannot come.
 
 | | Crosses | Refused |
 |---|---|---|
-| **Routes** | The 66 method-and-path pairs the portal calls (`allowlist.PUBLIC_ROUTES`): sign-up and code sign-in, the consent link and an employee link's organisation sign-in (ADR 0034), her own records, rights requests and nominations, an incident reported from the public link (ADR 0037), an outside holder's ticket, reference data. `GET /dev/codes`, `/dev/seed-accounts` and the SSO stand-in's `POST /dev/sso/*` only with `RELAY_ENVIRONMENT=local` and `RELAY_ALLOW_DEV_ROUTES=true`. `common/tests/test_allowlist_drift.py` fails when the portal calls a route that is not here. | Everything else, with 404 `not_found`: every staff route, `/auth/login`, the second factor, `/metrics`, `/docs`, `/openapi.json`, `/health`. Also any path with `//`, `..`, a backslash, or an encoded `/`, `\` or `.`. |
+| **Routes** | The 66 method-and-path pairs the portal calls (`allowlist.PUBLIC_ROUTES`): sign-up and code sign-in, the consent link and an employee link's organisation sign-in (ADR 0034), her own records, rights requests and nominations, an incident reported from the public link (ADR 0037), an outside holder's ticket, reference data. `common/tests/test_allowlist_drift.py` fails when the portal calls a route that is not here. | Everything else, with 404 `not_found`: every staff route, `/auth/login`, the second factor, `/metrics`, `/docs`, `/openapi.json`, `/health`. Also any path with `//`, `..`, a backslash, or an encoded `/`, `\` or `.`. |
 | **Sessions** | A data principal's session, or none where a route needs none. A member of staff who signs in on the portal with a code holds a data principal's session, and it crosses like anyone's; so does an employee's session from an `sso` link. | A staff session (signed in at the console with a password and a second factor): 401 from the API, on every route that crosses. |
 | **Request headers** | `Accept`, `Accept-Language`, `Content-Type`, `User-Agent`, `X-Request-ID`, the CSRF header. | Everything else, including `Authorization`, `Host`, any `X-Forwarded-*`, and `X-CMP-*`. |
 | **Cookies** | `cmp_session`, `cmp_csrf`, `cmp_ticket`, `cmp_sso_pending` (`RELAY_COOKIE_NAMES`). | Every other cookie, such as analytics. |
@@ -459,15 +459,6 @@ logs and generated files go in `var/` (gitignored).
     serving a portal of its own. The specs read sign-in codes from the API's
     development outbox, so they need the seeded accounts.
 
-    **An employee's `sso` link through the relay** uses the API's stand-in
-    for the organisation's sign-in. The API needs `SSO_MOCK=true`, and
-    `PUBLIC_BASE_URL=http://localhost:3005` with
-    `SSO_REDIRECT_URL=http://localhost:3005/api/auth/sso/callback`, because
-    the stand-in sends the browser to those two. Otherwise it lands on the
-    portal on 3001, which is not relayed, and the check proves nothing. The
-    stand-in's `/dev/sso/*` cross because `provision` writes
-    `RELAY_ALLOW_DEV_ROUTES=true` for local.
-
 **To try a second bridge** (the multi-instance case), start a second bridge on
 8081 with `var/bridge-b.env`, which names the other reply queue. Then run a
 third portal copy with `API_ORIGIN=http://127.0.0.1:8081`. Never start two
@@ -564,9 +555,8 @@ shared ones included, with their local values.
 
 | Setting | Side | Default | What it is |
 |---|---|---|---|
-| `RELAY_ENVIRONMENT` | both | `production` | `local`, `test`, `staging` or `production`. Only `local` and `test` allow the two settings below. |
+| `RELAY_ENVIRONMENT` | both | `production` | `local`, `test`, `staging` or `production`. Only `local` and `test` allow the setting below. |
 | `RELAY_ENDPOINT_URL` | both | unset | A local emulator. Refused outside local and test. |
-| `RELAY_ALLOW_DEV_ROUTES` | both | `false` | Lets `/dev/codes`, `/dev/seed-accounts` and `/dev/sso/*` cross. Local only. |
 | `RELAY_REGION` | both | `ap-south-1` | |
 | `RELAY_REQUEST_QUEUE_URL` | both | required | Stack output `RequestQueueUrl`. |
 | `RELAY_BUCKET` | both | required | Stack output `BodiesBucketName`. |

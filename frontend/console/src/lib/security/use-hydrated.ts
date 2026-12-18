@@ -10,7 +10,7 @@
  * development, and because the forms had no `method`, HTML's default GET put
  * the password in the query string:
  *
- *     /sign-in?login=dpo%40cmp.local&password=SeedPassw0rd%212026
+ *     /sign-in?login=<email>&password=<password>
  *
  * `method="post"` (now on every form, enforced by `app/forms.test.ts`) stops
  * the leak. This closes the other half: a submit control that is disabled until

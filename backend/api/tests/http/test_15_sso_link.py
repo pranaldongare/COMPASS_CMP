@@ -142,7 +142,7 @@ async def test_with_no_sign_in_connected_an_employee_link_takes_the_normal_route
     """ADR 0044: no stub here, so no organisation sign-in is switched on. The
     link is made for employees and is followed as any other: the form, a code,
     a session, the notice."""
-    assert not settings.sso_enabled and not settings.sso_mock
+    assert not settings.sso_enabled
     minted = await call(
         http,
         "POST",

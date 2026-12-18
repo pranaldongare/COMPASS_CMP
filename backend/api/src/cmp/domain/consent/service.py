@@ -281,13 +281,12 @@ def signs_in_with_the_organisation(link: dict[str, Any]) -> bool:
     """Whether this link's people sign in with their organisation account.
 
     A link made for employees (`audience_mode = sso`) does so only once the
-    organisation's sign-in is connected (`SSO_ENABLED`; in development, the
-    stand-in, `SSO_MOCK`). Until then it takes the normal route, as every
-    other link does: a form for a new person and a one-time code (ADR 0044,
-    2026-11-17). The link itself is not changed, so the day the sign-in is
-    connected the same link asks for it.
+    organisation's sign-in is connected (`SSO_ENABLED`). Until then it takes
+    the normal route, as every other link does: a form for a new person and
+    a one-time code (ADR 0044, 2026-11-17). The link itself is not changed,
+    so the day the sign-in is connected the same link asks for it.
     """
-    return link.get("audience_mode") == "sso" and (settings.sso_enabled or settings.sso_mock)
+    return link.get("audience_mode") == "sso" and settings.sso_enabled
 
 
 async def send_contact_code(conn: Conn, *, token: str, contact: str) -> None:

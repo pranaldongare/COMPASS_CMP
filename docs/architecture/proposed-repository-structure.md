@@ -145,7 +145,7 @@ compass/
 │   │   │   ├── integration/{auth,database,enforcement}/
 │   │   │   ├── security/                       BOLA, BFLA, CSRF, rate limits
 │   │   │   └── fixtures/
-│   │   ├── scripts/                            seed, create_admin, reset_dev, db
+│   │   ├── scripts/                            seed, db
 │   │   ├── openapi.json                        generated
 │   │   ├── pyproject.toml  .env.example
 │   │   └── README.md                           how to run this service

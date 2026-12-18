@@ -148,18 +148,16 @@ class TestProductionStartupGuards:
             "blind_index_key": SecretStr("a-real-blind-index-key-of-thirty-two-bytes"),
             "breach_ticket_email_domains": ("organisation.example",),
             "notification_email_from": "privacy@organisation.example",
-            # Stated, not left to the developer's .env: a machine running with
-            # the code popup on would otherwise fail this for the right reason.
-            "dev_show_codes": False,
-            "dev_verify_email": False,
         }
 
-    def test_the_code_popup_is_refused_in_production(self) -> None:
-        """A code on the screen that asks for it proves nothing."""
+    def test_the_development_switches_are_gone(self) -> None:
+        """The code popup and the stand-in sign-ins were removed; a leftover
+        setting is refused rather than silently ignored."""
         from cmp.core.config import Settings
 
-        with pytest.raises(ValueError, match="DEV_SHOW_CODES"):
-            Settings(**{**self._valid(), "dev_show_codes": True})  # type: ignore[arg-type]
+        for name in ("dev_show_codes", "dev_seed_password", "sso_mock", "dev_verify_email"):
+            with pytest.raises(ValueError, match=name):
+                Settings(**{**self._valid(), name: True})  # type: ignore[arg-type]
 
     def test_a_complete_production_configuration_is_accepted(self) -> None:
         """The guards must permit a correct deployment, or they are just an outage."""

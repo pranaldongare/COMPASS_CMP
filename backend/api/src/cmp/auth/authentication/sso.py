@@ -43,7 +43,7 @@ from cmp.domain.audit import service as audit
 from cmp.domain.audit.service import Event
 from cmp.domain.consent.service import resolve_link
 from cmp.infrastructure.dkms.fields import PREFIX as SEALED_PREFIX
-from cmp.infrastructure.identity import mock, oidc
+from cmp.infrastructure.identity import oidc
 from cmp.infrastructure.identity import state as sso_state
 from cmp.validation import normalise_mobile
 
@@ -76,9 +76,8 @@ class Outcome:
 
 
 def _provider() -> Any:
-    """The organisation's provider; in local development, when asked for, the
-    stand-in (`SSO_MOCK`), which answers the same calls."""
-    return mock if settings.sso_mock else oidc
+    """The organisation's provider."""
+    return oidc
 
 
 async def _sso_link(conn: Conn, token: str) -> dict[str, Any]:
@@ -160,12 +159,6 @@ async def callback(
 
     account = await user_repo.by_employee_id(conn, claims.employee_id)
     holder = await user_repo.by_contact(conn, claims.email) if claims.email else None
-    if settings.sso_mock and holder and account is None:
-        # The stand-in proved the address by a code sent to it, which is what
-        # the ordinary sign-in asks: whoever holds the address is signed in,
-        # as there (2026-11-16). A real provider asserts an address nobody
-        # here proved, so for it the rule below stands (open point F-10).
-        account = holder
     if holder and (account is None or holder["id"] != account["id"]):
         await _conflict(conn, link, holder["id"], "the asserted address is on another account")
         return Outcome("conflict", token)

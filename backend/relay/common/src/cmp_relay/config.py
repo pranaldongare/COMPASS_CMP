@@ -16,8 +16,6 @@ Shared by both sides:
     RELAY_COOKIE_NAMES         cookies that may cross (cmp_session,cmp_csrf,cmp_ticket,
                                cmp_sso_pending)
     RELAY_CSRF_HEADER          the CSRF header's name (X-CSRF-Token)
-    RELAY_ALLOW_DEV_ROUTES     true only with RELAY_ENVIRONMENT=local: /dev/codes,
-                               /dev/seed-accounts and the SSO stand-in's /dev/sso/*
 
 AWS credentials come from the standard chain: an instance profile for the
 bridge on EC2; IAM Roles Anywhere (`credential_process`) for the collector;
@@ -97,7 +95,6 @@ class Common:
     bucket: str
     cookie_names: frozenset[str]
     csrf_header: str
-    allow_dev_routes: bool
 
     @property
     def is_local(self) -> bool:
@@ -111,9 +108,6 @@ def common_settings(env: Mapping[str, str]) -> Common:
     endpoint_url = get_opt(env, "RELAY_ENDPOINT_URL")
     if endpoint_url and environment not in ("local", "test"):
         raise ConfigError("RELAY_ENDPOINT_URL is for a local emulator only")
-    allow_dev = get_bool(env, "RELAY_ALLOW_DEV_ROUTES")
-    if allow_dev and environment not in ("local", "test"):
-        raise ConfigError("RELAY_ALLOW_DEV_ROUTES is for local development only")
     return Common(
         environment=environment,
         region=get_str(env, "RELAY_REGION", "ap-south-1"),
@@ -124,5 +118,4 @@ def common_settings(env: Mapping[str, str]) -> Common:
             get_list(env, "RELAY_COOKIE_NAMES", "cmp_session,cmp_csrf,cmp_ticket,cmp_sso_pending")
         ),
         csrf_header=get_str(env, "RELAY_CSRF_HEADER", "X-CSRF-Token"),
-        allow_dev_routes=allow_dev,
     )

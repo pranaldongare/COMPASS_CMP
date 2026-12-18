@@ -101,9 +101,6 @@ PING_WAIT_S = 8.0
 #: The largest sealed reply body the bridge will fetch from S3.
 MAX_REPLY_BODY_BYTES = 100 * 1024 * 1024
 
-#: Development only: the portal's dev-client header, allowed with the dev routes.
-DEV_CLIENT_HEADER = "x-cmp-dev-client"
-
 #: Threads for the blocking SQS and S3 calls made on a request's behalf.
 AWS_WORKERS = 32
 
@@ -203,10 +200,7 @@ class Bridge:
         self.settings = settings
         self.sqs = sqs
         self.s3 = s3
-        self.routes = RouteTable(allow_dev_routes=settings.common.allow_dev_routes)
-        self._extra_headers = (
-            frozenset({DEV_CLIENT_HEADER}) if settings.common.allow_dev_routes else frozenset()
-        )
+        self.routes = RouteTable()
         self._pending: dict[str, _Pending] = {}
         self._given_up = _GivenUp()
         self._lock = threading.Lock()
@@ -575,7 +569,6 @@ class Bridge:
             [(k.decode("latin-1"), v.decode("latin-1")) for k, v in request.headers.raw],
             csrf_header=common.csrf_header,
             cookie_names=common.cookie_names,
-            extra=self._extra_headers,
         )
         content_type = request.headers.get("content-type", "").lower()
         upload = content_type.startswith("multipart/form-data")

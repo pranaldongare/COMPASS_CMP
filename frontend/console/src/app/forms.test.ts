@@ -14,7 +14,7 @@
  *
  * On the sign-in form that produced, verbatim:
  *
- *     /sign-in?login=dpo%40cmp.local&password=SeedPassw0rd%212026
+ *     /sign-in?login=<email>&password=<password>
  *
  * The password is then in browser history, in the server's access log, and in
  * the `Referer` header of the next request the page makes. Nothing errors and

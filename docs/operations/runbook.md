@@ -709,15 +709,6 @@ service. So, before running them against a database with sealed rows in it:
 - Redis: sessions and codes expire on their own; a rate counter lasts an
   hour; a task's result (database 2) lasts 24 hours.
 
-## Resetting a development machine
-
-```bash
-cd backend/api && . .venv/bin/activate && python scripts/reset_dev.py
-```
-
-Never on staging or production; the script refuses, and the refusal is the
-point.
-
 ## Where the logs are
 
 | Process | Where |

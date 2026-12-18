@@ -347,11 +347,8 @@ class TestUntilTheSignInIsConnectedAnEmployeeLinkTakesTheNormalRoute:
         found = await consent_service.resolve_link(conn, link)
         assert found["audience_mode"] == "sso"
         assert consent_service.signs_in_with_the_organisation(found) is False
-        # Connected - the provider, or in development its stand-in - it does.
+        # Connected, it does.
         monkeypatch.setattr(settings, "sso_enabled", True)
-        assert consent_service.signs_in_with_the_organisation(found) is True
-        monkeypatch.setattr(settings, "sso_enabled", False)
-        monkeypatch.setattr(settings, "sso_mock", True)
         assert consent_service.signs_in_with_the_organisation(found) is True
 
     async def test_a_code_link_never_does(

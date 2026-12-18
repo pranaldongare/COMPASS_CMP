@@ -373,14 +373,6 @@ def test_x_forwarded_for_is_one_valid_address_or_absent(
     assert call.headers.get_list("x-forwarded-for") == forwarded
 
 
-def test_dev_header_and_routes_cross_only_when_allowed(aws: dict[str, Any], tmp_path: Path) -> None:
-    world = _world(aws, tmp_path, RELAY_ALLOW_DEV_ROUTES="true")
-    world.send(path="/dev/codes", headers=[("X-CMP-Dev-Client", "1")])
-    world.pump()
-    [call] = world.api.calls
-    assert call.headers["x-cmp-dev-client"] == "1"
-
-
 # --------------------------------------------------------------- refusals
 
 

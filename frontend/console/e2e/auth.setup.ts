@@ -26,7 +26,16 @@ import fs from "node:fs";
 import { freshCode, latestCodeFor } from "./support/outbox";
 import { STATE_DIR, statePath } from "./support/session";
 
-const PASSWORD = process.env.E2E_PASSWORD ?? "SeedPassw0rd!2026";
+/**
+ * The test environment's staff password, never committed: set E2E_PASSWORD.
+ * Each role's login can be overridden with E2E_<ROLE>_LOGIN (e.g.
+ * E2E_DPO_LOGIN); the defaults are the test environment's account names.
+ */
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+
+function loginFor(role: string, fallback: string): string {
+  return process.env[`E2E_${role.toUpperCase()}_LOGIN`] ?? fallback;
+}
 
 /**
  * The staff roles. Every one of them signs in with a password and then a code
@@ -39,15 +48,15 @@ const PASSWORD = process.env.E2E_PASSWORD ?? "SeedPassw0rd!2026";
  * already on disk is reused while it lasts.
  */
 const STAFF = [
-  { role: "dco", login: "dco@cmp.local" },
-  { role: "rnd", login: "rnd@cmp.local" },
-  { role: "dcoadmin", login: "dcoadmin@cmp.local" },
-  { role: "rco", login: "rco@cmp.local" },
-  { role: "dpo", login: "dpo@cmp.local" },
-  { role: "admin", login: "admin@cmp.local" },
+  { role: "dco", login: loginFor("dco", "dco@cmp.local") },
+  { role: "rnd", login: loginFor("rnd", "rnd@cmp.local") },
+  { role: "dcoadmin", login: loginFor("dcoadmin", "dcoadmin@cmp.local") },
+  { role: "rco", login: loginFor("rco", "rco@cmp.local") },
+  { role: "dpo", login: loginFor("dpo", "dpo@cmp.local") },
+  { role: "admin", login: loginFor("admin", "admin@cmp.local") },
   // The other office's officer: the only seeded account that sees the shared
   // intake from the far side of the wall (`breach-workflow.spec.ts`).
-  { role: "legal", login: "meera.nair@cmp.local" },
+  { role: "legal", login: loginFor("legal", "meera.nair@cmp.local") },
 ];
 
 /**
@@ -93,6 +102,7 @@ async function submitPassword(page: Page, login: string) {
 
 for (const { role, login } of STAFF) {
   setup(`sign in as ${role}`, async ({ page, context, browser }) => {
+    setup.skip(!PASSWORD, "set E2E_PASSWORD to the test environment's staff password");
     // Reuse before spending a code. See `sessionStillWorks`.
     if (await sessionStillWorks(browser, role)) return;
     const before = latestCodeFor(login);

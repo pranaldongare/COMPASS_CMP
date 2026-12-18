@@ -70,9 +70,6 @@ class Scope:
     #: Somebody with no account opening a breach notice's link, proving the
     #: mobile it was sent to (2026-11-20). Keyed "<notice uuid>:<contact uuid>".
     BREACH_NOTICE = "breach_notice"
-    #: Development only: the stand-in provider's sign-in, proving the address
-    #: typed on its page (`SSO_MOCK`). Keyed "<state>:<email>".
-    SSO_MOCK = "sso_mock"
 
 
 @dataclass(frozen=True, slots=True)

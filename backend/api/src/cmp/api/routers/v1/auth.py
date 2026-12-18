@@ -454,11 +454,9 @@ async def sso_callback(
             binder=request.cookies.get(sso_state.BINDING_COOKIE),
         )
     shown = {"signed_in": "ok", "mobile_needed": "mobile"}.get(outcome.kind, outcome.kind)
-    # With the stand-in (`SSO_MOCK`) the browser never left the portal, so it
-    # goes back to the link on the origin it is on; a real provider returns
-    # to the one registered address, and the link is named in full.
-    base = "" if settings.sso_mock else portal_base()
-    target = f"{base}/c/{outcome.link_token}?sso={shown}"
+    # The provider returns to the one registered address, so the link is
+    # named in full.
+    target = f"{portal_base()}/c/{outcome.link_token}?sso={shown}"
     response = RedirectResponse(target, status_code=status.HTTP_303_SEE_OTHER)
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Cache-Control"] = "no-store"

@@ -341,10 +341,7 @@ class Collector:
                 max_keepalive_connections=settings.workers,
             ),
         )
-        self._routes = allowlist.RouteTable(allow_dev_routes=common.allow_dev_routes)
-        self._extra_headers = (
-            frozenset({"x-cmp-dev-client"}) if common.allow_dev_routes else frozenset()
-        )
+        self._routes = allowlist.RouteTable()
         self._private_keys = list(settings.private_keys)
         self._recent = RecentIds()
         self._clock = ClockOffset()
@@ -620,7 +617,6 @@ class Collector:
             request.headers,
             csrf_header=common.csrf_header,
             cookie_names=common.cookie_names,
-            extra=self._extra_headers,
         )
         out: list[tuple[str, str]] = []
         has_content_type = False

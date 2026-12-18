@@ -58,7 +58,7 @@ page:
 
 - A working local system: [local development](../operations/local-development.md).
 - The vocabulary: [glossary](../glossary.md).
-- Demo data to click through: `python scripts/seed.py` then
-  `python scripts/seed_demo.py` in `backend/api`.
+- An administrator and the base configuration: `python scripts/seed.py
+  --email … --name …` in `backend/api`.
 - How the checks are run: [testing](../operations/testing.md) and
   [CONTRIBUTING](../../CONTRIBUTING.md).

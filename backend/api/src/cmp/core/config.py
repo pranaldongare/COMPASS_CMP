@@ -166,17 +166,6 @@ class Settings(BaseSettings):
     #: How long the provider has to answer one call before the person is told
     #: it did not answer (never that the link is invalid; review UX-3).
     sso_timeout_s: float = 8.0
-    #: Development only: a stand-in for the provider, so an `sso` link can be
-    #: followed with none (2026-10-30). Its sign-in page takes any email
-    #: address and sends a code to it; the assertion carries that address, a
-    #: name made from it and an employee ID derived from it (`MOCK-…`).
-    #: Refused outside local and test: it signs anybody in as anybody.
-    sso_mock: bool = False
-    #: Development only: a stand-in for the organisation's VerifyEmail at
-    #: `/dev/verify-email` (ADR 0046), so the employee check can be tried
-    #: before the organisation's address is known. Refused outside local and
-    #: test: it would say anybody is an employee.
-    dev_verify_email: bool = False
 
     # ---------------------------------------------------------------- CORS
     #: Empty: the console's and the portal's addresses.
@@ -229,44 +218,6 @@ class Settings(BaseSettings):
     #: just before the switch verifies. Empty otherwise.
     monitoring_token_previous_public_key: str = ""
 
-    #: Development only: show each one-time code the console transports write
-    #: in a popup on the portal that asked for it, so signing in does not mean
-    #: reading `var/outbox.log` - which, on a phone or a second machine opened
-    #: by IP, is not something the person at the screen can do. Off unless
-    #: asked for, honoured only where the console transports are in use, and
-    #: refused outright outside local and test: shown on the screen that asks
-    #: for it, a code proves nothing about who is holding the phone.
-    dev_show_codes: bool = False
-    #: The password the development seed gives its accounts, and - with
-    #: DEV_SHOW_CODES on - shown on the console's sign-in page beside each of
-    #: DEV_SEED_LOGINS that still has it. Never read outside local and test.
-    dev_seed_password: str = "SeedPassw0rd!2026"  # noqa: S105 - development only
-    #: The role logins first, then `scripts/seed_demo.py`'s staff.
-    dev_seed_logins: Annotated[tuple[str, ...], NoDecode] = (
-        "admin@cmp.local",
-        "dpo@cmp.local",
-        "dcoadmin@cmp.local",
-        "dco@cmp.local",
-        "rco@cmp.local",
-        "rnd@cmp.local",
-        "kavitha.raman@cmp.local",
-        "farhan.qureshi@cmp.local",
-        "rohit.kulkarni@cmp.local",
-        "sneha.pillai@cmp.local",
-        "vikram.joshi@cmp.local",
-        "lakshmi.iyer@cmp.local",
-        "imran.sheikh@cmp.local",
-        "deepa.menon@cmp.local",
-        "arjun.reddy@cmp.local",
-        "neha.gupta@cmp.local",
-        "siddharth.rao@cmp.local",
-        "pooja.bhat@cmp.local",
-        "meera.nair@cmp.local",
-        "rahul.desai@cmp.local",
-        "ananya.sen@cmp.local",
-        # Management (ADR 0045): read-only analytics across both offices.
-        "sanjay.kapoor@cmp.local",
-    )
     #: The key the blind indexes are computed under. Separate from SECRET_KEY on
     #: purpose: rotating the session secret must not change every index, and
     #: the index key never leaves this process. 32+ bytes.
@@ -462,7 +413,6 @@ class Settings(BaseSettings):
         "allowed_proof_mime",
         "allowed_manifest_mime",
         "breach_ticket_email_domains",
-        "dev_seed_logins",
         "email_cc_addresses",
         "email_redirect_to",
         "metrics_allowed_ips",
@@ -676,14 +626,6 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "RELAY_INGRESS_KEY must be a real 32+ character secret in production, or empty"
                 )
-        if self.dev_show_codes and self.environment not in ("local", "test"):
-            # Not production-only: a staging deployment real people sign in
-            # to must not print their codes on the screen either.
-            raise ValueError("DEV_SHOW_CODES is for local development only")
-        if self.sso_mock and self.environment not in ("local", "test"):
-            raise ValueError("SSO_MOCK is for local development only")
-        if self.dev_verify_email and self.environment not in ("local", "test"):
-            raise ValueError("DEV_VERIFY_EMAIL is for local development only")
         if self.storage_backend == "object":
             # Any environment: `ObjectStorage` is a stub that raises on the
             # first save, so a deployment set this way started, said it was

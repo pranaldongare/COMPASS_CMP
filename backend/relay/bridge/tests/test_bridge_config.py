@@ -37,7 +37,6 @@ class TestBridgeConfig:
             {"cmp_session", "cmp_csrf", "cmp_ticket", "cmp_sso_pending"}
         )
         assert s.common.csrf_header == "X-CSRF-Token"
-        assert not s.common.allow_dev_routes
         assert (s.host, s.port) == ("127.0.0.1", 8080)
         # 50 s plus the bridge's 2 s grace stays under the front door's 60 s.
         assert (s.deadline_s, s.upload_deadline_s) == (25, 50)
@@ -75,13 +74,10 @@ class TestBridgeConfig:
     def test_local_only_settings_are_refused_outside_local(
         self, public_key: str, environment: str
     ) -> None:
-        for extra in (
-            {"RELAY_ENDPOINT_URL": "http://127.0.0.1:5000"},
-            {"RELAY_ALLOW_DEV_ROUTES": "true"},
-        ):
-            env = _bridge_env(public_key, RELAY_ENVIRONMENT=environment, **extra)
-            with pytest.raises(config.ConfigError, match=next(iter(extra))):
-                bridge_config.bridge_settings(env)
+        extra = {"RELAY_ENDPOINT_URL": "http://127.0.0.1:5000"}
+        env = _bridge_env(public_key, RELAY_ENVIRONMENT=environment, **extra)
+        with pytest.raises(config.ConfigError, match=next(iter(extra))):
+            bridge_config.bridge_settings(env)
 
     @pytest.mark.parametrize(
         ("name", "value"),

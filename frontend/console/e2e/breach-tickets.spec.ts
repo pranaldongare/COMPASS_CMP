@@ -12,8 +12,8 @@
  * login by email; they set a password from the emailed code, sign in with the
  * second factor, land on Tickets, bring in a colleague and return their
  * ticket; when the breach closes their login stays, read only. The codes are
- * read from the dev outbox: the dev popup shows only the codes its own tab
- * caused, and the invitation is caused by the DPO's.
+ * read from the dev outbox: the invitation is caused by the DPO's session,
+ * not the holder's.
  */
 import { expect, test, type Page } from "@playwright/test";
 

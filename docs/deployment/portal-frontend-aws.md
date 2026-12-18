@@ -206,7 +206,6 @@ once per environment** (staging and production each get their own build).
 | `NEXT_PUBLIC_CSRF_HEADER`, `NEXT_PUBLIC_CSRF_COOKIE` | build | no | `X-CSRF-Token`, `cmp_csrf` | Must match the API's `CSRF_HEADER_NAME`, `CSRF_COOKIE_NAME` |
 | `NEXT_PUBLIC_SESSION_COOKIE` | build | no | `cmp_session` | Must match the API's `COOKIE_NAME` |
 | `NEXT_PUBLIC_TICKET_COOKIE` | build | no | `cmp_ticket` | Must match the API's `HOLDER_TICKET_COOKIE` |
-| `NEXT_PUBLIC_DEV_SHOW_CODES` | build | — | **unset or `false`** | Development only. Never `true` in a deployed build |
 | `NEXT_PUBLIC_QUERY_DEVTOOLS` | build | — | **unset** | Development only |
 | `NEXT_PUBLIC_API_URL` | build | — | **unset** | Must stay unset ([ADR 0003](../decisions/0003-server-side-sessions-and-first-party-proxy.md)) |
 | `DKMS_URL` | **start** | yes | `http://dkms.internal.example.org:32688` | Server only. **Verified: read when the server starts.** Unset, every decrypt answers 503 |
@@ -744,7 +743,7 @@ change outside this document. None of them is done yet.
 - [ ] Region confirmed with the DPO; accounts and VPC ready in two AZs
 - [ ] Security groups as in [7.3](#73-security-groups); DKMS and API allow the portal; no port 22 anywhere
 - [ ] Certificates issued (us-east-1 for CloudFront, regional for the ALB)
-- [ ] Parameters created for the environment; `NEXT_PUBLIC_DEV_SHOW_CODES` and `NEXT_PUBLIC_API_URL` unset
+- [ ] Parameters created for the environment; `NEXT_PUBLIC_API_URL` unset
 - [ ] AMI built with Node.js 24, CodeDeploy and CloudWatch agents, the `compass` user and the systemd unit
 - [ ] Launch template with IMDSv2 required and an encrypted volume; ASG minimum 2 across 2 AZs
 - [ ] Internal ALB, target group health check `/sign-in` → 200
