@@ -72,9 +72,11 @@ The API (`_production_guards` in `core/config.py`):
 | `RELAY_INGRESS_KEY` is set and under 32 characters | Whoever presents it is served opened personal values ([the public relay](#the-public-relay)). Empty, the relay's opening is off, which production allows |
 | `BREACH_TICKET_EMAIL_DOMAINS` is empty or only `cmp.local` (it seeds the organisation's domains at migration 0075) | "Internal" is only as good as the list: empty, nobody could hold a breach ticket; the development domain alone, nobody real could (S3-08). The organisation's own list is needed before production (decided 2026-10-06) |
 
-In any environment, the API and the worker also refuse `STORAGE_BACKEND=object`:
-the object backend is a stub, and a deployment set that way used to start,
-report ready and fail the first upload (review SCALE-5).
+In any environment, the API and the worker also refuse `STORAGE_BACKEND=object`
+with no `STORAGE_BUCKET`, with only one of `STORAGE_ACCESS_KEY` and
+`STORAGE_SECRET_KEY`, or with a `STORAGE_CA_BUNDLE` that is not a file; in
+production, also with a plain `http://` `STORAGE_ENDPOINT_URL`. The files are
+proofs, extracts and responses: personal data in transit (review SCALE-5).
 
 The key service (`assert_shippable` in `backend/dkms/app/config.py`), in any
 `ENVIRONMENT` other than `local` or `test`:
@@ -112,7 +114,7 @@ boot: the second failure is loud and costs ten minutes.
 | Monitoring | `METRICS_ALLOWED_IPS` (`127.0.0.1,::1`): the addresses or networks that may read `/metrics` and `/monitoring/jwks`, checked on the socket; a request carrying `X-Forwarded-For` is refused whatever its socket, and everyone else is answered 404. `GRAFANA_URL` (empty) and `MONITORING_TOKEN_PRIVATE_KEY` (empty; an RSA key of 2048+ bits, PEM): both set, the administrator's console shows **Open monitoring**, which signs them in to Grafana with a one-minute token; https only in production; a key that does not load stops startup. `MONITORING_TOKEN_PREVIOUS_PUBLIC_KEY` lists the old public key in the JWKS during a rotation. In the API service's environment (not `.env`): `PROMETHEUS_MULTIPROC_DIR`, a local directory gunicorn empties at start, so one scrape counts every worker (`gunicorn.conf.py`). The task exporter (`python -m cmp.tasks.monitoring`) reads `CMP_EXPORTER_BIND` (`127.0.0.1:9808`). The key service: `DKMS_METRICS_ALLOWED_IPS` (`127.0.0.1,::1`). The relay collector: `RELAY_METRICS_PORT` (0, off), on 127.0.0.1 only. The stack itself: [ops/monitoring](../../ops/monitoring/README.md) |
 | Logging | `LOG_LEVEL`, `LOG_JSON` (false for a terminal) |
 | Email | Five settings: `SMTP_SERVER`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SENDER_EMAIL`; and `EMAIL_CC_ADDRESSES` (empty), up to five addresses copied on every email that may be copied, checked at startup; and `EMAIL_REDIRECT_TO` (empty), test mode - every email and text goes only to up to five addresses, saying whom it was for; production refuses to start with it set. `SMTP_SERVER` empty writes to the outbox; the port decides the connection (465 SSL, 587 STARTTLS, 25 plain). See [email/README.md](../email/README.md) |
-| Transports | `SMS_TRANSPORT` (`console`, `http`, `sns`, `null`), `STORAGE_BACKEND` (`local`; `object` is not built, and any environment refuses to start with it - until 2026-10-05 it started and failed the first upload). With more than one API or worker replica, `UPLOAD_ROOT` must be one durable volume they all mount: a proof saved by one replica is read back by another. The `http` SMS transport POSTs `{"to","body","from"}` as JSON with a bearer token to `SMS_HTTP_URL`; put a provider-specific adapter in front of it The `sns` transport publishes each text straight to the phone number through Amazon SNS ([ADR 0043](../decisions/0043-texts-go-through-amazon-sns-from-the-workers.md)): `SMS_SNS_REGION` (`ap-south-1`), `SMS_SNS_SENDER_ID` (empty until a name is registered) and `SMS_DEFAULT_COUNTRY_CODE` (`91`, put in front of a mobile stored without a country code). Its AWS credentials are not settings: the workers' environment carries the standard AWS chain (`AWS_PROFILE` and `AWS_SHARED_CREDENTIALS_FILE`, or a `credential_process`), and `HTTPS_PROXY` and `NO_PROXY` for the proxy |
+| Transports | `SMS_TRANSPORT` (`console`, `http`, `sns`, `null`), `STORAGE_BACKEND` (`local`: files under `UPLOAD_ROOT`; `object`: MinIO or another S3-compatible store - see [file storage](#file-storage-minio)). With `local` and more than one API or worker replica, `UPLOAD_ROOT` must be one durable volume they all mount: a proof saved by one replica is read back by another. The `http` SMS transport POSTs `{"to","body","from"}` as JSON with a bearer token to `SMS_HTTP_URL`; put a provider-specific adapter in front of it The `sns` transport publishes each text straight to the phone number through Amazon SNS ([ADR 0043](../decisions/0043-texts-go-through-amazon-sns-from-the-workers.md)): `SMS_SNS_REGION` (`ap-south-1`), `SMS_SNS_SENDER_ID` (empty until a name is registered) and `SMS_DEFAULT_COUNTRY_CODE` (`91`, put in front of a mobile stored without a country code). Its AWS credentials are not settings: the workers' environment carries the standard AWS chain (`AWS_PROFILE` and `AWS_SHARED_CREDENTIALS_FILE`, or a `credential_process`), and `HTTPS_PROXY` and `NO_PROXY` for the proxy |
 | Key service | See below |
 
 ## The key service
@@ -341,3 +343,48 @@ tree, and `.env.example` carries placeholders only. `DKMS_MASTER_KEY`,
 `SECRET_KEY`. Two are shared by two processes: the hash key (the key service's
 `DKMS_HASH_KEY` and the API's `BLIND_INDEX_KEY`), and the relay's ingress key
 (the API's `RELAY_INGRESS_KEY` and the file the collector reads).
+
+## File storage: MinIO
+
+Production keeps every uploaded and generated file - approval proofs, import
+manifests, rights responses, breach attachments, reports, exports - in a MinIO
+bucket (`STORAGE_BACKEND=object`). Every API server and worker reads and writes
+the same bucket, so no shared disk is needed.
+
+| Setting | Value |
+|---|---|
+| `STORAGE_ENDPOINT_URL` | The MinIO server, `https://…:9000`. Empty means Amazon S3 itself |
+| `STORAGE_BUCKET` | Must exist before first start; `/ready` reports it missing |
+| `STORAGE_PREFIX` | Optional folder inside the bucket |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | A MinIO service account limited to this bucket. Both empty: the standard AWS credential chain |
+| `STORAGE_CA_BUNDLE` | A CA file, when MinIO's certificate comes from an internal CA |
+| `STORAGE_REGION`, `STORAGE_TIMEOUT_S` | Defaults `us-east-1` and 10 s are right for MinIO |
+
+The database stores only the relative reference (`approvals/ab12…-x9.pdf`), so
+the bucket can be renamed or moved without a migration. Requests use path-style
+addressing, so MinIO needs no wildcard DNS.
+
+**The workers have `HTTPS_PROXY` set** for Amazon SNS. Add the MinIO host to
+their `NO_PROXY`, or file requests go to the proxy and fail.
+
+**The service account** needs only this bucket:
+
+```json
+{"Version": "2012-10-17", "Statement": [
+  {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+   "Resource": ["arn:aws:s3:::cmp-uploads/*"]},
+  {"Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": ["arn:aws:s3:::cmp-uploads"]}]}
+```
+
+**Moving existing files from disk.** The references are the same, so copy the
+upload root's tree into the bucket (under the prefix, if there is one), then
+switch `STORAGE_BACKEND`:
+
+```bash
+mc alias set sparc https://minio.sparc.internal:9000 <access key> <secret key>
+mc mirror --preserve /var/lib/compass/uploads sparc/cmp-uploads
+```
+
+Turn on server-side encryption and versioning on the bucket in MinIO: the files
+hold personal data, and versioning keeps a deleted proof recoverable for the
+retention period MinIO is set to.

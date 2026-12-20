@@ -396,11 +396,24 @@ class Settings(BaseSettings):
     #: stored without a country code. The stored value never changes.
     sms_default_country_code: str = "91"
 
-    # Object storage. The reference recorded in the database stays relative, so
-    # bucket and region live here and never reach a table that gets exported.
+    # Object storage: MinIO or another S3-compatible store (STORAGE_BACKEND=object).
+    # The reference recorded in the database stays relative, so the endpoint,
+    # bucket and prefix live here and never reach a table that gets exported.
+    #: STORAGE_ENDPOINT_URL: the MinIO server, e.g. https://minio.example:9000.
+    #: Empty: Amazon S3 itself.
+    storage_endpoint_url: str = ""
     storage_bucket: str = ""
+    #: STORAGE_PREFIX: a folder inside the bucket, for a bucket shared with others.
     storage_prefix: str = ""
+    #: MinIO answers any region; us-east-1 is its default.
     storage_region: str | None = None
+    #: STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY: the MinIO service account.
+    #: Both empty: the standard AWS chain of the process's environment.
+    storage_access_key: str = ""
+    storage_secret_key: SecretStr = SecretStr("")
+    #: STORAGE_CA_BUNDLE: a CA file for a MinIO certificate from an internal CA.
+    storage_ca_bundle: str = ""
+    storage_timeout_s: float = 10.0
 
     # ---------------------------------------------------------------- logging
     log_level: str = "INFO"
@@ -627,13 +640,19 @@ class Settings(BaseSettings):
                     "RELAY_INGRESS_KEY must be a real 32+ character secret in production, or empty"
                 )
         if self.storage_backend == "object":
-            # Any environment: `ObjectStorage` is a stub that raises on the
-            # first save, so a deployment set this way started, said it was
-            # ready, and lost the first upload (review SCALE-5).
-            raise ValueError(
-                "STORAGE_BACKEND=object is not implemented yet. Use local, with "
-                "UPLOAD_ROOT on a durable volume every API and worker replica shares."
-            )
+            # Refused at start-up rather than at the first upload (review SCALE-5).
+            if not self.storage_bucket.strip():
+                raise ValueError("STORAGE_BUCKET is required with STORAGE_BACKEND=object")
+            if bool(self.storage_access_key) != bool(self.storage_secret_key.get_secret_value()):
+                raise ValueError("STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY go together")
+            endpoint = self.storage_endpoint_url.strip()
+            if endpoint and not endpoint.startswith(("https://", "http://")):
+                raise ValueError("STORAGE_ENDPOINT_URL must be an http(s):// address")
+            if self.is_production and endpoint.startswith("http://"):
+                # Proofs, extracts and responses are personal data in transit.
+                raise ValueError("STORAGE_ENDPOINT_URL must be https:// in production")
+            if self.storage_ca_bundle and not Path(self.storage_ca_bundle).is_file():
+                raise ValueError("STORAGE_CA_BUNDLE is not a readable file")
         if self.sms_transport == "http" and not self.sms_http_url.startswith("https://"):
             raise ValueError("SMS_HTTP_URL must be an https:// gateway when SMS_TRANSPORT=http")
         if self.sms_transport == "sns":

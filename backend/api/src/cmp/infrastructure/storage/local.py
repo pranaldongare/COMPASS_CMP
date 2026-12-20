@@ -35,6 +35,28 @@ log = get_logger("cmp.infrastructure.storage.local")
 _SAFE_SUFFIX = re.compile(r"^\.[A-Za-z0-9]{1,8}$")
 
 
+def stored_name(payload: bytes, *, subdir: str, suggested_name: str) -> tuple[str, str, str]:
+    """Check an upload and name it: (subdirectory, file name, sha256).
+
+    Shared by every backend, so a reference looks the same wherever the bytes
+    are: `approvals/ab12…-x9.pdf`. The name comes from the content hash and a
+    random tail, never from the client.
+    """
+    if not payload:
+        raise ValidationFailed("The file is empty", field="file")
+    if len(payload) > settings.max_upload_bytes:
+        raise ValidationFailed(
+            f"File exceeds {settings.max_upload_bytes // (1024 * 1024)} MB", field="file"
+        )
+    suffix = Path(suggested_name).suffix.lower()
+    if not _SAFE_SUFFIX.match(suffix):
+        suffix = ".bin"
+    digest = file_hash(payload)
+    name = f"{digest[:16]}-{new_token(8)}{suffix}"
+    safe_subdir = re.sub(r"[^a-z0-9_-]", "", subdir.lower()) or "misc"
+    return safe_subdir, name, digest
+
+
 class LocalFileStorage:
     """Bytes on the local disk, under `settings.upload_root`."""
 
@@ -69,21 +91,9 @@ class LocalFileStorage:
         the moment the deployment path changes, and would leak the host's
         directory layout into a table that gets exported.
         """
-        if not payload:
-            raise ValidationFailed("The file is empty", field="file")
-        if len(payload) > settings.max_upload_bytes:
-            raise ValidationFailed(
-                f"File exceeds {settings.max_upload_bytes // (1024 * 1024)} MB", field="file"
-            )
-
-        suffix = Path(suggested_name).suffix.lower()
-        if not _SAFE_SUFFIX.match(suffix):
-            suffix = ".bin"
-
-        digest = file_hash(payload)
-        name = f"{digest[:16]}-{new_token(8)}{suffix}"
-
-        safe_subdir = re.sub(r"[^a-z0-9_-]", "", subdir.lower()) or "misc"
+        safe_subdir, name, digest = stored_name(
+            payload, subdir=subdir, suggested_name=suggested_name
+        )
         target_dir = self.root / safe_subdir
         target_dir.mkdir(parents=True, exist_ok=True)
         target = target_dir / name

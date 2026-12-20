@@ -16,7 +16,7 @@ from typing import Protocol, runtime_checkable
 
 from cmp.core.config import settings
 from cmp.infrastructure.storage.local import LocalFileStorage
-from cmp.infrastructure.storage.object_store import ObjectStorage
+from cmp.infrastructure.storage.object_store import from_settings as object_from_settings
 
 
 @runtime_checkable
@@ -49,11 +49,7 @@ MANIFESTS = "manifests"
 
 def build_storage() -> FileStorage:
     if settings.storage_backend == "object":
-        return ObjectStorage(
-            bucket=settings.storage_bucket,
-            prefix=settings.storage_prefix,
-            region=settings.storage_region,
-        )
+        return object_from_settings()
     return LocalFileStorage()
 
 
