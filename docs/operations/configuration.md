@@ -94,7 +94,7 @@ boot: the second failure is loud and costs ten minutes.
 
 | Group | Notable |
 |---|---|
-| Database | `POSTGRES_HOST`, `_PORT`, `_DB` (`cmp`), `_USER`, `_PASSWORD`; pool 2–10; 15s statement timeout, 5s lock timeout — never infinite |
+| Database | `POSTGRES_HOST`, `_PORT`, `_DB` (`cmp`), `_USER`, `_PASSWORD`; or `POSTGRES_HOSTS` for a primary and its replica, with `DB_READ_ONLY_FALLBACK` ([database failover](database-failover.md)); pool 2–10; 15s statement timeout, 5s lock timeout — never infinite |
 | Redis / Celery | `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`: three logical databases, so a broker flush does not drop sessions |
 | Session | 8h absolute, 30min idle; HttpOnly, Secure, SameSite=Lax |
 | Lockout | 5 attempts / 30 min window / 30 min lockout, per account however it is named (`LOGIN_*`). Per address: `AUTH_FAILURES_PER_ADDRESS` 30 failed attempts across every account in `AUTH_FAILURES_WINDOW_S` 900, at staff sign-in, code sign-in, password reset and finishing a sign-up (since bd6cef1), each counted apart; successes do not count |

@@ -157,6 +157,19 @@ class ServiceUnavailable(CmpError):
     code = "service_unavailable"
 
 
+class DatabaseUnavailable(ServiceUnavailable):
+    """No database server answers. Tasks retry on it."""
+
+    code = "database_unavailable"
+
+
+class DatabaseReadOnly(DatabaseUnavailable):
+    """No server accepts writes just now - the primary is down and the replica
+    not yet promoted. Reads still work; this change was not saved."""
+
+    code = "read_only"
+
+
 class UpstreamError(CmpError):
     status_code = 502
     code = "upstream_error"

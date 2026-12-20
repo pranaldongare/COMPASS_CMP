@@ -20,6 +20,7 @@ from typing import Any
 from celery import shared_task
 
 from cmp.core.config import settings
+from cmp.core.errors import DatabaseUnavailable
 from cmp.core.messages import Message
 from cmp.core.portal_address import portal_base
 from cmp.infrastructure.dkms.client import DkmsUnavailable
@@ -30,7 +31,7 @@ RETRY_KW: dict[str, Any] = {
     # `DkmsUnavailable` among them: every message opens a sealed recipient
     # before it can be addressed, so a key service that blinks would
     # otherwise lose the code outright rather than send it a moment later.
-    "autoretry_for": (ConnectionError, TimeoutError, OSError, DkmsUnavailable),
+    "autoretry_for": (ConnectionError, TimeoutError, OSError, DkmsUnavailable, DatabaseUnavailable),
     "retry_backoff": 5,
     "retry_backoff_max": 300,
     "retry_jitter": True,

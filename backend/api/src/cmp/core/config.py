@@ -11,6 +11,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import quote
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -50,6 +51,19 @@ class Settings(BaseSettings):
     postgres_db: str = "cmp"
     postgres_user: str = "cmp"
     postgres_password: SecretStr = SecretStr("cmp")
+    #: POSTGRES_HOSTS: every server of a primary and its replicas, as
+    #: `host:port,host:port`. Set, it replaces POSTGRES_HOST/PORT: writes go to
+    #: whichever server accepts them (`target_session_attrs=read-write`), so
+    #: the replica your failover tool promotes is used without a restart.
+    postgres_hosts: Annotated[tuple[str, ...], NoDecode] = ()
+    #: DB_READ_ONLY_FALLBACK: while no server accepts writes, read from a
+    #: replica and refuse every change with a clear "read-only" error, rather
+    #: than refusing everything. Needs POSTGRES_HOSTS.
+    db_read_only_fallback: bool = True
+    #: How often, while read-only, to look again for a server that accepts writes.
+    db_failover_check_s: float = 5.0
+    #: How long one server has to answer before the next is tried.
+    db_connect_timeout_s: int = 3
     db_pool_min_size: int = 2
     db_pool_max_size: int = 10
     db_pool_timeout_s: float = 10.0
@@ -426,6 +440,7 @@ class Settings(BaseSettings):
         "allowed_proof_mime",
         "allowed_manifest_mime",
         "breach_ticket_email_domains",
+        "postgres_hosts",
         "email_cc_addresses",
         "email_redirect_to",
         "metrics_allowed_ips",
@@ -694,11 +709,57 @@ class Settings(BaseSettings):
         return self
 
     @property
+    def db_servers(self) -> tuple[tuple[str, int], ...]:
+        """(host, port) of every server: POSTGRES_HOSTS, or POSTGRES_HOST alone."""
+        if not self.postgres_hosts:
+            return ((self.postgres_host, self.postgres_port),)
+        servers = []
+        for entry in self.postgres_hosts:
+            host, _, port = entry.strip().rpartition(":")
+            if not host:
+                host, port = entry.strip(), str(self.postgres_port)
+            servers.append((host, int(port)))
+        return tuple(servers)
+
+    @property
+    def has_replicas(self) -> bool:
+        return len(self.db_servers) > 1
+
+    def _dsn(self, target: str) -> str:
+        user = quote(self.postgres_user, safe="")
+        pwd = quote(self.postgres_password.get_secret_value(), safe="")
+        hosts = ",".join(f"{h}:{p}" for h, p in self.db_servers)
+        query = f"connect_timeout={self.db_connect_timeout_s}"
+        if self.has_replicas:
+            query += f"&target_session_attrs={target}"
+        return f"postgresql://{user}:{pwd}@{hosts}/{quote(self.postgres_db, safe='')}?{query}"
+
+    @property
     def dsn(self) -> str:
-        pwd = self.postgres_password.get_secret_value()
+        """The server that accepts writes, whichever of POSTGRES_HOSTS it is now."""
+        return self._dsn("read-write")
+
+    @property
+    def read_dsn(self) -> str:
+        """A replica for reading while no server accepts writes: a standby if
+        one answers, otherwise any server that does."""
+        return self._dsn("prefer-standby")
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """`dsn` as SQLAlchemy writes it, for Alembic: several hosts go in the
+        query, as the psycopg dialect expects."""
+        user = quote(self.postgres_user, safe="")
+        pwd = quote(self.postgres_password.get_secret_value(), safe="")
+        db = quote(self.postgres_db, safe="")
+        query = f"connect_timeout={self.db_connect_timeout_s}"
+        if not self.has_replicas:
+            h, p = self.db_servers[0]
+            return f"postgresql+psycopg://{user}:{pwd}@{h}:{p}/{db}?{query}"
+        hosts = "&".join(f"host={h}:{p}" for h, p in self.db_servers)
         return (
-            f"postgresql://{self.postgres_user}:{pwd}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+            f"postgresql+psycopg://{user}:{pwd}@/{db}?{hosts}&{query}"
+            "&target_session_attrs=read-write"
         )
 
     @property

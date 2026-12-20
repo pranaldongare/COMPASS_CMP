@@ -27,9 +27,10 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# psycopg 3, synchronous.
-DB_URL = settings.dsn.replace("postgresql://", "postgresql+psycopg://")
-config.set_main_option("sqlalchemy.url", DB_URL)
+# psycopg 3, synchronous, always on the server that accepts writes. `%` is
+# doubled for ConfigParser: an encoded password carries it.
+DB_URL = settings.sqlalchemy_url
+config.set_main_option("sqlalchemy.url", DB_URL.replace("%", "%%"))
 
 target_metadata = None  # raw SQL migrations: nothing to autogenerate from
 

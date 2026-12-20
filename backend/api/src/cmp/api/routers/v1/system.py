@@ -151,7 +151,7 @@ async def health_live() -> dict[str, str]:
 async def ready(response: Response) -> dict[str, Any]:
     """Database reachable, migrations current, Redis reachable, key service
     reachable, storage writable."""
-    db_ok = await pool.healthcheck()
+    db_ok, db_detail = await pool.status()
     redis_ok = await redis_db.healthcheck()
     # Without the key service nothing personal can be written or read - and no
     # sign-in code can be sent, because the contact it is addressed to is
@@ -165,7 +165,7 @@ async def ready(response: Response) -> dict[str, Any]:
     migrations_ok, migrations_detail = migrations_check(version, expected)
 
     checks = [
-        ReadyCheck(name="postgresql", ok=db_ok, detail=None if db_ok else "unreachable"),
+        ReadyCheck(name="postgresql", ok=db_ok, detail=db_detail),
         ReadyCheck(name="redis", ok=redis_ok, detail=None if redis_ok else "unreachable"),
         ReadyCheck(name="migrations", ok=migrations_ok, detail=migrations_detail),
         ReadyCheck(name="encryption", ok=dkms_ok, detail=dkms_detail),
