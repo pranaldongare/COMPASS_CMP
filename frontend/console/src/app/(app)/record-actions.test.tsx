@@ -14,6 +14,7 @@ import { PurposeForm } from "@/features/registry/components/purpose-form";
 import { makeMe } from "@/test/fixtures";
 import { render, screen, waitFor, within } from "@/test/render";
 import { API, server } from "@/test/server";
+import { pasteInto } from "@/test/rich";
 
 const who = vi.hoisted(() => ({ role: "dpo", writes: ["purpose"] as string[] }));
 const UUID = "12121212-1212-4212-8212-121212121212";
@@ -122,8 +123,12 @@ describe("A purpose's page", () => {
     const { user } = render(<PurposeForm onDone={onDone} />);
     expect(screen.queryByLabelText(/^Code/)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText(/^Name/), "Gait model training");
-    await user.type(screen.getByLabelText(/^Description/), "Training the gait model.");
-    await user.type(screen.getByLabelText(/^What this allows/), "Model training.");
+    pasteInto(await screen.findByRole("textbox", { name: /^Description/ }), {
+      text: "Training the gait model.",
+    });
+    pasteInto(await screen.findByRole("textbox", { name: /^What this allows/ }), {
+      text: "Model training.",
+    });
     await user.click(await screen.findByRole("checkbox", { name: "Name" }));
     await user.click(screen.getByRole("button", { name: "Create purpose" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());

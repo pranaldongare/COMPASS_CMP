@@ -11,12 +11,13 @@
 import { AlertTriangle } from "lucide-react";
 import { FormError, useApiForm } from "@/components/forms";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Select, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useSetLanguage } from "@/features/notices";
 import { useEnums } from "@/features/meta";
 import type { LanguageCode } from "@/types";
 import { useToast } from "@/providers";
 import { languageSchema } from "@/features/notices/schemas";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 export function LanguageForm({
   noticeUuid,
@@ -99,11 +100,12 @@ export function LanguageForm({
           required
         >
           {(p) => (
-            <Textarea
+            <RichField
               {...p}
-              {...form.register("rendered_text")}
-              rows={16}
-              className="font-mono text-xs leading-relaxed"
+              control={form.control}
+              name="rendered_text"
+              label="Notice text"
+              rows={14}
               placeholder={
                 "NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023\n\nWho is asking…"
               }

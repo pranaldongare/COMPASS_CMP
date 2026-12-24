@@ -62,7 +62,8 @@ import {
 } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { MyConsent } from "@/types";
-import { LinkedText } from "@/components/data-display/linked-text";
+
+import { RichText } from "@/components/data-display/rich-text";
 
 /** The list's last row, which opens who her data went to. */
 const SHARING = "sharing";
@@ -378,7 +379,10 @@ function ConsentDetail({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{grant.name}</p>
-                      <p className="mt-0.5 text-xs text-text-muted">{grant.description}</p>
+                      <RichText
+                        text={grant.description}
+                        className="mt-0.5 text-xs text-text-muted"
+                      />
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <StatusBadge
@@ -529,12 +533,11 @@ function ServedNotice({
         </span>
       </div>
 
-      <div
+      <RichText
         lang={langTag(languageCode)}
-        className="max-h-96 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap"
-      >
-        <LinkedText text={data.rendered_text} />
-      </div>
+        text={data.rendered_text}
+        className="max-h-96 overflow-y-auto text-sm leading-relaxed"
+      />
 
       <p className="mt-3 text-xs">
         <span className="text-text-subtle">Notice hash: </span>

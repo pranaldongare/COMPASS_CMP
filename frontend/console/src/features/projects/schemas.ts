@@ -16,7 +16,7 @@ import {
   pastOrToday,
   refText,
   shortText,
-  longText,
+  formattedText,
   uuid,
 } from "@/schemas/primitives";
 
@@ -28,7 +28,10 @@ export const projectSchema = z.object({
   // field where a vague answer costs a DPO a round trip. No maximum beyond
   // LongText's: this is what a DPO reads to decide whether the purposes are
   // honest, and truncating it at review time would be the wrong economy.
-  description: longText("A description", "Describe what this project collects and why"),
+  description: formattedText(
+    "A description",
+    "Describe what this project collects and why",
+  ),
   // Who will collect. At least one — the project cannot be routed without it,
   // and a project nobody is collecting for is a project nobody will act on.
   //

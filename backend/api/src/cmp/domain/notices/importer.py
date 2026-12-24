@@ -25,7 +25,7 @@ import difflib
 import re
 from typing import Any
 
-from cmp.core import offices
+from cmp.core import offices, richtext
 from cmp.core.errors import Conflict, ValidationFailed
 from cmp.db.repositories import notices as repo
 from cmp.db.repositories import projects as project_repo
@@ -161,7 +161,7 @@ async def preview(
     rows = await registry_repo.purposes_for_comparison(conn)
 
     # Normalised once, not once per comparison.
-    register = [(row, _norm(row["uses"] or "")) for row in rows]
+    register = [(row, _norm(richtext.to_plain(row["uses"]))) for row in rows]
 
     duplicates: list[dict[str, Any]] = []
     for p in parsed.purposes:
@@ -186,8 +186,8 @@ async def preview(
         "language": parsed.language_code,
         "notice_code_in_document": parsed.notice_code,
         "replaces_draft": draft["notice_code"] if draft else None,
-        "rendered_characters": len(parsed.rendered_text),
-        "rendered_excerpt": parsed.rendered_text[:600],
+        "rendered_characters": richtext.visible_length(parsed.rendered_text),
+        "rendered_excerpt": richtext.to_plain(parsed.rendered_text)[:600],
         "data_categories": [{"id": k, "name": v} for k, v in sorted(parsed.categories.items())],
         "purposes": [
             {

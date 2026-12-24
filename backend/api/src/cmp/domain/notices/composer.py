@@ -20,6 +20,7 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any, Final
 
+from cmp.core import richtext
 from cmp.core.errors import ValidationFailed
 from cmp.core.security import content_hash
 
@@ -42,7 +43,9 @@ def placeholder_problems(text: str) -> list[str]:
     problems = []
     for slot in PLACEHOLDERS:
         n = text.count(slot)
-        if n == 0:
+        if n == 0 and slot in richtext.to_plain(text):
+            problems.append(f"{slot} has formatting on only part of it; format all of it or none")
+        elif n == 0:
             problems.append(f"{slot} is missing")
         elif n > 1:
             problems.append(f"{slot} appears {n} times")
@@ -50,15 +53,22 @@ def placeholder_problems(text: str) -> list[str]:
 
 
 def check_description(description: str, *, max_length: int) -> str:
-    """The description as it will be served, or a refusal naming the rule."""
-    text = description.strip()
-    if not text:
+    """The description as it will be served, or a refusal naming the rule.
+
+    It may carry light formatting only (ADR 0052): emphasis and lists, nothing
+    that could stand out more than the wording Legal approved around it. The
+    limit counts what was written, not the markup.
+    """
+    served = richtext.clean(description, "light").strip()
+    text = richtext.to_plain(served)
+    if not text.strip():
         raise ValidationFailed("Write the activity's description", field="description")
-    if len(text) > max_length:
+    length = richtext.visible_length(served)
+    if length > max_length:
         raise ValidationFailed(
-            f"The description is {len(text)} characters; this template allows {max_length}",
+            f"The description is {length} characters; this template allows {max_length}",
             field="description",
-            details={"length": len(text), "max_length": max_length},
+            details={"length": length, "max_length": max_length},
         )
     if "{{" in text or "}}" in text:
         raise ValidationFailed(
@@ -70,7 +80,7 @@ def check_description(description: str, *, max_length: int) -> str:
             "The description cannot contain a link; links in a notice are Legal's",
             field="description",
         )
-    return text
+    return served
 
 
 def render_purposes(purposes: Iterable[Mapping[str, Any]]) -> str:
@@ -82,12 +92,39 @@ def render_purposes(purposes: Iterable[Mapping[str, Any]]) -> str:
         need = "required" if p.get("is_mandatory") else "optional"
         lines = [f"- {p['name']} ({need})"]
         if p.get("uses"):
-            lines.append(f"  What it is used for: {str(p['uses']).strip()}")
+            uses = richtext.to_plain(str(p["uses"])).strip()
+            lines.append(f"  What it is used for: {uses}")
         categories = [str(c) for c in (p.get("data_categories") or [])]
         if categories:
             lines.append(f"  Data: {', '.join(categories)}")
         entries.append("\n".join(lines))
     return "\n".join(entries)
+
+
+def purpose_blocks(purposes: Iterable[Mapping[str, Any]]) -> list[richtext.Block]:
+    """The same entries for a formatted template: a list, each purpose's name
+    in bold and its uses with the light formatting they were written with."""
+    entries: list[tuple[richtext.Block, ...]] = []
+    for p in purposes:
+        need = "required" if p.get("is_mandatory") else "optional"
+        entry: list[richtext.Block] = [
+            richtext.Para(
+                (
+                    richtext.Run(str(p["name"]), frozenset({"strong"})),
+                    richtext.Run(f" ({need})"),
+                )
+            )
+        ]
+        if p.get("uses"):
+            uses = richtext.clean(str(p["uses"]), "light").strip()
+            slot = "{{uses}}"
+            line = richtext.Para((richtext.Run(f"What it is used for: {slot}"),))
+            entry += richtext.fill([line], {slot: richtext.parse(uses, "light")})
+        categories = [str(c) for c in (p.get("data_categories") or [])]
+        if categories:
+            entry.append(richtext.Para((richtext.Run(f"Data: {', '.join(categories)}"),)))
+        entries.append(tuple(entry))
+    return [richtext.Listing(tuple(entries))] if entries else []
 
 
 def compose(
@@ -97,15 +134,31 @@ def compose(
     *,
     max_length: int,
 ) -> str:
-    """The served text: the locked text with both slots filled."""
+    """The served text: the locked text with both slots filled.
+
+    A plain template is filled with plain words, so a version approved before
+    formatting existed composes to the same characters, and the same hash, as
+    it always did. A formatted one takes formatted fillings.
+    """
     problems = placeholder_problems(locked_text)
     if problems:
         # A version is checked at approval; one that reaches here without its
         # slots was changed behind the service's back.
         raise ValidationFailed("The template text is not composable: " + "; ".join(problems))
+    served = check_description(description, max_length=max_length)
+    if richtext.is_rich(locked_text):
+        return richtext.store(
+            richtext.fill(
+                richtext.parse(locked_text),
+                {
+                    PURPOSES: purpose_blocks(purposes),
+                    DESCRIPTION: richtext.parse(served, "light"),
+                },
+            )
+        )
     filled = {
         PURPOSES: render_purposes(purposes),
-        DESCRIPTION: check_description(description, max_length=max_length),
+        DESCRIPTION: richtext.to_plain(served),
     }
     # One pass: what fills one slot is never read as the other.
     return _SLOT.sub(lambda m: filled[m.group(0)], locked_text)

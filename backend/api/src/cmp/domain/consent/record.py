@@ -35,6 +35,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from cmp.core import richtext
 from cmp.core.errors import NotFound, ServiceUnavailable, ValidationFailed
 from cmp.db.repositories import consent as repo
 from cmp.db.sql import Conn
@@ -47,6 +48,7 @@ from cmp.infrastructure.pdf import (
     Banner,
     Document,
     Fields,
+    Formatted,
     Heading,
     Paragraph,
     Table,
@@ -254,7 +256,7 @@ async def gather(conn: Conn, artefact: dict[str, Any]) -> dict[str, Any]:
                 "uuid": str(g["purpose_uuid"]),
                 "code": g["purpose_code"],
                 "name": g["name"],
-                "description": g["description"],
+                "description": richtext.to_plain(g["description"]),
                 "data_categories": list(g["data_categories"] or []),
                 "retention": _period(g["retention_period"]),
                 "lawful_basis": g["lawful_basis"],
@@ -411,7 +413,7 @@ def document(record: dict[str, Any], *, generated_at: datetime, issued_to: str) 
                 ("Integrity", integrity),
             ]
         ),
-        Verbatim(notice["text"] or "(The notice text could not be found.)"),
+        _as_shown(notice["text"]),
         Heading("About this document"),
         Fields(
             [
@@ -448,6 +450,12 @@ def document(record: dict[str, Any], *, generated_at: datetime, issued_to: str) 
             ),
         ),
     )
+
+
+def _as_shown(text: str | None) -> Verbatim | Formatted:
+    if text and richtext.is_rich(text):
+        return Formatted(richtext.parse(text))
+    return Verbatim(text or "(The notice text could not be found.)")
 
 
 def _issued_to(role: Any) -> str:

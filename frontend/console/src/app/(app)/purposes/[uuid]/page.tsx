@@ -64,6 +64,7 @@ import {
 import { PurposeForm } from "@/features/registry/components/purpose-form";
 import { formatDateTime, formatDuration, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
+import { RichText } from "@/components/data-display/rich-text";
 
 const TABS = ["overview", "notices", "history"] as const;
 
@@ -241,17 +242,19 @@ export default function PurposeDetailPage() {
                     <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
                       Description
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                      {record.description}
-                    </p>
+                    <RichText
+                      text={record.description}
+                      className="mt-1 text-sm leading-relaxed text-text-muted"
+                    />
                   </section>
                   <section>
                     <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
                       Uses
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                      {record.uses}
-                    </p>
+                    <RichText
+                      text={record.uses}
+                      className="mt-1 text-sm leading-relaxed text-text-muted"
+                    />
                   </section>
                   <section>
                     <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">

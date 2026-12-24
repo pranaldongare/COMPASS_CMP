@@ -7,6 +7,19 @@ as a release yet.
 
 ## [Unreleased]
 
+### Added (2026-12-24): formatting is kept, as in Word (ADR 0052)
+- Pasting from Word (or Google Docs, or a web page) into a notice template, a
+  notice text, a locked text or a project description keeps bold, italic,
+  underline, strikethrough, highlight, headings, alignment, indents, lists,
+  links and tables. The boxes have a toolbar for the same.
+- A purpose's description and what it allows, its narrowing on a notice, and an
+  HR activity's description keep bold, italic, underline and lists.
+- An uploaded `.docx` notice keeps the same formatting. The portal shows the
+  notice with it, and so does the consent record PDF.
+- The hash covers formatting, so a formatting change clears a language's
+  approval. Notices already saved keep their text and hash. Migration 0080
+  raises the limit on a stored activity description.
+
 ### Fixed (2026-12-17): platform-wide review
 A read of every area of the platform found 64 defects; all are fixed, each
 with a regression test.

@@ -1008,7 +1008,7 @@ Request body required: **yes**.
 | `template_version_uuid` | `string` | Yes | format: `uuid` | — |
 | `purpose_uuids` | array of `string` | Yes | — | — |
 | `name` | `string` | Yes | min length: `1`; max length: `200` | — |
-| `description` | `string` | Yes | min length: `1`; max length: `4000` | — |
+| `description` | `string` | Yes | min length: `1`; max length: `200000` | — |
 | `audience_mode` | enum: `sso`, `otp` | Yes | — | — |
 | `link_expires_at` | `string` | Yes | format: `date-time` | — |
 
@@ -1117,7 +1117,7 @@ trail name the category, so it does not change.
 |---|---|---:|---|---|
 | `template_version_uuid` | `string` | Yes | format: `uuid` | — |
 | `purpose_uuids` | array of `string` | Yes | — | — |
-| `description` | `string` | Yes | min length: `1`; max length: `4000` | — |
+| `description` | `string` | Yes | min length: `1`; max length: `200000` | — |
 
 <a id="schema-upgradeout"></a>
 #### `UpgradeOut`

@@ -12,13 +12,23 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { DialogFooter, useDialogSaved } from "@/components/ui/dialog";
-import { Alert, Button, Field, Input, Mono, Select, Skeleton, Textarea } from "@/components/ui/primitives";
+import {
+  Alert,
+  Button,
+  Field,
+  Input,
+  Mono,
+  Select,
+  Skeleton,
+} from "@/components/ui/primitives";
 import { CopyLinkButton } from "@/features/consent/components/copy-link";
 import { useCreateHrActivity } from "@/features/hr-activities/mutations";
 import { useActivityOptions } from "@/features/hr-activities/queries";
 import { useToast } from "@/providers";
 import type { ActivityOptionVersion, HrActivityCreated } from "@/types";
 import { todayLocal } from "@/lib/dates";
+import { RichEditor } from "@/components/rich-editor";
+import { writtenLength } from "@/lib/rich-text";
 
 const STEPS = ["What", "Purposes", "Description", "Link"] as const;
 
@@ -109,12 +119,13 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
         .filter((p) => p.is_mandatory || chosen.includes(p.purpose_uuid))
         .map((p) => p.purpose_uuid)
     : [];
-  const tooLong = version ? description.trim().length > version.slot_max_length : false;
+  const written = writtenLength(description);
+  const tooLong = version ? written > version.slot_max_length : false;
 
   const ready = [
     Boolean(version),
     purposeUuids.length > 0,
-    Boolean(name.trim()) && Boolean(description.trim()) && !tooLong,
+    Boolean(name.trim()) && written > 0 && !tooLong,
     Boolean(expires),
   ];
 
@@ -288,22 +299,24 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
             }
             error={
               tooLong
-                ? `${description.trim().length} characters; this template allows ${version.slot_max_length}`
+                ? `${written} characters; this template allows ${version.slot_max_length}`
                 : undefined
             }
             required
           >
             {(p) => (
-              <Textarea
+              <RichEditor
                 {...p}
+                label="Description"
+                profile="light"
                 rows={5}
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={setDescription}
               />
             )}
           </Field>
           <p className="text-right text-xs text-text-muted" aria-live="polite">
-            {description.trim().length} / {version.slot_max_length}
+            {written} / {version.slot_max_length}
           </p>
         </div>
       )}

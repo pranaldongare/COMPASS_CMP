@@ -83,6 +83,7 @@ import {
 } from "@/features/notices/components/rule3-override";
 import { NoticeText } from "@/features/notices/components/notice-text";
 import type { Notice, PurposeOnNotice } from "@/types";
+import { RichText } from "@/components/data-display/rich-text";
 
 /**
  * Which card on this page clears a checklist line.
@@ -661,9 +662,10 @@ export default function NoticeDetailPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{purpose.name}</p>
-                        <p className="mt-0.5 text-xs text-text-muted">
-                          {purpose.description}
-                        </p>
+                        <RichText
+                          text={purpose.description}
+                          className="mt-0.5 text-xs text-text-muted"
+                        />
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {purpose.is_mandatory && (

@@ -66,6 +66,7 @@ import {
   humanise,
   shortHash,
 } from "@/lib/format";
+import { RichText } from "@/components/data-display/rich-text";
 
 const TABS = ["overview", "assets"] as const;
 type ConsentTab = (typeof TABS)[number];
@@ -432,7 +433,10 @@ function GrantRow({ grant }: { grant: PurposeGrant }) {
         </Badge>
       </div>
 
-      <p className="mt-1.5 text-sm leading-relaxed text-text-muted">{grant.description}</p>
+      <RichText
+        text={grant.description}
+        className="mt-1.5 text-sm leading-relaxed text-text-muted"
+      />
 
       <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-text-subtle">
         <div className="flex gap-1.5">

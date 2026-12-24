@@ -30,7 +30,6 @@ import {
   Mono,
   Select,
   Skeleton,
-  Textarea,
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
@@ -50,6 +49,8 @@ import { PurposePicker } from "@/features/hr-activities/components/activity-wiza
 import { formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { HrActivityDetail } from "@/types";
+import { RichEditor } from "@/components/rich-editor";
+import { RichText } from "@/components/data-display/rich-text";
 
 const TABS = ["overview", "consents", "exports"] as const;
 
@@ -175,7 +176,7 @@ export default function HrActivityPage() {
                     )}
                   </DescriptionItem>
                   <DescriptionItem term="Description">
-                    <span className="whitespace-pre-wrap">{a.description}</span>
+                    <RichText text={a.description} />
                   </DescriptionItem>
                   <DescriptionItem term="Notice">
                     {a.notice_uuid ? (
@@ -408,11 +409,13 @@ function UpgradeForm({ activity: a, onDone }: { activity: HrActivityDetail; onDo
       {version && <PurposePicker version={version} chosen={chosen} onChange={setChosen} />}
       <Field label="Description" hint={version?.slot_guidance ?? undefined} required>
         {(p) => (
-          <Textarea
+          <RichEditor
             {...p}
+            label="Description"
+            profile="light"
             rows={4}
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={setDescription}
           />
         )}
       </Field>

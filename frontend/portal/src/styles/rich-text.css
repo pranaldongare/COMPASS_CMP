@@ -1,0 +1,134 @@
+/*
+ * Formatted text (ADR 0052): a notice as it is read, and as it is written.
+ *
+ * The renderer and the console's editor both carry `.rich-text`, so what the
+ * author sees is what a data principal sees. Sizes are relative to the text
+ * around it: the same notice sits in a page, a card and a dialog.
+ */
+.rich-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rich-text > * + *,
+.rich-text :is(li, td, th) > * + * {
+  margin-top: 0.75em;
+}
+.rich-text li > * + *,
+.rich-text li + li {
+  margin-top: 0.3em;
+}
+.rich-text :is(h1, .rt-h1, h2, .rt-h2, h3, .rt-h3) {
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* Largest last: the renderer shows a title as an `h3` marked `rt-h1`, under
+ * the page's own headings, and both rules match it. */
+.rich-text :is(h3, .rt-h3) {
+  font-size: 1.05em;
+}
+.rich-text :is(h2, .rt-h2) {
+  font-size: 1.18em;
+}
+.rich-text :is(h1, .rt-h1) {
+  font-size: 1.35em;
+}
+.rich-text > * + :is(h1, .rt-h1, h2, .rt-h2, h3, .rt-h3) {
+  margin-top: 1.15em;
+}
+
+.rich-text ul {
+  list-style: disc;
+  padding-inline-start: 1.6em;
+}
+.rich-text ul ul {
+  list-style: circle;
+}
+.rich-text ol {
+  list-style: decimal;
+  padding-inline-start: 1.9em;
+}
+
+.rich-text [data-align="center"] {
+  text-align: center;
+}
+.rich-text [data-align="right"] {
+  text-align: right;
+}
+.rich-text [data-align="justify"] {
+  text-align: justify;
+}
+.rich-text [data-indent="1"] {
+  margin-inline-start: 1.5em;
+}
+.rich-text [data-indent="2"] {
+  margin-inline-start: 3em;
+}
+.rich-text [data-indent="3"] {
+  margin-inline-start: 4.5em;
+}
+.rich-text [data-indent="4"] {
+  margin-inline-start: 6em;
+}
+.rich-text [data-indent="5"] {
+  margin-inline-start: 7.5em;
+}
+.rich-text [data-indent="6"] {
+  margin-inline-start: 9em;
+}
+/* On a phone nine ems of indent is the whole line. */
+@media (max-width: 480px) {
+  .rich-text [data-indent] {
+    margin-inline-start: 1.25em;
+  }
+}
+
+.rich-text :is(strong, b) {
+  font-weight: 650;
+}
+.rich-text mark {
+  background: #fdeb8b;
+  color: #1f2937;
+  border-radius: 0.15em;
+  padding-inline: 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.rich-text a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rich-text :is(.rt-table, .tableWrapper) {
+  overflow-x: auto;
+}
+.rich-text table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rich-text :is(td, th) {
+  border: 1px solid var(--border-strong);
+  padding: 0.4em 0.6em;
+  text-align: start;
+  vertical-align: top;
+  min-width: 4.5em;
+}
+.rich-text th {
+  background: var(--bg-inset);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ the editor */
+.rich-editor .ProseMirror {
+  outline: none;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+}
+.rich-editor .ProseMirror [contenteditable="false"] {
+  white-space: normal;
+}
+.rich-editor .selectedCell {
+  background: var(--accent-subtle);
+}

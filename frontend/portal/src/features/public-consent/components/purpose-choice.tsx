@@ -20,6 +20,8 @@ import { Check, X } from "lucide-react";
 
 import { formatDuration, humanise } from "@/lib/format";
 import type { Purpose } from "@/types";
+import { RichText } from "@/components/data-display/rich-text";
+import { isRich } from "@/lib/rich-text";
 
 /** The site-wide focus outline (`base.css`), drawn on the label of a hidden radio. */
 const FOCUS_RING =
@@ -40,11 +42,18 @@ export function PurposeChoice({
     <fieldset className="rounded-md border border-border p-4">
       <legend className="px-1 text-sm font-medium">{purpose.name}</legend>
 
-      <p className="text-sm text-text-muted">{purpose.description}</p>
-      <p className="mt-2 text-xs text-text-muted">
-        <span className="font-medium text-text">What this allows: </span>
-        {purpose.uses}
-      </p>
+      <RichText text={purpose.description} className="text-sm text-text-muted" />
+      {isRich(purpose.uses) ? (
+        <div className="mt-2 text-xs text-text-muted">
+          <p className="font-medium text-text">What this allows:</p>
+          <RichText text={purpose.uses} className="mt-0.5" />
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-text-muted">
+          <span className="font-medium text-text">What this allows: </span>
+          {purpose.uses}
+        </p>
+      )}
 
       <dl className="mt-3 grid gap-1 text-xs text-text-subtle sm:grid-cols-2">
         <div>

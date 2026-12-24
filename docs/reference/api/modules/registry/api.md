@@ -2286,8 +2286,8 @@ For state changes whose only interesting output is that they happened.
 |---|---|---:|---|---|
 | `purpose_code` | `string` or `null` | No | min length: `1`; max length: `80`; pattern: `^[A-Za-z0-9][A-Za-z0-9._-]*$` | — |
 | `name` | `string` | Yes | min length: `1`; max length: `200` | — |
-| `description` | `string` | Yes | min length: `1`; max length: `20000` | — |
-| `uses` | `string` | Yes | min length: `1`; max length: `20000` | — |
+| `description` | `string` | Yes | min length: `1`; max length: `200000` | — |
+| `uses` | `string` | Yes | min length: `1`; max length: `200000` | — |
 | `lawful_basis` | `string` | Yes | — | — |
 | `s7_clause` | `string` or `null` | No | — | — |
 | `data_categories` | array of `string` | Yes | — | — |
@@ -2333,8 +2333,8 @@ For state changes whose only interesting output is that they happened.
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
 | `name` | `string` or `null` | No | min length: `1`; max length: `200` | — |
-| `description` | `string` or `null` | No | min length: `1`; max length: `20000` | — |
-| `uses` | `string` or `null` | No | min length: `1`; max length: `20000` | — |
+| `description` | `string` or `null` | No | min length: `1`; max length: `200000` | — |
+| `uses` | `string` or `null` | No | min length: `1`; max length: `200000` | — |
 | `lawful_basis` | `string` or `null` | No | — | — |
 | `s7_clause` | `string` or `null` | No | — | — |
 | `data_categories` | array of `string` or `null` | No | — | — |

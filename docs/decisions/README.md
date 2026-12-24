@@ -57,6 +57,7 @@ one stays and points forward.
 | [0049](0049-the-platform-is-called-sparc-and-its-typeface-is-configurable.md) | The platform is called SPARC; its typeface (Samsung's, at deployment) is configurable | accepted |
 | [0050](0050-sign-up-takes-an-over-18-confirmation-not-a-date-of-birth.md) | Sign-up takes "I confirm I am over 18 years", not a date of birth; passwords are 8 or more characters | accepted |
 | [0051](0051-web-traffic-is-counted-without-keeping-anybody.md) | Web traffic is counted on our servers without keeping anybody: client families, salted daily visitor counts, page-load lines; 13 months of figures, security lines a year | accepted |
+| [0052](0052-text-people-read-keeps-its-formatting.md) | Notices, purposes and project descriptions keep their Word formatting: a fixed subset the API writes itself, covered by the hash; plain text stays as it was | accepted |
 
 ## Writing one
 

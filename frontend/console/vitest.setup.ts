@@ -22,6 +22,10 @@ Object.defineProperty(window, "matchMedia", {
   })),
 });
 
+// jsdom lays nothing out, and the formatted text box asks where its caret is.
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+
 if (!("randomUUID" in crypto)) {
   Object.defineProperty(crypto, "randomUUID", {
     value: () => "00000000-0000-4000-8000-000000000000",

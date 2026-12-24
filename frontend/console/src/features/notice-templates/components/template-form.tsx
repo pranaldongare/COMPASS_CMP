@@ -23,7 +23,13 @@ import { AUDIENCES } from "@/features/notices/components/notice-form";
 import { useHrCategories } from "@/features/hr-categories";
 import { useAuth, useToast } from "@/providers";
 import { httpUrl, optional } from "@/schemas/primitives";
-import type { LanguageCode, NoticeAudience, NoticeTemplate, NoticeTemplateDetail } from "@/types";
+import type {
+  LanguageCode,
+  NoticeAudience,
+  NoticeTemplate,
+  NoticeTemplateDetail,
+} from "@/types";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 const templateSchema = z.object({
   title: z
@@ -257,11 +263,12 @@ export function TemplateForm({
               error={form.formState.errors.rendered_text?.message}
             >
               {(p) => (
-                <Textarea
+                <RichField
                   {...p}
-                  {...form.register("rendered_text")}
+                  control={form.control}
+                  name="rendered_text"
+                  label="Notice text"
                   rows={10}
-                  className="min-h-48 font-mono text-xs leading-relaxed"
                 />
               )}
             </Field>
