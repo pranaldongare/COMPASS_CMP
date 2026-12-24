@@ -12,11 +12,16 @@
  */
 "use client";
 
-import { Download } from "lucide-react";
-import Link from "next/link";
+import { Download, FileDown } from "lucide-react";
 import * as React from "react";
 
-import { PersonName, When } from "@/components/data-display/cell-parts";
+import {
+  counted,
+  Fact,
+  PersonFact,
+  RecordCard,
+  StateFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -26,10 +31,10 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Badge, Button, Mono, Td, Tr } from "@/components/ui/primitives";
+import { Badge, Button } from "@/components/ui/primitives";
 import { EXPORT_TYPES, downloadExport, useAllExports } from "@/features/exchange";
 import type { ExportListRow } from "@/types";
-import { humanise, saveBlob, shortHash } from "@/lib/format";
+import { formatDateTime, humanise, saveBlob, shortHash } from "@/lib/format";
 import { useToast } from "@/providers";
 
 /**
@@ -115,26 +120,6 @@ export default function ExportsPage() {
         query={query}
         stack={stack}
         caption="Exports across all projects in scope"
-        columns={[
-          "Generated",
-          "Exported by",
-          "Project",
-          "Site",
-          "Type",
-          "Subjects",
-          "SHA-256",
-          "Action",
-        ]}
-        widths={{
-          Generated: 9.4,
-          "Exported by": 8.73,
-          Project: 15.73,
-          Site: 6.93,
-          Type: 7.93,
-          Subjects: 4.6,
-          "SHA-256": 10.13,
-          Action: 4.4,
-        }}
         keyOf={(e) => e.export_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -142,41 +127,18 @@ export default function ExportsPage() {
           description:
             "Generate an export from a project: the project export for a site, or the consented list the Data Collection Tool loads.",
         }}
+        asList
         row={(e) => (
-          <Tr>
-            <Td className="whitespace-nowrap">
-              <When at={e.exported_at} />
-            </Td>
-            <Td className="text-text-muted">
-              <PersonName name={e.exported_by_name} />
-            </Td>
-            <Td>
-              <Link
-                href={`/projects/${e.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {e.project_name}
-              </Link>
-            </Td>
-            {/* A project export covers every site the exporter could see, so
-                there is no single one to name — each row in the file names its
-                own. The column stays for the per-site exports that predate it. */}
-            <Td className="text-text-muted">{e.site_label ?? "Whole project"}</Td>
-            <Td>
-              <Badge tone={TYPE_LABEL[e.export_type]?.tone ?? "neutral"} dot={false}>
-                {TYPE_LABEL[e.export_type]?.label ?? humanise(e.export_type)}
-              </Badge>
-            </Td>
-            <Td className="tabular text-text-muted">
-              {/* One per person disclosed. Zero on a project export means nobody
-                  had consented yet, and on a collection pack means it never
-                  carried person rows at all. */}
-              {e.line_count ?? 0}
-            </Td>
-            <Td>
-              <Mono>{shortHash(e.file_hash)}</Mono>
-            </Td>
-            <Td>
+          <RecordCard
+            icon={FileDown}
+            title={e.project_name}
+            href={`/projects/${e.project_uuid}`}
+            // A project export covers every site the exporter could see, so
+            // there is no single one to name — each row in the file names its
+            // own. The per-site exports that predate it name theirs.
+            line={e.site_label ?? "Whole project"}
+            cols={[15, 10, 10.5, 7]}
+            end={
               <Button
                 variant="secondary"
                 size="sm"
@@ -188,8 +150,25 @@ export default function ExportsPage() {
                 <Download className="size-4" />
                 Download
               </Button>
-            </Td>
-          </Tr>
+            }
+          >
+            <PersonFact
+              name={e.exported_by_name}
+              label={`Generated ${formatDateTime(e.exported_at)}`}
+              none="Unknown"
+            />
+            <StateFact>
+              <Badge tone={TYPE_LABEL[e.export_type]?.tone ?? "neutral"} dot={false}>
+                {TYPE_LABEL[e.export_type]?.label ?? humanise(e.export_type)}
+              </Badge>
+            </StateFact>
+            {/* One per person disclosed. Zero on a project export means nobody
+                had consented yet, and on a collection pack means it never
+                carried person rows at all. */}
+            <Fact label={<span title="SHA-256">SHA {shortHash(e.file_hash)}</span>}>
+              {counted(e.line_count ?? 0, "subject")}
+            </Fact>
+          </RecordCard>
         )}
       />
     </>

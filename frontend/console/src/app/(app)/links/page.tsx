@@ -9,11 +9,17 @@
  */
 "use client";
 
-import { Ban, CalendarClock, RefreshCw } from "lucide-react";
-import Link from "next/link";
+import { Ban, CalendarClock, Link2, RefreshCw } from "lucide-react";
 import * as React from "react";
 
-import { Meter, When } from "@/components/data-display/cell-parts";
+import {
+  CountFact,
+  counted,
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -27,7 +33,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { RowActions } from "@/components/ui/overlay";
 import { EmptyLink } from "@/components/ui/graphics";
-import { Alert, Td, Tr } from "@/components/ui/primitives";
+import { Alert } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useAllLinks, useRevokeLink } from "@/features/consent";
 import { useEnums } from "@/features/meta";
@@ -155,16 +161,6 @@ function LinksPageView() {
         query={query}
         stack={stack}
         caption="Consent links across all projects in scope"
-        columns={["Site", "Project", "Status", "Uses", "Registrations", "Expires", ""]}
-        widths={{
-          Site: 13.27,
-          Project: 15.73,
-          Status: 6.6,
-          Uses: 6.2,
-          Registrations: 6.33,
-          Expires: 9.07,
-          Actions: 10,
-        }}
         keyOf={(l) => l.link_uuid}
         empty={{
           illustration: <EmptyLink />,
@@ -172,41 +168,20 @@ function LinksPageView() {
           description:
             "A link is minted by assigning a Field Agent to a site, once the project is approved.",
         }}
+        asList
         row={(l) => (
-          <Tr>
-            <Td className="font-medium">{l.site_label}</Td>
-            <Td>
-              {/* A link's project opens on its consent links. */}
-              <Link
-                href={`/projects/${l.project_uuid}#links`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {l.project_name}
-              </Link>
-            </Td>
-            <Td>
-              <StatusBadge kind="link" value={l.status} />
-            </Td>
-            <Td className="tabular text-text-muted">
-              {l.use_count}
-              {l.max_uses !== null && ` / ${l.max_uses}`}
-              {l.max_uses !== null && (
-                <Meter value={l.use_count} total={l.max_uses} kind="usage" />
-              )}
-            </Td>
-            <Td className="tabular text-text-muted">{l.registrations}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              <When at={l.expires_at} />
-            </Td>
-            <Td>
-              <div className="flex items-center justify-end gap-1">
-                {/* Replace, not "New link". Minting a second link for a site
-                    that already has a live one leaves two working URLs and only
-                    one of them tracked. Replacing revokes and reissues in one
-                    transaction. */}
-                {/* Copy first: it is what people come here to do, and it
-                    works now that the token is recoverable. Replace stays for
-                    the links that predate that, and for rotating one that has
+          // A link's project opens on its consent links.
+          <RecordCard
+            icon={Link2}
+            title={l.site_label}
+            href={`/projects/${l.project_uuid}#links`}
+            line={l.project_name}
+            cols={[8, 9.5, 7, 9.5, 10]}
+            end={
+              <>
+                {/* Copy first: it is what people come here to do, and it works
+                    now that the token is recoverable. Replace stays for the
+                    links that predate that, and for rotating one that has
                     circulated further than intended. */}
                 <CopyLinkButton link={l} onReplace={() => setReplacing(l)} />
                 {/* The rest in one menu (2026-10-10). Replace, not "New link",
@@ -261,9 +236,23 @@ function LinksPageView() {
                         ]
                   }
                 />
-              </div>
-            </Td>
-          </Tr>
+              </>
+            }
+          >
+            <StateFact>
+              <StatusBadge kind="link" value={l.status} />
+            </StateFact>
+            {l.max_uses !== null ? (
+              <CountFact value={l.use_count} total={l.max_uses} label="uses" />
+            ) : (
+              <Fact label="No limit">{counted(l.use_count, "use")}</Fact>
+            )}
+            <Fact label="Registered">{counted(l.registrations, "person", "people")}</Fact>
+            <WhenFact
+              at={l.expires_at}
+              label={l.status === "expired" ? "Expired" : "Expires"}
+            />
+          </RecordCard>
         )}
       />
 

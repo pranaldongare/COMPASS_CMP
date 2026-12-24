@@ -12,10 +12,15 @@
  */
 "use client";
 
-import { Eye, Pencil, UserPlus } from "lucide-react";
-import Link from "next/link";
+import { Eye, IdCard, Pencil, UserPlus } from "lucide-react";
 import * as React from "react";
 
+import {
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -30,12 +35,12 @@ import { useAccountActions } from "@/features/users/components/account-actions";
 import { UserForm } from "@/features/users/components/forms";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button, Td, Tr, Skeleton, PersonCell } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useUsers } from "@/features/users";
 import type { User } from "@/types";
-import { formatDate, humanise } from "@/lib/format";
+import { humanise } from "@/lib/format";
 import { useAuth } from "@/providers";
 
 function UsersPageView() {
@@ -139,24 +144,6 @@ function UsersPageView() {
         query={query}
         stack={stack}
         caption="Registered accounts"
-        columns={[
-          "Name",
-          "Email or mobile",
-          "Role",
-          "Person type",
-          "Status",
-          "Registered",
-          "",
-        ]}
-        widths={{
-          Name: 13.13,
-          "Email or mobile": 13.27,
-          Role: 10.47,
-          "Person type": 5.8,
-          Status: 7.93,
-          Registered: 6.53,
-          Actions: 12.53,
-        }}
         keyOf={(u) => u.uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -164,42 +151,19 @@ function UsersPageView() {
           description:
             "Staff are provisioned by an administrator; data subjects self-register through a consent link.",
         }}
+        asList
         row={(u) => (
-          <Tr>
-            <Td>
-              <PersonCell
-                label={u.full_name}
-                name={
-                  <Link
-                    href={`/users/${u.uuid}`}
-                    className="font-medium text-text hover:text-accent-text hover:underline"
-                  >
-                    {u.full_name}
-                  </Link>
-                }
-              />
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              <span className="contact">{u.email ?? u.mobile ?? "—"}</span>
-            </Td>
-            <Td>
-              <span className={`tag is-${u.role}`}>
-                <StatusBadge kind="role" value={u.role} dot={false} />
-              </span>
-            </Td>
-            <Td className="text-text-muted">
-              {u.person_type ? humanise(u.person_type) : "—"}
-            </Td>
-            <Td>
-              <StatusBadge kind="user" value={u.status} />
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(u.created_at)}
-            </Td>
-            {/* Everything a row can do, in one menu (2026-10-10); the guards
-                are `useAccountActions`', shared with the account's page. */}
-            <Td className="w-12 whitespace-nowrap">
+          <RecordCard
+            person={u.full_name}
+            title={u.full_name}
+            href={`/users/${u.uuid}`}
+            line={u.email ?? u.mobile}
+            cols={[14, 9, 10, 7]}
+            end={
+              // Everything a row can do, in one menu (2026-10-10); the guards
+              // are `useAccountActions`', shared with the account's page.
               <RowActions
+                onCard
                 label={`Actions for ${u.full_name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/users/${u.uuid}` },
@@ -209,8 +173,19 @@ function UsersPageView() {
                   ...account.actionsFor(u),
                 ]}
               />
-            </Td>
-          </Tr>
+            }
+          >
+            <Fact
+              icon={IdCard}
+              label={u.person_type ? humanise(u.person_type) : "No person type"}
+            >
+              {statusLabel("role", u.role)}
+            </Fact>
+            <StateFact>
+              <StatusBadge kind="user" value={u.status} />
+            </StateFact>
+            <WhenFact at={u.created_at} label="Registered" dateOnly />
+          </RecordCard>
         )}
       />
 

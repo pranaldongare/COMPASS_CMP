@@ -21,11 +21,38 @@
  */
 "use client";
 
-import { CheckCircle2, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+  BadgeCheck,
+  Building2,
+  CheckCircle2,
+  Cog,
+  Database,
+  Download,
+  FileDown,
+  FileText,
+  FileUp,
+  FolderKanban,
+  History,
+  Hourglass,
+  KeyRound,
+  Link2,
+  type LucideIcon,
+  MapPin,
+  Scale,
+  ShieldAlert,
+  ShieldCheck,
+  Target,
+  UserRound,
+} from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
-import { When } from "@/components/data-display/cell-parts";
+import {
+  Fact,
+  PersonFact,
+  RecordCard,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { ActiveFilters } from "@/components/data-display/active-filters";
 import {
   AuditDetailDialog,
@@ -35,8 +62,8 @@ import {
 import { ResourceList, useCursorStack } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button, Skeleton, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
+import { statusLabel } from "@/components/ui/status";
 import {
   downloadAudit,
   useAudit,
@@ -53,10 +80,87 @@ import {
   toApiParams,
 } from "@/features/audit/components/audit-filters";
 import { AuditSummaryStrip } from "@/features/audit/components/audit-summary";
-import { eventWords } from "@/features/audit/words";
+import { eventWords, spelled } from "@/features/audit/words";
 import { saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
-import type { AuditEntry } from "@/types";
+import type { AuditEntry, AuditVocabulary } from "@/types";
+
+/** What an entry is about, by the first word of its event. */
+const KIND_ICON: Record<string, LucideIcon | undefined> = {
+  approval: CheckCircle2,
+  auth: KeyRound,
+  breach: ShieldAlert,
+  breach_notice: ShieldAlert,
+  breach_ticket: ShieldAlert,
+  consent: BadgeCheck,
+  employee: UserRound,
+  export: FileDown,
+  import: FileUp,
+  incident_report: ShieldAlert,
+  link: Link2,
+  notice: FileText,
+  notice_template: FileText,
+  processor: Building2,
+  project: FolderKanban,
+  purpose: Target,
+  retention: Hourglass,
+  rights: Scale,
+  site: MapPin,
+  source: Database,
+  subject: UserRound,
+  user: UserRound,
+};
+
+/** One entry, opened by the whole of its card. A listing that shows `notice#42`
+ *  and offers no way to find out which notice is a log, not a trail. */
+function EntryCard({
+  entry: e,
+  known,
+  onOpen,
+}: {
+  entry: AuditEntry;
+  /** The event as the trail's own vocabulary names it. */
+  known: AuditVocabulary["event_types"][number] | undefined;
+  onOpen: () => void;
+}) {
+  return (
+    <RecordCard
+      icon={KIND_ICON[e.event_type.split(".")[0]] ?? History}
+      title={known?.label ? spelled(known.label) : eventWords(e.event_type)}
+      onOpen={onOpen}
+      // Only where it says something the title does not. For an event with
+      // no mapped sentence the fallback *is* the title, and printing it
+      // twice reads as a rendering bug.
+      line={distinctSentence(e) ?? known?.group_label}
+      cols={[13, 20, 10]}
+    >
+      {/* Actor and subject are frequently different people: when a DCO
+          runs an export the actor is the DCO and the subject is nobody. */}
+      {e.actor_name ? (
+        <PersonFact
+          name={e.actor_name}
+          label={e.actor_role ? statusLabel("role", e.actor_role) : "By"}
+        />
+      ) : (
+        <Fact icon={Cog} label="Done by the platform">
+          System
+        </Fact>
+      )}
+      <Fact
+        label={
+          !e.subject_name
+            ? "About nobody"
+            : e.subject_name === e.actor_name
+              ? "Their own record"
+              : `About ${e.subject_name}`
+        }
+      >
+        <EntityRef entry={e} />
+      </Fact>
+      <WhenFact at={e.occurred_at} />
+    </RecordCard>
+  );
+}
 
 function AuditPage() {
   const router = useRouter();
@@ -170,14 +274,6 @@ function AuditPage() {
         query={query}
         stack={stack}
         caption="Audit entries, most recent first"
-        columns={["When", "Event", "Actor", "About", "Record"]}
-        widths={{
-          When: 9.87,
-          Event: 19.27,
-          Actor: 17.27,
-          About: 9.8,
-          Record: 15.73,
-        }}
         keyOf={(e) => e.log_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -186,62 +282,13 @@ function AuditPage() {
             ? "Widen the question: remove a filter, or extend the dates."
             : "Every write to the platform records one entry here.",
         }}
+        asList
         row={(e) => (
-          // The whole row opens the entry. A listing that shows `notice#42` and
-          // offers no way to find out which notice is a log, not a trail.
-          <Tr
-            onClick={() => setOpen(e)}
-            className="cursor-pointer"
-            tabIndex={0}
-            role="button"
-            aria-label={`Open ${eventWords(e.event_type)}`}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                setOpen(e);
-              }
-            }}
-          >
-            <Td className="whitespace-nowrap text-text-muted">
-              <When at={e.occurred_at} />
-            </Td>
-            <Td>
-              <span className="font-medium">{eventWords(e.event_type)}</span>
-              {/* Only where it says something the title does not. For an event
-                  with no mapped sentence the fallback *is* the title, and
-                  printing it twice reads as a rendering bug. */}
-              {distinctSentence(e) && (
-                <p className="mt-0.5 max-w-md text-xs text-text-subtle">
-                  {distinctSentence(e)}
-                </p>
-              )}
-            </Td>
-            <Td>
-              {/* Actor and subject are frequently different people: when a DCO
-                  runs an export the actor is the DCO and the subject is nobody. */}
-              {e.actor_name ? (
-                <>
-                  <span className="text-text-muted">{e.actor_name}</span>
-                  {e.actor_role && (
-                    <StatusBadge
-                      kind="role"
-                      value={e.actor_role}
-                      dot={false}
-                      className="ml-1.5"
-                    />
-                  )}
-                </>
-              ) : (
-                <span className="text-xs text-text-subtle">system</span>
-              )}
-            </Td>
-            <Td className="text-text-muted">
-              {e.subject_name ?? <span className="text-xs text-text-subtle">—</span>}
-            </Td>
-            <Td className="max-w-xs">
-              <EntityRef entry={e} />
-            </Td>
-          </Tr>
+          <EntryCard
+            entry={e}
+            known={vocabulary.data?.event_types.find((x) => x.value === e.event_type)}
+            onOpen={() => setOpen(e)}
+          />
         )}
       />
 

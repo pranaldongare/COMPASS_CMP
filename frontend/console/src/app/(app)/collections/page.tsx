@@ -11,10 +11,10 @@
  */
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, Database, Layers } from "lucide-react";
 import * as React from "react";
 
+import { Fact, RecordCard, WhenFact } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -26,11 +26,10 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Td, Tr } from "@/components/ui/primitives";
+import { Alert } from "@/components/ui/primitives";
 import { useAllCollections } from "@/features/exchange";
 import { ProjectFilter } from "@/features/projects/components/project-filter";
 import type { CollectionListRow } from "@/types";
-import { formatDate } from "@/lib/format";
 
 export default function CollectionsPage() {
   // The filters are in the address, read with useSearchParams: Next wants a
@@ -117,15 +116,6 @@ function CollectionsPageView() {
         query={query}
         stack={stack}
         caption="Collections across all projects in scope"
-        columns={["Reference", "Project", "Source", "Collected", "Declared", "Mapped"]}
-        widths={{
-          Reference: 10.67,
-          Project: 16.2,
-          Source: 12.93,
-          Collected: 7.07,
-          Declared: 5.2,
-          Mapped: 5.47,
-        }}
         keyOf={(c) => c.collection_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -133,39 +123,37 @@ function CollectionsPageView() {
           description:
             "A collection appears when a manifest is imported, or when an R&D user records a direct collection.",
         }}
+        asList
         row={(c) => (
-          <Tr className={c.unaccounted > 0 ? "bg-warning-subtle/40" : undefined}>
-            <Td>
-              <Link href={`/collections/${c.collection_uuid}`} className="id-chip">
-                {c.source_collection_ref}
-              </Link>
-              {c.site_label && (
-                <p className="mt-0.5 text-xs text-text-subtle">{c.site_label}</p>
-              )}
-            </Td>
-            <Td>
-              <Link
-                href={`/projects/${c.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {c.project_name}
-              </Link>
-            </Td>
-            <Td className="text-text-muted">{c.source_name}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(c.collected_on)}
-            </Td>
-            <Td className="tabular text-text-muted">{c.declared_asset_count}</Td>
-            <Td>
-              <span className="tabular text-text-muted">{c.mapped_asset_count}</span>
-              {c.unaccounted > 0 && (
-                <span className="flag is-near ml-2 inline-flex items-center gap-1">
-                  <AlertTriangle className="size-3" aria-hidden="true" />
-                  {c.unaccounted} unaccounted
+          <RecordCard
+            icon={Layers}
+            title={c.project_name}
+            href={`/collections/${c.collection_uuid}`}
+            flags={
+              c.unaccounted > 0 && (
+                <span className="flag is-near">
+                  <AlertTriangle aria-hidden="true" /> {c.unaccounted} unaccounted
                 </span>
-              )}
-            </Td>
-          </Tr>
+              )
+            }
+            code={c.source_collection_ref}
+            line={c.site_label}
+            cols={[18, 11, 10]}
+          >
+            <Fact icon={Database} label="Source">
+              {c.source_name}
+            </Fact>
+            <Fact
+              label={
+                c.declared_asset_count > 0
+                  ? `of ${c.declared_asset_count} declared`
+                  : "None declared"
+              }
+            >
+              {c.mapped_asset_count} mapped
+            </Fact>
+            <WhenFact at={c.collected_on} label="Collected" dateOnly />
+          </RecordCard>
         )}
       />
     </>

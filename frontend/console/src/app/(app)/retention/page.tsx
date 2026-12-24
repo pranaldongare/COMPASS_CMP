@@ -16,12 +16,18 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
-import Link from "next/link";
+import { Hourglass, RefreshCw } from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
-import { Th } from "@/components/data-display/column-head";
+import {
+  CountFact,
+  Fact,
+  RecordCard,
+  RecordList,
+  RecordWait,
+  StateFact,
+} from "@/components/data-display/record-card";
 import {
   Alert,
   Badge,
@@ -34,10 +40,6 @@ import {
   Field,
   Input,
   Skeleton,
-  Table,
-  TableSkeleton,
-  Td,
-  Tr,
 } from "@/components/ui/primitives";
 import {
   FilterBar,
@@ -61,7 +63,7 @@ import {
   type RetentionSettings,
   type ReviewStatus,
 } from "@/features/retention/api";
-import { cn, formatDate, formatDateTime } from "@/lib/format";
+import { cn, formatDate, formatDateTime, formatRelative } from "@/lib/format";
 import { useToast } from "@/providers";
 
 const STATUS_TONE: Record<ReviewStatus, "neutral" | "warning" | "info" | "success"> = {
@@ -211,18 +213,12 @@ function Register() {
           )}
         </Button>
       </div>
-      <Card className="list-card">
-        {all.isLoading ? (
-          <CardBody>
-            <TableSkeleton rows={5} cols={6} />
-          </CardBody>
-        ) : all.error ? (
-          <CardBody>
-            <Alert tone="danger">
-              {said(all.error, "The reviews could not be loaded.")}
-            </Alert>
-          </CardBody>
-        ) : rows.length === 0 ? (
+      {all.isLoading ? (
+        <RecordWait />
+      ) : all.error ? (
+        <Alert tone="danger">{said(all.error, "The reviews could not be loaded.")}</Alert>
+      ) : rows.length === 0 ? (
+        <Card className="list-card">
           <CardBody>
             <EmptyState
               title={
@@ -231,78 +227,67 @@ function Register() {
               description="A review appears here when consents for a purpose are about to run out, or their data must go."
             />
           </CardBody>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Reference</Th>
-                  <Th>Project and purpose</Th>
-                  <Th>Kind</Th>
-                  <Th>Falls due</Th>
-                  <Th className="text-right">People</Th>
-                  <Th>Answers</Th>
-                  <Th>Status</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <Tr key={r.review_uuid}>
-                    <Td>
-                      <Link
-                        href={`/retention/${r.review_uuid}`}
-                        className="font-mono text-xs text-accent-text hover:underline"
-                      >
-                        {r.reference}
-                      </Link>
-                    </Td>
-                    <Td>
-                      <p className="font-medium">{r.project_name}</p>
-                      <p className="text-xs text-text-muted">
-                        {r.purpose_code} · {r.purpose_name}
-                      </p>
-                    </Td>
-                    <Td>{KIND_LABEL[r.kind]}</Td>
-                    <Td>
-                      {formatDate(r.first_due_at)}
-                      {r.last_due_at && r.last_due_at !== r.first_due_at && (
-                        <span className="text-text-muted">
-                          {" "}
-                          – {formatDate(r.last_due_at)}
-                        </span>
-                      )}
-                    </Td>
-                    <Td className="text-right tabular-nums">
-                      {r.people}
-                      {r.held > 0 && (
-                        <span className="block text-xs text-text-muted">
-                          {r.held} on hold
-                        </span>
-                      )}
-                    </Td>
-                    <Td className="text-xs">
-                      {r.actions === 0
-                        ? "Nobody asked yet"
-                        : `${r.actions - r.actions_open - r.actions_to_review} of ${r.actions} settled`}
-                      {r.actions_to_review > 0 && (
-                        <span className="block font-medium text-info-text">
-                          {r.actions_to_review} to review
-                        </span>
-                      )}
-                    </Td>
-                    <Td>
-                      <Badge tone={STATUS_TONE[r.status]} dot>
-                        {STATUS_LABEL[r.status]}
-                      </Badge>
-                    </Td>
-                  </Tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
-        )}
-      </Card>
+        </Card>
+      ) : (
+        <RecordList
+          items={rows}
+          label="Retention reviews"
+          keyOf={(r) => r.review_uuid}
+          row={(r) => <ReviewCard review={r} />}
+        />
+      )}
     </div>
+  );
+}
+
+function ReviewCard({ review: r }: { review: RetentionReview }) {
+  return (
+    <RecordCard
+      icon={Hourglass}
+      title={r.project_name}
+      href={`/retention/${r.review_uuid}`}
+      flags={
+        r.actions_to_review > 0 && (
+          <span className="flag is-late">{r.actions_to_review} to review</span>
+        )
+      }
+      code={r.reference}
+      line={`${r.purpose_name} · ${r.purpose_code}`}
+      cols={[7.5, 7, 7.5, 7.75, 7.5]}
+    >
+      <Fact label="Kind">{KIND_LABEL[r.kind]}</Fact>
+      <StateFact>
+        <Badge tone={STATUS_TONE[r.status]} dot>
+          {STATUS_LABEL[r.status]}
+        </Badge>
+      </StateFact>
+      <Fact
+        label={
+          (r.people === 1 ? "person" : "people") +
+          (r.held > 0 ? ` · ${r.held} on hold` : "")
+        }
+      >
+        {r.people}
+      </Fact>
+      {r.actions === 0 ? (
+        <Fact label="Answers">Nobody asked yet</Fact>
+      ) : (
+        <CountFact
+          value={r.actions - r.actions_open - r.actions_to_review}
+          total={r.actions}
+          label="settled"
+        />
+      )}
+      <Fact
+        label={
+          r.last_due_at && r.last_due_at !== r.first_due_at
+            ? `to ${formatDate(r.last_due_at)}`
+            : `Falls due ${formatRelative(r.first_due_at)}`
+        }
+      >
+        {formatDate(r.first_due_at)}
+      </Fact>
+    </RecordCard>
   );
 }
 

@@ -1,0 +1,553 @@
+/* ===========================================================================
+   Console lists (2026-12-24)
+
+   Every register is read as cards, one to a record (`.rec`), where a table
+   would be columns of the same words. `RecordCard` (record-card.tsx) draws one;
+   the rights requests have their own, with the clock (request-card.tsx). The
+   frame - the space between, the foot - is `ResourceList` with `asList`, or
+   `RecordList` where the whole list arrives at once. A table inside a record,
+   a dialog or a chart takes the same look from console-table.css.
+
+   Every card lines up with the ones above it, so the eye still runs down a
+   column. It takes the console's own shapes, sizes and colours: nothing here
+   names a colour, so the list follows the colour theme.
+   =========================================================================== */
+
+.record-list {
+  container: records / inline-size;
+  display: grid;
+  gap: 0.5333rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.console-sheet .record-list ~ .list-foot {
+  padding: 0.8rem 0.25rem 0;
+}
+
+.rec {
+  /* The least the name keeps, and the most each fact takes. */
+  --who: 0rem;
+  --cols: 12.5rem 9.5rem 9.5rem 9.75rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(var(--who), 1fr) var(--cols) 1.0667rem;
+  align-items: center;
+  column-gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  background: var(--surface);
+  padding: 0.7rem 0.875rem;
+  color: var(--text);
+  font-size: var(--f-text);
+  line-height: 1.2667rem;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+.rec:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-1px);
+}
+.rec:has(.rec-link:focus-visible) {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--focus);
+}
+/* What has run out is marked down its side, as well as in its ring. */
+.rec[data-late]::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem auto 0.75rem -1px;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: var(--btn);
+}
+.rec-facts {
+  display: contents;
+}
+
+/* ===================================================================== who */
+
+.console-sheet .rec > .inline-grid.rounded-full.font-semibold {
+  width: 2.5333rem;
+  height: 2.5333rem;
+  font-size: var(--f-small);
+}
+.rec-who {
+  min-width: 0;
+}
+.rec-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rec-link {
+  overflow: hidden;
+  flex-shrink: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-size: var(--f-head);
+  font-weight: 600;
+  outline: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.rec:hover .rec-link {
+  color: var(--accent-text);
+}
+/* What can be pressed on its own stands over the card's link. */
+.rec :is(a, button):not(.rec-link) {
+  position: relative;
+  z-index: 1;
+}
+button.rec-link {
+  cursor: pointer;
+  text-align: left;
+}
+/* `RecordCard`: a long name gives way to what is flagged beside it. */
+.rec[style] .rec-lead > .rec-link {
+  flex-shrink: 1;
+}
+.rec[style] .rec-lead > .flag {
+  flex: none;
+}
+.rec-state .inline-flex.rounded-full {
+  white-space: nowrap;
+}
+/* One that opens nothing does not answer the pointer. */
+.rec[data-reads] .rec-link::after {
+  content: none;
+}
+.rec[data-reads]:hover {
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+  transform: none;
+}
+.rec[data-reads]:hover .rec-link {
+  color: var(--text);
+}
+.rec-main {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-line {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  line-height: 1.2rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-main a,
+.rec-line a {
+  color: inherit;
+}
+:is(.rec-main, .rec-line) a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+/* A target of 24px without a taller card. */
+.rec-main .min-h-6 {
+  margin-block: -0.2rem;
+}
+.rec-main .font-mono {
+  font-size: var(--f-small);
+}
+/* Nothing there yet: said, but quietly. */
+.rec-none {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.console-sheet .rec .rec-person {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.7333rem;
+}
+.rec-chips {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.3125rem;
+}
+.rec-chip {
+  overflow: hidden;
+  flex: 0 1 auto;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  padding: 0.1875rem 0.5625rem;
+  color: var(--accent-text);
+  font-size: var(--f-small);
+  font-weight: 500;
+  line-height: 1.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-chip.is-more {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  background: none;
+  padding-inline: 0.125rem;
+  color: var(--text-muted);
+}
+.rec-unit {
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  font-weight: 400;
+}
+.rec-ref {
+  margin-right: 0.5rem;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+/* What sets it apart, beside the name, so the cards stay one height. */
+.rec-lead > .flag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rec-lead > .flag > svg {
+  display: inline;
+  width: 0.8rem;
+  height: 0.8rem;
+  vertical-align: -0.1rem;
+}
+.console-sheet .rec-lead > button.inline-flex.rounded-full.font-medium {
+  height: 1.4667rem;
+  padding-inline: 0.625rem;
+  font-size: var(--f-small);
+}
+
+/* =================================================================== facts */
+
+.rec-disc {
+  display: grid;
+  place-items: center;
+  width: 2.5333rem;
+  height: 2.5333rem;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.rec-disc > svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.rec:hover .rec-disc {
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.rec[data-reads]:hover .rec-disc {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.rec-kind {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+}
+.rec-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.rec-icon > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.rec:hover .rec-icon {
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.rec-state {
+  display: grid;
+  gap: 0.4375rem;
+}
+.rec-state:has(> .rec-line) {
+  gap: 0.0625rem;
+}
+.rec-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--steps, 5), 1fr);
+  gap: 0.1875rem;
+  width: 6.5rem;
+}
+.rec-bar {
+  display: block;
+  overflow: hidden;
+  width: 6.5rem;
+  max-width: 100%;
+  height: 0.2667rem;
+  margin-top: 0.4375rem;
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+.rec-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--viz-one);
+}
+.rec-steps > span {
+  height: 0.2667rem;
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+.rec-steps > [data-done] {
+  background: var(--viz-one);
+}
+
+/* The buttons end the card; what must be read in full runs under it all. */
+.rec-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+.rec-note {
+  grid-column: 1 / -1;
+  margin-top: 0.7rem;
+  border-top: 1px solid var(--row-line);
+  padding-top: 0.7rem;
+}
+
+/* A breach's legal clocks, whole, and when it last moved. */
+.rec-duties {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+
+  & > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.5rem;
+  }
+  & li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+  & b {
+    margin-right: 0.25rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+  & svg {
+    flex: none;
+    width: 0.8667rem;
+    height: 0.8667rem;
+    color: var(--accent-icon);
+    transform: translateY(0.125rem);
+  }
+  & li[data-late] {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  & > p {
+    flex: none;
+  }
+}
+/* Said in full under the pointer, so it stands over the card's link. */
+.rec-over {
+  position: relative;
+  z-index: 1;
+}
+
+/* =================================================================== clock */
+
+.rec-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rec-ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5333rem;
+  height: 2.5333rem;
+  border-radius: 999px;
+  color: var(--accent-text);
+}
+.rec-ring > svg:first-child {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.rec-ring circle {
+  fill: none;
+  stroke: var(--viz-track);
+  stroke-width: 3.5;
+}
+.rec-ring circle + circle {
+  stroke: var(--viz-one);
+  stroke-linecap: round;
+}
+.rec-ring > b {
+  position: relative;
+  font-size: var(--f-text);
+  font-weight: 700;
+}
+.rec-ring > svg:last-child {
+  position: relative;
+  width: 1.0667rem;
+  height: 1.0667rem;
+}
+.rec-clock[data-level="near"] .rec-ring {
+  background: var(--accent-subtle);
+}
+.rec-clock[data-level="late"] .rec-ring {
+  background: var(--btn-fill);
+  color: var(--btn-on);
+}
+.rec-clock[data-level="late"] circle {
+  stroke: transparent;
+}
+.rec-clock:is([data-level="near"], [data-level="late"]) .rec-main {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.rec-clock[data-level="closed"] circle + circle {
+  stroke: var(--state-quiet);
+}
+.rec-go {
+  width: 1.0667rem;
+  height: 1.0667rem;
+  color: var(--accent-icon);
+  opacity: 0.55;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.rec:hover .rec-go {
+  opacity: 1;
+  transform: translateX(0.1875rem);
+}
+
+/* ============================================================ less room */
+
+/* The facts go under the person; who it is and the clock keep the first line. */
+@container records (max-width: 62rem) {
+  .rec {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    row-gap: 0.75rem;
+  }
+  .rec-facts {
+    display: flex;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    border-top: 1px solid var(--row-line);
+    padding-top: 0.75rem;
+  }
+  /* Under one another, the facts still line up from card to card. */
+  .rec[style] .rec-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    column-gap: 1rem;
+  }
+  /* A breach's badges are whole sentences: each takes the room it needs. */
+  .rec:has(.rec-note) .rec-facts {
+    display: flex;
+    column-gap: 1.75rem;
+  }
+  .rec-go {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}
+@container records (max-width: 34rem) {
+  .rec {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+  }
+  .rec-go,
+  .rec-clock .rec-line {
+    display: none;
+  }
+  .rec-clock {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+  .rec-clock .rec-main {
+    font-size: var(--f-small);
+    line-height: 1rem;
+  }
+  .rec-ref {
+    display: block;
+  }
+  .rec-lead {
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+  }
+  .rec-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.625rem 1rem;
+  }
+  .rec[style] .rec-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A long name and a row of chips take the line. */
+  .rec[style]
+    .rec-facts
+    > :is(.rec-chips, .rec-kind:first-child:has(> .rec-icon):not(:has(.rec-none))) {
+    grid-column: 1 / -1;
+  }
+  .rec-duties {
+    flex-direction: column;
+  }
+  .rec-came {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+/* A list on its way: cards of the same height, held. */
+.record-wait {
+  height: 4.2rem;
+  border-radius: var(--card-r);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec,
+  .rec * {
+    transition: none;
+  }
+  .rec:hover {
+    transform: none;
+  }
+}

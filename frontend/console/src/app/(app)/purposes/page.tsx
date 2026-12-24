@@ -13,10 +13,15 @@
  */
 "use client";
 
-import { CheckCircle2, ClipboardPlus, Eye, Pencil, XCircle } from "lucide-react";
-import Link from "next/link";
+import { CheckCircle2, ClipboardPlus, Eye, Pencil, Target, XCircle } from "lucide-react";
 import * as React from "react";
 
+import {
+  ChipsFact,
+  Fact,
+  RecordCard,
+  StateFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -30,8 +35,7 @@ import { RowActions } from "@/components/data-display/row-actions";
 import { PurposeForm } from "@/features/registry/components/purpose-form";
 import { ConfirmDialog, Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Truncate } from "@/components/ui/overlay";
-import { Badge, Button, Td, Tr } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useActivatePurpose, usePurposes, useRetirePurpose } from "@/features/registry";
@@ -115,24 +119,6 @@ function PurposesPageView() {
         query={query}
         stack={stack}
         caption="Purposes in the registry"
-        columns={[
-          "Purpose",
-          "Code",
-          "Status",
-          "Lawful basis",
-          "Data collected",
-          "Retention",
-          ...(canWrite ? [""] : []),
-        ]}
-        widths={{
-          Purpose: 16,
-          Code: 9.73,
-          Status: 6.87,
-          "Lawful basis": 7,
-          "Data collected": 16.93,
-          Retention: 4.93,
-          Actions: 8.27,
-        }}
         keyOf={(p) => p.purpose_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -141,45 +127,20 @@ function PurposesPageView() {
             ? "A project cannot publish a notice until at least one active purpose is attached to it."
             : "Purposes are defined by the Privacy Office.",
         }}
+        asList
         row={(p) => (
-          <Tr>
-            <Td>
-              <Link
-                href={`/purposes/${p.purpose_uuid}`}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {p.name}
-              </Link>
-            </Td>
-            <Td>
-              <span className="id-chip">{p.purpose_code}</span>
-            </Td>
-            <Td>
-              <StatusBadge kind="purpose" value={p.status} />
-            </Td>
-            <Td>
-              <Badge tone={p.lawful_basis === "consent_s6" ? "accent" : "info"} dot={false}>
-                {p.lawful_basis === "consent_s6" ? "Consent s.6" : "Legitimate use s.7"}
-              </Badge>
-              {p.s7_clause && (
-                <p className="mt-0.5 text-xs text-text-subtle">{humanise(p.s7_clause)}</p>
-              )}
-            </Td>
-            <Td className="max-w-xs">
-              {/* Rule 3(b)(i): itemised, never a vague category - all of it in
-                  the tooltip when the line is cut. */}
-              <Truncate className="text-text-muted">
-                {p.data_categories.map(humanise).join(", ")}
-              </Truncate>
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDuration(p.retention_period)}
-            </Td>
-            {/* Editing is permitted only while the purpose is a draft: once
-                it is active a notice may already reference it. */}
-            {canWrite && (
-              <Td className="w-12 whitespace-nowrap">
+          <RecordCard
+            icon={Target}
+            title={p.name}
+            href={`/purposes/${p.purpose_uuid}`}
+            code={p.purpose_code}
+            cols={canWrite ? [16.5, 10, 7, 5, 6.5] : [16.5, 10, 7, 5]}
+            end={
+              // Editing is permitted only while the purpose is a draft: once it
+              // is active a notice may already reference it.
+              canWrite && (
                 <RowActions
+                  onCard
                   label={`Actions for ${p.name}`}
                   actions={[
                     { label: "View", icon: Eye, href: `/purposes/${p.purpose_uuid}` },
@@ -221,9 +182,19 @@ function PurposesPageView() {
                       : []),
                   ]}
                 />
-              </Td>
-            )}
-          </Tr>
+              )
+            }
+          >
+            {/* Rule 3(b)(i): itemised, never a vague category. */}
+            <ChipsFact items={p.data_categories.map(humanise)} />
+            <Fact label={p.s7_clause ? humanise(p.s7_clause) : "Lawful basis"}>
+              {p.lawful_basis === "consent_s6" ? "Consent s.6" : "Legitimate use s.7"}
+            </Fact>
+            <StateFact>
+              <StatusBadge kind="purpose" value={p.status} />
+            </StateFact>
+            <Fact label="Kept for">{formatDuration(p.retention_period)}</Fact>
+          </RecordCard>
         )}
       />
 

@@ -8,12 +8,19 @@
  */
 "use client";
 
-import { Tags } from "lucide-react";
-import Link from "next/link";
+import { Tags, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import { When } from "@/components/data-display/cell-parts";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  RecordList,
+  RecordWait,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -21,17 +28,7 @@ import {
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Mono,
-  Table,
-  TableSkeleton,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Button, EmptyState } from "@/components/ui/primitives";
 import {
   CategoryForm,
   CategoryStatusBadge,
@@ -84,7 +81,7 @@ export default function HrCategoriesPage() {
         </FilterBar>
 
         {categories.isLoading ? (
-          <TableSkeleton rows={4} cols={6} />
+          <RecordWait />
         ) : categories.error ? (
           <Alert tone="danger" title="Could not load the categories">
             {categories.error.userMessage()}
@@ -101,41 +98,31 @@ export default function HrCategoriesPage() {
             action={newButton}
           />
         ) : (
-          <Table>
-            <caption className="sr-only">HR categories</caption>
-            <thead>
-              <tr>
-                <Th>Code</Th>
-                <Th>Name</Th>
-                <Th>Status</Th>
-                <Th>Processors</Th>
-                <Th>HR PoCs</Th>
-                <Th>Templates</Th>
-                <Th>Updated</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((c) => (
-                <Tr key={c.category_uuid}>
-                  <Td>
-                    <Link href={`/hr-categories/${c.category_uuid}`} className="id-chip">
-                      <Mono>{c.category_code}</Mono>
-                    </Link>
-                  </Td>
-                  <Td>{c.name}</Td>
-                  <Td>
-                    <CategoryStatusBadge status={c.status} />
-                  </Td>
-                  <Td className="tabular text-text-muted">{c.processor_count}</Td>
-                  <Td className="tabular text-text-muted">{c.poc_count}</Td>
-                  <Td className="tabular text-text-muted">{c.template_count}</Td>
-                  <Td className="whitespace-nowrap text-text-muted">
-                    <When at={c.updated_at} />
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <RecordList
+            items={rows}
+            label="HR categories"
+            keyOf={(c) => c.category_uuid}
+            row={(c) => (
+              <RecordCard
+                icon={Tags}
+                title={c.name}
+                href={`/hr-categories/${c.category_uuid}`}
+                code={c.category_code}
+                cols={[12, 9, 8, 9.5]}
+              >
+                <Fact icon={UsersRound} label={counted(c.processor_count, "processor")}>
+                  {counted(c.poc_count, "HR PoC")}
+                </Fact>
+                <Fact label="For new activities">
+                  {counted(c.template_count, "template")}
+                </Fact>
+                <StateFact>
+                  <CategoryStatusBadge status={c.status} />
+                </StateFact>
+                <WhenFact at={c.updated_at} label="Updated" />
+              </RecordCard>
+            )}
+          />
         )}
       </div>
 

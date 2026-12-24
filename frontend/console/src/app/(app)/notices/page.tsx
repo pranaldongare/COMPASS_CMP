@@ -11,11 +11,16 @@
  */
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, FileText, Languages } from "lucide-react";
 import * as React from "react";
 
-import { When } from "@/components/data-display/cell-parts";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
 import {
@@ -26,7 +31,6 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
@@ -37,6 +41,9 @@ import {
 import { useAllNotices } from "@/features/notices";
 import { useAuth } from "@/providers";
 import type { NoticeListRow } from "@/types";
+
+/** What a notice goes through; one replaced by a newer version is past them. */
+const NOTICE_STEPS: NoticeListRow["status"][] = ["draft", "approved", "published"];
 
 function NoticesPageView() {
   const { me } = useAuth();
@@ -117,24 +124,6 @@ function ProjectNotices() {
         query={query}
         stack={stack}
         caption="Notices across all projects in scope"
-        columns={[
-          "Notice",
-          "Version",
-          "Project",
-          "Status",
-          "Purposes",
-          "Languages",
-          "Published",
-        ]}
-        widths={{
-          Notice: 17.93,
-          Version: 4.13,
-          Project: 15.73,
-          Status: 7.67,
-          Purposes: 4.8,
-          Languages: 8.93,
-          Published: 9.8,
-        }}
         keyOf={(n) => n.notice_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -142,42 +131,31 @@ function ProjectNotices() {
           description:
             "A notice is created against a project, then published by the DPO once every Rule 3 element is present.",
         }}
+        asList
         row={(n) => (
-          <Tr>
-            <Td>
-              <Link
-                href={withFrom(`/notices/${n.notice_uuid}`, here)}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {n.notice_code}
-              </Link>
-            </Td>
-            <Td className="tabular text-text-muted">{n.version}</Td>
-            <Td>
-              <Link
-                href={`/projects/${n.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {n.project_name}
-              </Link>
-            </Td>
-            <Td>
-              <StatusBadge kind="notice" value={n.status} />
-            </Td>
-            <Td className="tabular text-text-muted">{n.purpose_count}</Td>
-            <Td>
-              <span className="tabular text-text-muted">{n.language_count}</span>
-              {n.unapproved_languages > 0 && (
-                <span className="flag is-near ml-2 inline-flex items-center gap-1">
-                  <AlertTriangle className="size-3" aria-hidden="true" />
-                  {n.unapproved_languages} unapproved
+          <RecordCard
+            icon={FileText}
+            title={n.project_name}
+            href={withFrom(`/notices/${n.notice_uuid}`, here)}
+            flags={
+              n.unapproved_languages > 0 && (
+                <span className="flag is-near">
+                  <AlertTriangle aria-hidden="true" /> {n.unapproved_languages} unapproved
                 </span>
-              )}
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              <When at={n.published_at} />
-            </Td>
-          </Tr>
+              )
+            }
+            code={n.notice_code}
+            line={`Version ${n.version}`}
+            cols={[16, 13, 10]}
+          >
+            <Fact icon={Languages} label={counted(n.language_count, "language")}>
+              {counted(n.purpose_count, "purpose")}
+            </Fact>
+            <StateFact step={NOTICE_STEPS.indexOf(n.status)} steps={NOTICE_STEPS.length}>
+              <StatusBadge kind="notice" value={n.status} />
+            </StateFact>
+            <WhenFact at={n.published_at} label="Published" />
+          </RecordCard>
         )}
       />
     </>

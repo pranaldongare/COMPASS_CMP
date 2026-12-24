@@ -9,30 +9,26 @@
  */
 "use client";
 
-import { FilePlus2, FileStack } from "lucide-react";
-import Link from "next/link";
+import { FilePlus2, FileStack, Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import { When } from "@/components/data-display/cell-parts";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  RecordList,
+  RecordWait,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import {
   FilterBar,
   FilterSelect,
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Badge,
-  Button,
-  EmptyState,
-  Mono,
-  Table,
-  TableSkeleton,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Badge, Button, EmptyState } from "@/components/ui/primitives";
 import { ShortLabel } from "@/components/ui/short-label";
 import { TemplateForm } from "@/features/notice-templates/components/template-form";
 import { useNoticeTemplates } from "@/features/notice-templates/queries";
@@ -159,7 +155,7 @@ export function TemplatesPanel({ category: fixed }: { category?: string } = {}) 
       </FilterBar>
 
       {templates.isLoading ? (
-        <TableSkeleton rows={4} cols={6} />
+        <RecordWait />
       ) : templates.error ? (
         <Alert tone="danger" title="Could not load the templates">
           {templates.error.userMessage()}
@@ -172,51 +168,32 @@ export function TemplatesPanel({ category: fixed }: { category?: string } = {}) 
           action={<NewTemplateButton category={fixed} />}
         />
       ) : (
-        <Table>
-          <caption className="sr-only">Notice templates</caption>
-          <thead>
-            <tr>
-              <Th>ID</Th>
-              <Th>Name</Th>
-              {byCategory && !fixed && <Th>Category</Th>}
-              <Th>Status</Th>
-              <Th>Purposes</Th>
-              <Th>Languages</Th>
-              <Th>Used by</Th>
-              <Th>Updated</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((t) => (
-              <Tr key={t.template_uuid}>
-                <Td>
-                  <Link href={`/notices/templates/${t.template_uuid}`} className="id-chip">
-                    <Mono>{t.template_code}</Mono>
-                  </Link>
-                </Td>
-                <Td>{t.title}</Td>
-                {byCategory && !fixed && (
-                  <Td>
-                    <Mono>{t.category_code ?? "—"}</Mono>
-                  </Td>
-                )}
-                <Td>
-                  <TemplateStatusBadge status={t.status} />
-                </Td>
-                <Td className="tabular text-text-muted">{t.purpose_count}</Td>
-                <Td className="tabular text-text-muted">{t.language_count}</Td>
-                <Td className="tabular text-text-muted">
-                  {byCategory
-                    ? "—"
-                    : `${t.used_count} project${t.used_count === 1 ? "" : "s"}`}
-                </Td>
-                <Td className="whitespace-nowrap text-text-muted">
-                  <When at={t.updated_at} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <RecordList
+          items={rows}
+          label="Notice templates"
+          keyOf={(t) => t.template_uuid}
+          row={(t) => (
+            <RecordCard
+              icon={FileStack}
+              title={t.title}
+              href={`/notices/templates/${t.template_uuid}`}
+              code={t.template_code}
+              line={byCategory && !fixed && t.category_code}
+              cols={byCategory ? [12, 8, 9.5] : [12, 8, 8, 9.5]}
+            >
+              <Fact icon={Languages} label={counted(t.language_count, "language")}>
+                {counted(t.purpose_count, "purpose")}
+              </Fact>
+              {!byCategory && (
+                <Fact label="Used by">{counted(t.used_count, "project")}</Fact>
+              )}
+              <StateFact>
+                <TemplateStatusBadge status={t.status} />
+              </StateFact>
+              <WhenFact at={t.updated_at} label="Updated" />
+            </RecordCard>
+          )}
+        />
       )}
     </div>
   );

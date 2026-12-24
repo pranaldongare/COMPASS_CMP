@@ -41,22 +41,20 @@ import {
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  RecordList,
+  RecordWait,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { StatTile } from "@/components/ui/charts";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  Mono,
-  Table,
-  TableSkeleton,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Button, EmptyState } from "@/components/ui/primitives";
 import { ShortLabel } from "@/components/ui/short-label";
 import {
   BreachStatusBadge,
@@ -71,7 +69,7 @@ import {
 import { listIncidentReports } from "@/features/breach/api";
 import { RecordBreachForm } from "@/features/breach/components/record-breach";
 import { useBreaches } from "@/features/breach/queries";
-import { cn, formatDateTime, formatRelative } from "@/lib/format";
+import { formatDateTime, formatRelative } from "@/lib/format";
 import { keys } from "@/lib/query";
 import type { BreachStatus, BreachSummary } from "@/types";
 
@@ -358,7 +356,7 @@ function BreachesPageView() {
           {query.error.userMessage()}
         </Alert>
       ) : query.isLoading ? (
-        <TableSkeleton cols={6} />
+        <RecordWait />
       ) : all.length === 0 ? (
         <EmptyState
           illustration={<EmptyRecords />}
@@ -383,125 +381,19 @@ function BreachesPageView() {
               {rows.length} of {all.length} shown
             </p>
           )}
-          <Card className="list-card">
-            <Table className="reads-full">
-              <caption className="sr-only">
-                Incidents and breaches, with every outstanding duty
-              </caption>
-              <thead>
-                <tr>
-                  <Th>Reference</Th>
-                  <Th>Where</Th>
-                  <Th>Validation</Th>
-                  <Th>Outstanding duties</Th>
-                  <Th>Tickets</Th>
-                  <Th>Last activity</Th>
-                  <Th>First noticed</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((b) => {
-                  const due = outstanding(b);
-                  const late = isLate(b);
-                  const unread = isNew(b, now);
-                  return (
-                    <Tr
-                      key={b.breach_uuid}
-                      className={cn(
-                        late && "bg-danger-subtle/40",
-                        unread && "font-semibold",
-                      )}
-                      data-new={unread || undefined}
-                    >
-                      <Td>
-                        {unread && (
-                          <span
-                            title="New: not validated yet"
-                            className="mr-1.5 inline-block size-2 rounded-full bg-accent align-middle"
-                          >
-                            <span className="sr-only">New</span>
-                          </span>
-                        )}
-                        <Link href={`/breaches/${b.breach_uuid}`} className="id-chip">
-                          <Mono>{b.reference}</Mono>
-                        </Link>
-                        {unread && (
-                          <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] font-bold text-white">
-                            New
-                          </span>
-                        )}
-                        {unread && b.transferred_at && (
-                          <span className="block text-xs font-normal text-text-subtle">
-                            Reassigned to your office {formatRelative(b.transferred_at)}
-                          </span>
-                        )}
-                        {/* A recorded breach is quoted by its BR; the INC it was
-                            logged as stays findable beside it. */}
-                        {b.breach_reference &&
-                          b.incident_reference !== b.breach_reference && (
-                            <span className="block text-xs text-text-subtle">
-                              logged as {b.incident_reference}
-                            </span>
-                          )}
-                        <span className="block text-sm">{b.title}</span>
-                        <BreachStatusBadge status={b.status} />
-                      </Td>
-                      <Td className="text-sm">{locationText(b.location)}</Td>
-                      <Td>
-                        <OutcomeBadge outcome={b.determination} />
-                      </Td>
-                      <Td className="text-sm">
-                        {due.length === 0 ? (
-                          <span className="text-text-muted">None</span>
-                        ) : (
-                          <ul className="space-y-1">
-                            {due.map((d) => (
-                              <li key={d.obligation_uuid}>
-                                <span className="font-medium">{d.label}</span>
-                                <span
-                                  className={cn(
-                                    "block text-xs",
-                                    d.clock.overdue || d.clock.past_target
-                                      ? "text-danger-text"
-                                      : "text-text-muted",
-                                  )}
-                                >
-                                  {clockText(d.state, d.clock)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </Td>
-                      <Td className="text-sm">
-                        {b.tickets_open === 0 ? (
-                          <span className="text-text-muted">None open</span>
-                        ) : (
-                          <Link
-                            href={`/breaches/${b.breach_uuid}#tickets`}
-                            className="hover:underline"
-                          >
-                            {b.tickets_open} open
-                            {b.tickets_overdue > 0 && (
-                              <span className="block text-xs text-danger-text">
-                                {b.tickets_overdue} past their resolve-by date
-                              </span>
-                            )}
-                          </Link>
-                        )}
-                      </Td>
-                      <Td className="text-sm" title={formatDateTime(b.last_activity_at)}>
-                        {formatRelative(b.last_activity_at)}
-                      </Td>
-                      <Td className="text-sm whitespace-nowrap">
-                        {formatDateTime(b.detected_at)}
-                      </Td>
-                    </Tr>
-                  );
-                })}
-              </tbody>
-            </Table>
-          </Card>
+          <RecordList
+            items={rows}
+            label="Incidents and breaches, with every outstanding duty"
+            keyOf={(b) => b.breach_uuid}
+            row={(b) => (
+              <BreachCard
+                breach={b}
+                due={outstanding(b)}
+                late={isLate(b)}
+                unread={isNew(b, now)}
+              />
+            )}
+          />
         </>
       )}
 
@@ -544,8 +436,102 @@ function StatusSelect({
 export default function BreachesPage() {
   // useSearchParams (the filters' home) needs a boundary above it.
   return (
-    <React.Suspense fallback={<TableSkeleton cols={6} />}>
+    <React.Suspense fallback={<RecordWait />}>
       <BreachesPageView />
     </React.Suspense>
+  );
+}
+
+/** One incident. Its outstanding duties run under it in full: each is a legal
+ *  clock, so none of them is ever cut short. */
+function BreachCard({
+  breach: b,
+  due,
+  late,
+  unread,
+}: {
+  breach: BreachSummary;
+  due: ReturnType<typeof outstanding>;
+  late: boolean;
+  unread: boolean;
+}) {
+  // "Processor: Name" reads as the name, and then what kind of place it is.
+  const location = locationText(b.location);
+  const named = /^(.+?): (.+)$/.exec(location);
+  // A recorded breach is quoted by its BR; the INC it was logged as stays
+  // findable beside it.
+  const history = [
+    b.breach_reference &&
+      b.incident_reference !== b.breach_reference &&
+      `Logged as ${b.incident_reference}`,
+    unread &&
+      b.transferred_at &&
+      `Reassigned to your office ${formatRelative(b.transferred_at)}`,
+    `Last activity ${formatRelative(b.last_activity_at)}`,
+  ].filter(Boolean);
+  return (
+    <RecordCard
+      icon={ShieldAlert}
+      title={b.title}
+      href={`/breaches/${b.breach_uuid}`}
+      late={late}
+      flags={
+        unread && (
+          <span className="flag is-late" title="New: not validated yet">
+            New
+          </span>
+        )
+      }
+      code={b.reference}
+      line={named ? `${named[2]} · ${named[1]}` : location}
+      cols={[6.5, 12.75, 8, 9]}
+      note={
+        <div className="rec-duties">
+          {due.length === 0 ? (
+            <p>No outstanding duty</p>
+          ) : (
+            <ul aria-label="Outstanding duties">
+              {due.map((d) => (
+                <li
+                  key={d.obligation_uuid}
+                  data-late={d.clock.overdue || d.clock.past_target || undefined}
+                >
+                  <AlarmClock aria-hidden="true" />
+                  <span>
+                    <b>{d.label}</b> {clockText(d.state, d.clock)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p title={formatDateTime(b.last_activity_at)}>{history.join(" · ")}</p>
+        </div>
+      }
+    >
+      <StateFact>
+        <BreachStatusBadge status={b.status} />
+      </StateFact>
+      <StateFact label="Validation">
+        <OutcomeBadge outcome={b.determination} />
+      </StateFact>
+      <Fact
+        label={
+          b.tickets_overdue > 0
+            ? `${b.tickets_overdue} past their date`
+            : b.tickets_open > 0
+              ? "None late"
+              : "Tickets"
+        }
+      >
+        {b.tickets_open === 0 ? (
+          <span className="rec-none">No open ticket</span>
+        ) : (
+          <Link href={`/breaches/${b.breach_uuid}#tickets`}>
+            {counted(b.tickets_open, "open ticket")}
+          </Link>
+        )}
+      </Fact>
+      <WhenFact at={b.detected_at} label="Noticed" />
+    </RecordCard>
   );
 }

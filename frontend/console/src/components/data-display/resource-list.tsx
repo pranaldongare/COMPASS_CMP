@@ -37,6 +37,7 @@ import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { Th } from "@/components/data-display/column-head";
+import { RecordWait } from "@/components/data-display/record-card";
 import {
   Alert,
   Button,
@@ -482,11 +483,11 @@ const RETURN_KEY = "cmp:list-return";
 
 function useReturnToRow(
   keys: string[],
-): [
-  React.RefObject<HTMLTableSectionElement | null>,
-  (event: React.MouseEvent, keys: string[]) => void,
-] {
-  const ref = React.useRef<HTMLTableSectionElement | null>(null);
+): [(body: HTMLElement | null) => void, (event: React.MouseEvent, keys: string[]) => void] {
+  const ref = React.useRef<HTMLElement | null>(null);
+  const setBody = React.useCallback((body: HTMLElement | null) => {
+    ref.current = body;
+  }, []);
   const joined = keys.join("|");
 
   React.useEffect(() => {
@@ -509,9 +510,9 @@ function useReturnToRow(
 
   const remember = (event: React.MouseEvent, rowKeys: string[]) => {
     const body = ref.current;
-    const row = (event.target as HTMLElement).closest("tr");
-    if (!body || !row || row.parentElement !== body) return;
-    const key = rowKeys[Array.prototype.indexOf.call(body.children, row)];
+    if (!body) return;
+    const at = [...body.children].findIndex((row) => row.contains(event.target as Node));
+    const key = rowKeys[at];
     if (!key) return;
     try {
       window.sessionStorage.setItem(
@@ -527,7 +528,7 @@ function useReturnToRow(
     }
   };
 
-  return [ref, remember];
+  return [setBody, remember];
 }
 
 /**
@@ -539,7 +540,8 @@ function useReturnToRow(
  */
 export function ResourceList<T>({
   query,
-  columns,
+  columns = [],
+  asList = false,
   row,
   caption,
   empty,
@@ -553,7 +555,11 @@ export function ResourceList<T>({
     isFetching: boolean;
     error: ApiError | null;
   };
-  columns: string[];
+  /** The table's headings; none for a list of cards. */
+  columns?: string[];
+  /** One card to a record instead of a table: `row` returns the card
+   *  (styles/console-list.css). */
+  asList?: boolean;
   row: (item: T) => React.ReactNode;
   caption: string;
   empty: {
@@ -611,6 +617,7 @@ export function ResourceList<T>({
   }
 
   if (query.isLoading) {
+    if (asList) return <RecordWait />;
     return (
       <Card className="list-card">
         <TableSkeleton rows={6} cols={columns.length} />
@@ -623,6 +630,35 @@ export function ResourceList<T>({
       <Card className="list-card">
         <EmptyState {...empty} />
       </Card>
+    );
+  }
+
+  const pager = (
+    <Pager
+      stack={stack}
+      shown={items.length}
+      total={query.data?.total ?? null}
+      hasNext={Boolean(query.data?.next_cursor)}
+      onNext={() => stack.next(query.data?.next_cursor ?? null)}
+      refreshing={query.isFetching}
+    />
+  );
+
+  if (asList) {
+    return (
+      <div>
+        <ul
+          ref={bodyRef}
+          aria-label={caption}
+          className="record-list"
+          onClickCapture={(event) => rememberRow(event, rowKeys)}
+        >
+          {items.map((item) => (
+            <li key={keyOf(item)}>{row(item)}</li>
+          ))}
+        </ul>
+        {pager}
+      </div>
     );
   }
 
@@ -648,14 +684,7 @@ export function ResourceList<T>({
         </tbody>
       </Table>
 
-      <Pager
-        stack={stack}
-        shown={items.length}
-        total={query.data?.total ?? null}
-        hasNext={Boolean(query.data?.next_cursor)}
-        onNext={() => stack.next(query.data?.next_cursor ?? null)}
-        refreshing={query.isFetching}
-      />
+      {pager}
     </Card>
   );
 }

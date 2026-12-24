@@ -11,11 +11,15 @@
  */
 "use client";
 
-import { AlertTriangle, Upload } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, FileSpreadsheet, Upload } from "lucide-react";
 import * as React from "react";
 
-import { When } from "@/components/data-display/cell-parts";
+import {
+  CountFact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -27,7 +31,7 @@ import {
 import { ImportWizard } from "@/features/exchange/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button, Td, Tr } from "@/components/ui/primitives";
+import { Alert, Button } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { ShortLabel } from "@/components/ui/short-label";
 import { useImports } from "@/features/exchange";
@@ -92,15 +96,6 @@ export default function ImportsPage() {
         query={query}
         stack={stack}
         caption="Import batches in scope"
-        columns={["File", "Source", "Project", "Status", "Rows", "Received"]}
-        widths={{
-          File: 7.53,
-          Source: 8.33,
-          Project: 16.2,
-          Status: 6.87,
-          Rows: 10,
-          Received: 10.27,
-        }}
         keyOf={(b) => b.batch_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -108,47 +103,33 @@ export default function ImportsPage() {
           description:
             "Validate a manifest first; only submit it for real once the dry run comes back clean.",
         }}
+        asList
         row={(b) => (
-          <Tr>
-            <Td>
-              <Link
-                href={`/imports/${b.batch_uuid}`}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {b.file_name}
-              </Link>
-            </Td>
-            <Td>
-              <span className="font-mono text-xs text-text-muted">{b.source_code}</span>
-            </Td>
-            <Td>
-              {b.project_uuid ? (
-                <Link
-                  href={`/projects/${b.project_uuid}`}
-                  className="text-text-muted hover:text-text hover:underline"
-                >
-                  {b.project_name}
-                </Link>
-              ) : (
-                <span className="text-xs text-text-subtle">—</span>
-              )}
-            </Td>
-            <Td>
-              <StatusBadge kind="batch" value={b.status} />
-            </Td>
-            <Td className="tabular text-text-muted">
-              {b.accepted_rows} of {b.declared_rows}
-              {b.rejected_rows > 0 && (
-                <span className="flag is-late ml-2 inline-flex items-center gap-1">
-                  <AlertTriangle className="size-3" aria-hidden="true" />
-                  {b.rejected_rows} rejected
+          <RecordCard
+            icon={FileSpreadsheet}
+            title={b.project_name ?? b.file_name}
+            href={`/imports/${b.batch_uuid}`}
+            flags={
+              b.rejected_rows > 0 && (
+                <span className="flag is-late">
+                  <AlertTriangle aria-hidden="true" /> {b.rejected_rows} rejected
                 </span>
-              )}
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              <When at={b.received_at} />
-            </Td>
-          </Tr>
+              )
+            }
+            code={b.source_code}
+            line={b.project_name && b.file_name}
+            cols={[12, 13, 10]}
+          >
+            <StateFact>
+              <StatusBadge kind="batch" value={b.status} />
+            </StateFact>
+            <CountFact
+              value={b.accepted_rows}
+              total={b.declared_rows}
+              label="rows accepted"
+            />
+            <WhenFact at={b.received_at} label="Received" />
+          </RecordCard>
         )}
       />
 

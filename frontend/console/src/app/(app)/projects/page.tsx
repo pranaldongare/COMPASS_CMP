@@ -9,12 +9,16 @@
  */
 "use client";
 
-import { FolderPlus } from "lucide-react";
-import Link from "next/link";
+import { FolderKanban, FolderPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import { PersonName, When } from "@/components/data-display/cell-parts";
+import {
+  PersonFact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
 import { ActiveFilters } from "@/components/data-display/active-filters";
@@ -28,13 +32,13 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyProjects } from "@/components/ui/graphics";
-import { Button, Td, Tr } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { ProjectForm } from "@/features/projects/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useProjects } from "@/features/projects";
-import type { Project } from "@/types";
+import { PROJECT_STATUSES, type Project } from "@/types";
 import { useAuth } from "@/providers";
 
 function ProjectsPageView() {
@@ -148,25 +152,7 @@ function ProjectsPageView() {
         query={projects}
         stack={stack}
         caption="Projects visible to you, most recently created first"
-        columns={[
-          "Project ID",
-          "Project",
-          "Internal name",
-          "Status",
-          "Data Collection Owner",
-          "Created by",
-          "Updated",
-        ]}
         keyOf={(project) => project.project_uuid}
-        widths={{
-          "Project ID": 5.2,
-          Project: 16.47,
-          "Internal name": 8.27,
-          Status: 10,
-          "Data Collection Owner": 9.8,
-          "Created by": 8.87,
-          Updated: 9.8,
-        }}
         empty={{
           illustration: <EmptyProjects />,
           title: status || query ? "No projects match those filters" : "No projects yet",
@@ -177,37 +163,26 @@ function ProjectsPageView() {
                 ? "Register one to begin. You will need a name, a description, and at least one processor to collect through."
                 : "Projects you are assigned to will appear here.",
         }}
+        asList
         row={(project) => (
-          <Tr>
-            <Td className="tabular whitespace-nowrap text-text-muted">
-              {project.project_no ? (
-                <span className="id-chip">{project.project_no}</span>
-              ) : (
-                "—"
-              )}
-            </Td>
-            <Td>
-              <Link
-                href={withFrom(`/projects/${project.project_uuid}`, here)}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {project.project_name}
-              </Link>
-            </Td>
-            <Td className="text-text-muted">{project.internal_project_name || "—"}</Td>
-            <Td>
+          <RecordCard
+            icon={FolderKanban}
+            title={project.project_name}
+            href={withFrom(`/projects/${project.project_uuid}`, here)}
+            code={project.project_no ? `ID ${project.project_no}` : null}
+            line={project.internal_project_name}
+            cols={[11.5, 11.5, 9.5, 9.5]}
+          >
+            <PersonFact name={project.dco_name} label="Collection owner" />
+            <PersonFact name={project.created_by_name} label="Created by" none="Unknown" />
+            <StateFact
+              step={(PROJECT_STATUSES as readonly string[]).indexOf(project.project_status)}
+              steps={PROJECT_STATUSES.length}
+            >
               <StatusBadge kind="project" value={project.project_status} />
-            </Td>
-            <Td className="text-text-muted">
-              <PersonName name={project.dco_name} />
-            </Td>
-            <Td className="text-text-muted">
-              <PersonName name={project.created_by_name} />
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              <When at={project.updated_at} />
-            </Td>
-          </Tr>
+            </StateFact>
+            <WhenFact at={project.updated_at} label="Updated" />
+          </RecordCard>
         )}
       />
 

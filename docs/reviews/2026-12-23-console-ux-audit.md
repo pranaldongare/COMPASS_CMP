@@ -709,6 +709,46 @@ This replaces the colours of the thirty-first pass.
   to the other, and white on either end is 4.5:1 or more. Mint stays flat.
 - Two more themes, plum and slate; eight in all.
 
+## Thirty-fourth pass, 2026-12-24: rights requests as a list, on trial
+
+- `/requests` shows one card to a request in place of the table's row
+  (features/rights/components/request-card.tsx, styles/console-list.css). Every
+  other page keeps its table. `ResourceList` draws either, with `asList`; the
+  filters, the pages, and coming back to the row one left are the same.
+- A card reads: who, with the reference and contact; the kind and its section;
+  the state, with five marks for how far it has gone; when it came and how; and
+  the time left, as a ring that empties. Late is filled, closed has a tick.
+- Marks that set a request apart (new messages, unverified, about the office,
+  shared intake with Claim, one consent) stand beside the name.
+- New to the register: how the request came in. The API already sent it.
+- The whole card opens the request. The facts go under the person where there is
+  less room.
+
+## Thirty-fifth pass, 2026-12-24: every register as a list, and what it says
+
+- The list of the pass before is every register's: projects, notices and their
+  templates, consents, consent links, sites, approvals, collections, imports,
+  exports, sources, purposes, processors, users, retention, breaches, the audit
+  trail, HR categories and HR activities. One card draws them all
+  (components/data-display/record-card.tsx); `/requests` looks as it did.
+- What is still a table - inside a record, a dialog, the analytics lists, a
+  chart's figures - has its rows drawn as the same cards, under quiet headings.
+- A card has no headings over it, so what it shows names itself:
+  - people wear their circle, with their part in the record under the name;
+  - counts are words ("2 purposes", "1 active link"), or a bar out of a total;
+  - a date carries its time, and under it what happened and how long ago;
+  - data categories are chips; a country is its name;
+  - nobody and nothing are said quietly ("Not assigned", "Not published yet").
+- Notices, collections and imports lead with the project's name; their own code
+  comes first on the line under it.
+- An audit entry is named by the trail's own vocabulary ("Login succeeded",
+  "Sign-in and access").
+- A breach's outstanding duties run under its card, none of them cut short.
+- The whole card opens the record, so its buttons are Edit and the menu; View is
+  in the menu.
+- Unit and browser tests that look for table rows on these pages (breaches,
+  consents, audit) need the new markup. They were not run.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

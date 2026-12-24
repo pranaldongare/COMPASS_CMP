@@ -21,7 +21,12 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
-import { Stacked } from "@/components/data-display/cell-parts";
+import {
+  Fact,
+  PersonFact,
+  RecordCard,
+  StateFact,
+} from "@/components/data-display/record-card";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -35,15 +40,12 @@ import {
 } from "@/components/data-display/resource-list";
 import { RowActions } from "@/components/data-display/row-actions";
 import { SourceForm } from "@/features/registry/components/forms";
-import {
-  AssignSourceOwnerDialog,
-  SourceOwner,
-} from "@/features/registry/components/source-owner";
+import { AssignSourceOwnerDialog } from "@/features/registry/components/source-owner";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
 import { Tooltip } from "@/components/ui/overlay";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Badge, Button, Td, Tr } from "@/components/ui/primitives";
+import { Alert, Button } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
@@ -280,24 +282,6 @@ export default function SourcesPage() {
         query={query}
         stack={stack}
         caption="Registered data sources"
-        columns={[
-          "Source",
-          "Exchange",
-          "Processor",
-          "Accountable",
-          "Authoritative for",
-          "Status",
-          "",
-        ]}
-        widths={{
-          Source: 13.6,
-          Exchange: 12.07,
-          Processor: 15.2,
-          Accountable: 11,
-          "Authoritative for": 8.47,
-          Status: 6.2,
-          Actions: 8.13,
-        }}
         keyOf={(s) => s.source_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -305,73 +289,18 @@ export default function SourcesPage() {
             status || q || processor ? "No sources match" : "No data sources registered",
           description: "An import must name the source the manifest came from.",
         }}
-        // Six columns, one line each, one menu (2026-10-10): role and exchange
-        // ride under the name, long names are cut with the whole in a
-        // tooltip, and View / Reassign / Edit / Suspend live in the ⋯ menu.
+        asList
         row={(s) => (
-          <Tr>
-            <Td className="max-w-72">
-              <Stacked under={s.source_code}>
-                <Link
-                  href={`/sources/${s.source_uuid}`}
-                  className="font-medium text-text hover:text-accent-text hover:underline"
-                  title={s.name}
-                >
-                  {s.name}
-                </Link>
-              </Stacked>
-            </Td>
-            <Td className="text-text-muted">
-              {humanise(s.source_role)} · {humanise(s.exchange_mode)}
-            </Td>
-            {/* Who operates this source. Optional by design: a source the
-                organisation runs itself has no processor, and requiring one
-                would mean inventing a processor record for yourself. But an
-                absent one is worth *seeing* - a third-party source with no
-                named operator is an s.8(2) contract nobody can point to. */}
-            <Td className="max-w-60">
-              {s.processor_name && s.processor_uuid ? (
-                <Link
-                  href={`/processors/${s.processor_uuid}`}
-                  className="block truncate text-text-muted hover:text-text hover:underline"
-                  title={s.processor_name}
-                >
-                  {s.processor_name}
-                </Link>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs text-text-subtle">
-                  <Building2 className="size-3.5" aria-hidden="true" />
-                  first party
-                </span>
-              )}
-            </Td>
-            <Td className="whitespace-nowrap">
-              <SourceOwner source={s} />
-            </Td>
-            <Td>
-              {s.is_authoritative_for.length === 0 ? (
-                <span className="text-xs text-text-subtle">nothing</span>
-              ) : (
-                <Tooltip content={s.is_authoritative_for.map(humanise).join(", ")}>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <Badge tone="neutral" dot={false}>
-                      {humanise(s.is_authoritative_for[0])}
-                    </Badge>
-                    {s.is_authoritative_for.length > 1 && (
-                      <span className="text-xs text-text-subtle">
-                        +{s.is_authoritative_for.length - 1}
-                      </span>
-                    )}
-                  </span>
-                </Tooltip>
-              )}
-            </Td>
-            <Td>
-              <StatusBadge kind="record" value={s.status} />
-            </Td>
-            <Td className="w-12 whitespace-nowrap">
+          <RecordCard
+            icon={Database}
+            title={s.name}
+            href={`/sources/${s.source_uuid}`}
+            code={s.source_code}
+            line={`${humanise(s.source_role)} · ${humanise(s.exchange_mode)}`}
+            cols={[18, 9.75, 7.75, 5.5, 6.25]}
+            end={
               <RowActions
-                compact
+                onCard
                 label={`Actions for ${s.name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/sources/${s.source_uuid}` },
@@ -410,8 +339,48 @@ export default function SourcesPage() {
                     : []),
                 ]}
               />
-            </Td>
-          </Tr>
+            }
+          >
+            {/* Who operates this source. Optional by design: a source the
+                organisation runs itself has no processor, and requiring one
+                would mean inventing a processor record for yourself. But an
+                absent one is worth *seeing* - a third-party source with no
+                named operator is an s.8(2) contract nobody can point to. */}
+            <Fact icon={Building2} label="Processor">
+              {s.processor_name && s.processor_uuid ? (
+                <Link href={`/processors/${s.processor_uuid}`}>{s.processor_name}</Link>
+              ) : (
+                <span className="rec-none">First party</span>
+              )}
+            </Fact>
+            {/* Nobody is not an error: a source can be registered before
+                anyone has taken it on. */}
+            <PersonFact
+              name={s.owner_name}
+              label={s.owner_role === "rco" ? "Accountable · RCO" : "Accountable"}
+              none="Nobody yet"
+            />
+            <Fact label="Authoritative for">
+              {s.is_authoritative_for.length === 0 ? (
+                <span className="rec-none">Nothing</span>
+              ) : (
+                <Tooltip content={s.is_authoritative_for.map(humanise).join(", ")}>
+                  <span className="rec-over">
+                    {humanise(s.is_authoritative_for[0])}
+                    {s.is_authoritative_for.length > 1 && (
+                      <span className="rec-unit">
+                        {" "}
+                        +{s.is_authoritative_for.length - 1}
+                      </span>
+                    )}
+                  </span>
+                </Tooltip>
+              )}
+            </Fact>
+            <StateFact>
+              <StatusBadge kind="record" value={s.status} />
+            </StateFact>
+          </RecordCard>
         )}
       />
 

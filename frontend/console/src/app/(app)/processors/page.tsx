@@ -15,13 +15,14 @@ import {
   Building2,
   Eye,
   FileSpreadsheet,
+  MapPin,
   Pencil,
   RotateCcw,
   UsersRound,
 } from "lucide-react";
-import Link from "next/link";
 import * as React from "react";
 
+import { Fact, RecordCard, StateFact } from "@/components/data-display/record-card";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -39,7 +40,7 @@ import { RestrictedCountries } from "@/features/registry/components/restricted-c
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Button, Td, Tr } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
@@ -51,6 +52,16 @@ import {
 import type { Processor } from "@/types";
 import { formatDate, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
+
+/** "IN" is India; a code nobody has a name for stays as it is. */
+const COUNTRY = new Intl.DisplayNames(["en"], { type: "region", fallback: "code" });
+function countryName(code: string): string {
+  try {
+    return COUNTRY.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 export default function ProcessorsPage() {
   const { me } = useAuth();
@@ -175,24 +186,6 @@ export default function ProcessorsPage() {
         query={query}
         stack={stack}
         caption="Registered processors"
-        columns={[
-          "Legal name",
-          "Type",
-          "Country",
-          "Contract",
-          "Security confirmed",
-          "Status",
-          "",
-        ]}
-        widths={{
-          "Legal name": 18.07,
-          Type: 3.53,
-          Country: 4.33,
-          Contract: 14.67,
-          "Security confirmed": 8.53,
-          Status: 7.13,
-          Actions: 12.53,
-        }}
         keyOf={(p) => p.processor_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -200,38 +193,17 @@ export default function ProcessorsPage() {
           description:
             "A site operated by a third party must name the processor running it.",
         }}
+        asList
         row={(p) => (
-          <Tr>
-            <Td>
-              <Link
-                href={`/processors/${p.processor_uuid}`}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {p.legal_name}
-              </Link>
-            </Td>
-            <Td className="text-text-muted">{humanise(p.type)}</Td>
-            <Td>
-              {p.location_country ? (
-                <span className="font-mono text-xs">{p.location_country}</span>
-              ) : (
-                <span
-                  className="text-xs text-warning-text"
-                  title="An export to this processor is refused until its country is recorded"
-                >
-                  not recorded
-                </span>
-              )}
-            </Td>
-            <Td className="font-mono text-xs text-text-muted">{p.contract_ref}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(p.security_confirmed_at)}
-            </Td>
-            <Td>
-              <StatusBadge kind="record" value={p.status} />
-            </Td>
-            <Td className="w-12 whitespace-nowrap">
+          <RecordCard
+            icon={Building2}
+            title={p.legal_name}
+            href={`/processors/${p.processor_uuid}`}
+            line={humanise(p.type)}
+            cols={[8, 14, 9, 6, 6.5]}
+            end={
               <RowActions
+                onCard
                 label={`Actions for ${p.legal_name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/processors/${p.processor_uuid}` },
@@ -266,8 +238,26 @@ export default function ProcessorsPage() {
                     : []),
                 ]}
               />
-            </Td>
-          </Tr>
+            }
+          >
+            <Fact icon={MapPin} label="Country">
+              {p.location_country ? (
+                countryName(p.location_country)
+              ) : (
+                <span
+                  className="rec-over rec-none"
+                  title="An export to this processor is refused until its country is recorded"
+                >
+                  Not recorded
+                </span>
+              )}
+            </Fact>
+            <Fact label="Contract">{p.contract_ref}</Fact>
+            <Fact label="Security confirmed">{formatDate(p.security_confirmed_at)}</Fact>
+            <StateFact>
+              <StatusBadge kind="record" value={p.status} />
+            </StateFact>
+          </RecordCard>
         )}
       />
 

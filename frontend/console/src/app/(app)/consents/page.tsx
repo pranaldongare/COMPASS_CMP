@@ -8,10 +8,17 @@
  */
 "use client";
 
+import { FolderKanban } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import { Meter, When } from "@/components/data-display/cell-parts";
+import {
+  CountFact,
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { ConsentRecordsById, DownloadConsentRecords } from "@/features/consent/components";
 import {
@@ -24,7 +31,7 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyConsent } from "@/components/ui/graphics";
-import { Button, Td, Tr, PersonCell } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useAllConsents } from "@/features/consent";
 import { useSites } from "@/features/projects";
@@ -164,30 +171,6 @@ function ConsentsPageView() {
         query={query}
         stack={stack}
         caption="Current consent records across all projects in scope"
-        // The three IDs are what a collection owner quotes to the Data
-        // Collection Tool, and what its lists carry (2026-11-12).
-        columns={[
-          "Consent ID",
-          "Data subject",
-          "Person ID",
-          "Projects/HR Activity",
-          "Project ID",
-          "Site",
-          "Status",
-          "Purposes",
-          "Recorded",
-        ]}
-        widths={{
-          "Consent ID": 5.67,
-          "Data subject": 14.27,
-          "Person ID": 4.87,
-          "Projects/HR Activity": 15.73,
-          "Project ID": 5,
-          Site: 12.47,
-          Status: 7.4,
-          Purposes: 5.53,
-          Recorded: 9.8,
-        }}
         keyOf={(c) => c.consent_uuid}
         empty={{
           illustration: <EmptyConsent />,
@@ -195,47 +178,31 @@ function ConsentsPageView() {
           description:
             "Records appear once a data subject completes a consent link for an approved project.",
         }}
+        asList
+        // The three IDs are what a collection owner quotes to the Data
+        // Collection Tool, and what its lists carry (2026-11-12).
         row={(c) => (
-          <Tr>
-            <Td className="tabular whitespace-nowrap text-text-muted">
-              <span className="id-chip">{c.consent_no}</span>
-            </Td>
-            <Td>
-              <PersonCell
-                label={c.subject_name}
-                name={
-                  <Link
-                    href={`/consents/${c.consent_uuid}`}
-                    className="font-medium text-text hover:text-accent-text hover:underline"
-                  >
-                    {c.subject_name}
-                  </Link>
-                }
-                secondary={c.subject_email}
-              />
-            </Td>
-            <Td className="tabular whitespace-nowrap text-text-muted">{c.person_no}</Td>
-            <Td>
-              <Link
-                href={`/projects/${c.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {c.project_name}
-              </Link>
-            </Td>
-            <Td className="tabular whitespace-nowrap text-text-muted">{c.project_no}</Td>
-            <Td className="text-text-muted">{c.site_label}</Td>
-            <Td>
+          <RecordCard
+            person={c.subject_name}
+            title={c.subject_name}
+            href={`/consents/${c.consent_uuid}`}
+            code={`Consent ${c.consent_no}`}
+            line={`Person ${c.person_no}${c.subject_email ? ` · ${c.subject_email}` : ""}`}
+            cols={[18, 8.5, 7.5, 9.5]}
+          >
+            <Fact icon={FolderKanban} label={`Project ${c.project_no} · ${c.site_label}`}>
+              <Link href={`/projects/${c.project_uuid}`}>{c.project_name}</Link>
+            </Fact>
+            <StateFact>
               <StatusBadge kind="consent" value={c.consent_status} />
-            </Td>
-            <Td className="tabular text-text-muted">
-              {c.granted_count} of {c.granted_count + c.refused_count}
-              <Meter value={c.granted_count} total={c.granted_count + c.refused_count} />
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              <When at={c.affirmative_action_at} />
-            </Td>
-          </Tr>
+            </StateFact>
+            <CountFact
+              value={c.granted_count}
+              total={c.granted_count + c.refused_count}
+              label="purposes"
+            />
+            <WhenFact at={c.affirmative_action_at} label="Recorded" />
+          </RecordCard>
         )}
       />
     </>

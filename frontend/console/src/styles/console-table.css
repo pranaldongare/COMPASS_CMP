@@ -1,9 +1,11 @@
 /* ===========================================================================
    Console tables (2026-12-24)
 
-   One table for every page. Its measures and colours are the `--t-*` values at
-   the top; everything under them only uses those. The rule it is drawn by: a
-   row has one thing in colour - its state - and the rest is even, quiet text.
+   The registers are lists of cards (console-list.css). What is still a table -
+   inside a record, a dialog, a chart's figures - is drawn the same way: each
+   row a card of its own, under quiet headings. Its measures and colours are the
+   `--t-*` values at the top; everything under them only uses those. A row has
+   one thing in colour - its state - and the rest is even, quiet text.
 
    A list (`.list-card`, or a table straight on the page) never scrolls
    sideways: its columns add up to its width (`--w`, set by `Th`), one line
@@ -20,39 +22,38 @@
   --t-pad: 0.75rem;
   --t-edge: 1rem;
   --t-fit: 1;
-  --t-head-h: 2.6667rem;
-  --t-head-bg: var(--table-head);
-  --t-head-ink: var(--text);
-  --t-head-line: var(--border);
+  --t-gap: 0.4rem;
+  --t-head-h: 1.8667rem;
+  --t-head-bg: transparent;
+  --t-head-ink: var(--text-muted);
+  --t-edge-line: var(--border);
   --t-ink: var(--text);
   --t-aside: var(--text-muted);
   --t-name: var(--text);
-  --t-line: var(--row-line);
-  --t-hover: var(--row-hover);
+  --t-hover: var(--accent-border);
 }
 
-/* A list is a white sheet on the green body, so it needs no line round it. */
-.console-sheet .list-card.border.bg-surface.rounded-lg,
+/* The rows are the cards, so nothing is drawn round them all. */
+.console-sheet .list-card.border.bg-surface.rounded-lg:has(> .scroll-x),
 .console-sheet .scroll-x:has(> table):not(.bg-surface *) {
-  overflow: clip;
+  overflow: visible;
   border: 0;
   border-radius: 0;
-  background: var(--surface);
+  background: none;
   box-shadow: none;
+}
+/* An empty list is one card. */
+.console-sheet .list-card.border.bg-surface.rounded-lg:not(:has(> .scroll-x)) {
+  border-radius: var(--card-r);
+  box-shadow: var(--shadow-xs);
 }
 .console-sheet .scroll-x:has(> table) {
   container: sheet / inline-size;
 }
-.console-sheet .list-card > .scroll-x {
-  overflow: clip;
-  background: none;
-}
-/* On a phone each row is a block of lines, clear of the sheet's edge. */
-@media (max-width: 47.99rem) {
-  .console-sheet .scroll-x:has(> table):not(.bg-surface *),
-  .console-sheet .list-card > .scroll-x {
-    padding-inline: 0.875rem;
-  }
+/* Straight in a record's card they stand clear of its edges; in the card's body
+   they already do. */
+.console-sheet .bg-surface:not(.list-card) > .scroll-x:has(> table) {
+  padding: 0.35rem 0.875rem 0.5rem;
 }
 /* A row of tabs moves sideways only. */
 .console-sheet .scroll-x[role="tablist"] {
@@ -62,6 +63,8 @@
 /* ================================================================ headings */
 
 .console-sheet .scroll-x > table {
+  border-collapse: separate;
+  border-spacing: 0 var(--t-gap);
   color: var(--t-ink);
   font-size: var(--t-text);
   line-height: 1.4;
@@ -75,30 +78,39 @@
 .console-sheet .scroll-x > table > thead th {
   height: var(--t-head-h);
   padding: 0 var(--t-pad);
-  border-block: 1px solid var(--t-head-line);
+  border: 0;
   background: var(--t-head-bg);
   color: var(--t-head-ink);
   font-size: var(--t-small);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 }
-/* A long list keeps its headings in sight while the page scrolls. */
-@media (min-width: 64rem) {
-  .console-sheet .list-card > .scroll-x > table:not(.reads-full) > thead th {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-  }
-}
-
 /* ==================================================================== rows */
 
 .console-sheet .scroll-x > table > tbody > tr > td {
   height: var(--t-row);
   padding: 0.25rem var(--t-pad);
-  border-bottom: 1px solid var(--t-line);
+  border-block: 1px solid var(--t-edge-line);
+  background: var(--surface);
   color: inherit;
+  transition: border-color 160ms ease;
+}
+.console-sheet .scroll-x > table > tbody > tr > td:first-child {
+  border-left: 1px solid var(--t-edge-line);
+  border-radius: var(--card-r) 0 0 var(--card-r);
+}
+.console-sheet .scroll-x > table > tbody > tr > td:last-child {
+  border-right: 1px solid var(--t-edge-line);
+  border-radius: 0 var(--card-r) var(--card-r) 0;
+}
+.console-sheet .scroll-x > table > tbody > tr > td:only-child {
+  border-radius: var(--card-r);
+}
+.console-sheet .scroll-x > table > tbody > tr {
+  border-radius: var(--card-r);
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow 160ms ease;
 }
 .console-sheet .scroll-x > table > :is(thead, tbody) > tr > :first-child {
   padding-left: var(--t-edge);
@@ -119,7 +131,11 @@
   }
 }
 .console-sheet .scroll-x > table > tbody > tr:hover {
-  background: var(--t-hover);
+  background: none;
+  box-shadow: var(--shadow-raised);
+}
+.console-sheet .scroll-x > table > tbody > tr:hover > td {
+  border-color: var(--t-hover);
 }
 .console-sheet .scroll-x > table > tbody > tr:hover > td:first-child {
   box-shadow: none;
@@ -352,8 +368,8 @@
 }
 
 .console-sheet .row-btn,
-.console-sheet td .size-8[aria-haspopup="menu"],
-.console-sheet td :is(a, button).inline-flex.rounded-full.font-medium.h-8 {
+.console-sheet :is(td, .rec-end) .size-8[aria-haspopup="menu"],
+.console-sheet :is(td, .rec-end) :is(a, button).inline-flex.rounded-full.font-medium.h-8 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -371,12 +387,14 @@
     border-color 150ms,
     background-color 150ms;
 }
-.console-sheet td .size-8[aria-haspopup="menu"] {
+.console-sheet :is(td, .rec-end) .size-8[aria-haspopup="menu"] {
   width: var(--ctl-h-row);
   padding: 0;
 }
 .console-sheet .row-btn:hover,
-.console-sheet td .size-8[aria-haspopup="menu"]:is(:hover, [data-state="open"]) {
+.console-sheet
+  :is(td, .rec-end)
+  .size-8[aria-haspopup="menu"]:is(:hover, [data-state="open"]) {
   border-color: var(--border-strong);
   background: var(--bg-subtle);
   color: var(--t-name);
@@ -434,6 +452,45 @@
 .console-sheet :is(.page-btn, .rows-choice):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
+}
+
+/* ================================================================ figures */
+
+/* The numbers behind a chart: the same rows, closer together. */
+.console-sheet .bg-surface table.w-full.text-sm:not(.scroll-x > table):has(> thead) {
+  border-collapse: separate;
+  border-spacing: 0 0.25rem;
+  color: var(--t-ink);
+  font-size: var(--t-text);
+
+  & > thead > tr {
+    border: 0;
+    color: var(--t-head-ink);
+    font-size: var(--t-small);
+  }
+  & > thead th {
+    padding: 0.125rem 0.75rem;
+    font-weight: 500;
+  }
+  & > tbody > tr {
+    border: 0;
+  }
+  & > tbody > tr > :is(td, th) {
+    padding: 0.4rem 0.75rem;
+    border-block: 1px solid var(--t-edge-line);
+    transition: border-color 160ms ease;
+  }
+  & > tbody > tr > :first-child {
+    border-left: 1px solid var(--t-edge-line);
+    border-radius: var(--ctl-r) 0 0 var(--ctl-r);
+  }
+  & > tbody > tr > :last-child {
+    border-right: 1px solid var(--t-edge-line);
+    border-radius: 0 var(--ctl-r) var(--ctl-r) 0;
+  }
+  & > tbody > tr:hover > :is(td, th) {
+    border-color: var(--t-hover);
+  }
 }
 
 /* =========================================================== narrow, phone */
@@ -574,7 +631,6 @@
 @container sheet (max-width: 46rem) {
   .console-sheet .scroll-x > table:has(.col-label) {
     display: block;
-    border-top: 1px solid var(--t-head-line);
 
     & > thead {
       position: absolute;
@@ -588,8 +644,10 @@
     }
     & > tbody > tr {
       display: block;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid var(--t-head-line);
+      margin-block: var(--t-gap);
+      padding: 0.625rem 0.875rem;
+      border: 1px solid var(--t-edge-line);
+      background: var(--surface);
     }
     & > tbody > tr > td {
       position: relative;

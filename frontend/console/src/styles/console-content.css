@@ -1094,5 +1094,8 @@ input[type="file"]::file-selector-button {
   padding-block: 2.75rem;
 }
 .console-sheet .px-6.py-14.text-center:not(.bg-surface *) {
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }

@@ -5,11 +5,18 @@
  */
 "use client";
 
-import { Sparkles } from "lucide-react";
-import Link from "next/link";
+import { FileStack, Sparkles } from "lucide-react";
 import * as React from "react";
 
-import { When } from "@/components/data-display/cell-parts";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  RecordList,
+  RecordWait,
+  StateFact,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -17,17 +24,7 @@ import {
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Mono,
-  Table,
-  TableSkeleton,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Button, EmptyState } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useHrCategories } from "@/features/hr-categories";
 import { useHrActivities } from "@/features/hr-activities";
@@ -94,7 +91,7 @@ export default function HrActivitiesPage() {
         </FilterBar>
 
         {activities.isLoading ? (
-          <TableSkeleton rows={4} cols={6} />
+          <RecordWait />
         ) : activities.error ? (
           <Alert tone="danger" title="Could not load the activities">
             {activities.error.userMessage()}
@@ -111,46 +108,29 @@ export default function HrActivitiesPage() {
             action={newButton}
           />
         ) : (
-          <Table>
-            <caption className="sr-only">HR activities</caption>
-            <thead>
-              <tr>
-                <Th>Activity</Th>
-                <Th>Category</Th>
-                <Th>Template</Th>
-                <Th>Status</Th>
-                <Th>Consents</Th>
-                <Th>Created</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((a) => (
-                <Tr key={a.activity_uuid}>
-                  <Td>
-                    <Link
-                      href={`/hr-activities/${a.activity_uuid}`}
-                      className="font-medium text-text hover:text-accent-text hover:underline"
-                    >
-                      {a.name}
-                    </Link>
-                  </Td>
-                  <Td>
-                    <Mono>{a.category_code}</Mono>
-                  </Td>
-                  <Td className="text-text-muted">
-                    <Mono>{a.template_code}</Mono> v{a.template_version}
-                  </Td>
-                  <Td>
-                    <StatusBadge kind="project" value={a.status} />
-                  </Td>
-                  <Td className="tabular text-text-muted">{a.consent_count}</Td>
-                  <Td className="whitespace-nowrap text-text-muted">
-                    <When at={a.created_at} />
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <RecordList
+            items={rows}
+            label="HR activities"
+            keyOf={(a) => a.activity_uuid}
+            row={(a) => (
+              <RecordCard
+                icon={Sparkles}
+                title={a.name}
+                href={`/hr-activities/${a.activity_uuid}`}
+                code={a.category_code}
+                cols={[15, 9, 8, 9.5]}
+              >
+                <Fact icon={FileStack} label={`Template · version ${a.template_version}`}>
+                  {a.template_code}
+                </Fact>
+                <StateFact>
+                  <StatusBadge kind="project" value={a.status} />
+                </StateFact>
+                <Fact label="Recorded">{counted(a.consent_count, "consent")}</Fact>
+                <WhenFact at={a.created_at} label="Created" />
+              </RecordCard>
+            )}
+          />
         )}
       </div>
 

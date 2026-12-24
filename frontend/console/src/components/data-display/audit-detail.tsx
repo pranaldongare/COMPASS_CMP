@@ -27,6 +27,7 @@ import {
 import { StatusBadge } from "@/components/ui/status";
 import { breachSentence } from "@/components/data-display/audit-breach-words";
 import { datavaultSentence } from "@/components/data-display/audit-datavault-words";
+import { eventWords } from "@/features/audit/words";
 import type { AuditEntry } from "@/types";
 import { formatDate, formatDateTime, humanise } from "@/lib/format";
 
@@ -235,7 +236,7 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent title={humanise(entry.event_type.replace(/\./g, " "))} size="md">
+      <DialogContent title={eventWords(entry.event_type)} size="md">
         {distinctSentence(entry) && (
           <p className="text-sm leading-relaxed text-text-muted">
             {distinctSentence(entry)}
