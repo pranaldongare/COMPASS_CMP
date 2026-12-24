@@ -185,8 +185,8 @@ export function AttentionStrip({
                   "flex h-full items-start gap-3 rounded-xl border px-4 py-3 transition-shadow hover:shadow-[var(--shadow-raised)]",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                   red
-                    ? "border-danger-border bg-danger-subtle"
-                    : "border-warning-border bg-warning-subtle",
+                    ? "border-danger-border bg-surface"
+                    : "border-warning-border bg-surface",
                 )}
               >
                 <RagBadge status={f.status} />

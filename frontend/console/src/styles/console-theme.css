@@ -27,12 +27,12 @@
 
   /* The sidebar and the account card: light green (2026-12-24, the user's
      order). Change it here alone; dark has its own, below. */
-  --rail-top: #e8f8ed;
-  --rail-end: #d7f2df;
+  --rail-top: #d6f1e0;
+  --rail-end: #c1e8d0;
   --rail-glow: rgb(255 255 255 / 0.45);
   --rail-name: #1f4631;
   --rail-text: #2b513c;
-  --rail-label: #406552;
+  --rail-label: #345a46;
   --rail-disc: rgb(255 255 255 / 0.75);
   --rail-disc-ink: #2c784a;
   --rail-hover: rgb(255 255 255 / 0.6);
@@ -43,6 +43,11 @@
   --rail-on: #ffffff;
   --rail-ring: rgb(23 130 74 / 0.32);
   --rail-focus: #246940;
+
+  /* The names of things - a page, a record, a person greeted: green, not the
+     near-black of the text. On the sign-in pages the last word is fresher. */
+  --title: #1f7046;
+  --title-end: #389561;
 }
 /* The same green after dark, deeper, so the sidebar does not glare. */
 :root.dark {
@@ -57,6 +62,8 @@
   --rail-hover: rgb(255 255 255 / 0.1);
   --rail-ring: rgb(52 190 120 / 0.4);
   --rail-focus: #a6e6c3;
+  --title: #f5fcf7;
+  --title-end: #a8e9c5;
 }
 
 /* The frame's elements: the sidebar, a phone's bar, the corner's buttons with
@@ -340,28 +347,38 @@
 
 /* One size and weight for the name of every page, the greeting included. */
 .page-title {
-  font-size: 1.7333rem;
-  line-height: 2.1333rem;
+  color: var(--title);
+  font-size: 1.4667rem;
+  line-height: 1.8667rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.018em;
 }
 .title-tail {
-  color: var(--blue);
-}
-.dark .title-tail {
-  color: var(--accent-text);
+  color: var(--title-end);
 }
 /* The frame's words are one step bolder than a page's. */
 :is(.console-rail, .console-bar, .corner-tools, .console-auth)
   :is(.font-medium, .font-semibold) {
   font-weight: 700;
 }
+/* The headings inside a page take the same green. */
+.console-sheet :is(h2, h3) {
+  color: var(--title);
+}
+/* The dashboard's greeting, under its name. */
+.greeting {
+  color: var(--title);
+  font-size: 1.1333rem;
+  line-height: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
 /* The kicker over a title: a pill tag. */
 .kicker {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: var(--rail-end);
+  background: var(--rail-top);
   padding: 0.125rem 0.625rem;
   color: var(--rail-text);
   font-size: 0.6667rem;
@@ -370,17 +387,19 @@
   text-transform: uppercase;
 }
 /* The path over a page's title. */
-/* The way back from a record: the family of the corner's round buttons, whose
-   line it is on, with its list's name after it. */
+/* The way back from a record: an arrow on white, with its list's name. */
+.head-back {
+  display: flex;
+}
 .head-back > a {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   border-radius: 999px;
-  color: var(--text);
-  font-size: 1.2rem;
+  color: var(--title);
+  font-size: 1.1333rem;
   font-weight: 700;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 .head-back > a > svg {
@@ -394,9 +413,6 @@
   padding: 0.65rem;
   color: var(--accent-text);
   box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
-}
-.head-back > a:hover {
-  color: var(--accent-text);
 }
 .head-back > a:hover > svg {
   border-color: var(--btn);
@@ -421,22 +437,28 @@
   background: var(--btn);
   color: var(--btn-on);
 }
-/* The page's own icon: the sidebar's sign for it, pale so the name leads. */
+/* The top of every page: its icon, or the way back, and its name, as tall as
+   the corner's round buttons, whose line it is on. Nothing is drawn behind
+   them (2026-12-24, the user's order). */
+.head-name {
+  display: flex;
+  min-width: 0;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* The page's own icon, drawn as the product's mark is at the head of the
+   sidebar: a solid green disc in a soft ring. */
 .title-disc {
-  width: 2.5333rem;
-  height: 2.5333rem;
-  background: var(--rail-end);
-  color: var(--rail-disc-ink);
+  width: 2.1333rem;
+  height: 2.1333rem;
+  margin: 0.2rem;
+  background: linear-gradient(145deg, #56b481, #378759);
+  box-shadow: 0 0 0 0.2rem var(--rail-top);
 }
 .title-disc > svg {
-  width: 1.3333rem;
-  height: 1.3333rem;
-}
-/* On a phone the title has the line to itself. */
-@media (max-width: 39.99rem) {
-  .title-disc {
-    display: none;
-  }
+  width: 1.0667rem;
+  height: 1.0667rem;
 }
 
 /* ================================================================ sign-in */

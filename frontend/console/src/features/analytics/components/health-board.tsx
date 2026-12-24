@@ -28,12 +28,12 @@ const LOOK: Record<Health, { icon: typeof CircleCheck; cls: string; text: string
   ok: { icon: CircleCheck, cls: "border-border bg-surface", text: "text-success-text" },
   watch: {
     icon: CircleAlert,
-    cls: "border-warning-border bg-warning-subtle",
+    cls: "border-warning-border bg-surface",
     text: "text-warning-text",
   },
   bad: {
     icon: CircleX,
-    cls: "border-danger-border bg-danger-subtle",
+    cls: "border-danger-border bg-surface",
     text: "text-danger-text",
   },
 };

@@ -45,9 +45,7 @@ export function RecordHeader({
           {React.createElement(icon, { className: "size-6" })}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-tight">
-            {title}
-          </h1>
+          <h1 className="page-title">{title}</h1>
           {meta && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
               {meta}

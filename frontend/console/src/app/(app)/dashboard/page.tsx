@@ -25,7 +25,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
-import { CalendarDays, FileCheck, FolderKanban } from "lucide-react";
+import { FileCheck, FolderKanban } from "lucide-react";
 
 import { BarList, Donut } from "@/components/ui/charts";
 import { PanelHeader } from "@/components/ui/panel";
@@ -41,21 +41,10 @@ import {
   QueueCard,
   RecentCard,
   consentComposition,
-  roleBlurb,
 } from "@/features/dashboard/components";
 import { KpiRow } from "@/features/dashboard/components/kpi-row";
 import { QuickAction } from "@/features/dashboard/components/quick-action";
-import { statusLabel } from "@/components/ui/status";
 import { useAuth } from "@/providers";
-
-/** The banner's kicker: the role in full (2026-10-11, the design), where the
- *  badge elsewhere uses the short form ("DPO"). */
-const ROLE_TITLE: Record<string, string> = {
-  dpo: "Data Protection Officer",
-  admin: "Administrator",
-  legal: "Legal PoC",
-  hr_user: "HR PoC",
-};
 
 export default function DashboardPage() {
   const { me } = useAuth();
@@ -131,30 +120,21 @@ export default function DashboardPage() {
     </Card>
   );
   const position = consentCard || stagesCard;
-  const today = new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date());
-
   return (
     <>
-      <PageHeader
-        hero
-        eyebrow={me ? (ROLE_TITLE[me.role] ?? statusLabel("role", me.role)) : undefined}
-        title={me ? `Good day, ${me.full_name.split(" ")[0]}` : "Dashboard"}
-        description={roleBlurb(me?.role)}
-        actions={
-          <>
-            <span className="hidden h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs whitespace-nowrap text-text-muted md:inline-flex">
-              <CalendarDays className="size-3.5" aria-hidden="true" />
-              {today}
-            </span>
-            <QuickAction me={me} />
-          </>
-        }
-      />
+      <PageHeader title="Dashboard" />
+
+      {/* Under the page's name, as the filters are on a list: the greeting at
+          the left, the buttons at the right end. */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        {me && <p className="greeting">Good day, {me.full_name.split(" ")[0]}</p>}
+        <div
+          className="flex max-w-full flex-wrap items-center gap-2 sm:ml-auto"
+          data-testid="page-actions"
+        >
+          <QuickAction me={me} />
+        </div>
+      </div>
 
       {error && (
         <Alert tone="danger" title="Could not load the dashboard">

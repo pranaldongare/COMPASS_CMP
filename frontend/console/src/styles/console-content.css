@@ -26,10 +26,10 @@
    On the root, not the page: dialogs, menus and toasts open outside it, and the
    sign-in pages take the same values. */
 :root:not(.dark) {
-  /* The body is the sidebar's green, lighter; what is read stands on it on
-     white, under a strip of the same green (2026-12-24, the user's order).
-     Taken from `--rail-top`, so a change of the sidebar changes both. */
-  --page-bg: color-mix(in srgb, var(--rail-top) 70%, #ffffff);
+  /* Three levels of one green: the sidebar's mint, a very pale body, and white
+     for what is read, under a strip between the two (2026-12-24, the user's order).
+     The mint is `--rail-top` and `--rail-end`, in console-theme.css. */
+  --page-bg: #f3fbf6;
   --bg: var(--page-bg);
   --bg-subtle: #e9f7ee;
   --bg-inset: #e1f3e8;
@@ -89,7 +89,7 @@
   --cat-4: #d1f1db;
   --cat-5: #768c7f;
 
-  --card-head: color-mix(in srgb, var(--rail-top) 75%, #ffffff);
+  --card-head: #ebf8f0;
   --table-head: #dcf3e4;
   --row-line: #dfefe5;
   --row-hover: #f0faf3;

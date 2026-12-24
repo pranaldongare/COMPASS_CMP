@@ -62,29 +62,3 @@ export function consentComposition(
 
   return null;
 }
-
-export function roleBlurb(role: string | null | undefined): string {
-  // One line under the greeting (2026-10-11, the role-dashboard design).
-  switch (role) {
-    case "dpo":
-      return "Rights requests, breaches and approvals across the platform.";
-    case "dco":
-      return "Your approved projects, their links, and imports to reconcile.";
-    case "dco_admin":
-      return "Third-party collection set-up: sites, sources and owners.";
-    case "rco":
-      return "The collection your team runs: projects, links and imports.";
-    case "rnd_user":
-      return "Your studies, and what each one needs next.";
-    case "admin":
-      return "Accounts, access and the registry's health.";
-    case "breach_holder":
-      return "The tickets the Privacy Office has asked you to answer.";
-    case "legal":
-      return "The Legal office's rights requests, breaches, templates and activities.";
-    case "hr_user":
-      return "Your activities, their consents, and the tickets addressed to you.";
-    default:
-      return "What is waiting for you, and the state of the platform.";
-  }
-}

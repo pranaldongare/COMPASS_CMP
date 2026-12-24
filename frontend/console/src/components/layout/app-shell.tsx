@@ -50,7 +50,6 @@ import { ToolbarSlotProvider, useToolbarSlot } from "@/components/layout/toolbar
 import { useDrawer } from "@/components/layout/use-drawer";
 import { BrandMark } from "@/components/ui/graphics";
 import { Tooltip } from "@/components/ui/overlay";
-import { TwoTone } from "@/components/ui/two-tone";
 import { config } from "@/lib/config";
 import { cn } from "@/lib/format";
 import { useMyTickets, useRequestsAttention } from "@/features/rights/queries";
@@ -365,34 +364,30 @@ export function PageHeader({
   actions,
   breadcrumb,
   eyebrow,
-  hero = false,
   heading = true,
 }: {
   title: string;
   /** The page's one line under its title. */
   description?: string;
   actions?: React.ReactNode;
-  /** A record's own link back to its list, which keeps the list's filters. */
+  /** A record's own link back: an arrow and where it goes. */
   breadcrumb?: React.ReactNode;
   /** A short kicker above the title - the kind of record this page is. */
   eyebrow?: string;
   /** Kept for callers; the disc is the destination's own icon. */
   icon?: React.ComponentType<{ className?: string }> | null;
-  /** The dashboard's greeting: a larger title. */
-  hero?: boolean;
   /** `false` when the page draws its own h1 - a record's summary card. */
   heading?: boolean;
 }) {
   const pathname = usePathname() ?? "";
   const role = useOptionalAuth()?.me?.role;
   const dest = destinationOf(pathname);
-  const record = !hero && dest !== undefined && dest !== null && dest.href !== pathname;
-  // A destination's own page: its icon as the disc, its title in two colours,
-  // what it is for said to a screen reader only (2026-12-24, the user's order).
+  const record = dest !== undefined && dest !== null && dest.href !== pathname;
+  // A destination's own page: its icon as the disc, what it is for said to a screen reader only (2026-12-24, the user's order).
   // A record's title is its name, and stays whole.
-  const own = hero || !record;
-  const Disc = !hero && !record && dest ? dest.icon : null;
-  // A record's own way back keeps its list's filters; without one, the list.
+  const own = !record;
+  const Disc = !record && dest ? dest.icon : null;
+  // A record's page may name its own way back; without one, it is the list.
   const back =
     breadcrumb ??
     (record ? (
@@ -413,45 +408,36 @@ export function PageHeader({
   );
 
   return (
-    <div
-      className={cn(
-        "page-head flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pr-40",
-        heading ? "mb-4" : "mb-3",
-      )}
-    >
-      <div className="flex min-h-10 min-w-0 items-center gap-3">
-        {back ? (
-          <div className={cn("head-back", heading && "head-back-icon")}>{back}</div>
-        ) : (
-          Disc && (
-            <span aria-hidden="true" className="disc title-disc">
-              <Disc />
-            </span>
-          )
-        )}
-        {heading && (
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="page-title min-w-0 text-text">
-                {own ? <TwoTone>{title}</TwoTone> : title}
-              </h1>
-              {eyebrow && !(own && !hero) && <span className="kicker">{eyebrow}</span>}
-            </div>
-            {description && (
-              <p
-                className={
-                  own && !hero
-                    ? "sr-only"
-                    : "line-clamp-2 max-w-[80rem] text-sm leading-5 text-pretty text-text-subtle"
-                }
-              >
-                {description}
-              </p>
+    <div className="page-head mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pr-40">
+      <div className="min-w-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="head-name">
+            {back ? (
+              <div className={cn("head-back", heading && "head-back-icon")}>{back}</div>
+            ) : (
+              Disc && (
+                <span aria-hidden="true" className="disc title-disc">
+                  <Disc />
+                </span>
+              )
             )}
+            {heading && <h1 className="page-title min-w-0">{title}</h1>}
           </div>
+          {heading && eyebrow && !own && <span className="kicker">{eyebrow}</span>}
+        </div>
+        {heading && description && (
+          <p
+            className={
+              own
+                ? "sr-only"
+                : "mt-2 line-clamp-2 max-w-[80rem] text-sm leading-5 text-pretty text-text-muted"
+            }
+          >
+            {description}
+          </p>
         )}
       </div>
-      {own && !hero && slot ? createPortal(buttons, slot) : buttons}
+      {own && slot ? createPortal(buttons, slot) : buttons}
     </div>
   );
 }

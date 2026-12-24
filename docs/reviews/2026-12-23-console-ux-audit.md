@@ -584,8 +584,51 @@ a tinted page, and a box round nearly everything in a row.
   page's name starts at the left on the line of help, notifications and the
   account, and a page's content starts some 45px higher.
 - A record keeps its one way back: a round arrow of the corner's family with its
-  list's name. It carries the list's filters, as the path's link did.
+  list's name. It goes where the path's link went: projects, notices and
+  collections come back filtered; the other records open the plain list.
+- The name is 21px at 600, not 26px at 700, with 22px of clear space under it on
+  every page (the user's order, the same day).
 - `docs/uat` may still ask a tester to use the breadcrumb.
+
+## Twenty-sixth pass, 2026-12-24: the sidebar and the body as a pair
+
+- The body was tried in the sidebar's own green, with no seam. The user saw it
+  and asked for a better pair: one green on both sides is flat.
+- Four pairs were compared on the live pages. Chosen: a mint sidebar
+  (`#d6f1e0` to `#c1e8d0`), a very pale body (`#f3fbf6`), and white for cards and
+  tables, whose heading strips are between the two. Three levels of one green.
+- The sidebar's words are 6.9:1 on it and its headings 6:1; on the body quiet
+  text is 5.4:1, links 5.1:1 and the green words of a page's name 4.2:1.
+- The Analytics boxes that are off target are white with a green line.
+- Dark is as it was.
+
+## Twenty-seventh pass, 2026-12-24: the Dashboard's own name
+
+- The Dashboard was the one page without its icon and its name. It has both now.
+- Its top line holds the name and the corner's buttons only. In the row under it,
+  where a list has its filters, are the greeting at the left and the page's
+  buttons at the right end. The role, the day and the line on what the page is
+  for were shown there first and taken away (the user's order).
+
+## Twenty-eighth pass, 2026-12-24: names in green
+
+- By the user's order the names at the top have more to them, on every page. Four
+  looks were compared on the live pages; the one built joins two of them.
+- A page's icon is drawn as the product's mark is: a solid green disc in a soft
+  ring. Its name is 22px at 700 in green (`--title`), the last word fresher
+  (`--title-end`). A record's name, the words by the back arrow, the
+  dashboard's greeting and the headings of the cards take the same green.
+- A name is 6.2:1 on the body and a card's heading 5.9:1. The fresher last word
+  is 3.5:1, enough at that size and weight only.
+
+## Twenty-ninth pass, 2026-12-24: the name in one green
+
+- "Incidents and personal data breaches" in two greens looked uneven. A page's
+  name, and the dashboard's greeting, are one green now (`#1f7046`, 5.7:1 on the
+  body); the two-tone name stays on the sign-in pages only.
+- A mint capsule behind the icon and the name was built and refused by the user:
+  it read as a badge. The icon and the name stand on the page by themselves.
+- The icon is shown on a phone too.
 
 ## Open, in order
 
