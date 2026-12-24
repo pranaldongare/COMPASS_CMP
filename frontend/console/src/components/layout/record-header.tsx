@@ -3,7 +3,7 @@
  * the user's pick for detail pages): one white card - a gradient icon, the
  * record's name and status line, its actions at the right - over a strip of
  * up to four key facts, each with a tinted icon tile. The page's h1 is here;
- * the breadcrumb above it is the page header's.
+ * the way back above it is the page header's.
  */
 import Link from "next/link";
 import * as React from "react";

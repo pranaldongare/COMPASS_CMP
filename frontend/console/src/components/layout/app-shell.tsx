@@ -15,9 +15,9 @@
  *   buttons in its corner - help, notifications, the account. Ctrl K still
  *   opens the command palette. A phone keeps a slim bar, for the button that
  *   opens the sidebar as a drawer;
- * - the **page** beside it, on a pale green ground: a disc, the module's tag and
- *   a two-colour title on every destination, the way back above the title on a
- *   record, the page's actions at the right.
+ * - the **page** beside it, on a pale green ground: its name at the
+ *   top left, level with the corner's buttons, with a disc before it, or on
+ *   a record the way back. No path is shown (2026-12-24, the user's order).
  *
  * The sidebar groups destinations into sections. The grouping is purely
  * presentational: a section renders only when the server has granted at least
@@ -26,7 +26,7 @@
  */
 "use client";
 
-import { Bell, ChevronRight, CircleHelp, House, Menu, X } from "lucide-react";
+import { ArrowLeft, Bell, CircleHelp, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
@@ -39,7 +39,6 @@ import {
   useCommandPaletteShortcut,
 } from "@/components/layout/command-palette";
 import {
-  SECTIONS,
   destinationOf,
   labelFor,
   locate,
@@ -47,12 +46,7 @@ import {
   sidebarFor,
   type NavSection,
 } from "@/components/layout/nav";
-import { type Crumb } from "@/components/layout/pill-trail";
-import {
-  TitleCountSlot,
-  ToolbarSlotProvider,
-  useToolbarSlot,
-} from "@/components/layout/toolbar-slot";
+import { ToolbarSlotProvider, useToolbarSlot } from "@/components/layout/toolbar-slot";
 import { useDrawer } from "@/components/layout/use-drawer";
 import { BrandMark } from "@/components/ui/graphics";
 import { Tooltip } from "@/components/ui/overlay";
@@ -363,74 +357,6 @@ function NavGroup({
   );
 }
 
-/** The steps to this page from the dashboard: the menu destination it sits
- *  under, then the page itself when it is a record under that destination.
- *  None on the dashboard. */
-function trailFor(pathname: string, title: string, role: string | undefined): Crumb[] {
-  if (pathname === "/dashboard" || pathname === "/") return [];
-  const home: Crumb = { label: "Dashboard", href: "/dashboard" };
-  const dest = destinationOf(pathname);
-  if (!dest) return [home, { label: title }];
-  const label = labelFor(dest, role);
-  if (dest.href === pathname) return [home, { label, icon: dest.icon }];
-  return [home, { label, href: dest.href, icon: dest.icon }, { label: title }];
-}
-
-/** The path to this page: home, the module, the list, the record. On the same
- *  line as the page's corner tools, so it takes no height of its own. The
- *  module is a heading of the sidebar, not a page, so it is not a link. */
-function Breadcrumbs({
-  crumbs,
-  className,
-  leads = false,
-}: {
-  crumbs: Trail;
-  className?: string;
-  /** The page's name stands by itself, so the last step here is not the page. */
-  leads?: boolean;
-}) {
-  return (
-    <nav aria-label="Breadcrumb" className={cn("crumbs min-w-0", className)}>
-      <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-        {crumbs.map((crumb, i) => {
-          const last = !leads && i === crumbs.length - 1;
-          return (
-            <li key={i} className="flex min-w-0 items-center gap-1.5">
-              {i > 0 && (
-                <ChevronRight
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0 text-text-subtle"
-                />
-              )}
-              {crumb.node ? (
-                <span className="crumb">{crumb.node}</span>
-              ) : crumb.href && !last ? (
-                <Link href={crumb.href} className="crumb">
-                  {crumb.home && <House aria-hidden="true" className="size-3.5" />}
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="crumb truncate" aria-current={last ? "page" : undefined}>
-                  {crumb.home && <House aria-hidden="true" className="size-3.5" />}
-                  {crumb.label}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
-
-type Trail = {
-  label?: string;
-  href?: string;
-  home?: boolean;
-  /** A page's own link back to its list, which keeps the list's filters. */
-  node?: React.ReactNode;
-}[];
-
 /** Page heading with optional description and actions. Used on every page so
  *  the vertical rhythm is identical throughout. */
 export function PageHeader({
@@ -446,6 +372,7 @@ export function PageHeader({
   /** The page's one line under its title. */
   description?: string;
   actions?: React.ReactNode;
+  /** A record's own link back to its list, which keeps the list's filters. */
   breadcrumb?: React.ReactNode;
   /** A short kicker above the title - the kind of record this page is. */
   eyebrow?: string;
@@ -458,105 +385,73 @@ export function PageHeader({
 }) {
   const pathname = usePathname() ?? "";
   const role = useOptionalAuth()?.me?.role;
-  const trail = trailFor(pathname, title, role);
   const dest = destinationOf(pathname);
-  // The module a destination sits in: "Rights & incidents" over "Rights requests".
-  const moduleTitle = dest
-    ? SECTIONS.find((s) => s.items.some((i) => i.href === dest.href))?.title
-    : undefined;
-  const record = trail.length > 2;
-  const crumbs: Trail = [
-    { label: "Dashboard", href: "/dashboard", home: true },
-    ...(trail.length > 0 && moduleTitle ? [{ label: moduleTitle }] : []),
-    // A record whose page names its own way back shows that link in place of
-    // the list's: the two would say the same thing twice.
-    ...(breadcrumb
-      ? [{ node: breadcrumb }, { label: title }]
-      : trail.slice(1).map((c) => ({ label: c.label, href: c.href }))),
-  ];
-  const tag = hero || record ? eyebrow : undefined;
-  // A destination's own page: its icon as the disc, its title in two colours.
+  const record = !hero && dest !== undefined && dest !== null && dest.href !== pathname;
+  // A destination's own page: its icon as the disc, its title in two colours,
+  // what it is for said to a screen reader only (2026-12-24, the user's order).
   // A record's title is its name, and stays whole.
   const own = hero || !record;
-  const Disc = !hero && dest && trail.length === 2 ? dest.icon : null;
+  const Disc = !hero && !record && dest ? dest.icon : null;
+  // A record's own way back keeps its list's filters; without one, the list.
+  const back =
+    breadcrumb ??
+    (record ? (
+      <Link href={dest.href}>
+        <ArrowLeft aria-hidden="true" />
+        {labelFor(dest, role)}
+      </Link>
+    ) : null);
   // A list's buttons stand at the end of its filters, in one row with them.
   const slot = useToolbarSlot();
   const buttons = actions && (
     <div
-      className="flex max-w-full min-w-0 flex-wrap items-center gap-2 sm:justify-end lg:self-end"
+      className="flex min-h-10 max-w-full min-w-0 flex-wrap items-center gap-2 self-start sm:justify-end"
       data-testid="page-actions"
     >
       {actions}
     </div>
   );
 
-  // A section's own page: the way here as a pill on the line of the corner's
-  // buttons; under it the page's icon, its name in two greens and how many its
-  // list holds. What the page is for is said to
-  // a screen reader only (2026-12-24, the user's order). Its buttons stand at
-  // the end of the filters, or of the name where the page has none.
-  if (heading && own && !hero) {
-    return (
-      <div className="top-line mb-4 pt-3">
-        {crumbs.length > 1 && (
-          <Breadcrumbs
-            crumbs={crumbs.slice(0, -1)}
-            leads
-            className="hidden min-h-10 items-center sm:flex lg:mr-40"
-          />
-        )}
-        <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-2.5">
-          <div className="flex min-w-0 items-center gap-3">
-            {Disc && (
-              <span aria-hidden="true" className="disc title-disc">
-                <Disc />
-              </span>
-            )}
-            <h1 className="page-title min-w-0 truncate text-text">
-              <TwoTone>{title}</TwoTone>
-            </h1>
-            <TitleCountSlot />
-          </div>
-          {description && <p className="sr-only">{description}</p>}
-          {slot ? createPortal(buttons, slot) : buttons}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className={cn("pt-3", heading ? "mb-4" : "mb-3")}>
-      <Breadcrumbs
-        crumbs={crumbs}
-        className={cn("flex min-h-10 items-center lg:mr-40", heading && "mb-2.5")}
-      />
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        {heading ? (
-          <div className="flex min-w-0 flex-1 basis-[22rem] items-center gap-3">
-            {Disc && (
-              <span aria-hidden="true" className="disc title-disc">
-                <Disc />
-              </span>
-            )}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className={cn("text-text", hero ? "page-title-hero" : "page-title")}>
-                  {own ? <TwoTone>{title}</TwoTone> : title}
-                </h1>
-                {tag && <span className="kicker">{tag}</span>}
-              </div>
-              {description && (
-                <p className="mt-0.5 line-clamp-2 max-w-[80rem] text-sm leading-5 text-pretty text-text-subtle">
-                  {description}
-                </p>
-              )}
-            </div>
-          </div>
+    <div
+      className={cn(
+        "page-head flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pr-40",
+        heading ? "mb-4" : "mb-3",
+      )}
+    >
+      <div className="flex min-h-10 min-w-0 items-center gap-3">
+        {back ? (
+          <div className={cn("head-back", heading && "head-back-icon")}>{back}</div>
         ) : (
-          <div className="min-w-0 flex-1" />
+          Disc && (
+            <span aria-hidden="true" className="disc title-disc">
+              <Disc />
+            </span>
+          )
         )}
-        {own && !hero && slot ? createPortal(buttons, slot) : buttons}
+        {heading && (
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="page-title min-w-0 text-text">
+                {own ? <TwoTone>{title}</TwoTone> : title}
+              </h1>
+              {eyebrow && !(own && !hero) && <span className="kicker">{eyebrow}</span>}
+            </div>
+            {description && (
+              <p
+                className={
+                  own && !hero
+                    ? "sr-only"
+                    : "line-clamp-2 max-w-[80rem] text-sm leading-5 text-pretty text-text-subtle"
+                }
+              >
+                {description}
+              </p>
+            )}
+          </div>
+        )}
       </div>
+      {own && !hero && slot ? createPortal(buttons, slot) : buttons}
     </div>
   );
 }

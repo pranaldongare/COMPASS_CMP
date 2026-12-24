@@ -57,6 +57,13 @@
   overflow: clip;
   background: none;
 }
+/* On a phone each row is a block of lines, clear of the sheet's edge. */
+@media (max-width: 47.99rem) {
+  .console-sheet .scroll-x:has(> table):not(.bg-surface *),
+  .console-sheet .list-card > .scroll-x {
+    padding-inline: 0.875rem;
+  }
+}
 /* A row of tabs moves sideways only. */
 .console-sheet .scroll-x[role="tablist"] {
   overflow-y: hidden;
@@ -383,7 +390,7 @@
 /* ==================================================================== foot */
 
 .console-sheet .list-foot {
-  padding: 0.75rem 0 0;
+  padding: 0.7rem var(--t-edge);
 }
 .console-sheet .list-foot > * {
   color: var(--text-subtle);
@@ -590,7 +597,7 @@
       display: block;
       height: auto;
       min-height: 1.875rem;
-      padding: 0.25rem 0 0.25rem 8.25rem;
+      padding: 0.25rem 0 0.25rem 9.5rem;
       border: 0;
       text-align: left;
     }

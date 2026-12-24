@@ -560,10 +560,32 @@ a tinted page, and a box round nearly everything in a row.
 - The user found the path and the name under it not good on every page, and
   asked for one font and style. Two heads were built and both were refused: a
   green tile beside the path and the name, in Lato throughout; then the
-  sidebar's green carried across the top with the page as a sheet in it. The
-  pages are as they were after pass twenty-one, Geist included.
-- Still open: a head for the pages that the user likes. Show it as pictures to
-  choose from before building it.
+  sidebar's green carried across the top with the page as a sheet in it.
+
+## Twenty-fourth pass, 2026-12-24: the head, one face, and the body's colour
+
+- **The path** is one white pill, of the family of the filters and the corner's
+  round buttons, and level with them. Its last step is green.
+- **The name** is 26px in two greens, as the dashboard's greeting is, beside the
+  page's own icon on a pale disc. A list says how many it holds, as filtered, in
+  a small pill beside it (`TitleCount`, `toolbar-slot.tsx`).
+- **One face, Figtree,** for the sidebar, the pages, the dialogs and the sign-in
+  pages. Geist and Lato are gone from the package.
+- **The body is the sidebar's green, lighter** (`--page-bg` is mixed from
+  `--rail-top`, so the two change together). Cards and tables are white on it,
+  under a strip of the same green; lines and chips follow. Dark is as it was.
+- A notice's path has one way back, not two paths in a row.
+- Read on the body and on the strips: quiet text 5.3:1 and 7.7:1, a link on a
+  pale chip 4.7:1. The green words of a name are 3.1:1, enough at that size only.
+
+## Twenty-fifth pass, 2026-12-24: one line at the top
+
+- By the user's order the path and the count are gone from every page. The
+  page's name starts at the left on the line of help, notifications and the
+  account, and a page's content starts some 45px higher.
+- A record keeps its one way back: a round arrow of the corner's family with its
+  list's name. It carries the list's filters, as the path's link did.
+- `docs/uat` may still ask a tester to use the breadcrumb.
 
 ## Open, in order
 

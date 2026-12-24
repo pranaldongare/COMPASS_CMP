@@ -37,7 +37,6 @@ import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { Th } from "@/components/data-display/column-head";
-import { TitleCount } from "@/components/layout/toolbar-slot";
 import {
   Alert,
   Button,
@@ -630,7 +629,6 @@ export function ResourceList<T>({
   // The rows, then where this page sits, on one sheet (2026-12-24).
   return (
     <Card className="list-card">
-      <TitleCount total={query.data?.total} />
       <Table>
         <caption className="sr-only">{caption}</caption>
         <thead>

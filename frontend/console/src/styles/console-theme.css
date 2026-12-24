@@ -339,29 +339,11 @@
 /* ==================================================================== type */
 
 /* One size and weight for the name of every page, the greeting included. */
-:is(.page-title, .page-title-hero) {
+.page-title {
   font-size: 1.7333rem;
   line-height: 2.1333rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-/* How many the list holds, beside its name. */
-.title-count {
-  display: inline-flex;
-  min-width: 1.6rem;
-  height: 1.6rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--rail-end);
-  padding-inline: 0.6rem;
-  color: var(--rail-text);
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.title-count:empty {
-  display: none;
 }
 .title-tail {
   color: var(--blue);
@@ -388,50 +370,47 @@
   text-transform: uppercase;
 }
 /* The path over a page's title. */
-/* The path is one white pill, of the family of the filters and of the corner's
-   round buttons, whose line it is on. Its last step is green. */
-.crumbs {
-  color: var(--text-subtle);
-  font-size: 0.8667rem;
-}
-.crumbs > ol {
-  display: inline-flex;
-  min-height: 2.2667rem;
-  max-width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 1.1333rem;
-  background: var(--surface);
-  padding: 0.25rem 1rem 0.25rem 0.8rem;
-  box-shadow: 0 4px 12px -7px rgb(11 51 32 / 0.22);
-}
-.crumb > svg {
-  color: var(--accent-icon);
-}
-.crumb,
-.crumb > a {
+/* The way back from a record: the family of the corner's round buttons, whose
+   line it is on, with its list's name after it. */
+.head-back > a {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  border-radius: 0.25rem;
-  color: var(--text-subtle);
-  font-weight: 500;
-}
-.crumb > a > svg {
-  display: none;
-}
-a.crumb:hover,
-.crumb > a:hover {
-  color: var(--accent-text);
+  gap: 0.75rem;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
   text-decoration: none;
 }
-.crumbs li:last-child > .crumb {
-  max-width: 24rem;
+.head-back > a > svg {
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.65rem;
   color: var(--accent-text);
-  font-weight: 600;
+  box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
 }
-:is(a.crumb, .crumb > a):focus-visible {
+.head-back > a:hover {
+  color: var(--accent-text);
+}
+.head-back > a:hover > svg {
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.head-back > a:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+/* Beside a name of its own the arrow stands alone; its words are still read. */
+.head-back-icon > a {
+  gap: 0;
+  font-size: 0;
 }
 /* The solid round icon disc: the look's one repeated ornament. */
 .disc {
