@@ -1,30 +1,30 @@
 /**
- * The colour a person works in: green, the console's own, or one they choose on
- * their account card (2026-12-24, asked for by the user).
+ * The colour theme a person works in: mint, the console's own, or one they
+ * choose on their account card (2026-12-24, asked for by the user).
  *
- * A choice turns every green by the same angle, so lightness - and with it the
- * contrast of every word - stays as it was designed. The colours themselves are
- * in styles/console-tints.css, read from `data-tint` on <html>. The name of the
- * colour is kept in this browser only; it says nothing about the person.
- *
- * The sign-in pages, and a browser that cannot turn a colour, stay green.
+ * The themes themselves are in styles/console-tints.css, read from `data-tint`
+ * on <html>. The name of the theme is kept in this browser only; it says nothing
+ * about the person. The sign-in pages stay mint.
  */
 "use client";
 
 import * as React from "react";
 
 export const TINTS = [
-  { key: "green", label: "Green" },
+  { key: "mint", label: "Mint" },
+  { key: "emerald", label: "Emerald" },
   { key: "teal", label: "Teal" },
   { key: "blue", label: "Blue" },
   { key: "indigo", label: "Indigo" },
   { key: "violet", label: "Violet" },
+  { key: "plum", label: "Plum" },
+  { key: "slate", label: "Slate" },
 ] as const;
 
 export type Tint = (typeof TINTS)[number]["key"];
 
 const KEY = "cmp-tint";
-const DEFAULT: Tint = "green";
+const DEFAULT: Tint = "mint";
 const listeners = new Set<() => void>();
 let current: Tint | null = null;
 
@@ -38,11 +38,6 @@ function read(): Tint {
     current = DEFAULT;
   }
   return current;
-}
-
-/** Whether this browser can turn a colour, the test console-tints.css makes. */
-export function canTint(): boolean {
-  return CSS.supports("color", "oklch(from red l c calc(h + 1))");
 }
 
 export function setTint(next: Tint) {
@@ -67,7 +62,7 @@ export function useTint(): Tint {
   return React.useSyncExternalStore(subscribe, read, () => DEFAULT);
 }
 
-/** Wears the chosen colour for as long as a signed-in page is on screen. */
+/** Wears the chosen theme for as long as a signed-in page is on screen. */
 export function useTintOnPage() {
   const tint = useTint();
   React.useLayoutEffect(() => {

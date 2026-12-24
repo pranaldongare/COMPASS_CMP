@@ -126,6 +126,12 @@
   --state-quiet-bg: #f4f8f5;
   --face-3: #6aba8e;
   --face-4: #80a391;
+  /* What a main button, the open tab and the page you are on are filled with,
+     and a figure's edge: flat here, a blend in a colour theme. */
+  --btn-fill: var(--btn);
+  --btn-fill-press: var(--btn-press);
+  --btn-shadow: 0 1px 2px rgb(9 70 39 / 0.18);
+  --edge-fill: var(--btn);
 }
 
 /* After dark it is still green and white: deep greens, never black. */
@@ -260,7 +266,7 @@
   background: var(--viz-one);
 }
 .console-sheet .nav-current {
-  background: var(--btn);
+  background: var(--btn-fill);
   box-shadow: none;
   color: var(--btn-on);
 }
@@ -410,10 +416,7 @@ html:has(.console-frame) {
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: var(--btn);
-}
-.console-sheet [class*="inset_0_3px_0_var(--warning)"]::before {
-  background: var(--accent);
+  background: var(--edge-fill);
 }
 .console-sheet
   a:is(
@@ -521,7 +524,7 @@ html:has(.console-frame) {
 .console-sheet
   [role="tablist"]:is(.bg-bg-subtle, .border-b)
   > [role="tab"][aria-selected="true"] {
-  background: var(--btn);
+  background: var(--btn-fill);
   box-shadow: none;
   color: var(--btn-on);
   font-weight: 700;
@@ -1041,11 +1044,11 @@ p[role="alert"].text-xs.text-danger-text::before {
    it; so are the buttons drawn without `Button`. White on `--btn` is 3.3:1, so the words are bold; #17824a
    would make it 4.9:1. */
 :is(.bg-linear-135.from-accent, a.bg-accent, button.bg-accent) {
-  background: var(--btn);
+  background: var(--btn-fill);
   color: var(--btn-on);
 }
 .bg-linear-135.from-accent {
-  box-shadow: 0 1px 2px rgb(9 70 39 / 0.18);
+  box-shadow: var(--btn-shadow);
 }
 .console-frame
   .console-sheet
@@ -1054,7 +1057,7 @@ p[role="alert"].text-xs.text-danger-text::before {
   font-weight: 700;
 }
 :is(.bg-linear-135.from-accent, a.bg-accent, button.bg-accent):hover {
-  background: var(--btn-press);
+  background: var(--btn-fill-press);
   filter: none;
 }
 /* One that deletes or stops: white, ringed, and filled under the pointer. */

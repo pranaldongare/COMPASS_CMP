@@ -680,6 +680,35 @@ measured again after.
   reload the loading screen is green until the page's script runs.
 - The arrow keys reach every row and colour; less motion is respected.
 
+## Thirty-second pass, 2026-12-24: colour themes, designed one by one
+
+This replaces the colours of the thirty-first pass.
+
+- Turning every green by one angle gave greyish colours and one flat tint over
+  the page. Each theme is now twelve colours chosen for it, and one shared sheet
+  says what each is for (styles/console-tints.css): a nearly neutral page, white
+  cards, one clear brand colour, a deep ink of its own, a sidebar running to a
+  neighbouring colour, and a second colour for charts.
+- **Themes:** mint (the console's own, unchanged), emerald, teal, blue, indigo,
+  violet; each by day and after dark. One theme, one colour for every state.
+- White on a button is 4.5:1 or more in the five new ones (mint: 3.3:1).
+  Neighbours in a chart are apart to the eye and to a colour-blind one.
+- **Choosing:** "Colour theme" on the account card opens the card's second page,
+  a small picture of the console in each theme. The arrow keys move over the
+  pictures as the eye does.
+- The card's name, email and role share one width; a longer one ends in dots and
+  is read in full under the pointer.
+
+## Thirty-third pass, 2026-12-24: circles, and stronger combinations
+
+- The themes are chosen from circles, four in a row, each showing its own
+  colours: what is filled above; the partner and the sidebar below. The one in
+  use wears a ring and a tick. The small previews of the pass before are gone.
+- Every theme gained a blend, a neighbour as deep as its brand: a main button,
+  the open tab, the page you are on, round icons and a figure's edge run from one
+  to the other, and white on either end is 4.5:1 or more. Mint stays flat.
+- Two more themes, plum and slate; eight in all.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`
