@@ -449,6 +449,122 @@ a tinted page, and a box round nearly everything in a row.
 - **The trail's words** (`features/audit/words.ts`): "OTP", not "Otp", and a
   role by its name, "Data Collection Owner", not "Dco".
 
+## Fifteenth pass, 2026-12-24: the sidebar's colour
+
+- Light green in place of navy (a deep indigo was tried first), with the page
+  you are on as a pill a step deeper. The product's mark, the account circle and
+  its card follow it; blue stays the colour of what can be pressed. After dark
+  the sidebar is a deep green, so it does not glare. Its colours are the
+  `--rail-*` values at the top of `console-theme.css`, and nowhere else.
+- The page you are on now shows a ring when it is reached with the keyboard;
+  its own shadow used to hide it.
+
+## Sixteenth pass, 2026-12-24: the pages follow the sidebar
+
+- Everything inside a page is green with the sidebar, in place of blue: the main
+  button, icon discs, the open tab, links, single-series bars and field icons in
+  one solid green with white words (4.9:1); table heads, card heads, borders and
+  the page's ground in its tints.
+- States keep their own colours, so a green button is never mistaken for one:
+  "Received" is indigo, "Partial" blue, warnings amber, faults red. Charts of
+  several series keep their checked palette.
+- Tabs and chart switches are pills like the filters; a button of words alone is
+  green, so it is seen to be a button; field icons are `console-fields.css`.
+- Light green fills with dark words were tried and taken back at the user's
+  request.
+- The help manual follows. The sign-in pages keep their approved blue.
+- The colours are tokens at the top of `console-content.css` (and `--t-*` in
+  `console-table.css`), in light and dark.
+
+## Seventeenth pass, 2026-12-24: no dark green in the frame
+
+- The page you are on, the product's mark and the account circle are a soft
+  green with dark words (6.9:1) in place of the dark one; `--rail-mark` and
+  `--rail-on` in `console-theme.css`.
+- The main button, the open tab and the round icon beside a page's title are a
+  fresh middle green, `--btn` #28995f, with bold white words: the user wanted
+  white words and no dark green. White on it is 3.6:1, under the 4.5:1 the
+  accessibility guideline asks of small text; #17824a would reach it.
+
+## Eighteenth pass, 2026-12-24: green and white only
+
+- The user's order: no other colour in the platform, no red, no dark fills, and
+  green with white, never green with black. This replaces what passes sixteen
+  and seventeen say about status colours, buttons and the blue sign-in page.
+- One fresh green, `--btn` #2ca164, with white on it: main buttons, the open
+  tab, the page you are on in the sidebar, the mark, the account, icon tiles and
+  initials. White on it is 3.3:1, under the 4.5:1 the accessibility guideline
+  asks of small text, so the words are bold; #17824a would reach it.
+- Page text is a deep green ink (11.6:1 on white), not black. Dark mode is deep
+  greens with white text, not green on black, and so is the shade behind a
+  dialog.
+- With one hue a state is told by its word, then by strength: outlined for new
+  or waiting, tinted for settled, filled for stopped or late. The badge's dot
+  follows: ring, half, full, square.
+- A mistake in a form is bold and leads with a "!" mark. What is lost: red no
+  longer pulls the eye to a late duty or an error. To bring it back for those
+  alone, change `--danger*` in `console-content.css`.
+- Chart parts are greens whose neighbours differ in lightness (16 and over,
+  normal and colour-blind vision, measured with a palette checker, light and
+  dark); each part keeps its name and number beside it.
+
+## Nineteenth pass, 2026-12-24: a little less green
+
+- The user's order: reduce the green a little, no more than that. Hues, layout
+  and the green and white rule of pass eighteen stay; the hex values there are
+  replaced by these.
+- Solid green #2ca164 is now #429e6a: same lightness, 14% less colour, white on
+  it still 3.3:1. Pale areas also move a third of the way to white: sidebar
+  #e8f8ed to #d7f2df, page ground #f7fcf8. Dark mode loses 12% of its colour.
+- Chart parts keep their lightness, so neighbours stay as far apart as before
+  (16 and over in the category set, checked again, light and dark).
+
+## Twentieth pass, 2026-12-24: the sign-in pages redrawn
+
+- The user's verdict on the hub of eight discs and the form beside it: very
+  bad. Both are replaced; words, links, steps and behaviour stay.
+- Left: `components/layout/sign-in-scene.tsx`, a shield standing on three
+  stacked plates with four cards in orbit round it (consent, rights request,
+  audit trail, retention); the user liked the picture and asked for the orbit,
+  which replaced fixed cards on wires. It is CSS 3D, so depth is real: a far card
+  is smaller, paler and behind the shield. One lap is 40 seconds; it rests under
+  the pointer, and a button pauses it. Inline SVG and CSS, no image file; it scales with the
+  column, follows the theme, and stands still under reduced motion. It is
+  decoration, hidden from assistive tech, and its cards show no real data.
+- Right: still no card. The name is above the field, not inside it; the icon is
+  a quiet one in a white box, not a green block. A bar for each step, "Forgotten
+  your password?" on the password's own line (Tab still goes from one field to
+  the next), the consent portal as one row, and the three facts at the foot of
+  the page. The tags and the corner rings are gone.
+- Seen at 1366 by 650, 1024, 1920 and a phone's width, light and dark, with
+  errors, on the code screen and on both reset screens.
+
+## Twenty-first pass, 2026-12-24: the sign-in pages, finished
+
+- The user liked the orbit, asked for more of a product look, and had the
+  "1. Password, 2. Email code" bar removed. It is gone from both pages; the
+  code page's title and its green line say where the visitor is.
+- Form: each page has its own sign over the title (lock, key, envelope); the
+  button has a slight gradient and a softer shadow; the portal's row sits under a
+  rule that asks "Not a member of staff?".
+- Picture: the audit card shows two entries with their times in place of grey
+  bars, a glow behind the shield, light passing over it every seven seconds, and
+  two faint rings out to the panel's edge. The backdrop is drawn outside the 3D
+  scene, or it would lie over the far cards.
+- The user then found the orbiting cards too big: they are a sixth narrower and
+  a fifth lower, with smaller type and a tighter corner, and the nearest one now
+  grows by about 9% instead of 15%.
+
+## Twenty-second and twenty-third passes, 2026-12-24: tried and revoked
+
+- The user found the path and the name under it not good on every page, and
+  asked for one font and style. Two heads were built and both were refused: a
+  green tile beside the path and the name, in Lato throughout; then the
+  sidebar's green carried across the top with the page as a sheet in it. The
+  pages are as they were after pass twenty-one, Geist included.
+- Still open: a head for the pages that the user likes. Show it as pictures to
+  choose from before building it.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

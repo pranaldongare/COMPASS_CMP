@@ -563,7 +563,7 @@ export function SegmentBar({
           return (
             <span
               key={p.key}
-              className="flex items-center justify-center text-[11px] font-semibold text-white"
+              className="flex items-center justify-center text-[11px] font-semibold text-[var(--brand-deep)]"
               style={{ flex: v, background: p.color }}
             >
               {tall && share >= 8 ? `${share}%` : null}
@@ -638,7 +638,7 @@ export function MeterList({
           >
             {r.value !== null && (
               <span
-                className="absolute inset-y-0 left-0 rounded-full bg-[var(--viz-2)]"
+                className="absolute inset-y-0 left-0 rounded-full bg-[var(--viz-one)]"
                 style={{ width: `${Math.max(1, Math.min(100, r.value))}%` }}
               />
             )}
@@ -697,7 +697,7 @@ export function Funnel({ steps, label }: { steps: FunnelStep[]; label: string })
           <div className="mt-1 h-5 rounded bg-[var(--viz-track)]" aria-hidden="true">
             {s.value !== null && s.value > 0 && (
               <div
-                className="h-full rounded bg-[var(--viz-2)]"
+                className="h-full rounded bg-[var(--viz-one)]"
                 style={{
                   width: `${Math.max(0.8, Math.min(100, (s.value / first) * 100))}%`,
                 }}
@@ -855,13 +855,13 @@ export function LineChart({
               key={i}
               d={d(r)}
               fill="none"
-              stroke="var(--viz-2)"
+              stroke="var(--viz-one)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           ) : (
-            <circle key={i} cx={r[0][0]} cy={r[0][1]} r="3" fill="var(--viz-2)" />
+            <circle key={i} cx={r[0][0]} cy={r[0][1]} r="3" fill="var(--viz-one)" />
           ),
         )}
         {at !== null && (
@@ -875,7 +875,7 @@ export function LineChart({
               cx={x(i)}
               cy={y(p.value)}
               r="4.5"
-              fill="var(--viz-2)"
+              fill="var(--viz-one)"
               stroke="var(--surface)"
               strokeWidth="2"
             />

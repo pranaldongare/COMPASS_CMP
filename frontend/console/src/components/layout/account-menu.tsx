@@ -2,7 +2,7 @@
  * The account: a round button with the person's initials, opening their card.
  *
  * The card's head says who is signed in - name, address and role - on the
- * sidebar's navy; below it, what is about the person rather than the page:
+ * sidebar's green; below it, what is about the person rather than the page:
  * their profile, the manual, the theme, and signing out. It opens under the
  * button and ends on the same right edge (styles/console-theme.css, `.account`).
  *
@@ -40,12 +40,12 @@ export function AccountMenu() {
             {initials(me.full_name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.9375rem] leading-5 font-black text-white">
+            <p className="truncate text-[0.9375rem] leading-5 font-black text-[var(--rail-name)]">
               {me.full_name}
             </p>
             {me.email && (
               <p
-                className="truncate text-xs leading-[1.125rem] text-[var(--navy-text)]"
+                className="truncate text-xs leading-[1.125rem] text-[var(--rail-text)]"
                 title={me.email}
               >
                 {me.email}

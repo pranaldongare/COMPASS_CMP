@@ -1,6 +1,6 @@
 /**
- * The sign-in screens' own fields (2026-12-24): a tall entry with its name and
- * a disc inside it, a password that can be looked at before it is sent, and
+ * The sign-in screens' own fields (2026-12-24): an entry with its name above and
+ * its icon inside, a password that can be looked at before it is sent, and
  * the one-time code as six boxes. The console's alone; the look is `.entry`
  * and `.otp` in styles/console-theme.css.
  */
@@ -12,9 +12,9 @@ import * as React from "react";
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
 /**
- * One entry: the disc saying what goes in it, its name, and the input, as one
- * box. The input fills the whole box and the rest is drawn over it, so a press
- * anywhere lands in the field and the browser's autofill colours all of it.
+ * One entry: its name, then the box. The input is the whole box and the icon
+ * is drawn over it, so a press anywhere lands in the field and the browser's
+ * autofill colours all of it.
  * The wiring is the shared `Field`'s: a real label, and `aria-describedby` on
  * whichever of error and hint is there.
  */
@@ -40,6 +40,9 @@ export function EntryField({
   const note = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div>
+      <label htmlFor={id} className="entry-label">
+        {label}
+      </label>
       <div className="entry" data-invalid={error ? "true" : undefined}>
         {children({
           id,
@@ -47,12 +50,7 @@ export function EntryField({
           "aria-invalid": error ? true : undefined,
           "aria-describedby": note,
         })}
-        <span className="entry-disc" aria-hidden="true">
-          <Icon className="size-5" />
-        </span>
-        <label htmlFor={id} className="entry-label">
-          {label}
-        </label>
+        <Icon className="entry-icon" aria-hidden="true" />
       </div>
       {error ? (
         <p id={note} role="alert" className="entry-note text-danger-text">

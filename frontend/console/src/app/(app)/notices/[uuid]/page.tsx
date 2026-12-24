@@ -214,40 +214,14 @@ export default function NoticeDetailPage() {
   return (
     <>
       <PageHeader
-        // Where it sits - Projects, its project, the project's notices - and,
-        // when the notices register opened it, a way back to that list as it
-        // was filtered. The two are different places (UX review).
+        // Back to where it was opened from: the register, as it was filtered,
+        // or else its project's notices. The two are different places (UX
+        // review); the project itself is linked from the card below.
         breadcrumb={
-          <nav
-            aria-label="Where this notice sits"
-            className="flex flex-wrap items-center gap-x-1.5 gap-y-1"
-          >
-            {fromRegister && (
-              <>
-                <Link
-                  href={fromRegister}
-                  className="inline-flex items-center gap-1 hover:text-text"
-                >
-                  <ArrowLeft className="size-3.5" aria-hidden="true" />
-                  Back to notices
-                </Link>
-                <span aria-hidden="true" className="mx-1 text-text-subtle">
-                  ·
-                </span>
-              </>
-            )}
-            <Link href="/projects" className="hover:text-text">
-              Projects
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/projects/${n.project_uuid}`} className="hover:text-text">
-              {n.project_name}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/projects/${n.project_uuid}#notices`} className="hover:text-text">
-              Notices
-            </Link>
-          </nav>
+          <Link href={fromRegister ?? `/projects/${n.project_uuid}#notices`}>
+            <ArrowLeft aria-hidden="true" />
+            {fromRegister ? "Notices" : "Project notices"}
+          </Link>
         }
         heading={false}
         title={`${n.notice_code} · version ${n.version}`}
@@ -265,7 +239,12 @@ export default function NoticeDetailPage() {
               Notice
             </span>
             <StatusBadge kind="notice" value={n.status} />
-            <span>{n.project_name}</span>
+            <Link
+              href={`/projects/${n.project_uuid}`}
+              className="font-medium text-accent-text hover:underline"
+            >
+              {n.project_name}
+            </Link>
             <span className="basis-full">
               {n.published_at
                 ? `Published ${formatDateTime(n.published_at)}. This text is frozen.`

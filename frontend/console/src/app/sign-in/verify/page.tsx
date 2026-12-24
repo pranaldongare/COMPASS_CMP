@@ -12,7 +12,7 @@
  */
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -33,7 +33,7 @@ export default function VerifyPage() {
   return (
     <ConsoleAuth
       title="OTP verification"
-      step={2}
+      icon={MailCheck}
       subtitle={
         <span className="font-bold text-success-text">
           An OTP has been sent to {sentTo ?? "your registered email"}

@@ -20,7 +20,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail, MailCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  KeyRound,
+  LockKeyhole,
+  Mail,
+  MailCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -58,7 +65,7 @@ export default function ResetPage() {
 
 function ResetSkeleton() {
   return (
-    <ConsoleAuth title="Reset your password">
+    <ConsoleAuth icon={KeyRound} title="Reset your password">
       <div className="space-y-4" aria-hidden="true">
         <div className="shimmer h-16 rounded-lg" />
         <div className="shimmer h-10 rounded-lg" />
@@ -105,6 +112,7 @@ function ResetFlow() {
 
   return (
     <ConsoleAuth
+      icon={sentTo ? MailCheck : KeyRound}
       title={title}
       subtitle={subtitle}
       tall={Boolean(sentTo)}
@@ -171,7 +179,7 @@ function RequestStep({ onSent }: { onSent: (email: string) => void }) {
   });
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-3" noValidate>
+    <form method="post" onSubmit={submit} className="space-y-4" noValidate>
       {error && <Alert tone="danger">{error}</Alert>}
 
       <EntryField
@@ -294,7 +302,7 @@ function ConfirmStep({ email, onStartOver }: { email: string; onStartOver: () =>
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-3" noValidate>
+    <form method="post" onSubmit={submit} className="space-y-4" noValidate>
       {error && <Alert tone="danger">{error}</Alert>}
 
       <Field label="Code" error={form.formState.errors.code?.message} required>

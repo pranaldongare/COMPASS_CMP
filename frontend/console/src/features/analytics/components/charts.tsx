@@ -7,8 +7,8 @@
  * split by one breakdown is a magnitude comparison across named things, so a
  * one-hue horizontal bar list with the value at each tip.
  *
- * Colour is the console's validated `--viz-2` blue (checked with the
- * validator for `charts.tsx`, both modes), with recessive `--viz-grid` and
+ * Colour is the console's green for a single series, `--viz-one` (3:1 and over
+ * on its surface, both modes), with recessive `--viz-grid` and
  * `--viz-track`. Text wears text tokens, never the series colour. A withheld
  * point is a gap in the line and "< N" in the list - never a zero, which
  * would be a claim the record does not make. Each chart is named for a
@@ -134,7 +134,7 @@ export function TrendLine({
             <path
               key={`a${i}`}
               d={`${path(r)}L${r[r.length - 1][0]} ${h - pad}L${r[0][0]} ${h - pad}Z`}
-              fill="var(--viz-2)"
+              fill="var(--viz-one)"
               fillOpacity="0.1"
             />
           ) : null,
@@ -145,7 +145,7 @@ export function TrendLine({
               key={`l${i}`}
               d={path(r)}
               fill="none"
-              stroke="var(--viz-2)"
+              stroke="var(--viz-one)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -153,7 +153,7 @@ export function TrendLine({
             />
           ) : (
             // A lone point between gaps still shows.
-            <circle key={`d${i}`} cx={r[0][0]} cy={r[0][1]} r="2" fill="var(--viz-2)" />
+            <circle key={`d${i}`} cx={r[0][0]} cy={r[0][1]} r="2" fill="var(--viz-one)" />
           ),
         )}
         {hovered && at !== null && (
@@ -176,7 +176,7 @@ export function TrendLine({
         return (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--viz-2)] ring-2 ring-[var(--surface)]"
+            className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--viz-one)] ring-2 ring-[var(--surface)]"
             style={{ left: `${(x(i) / w) * 100}%`, top: `${(y(p.value) / h) * 100}%` }}
           />
         );
@@ -272,7 +272,7 @@ export function BreakdownBars({
           >
             {!item.withheld && item.value !== null && item.value > 0 && (
               <span
-                className="grow-x block h-full rounded-full bg-[var(--viz-2)]"
+                className="grow-x block h-full rounded-full bg-[var(--viz-one)]"
                 style={{
                   width: `${Math.max(3, Math.min(100, (item.value / top) * 100))}%`,
                 }}

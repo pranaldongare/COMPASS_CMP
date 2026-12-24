@@ -37,6 +37,7 @@ import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { Th } from "@/components/data-display/column-head";
+import { TitleCount } from "@/components/layout/toolbar-slot";
 import {
   Alert,
   Button,
@@ -173,11 +174,13 @@ function pillClass(set: boolean): string {
   return cn(
     "flex h-9 max-w-full items-center rounded-full border shadow-[var(--shadow-xs)] transition-colors",
     "focus-within:ring-3 focus-within:ring-[var(--accent-border)]/45",
-    set ? "border-accent-border bg-accent-subtle" : "border-border bg-surface hover:border-border-strong",
+    set
+      ? "border-accent-border bg-accent-subtle"
+      : "border-border bg-surface hover:border-border-strong",
   );
 }
 
-/** The small disc holding a filter's icon: blue once the filter is set. */
+/** The small disc holding a filter's icon: filled once the filter is set. */
 function IconDisc({ icon, set }: { icon: LucideIcon; set: boolean }) {
   return (
     <span
@@ -514,7 +517,10 @@ function useReturnToRow(
     try {
       window.sessionStorage.setItem(
         RETURN_KEY,
-        JSON.stringify({ url: `${window.location.pathname}${window.location.search}`, key }),
+        JSON.stringify({
+          url: `${window.location.pathname}${window.location.search}`,
+          key,
+        }),
       );
     } catch {
       // Storage refused (private mode, quota): the list still works, it just
@@ -578,7 +584,9 @@ export function ResourceList<T>({
             <>
               {error.userMessage()}
               {error.code && error.status > 0 && error.status < 500 && (
-                <span className="ml-1 font-mono text-xs text-text-subtle">({error.code})</span>
+                <span className="ml-1 font-mono text-xs text-text-subtle">
+                  ({error.code})
+                </span>
               )}
             </>
           )}
@@ -622,6 +630,7 @@ export function ResourceList<T>({
   // The rows, then where this page sits, on one sheet (2026-12-24).
   return (
     <Card className="list-card">
+      <TitleCount total={query.data?.total} />
       <Table>
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -704,7 +713,10 @@ function Pager({
         </span>
         {refreshing && (
           <span className="inline-flex items-center gap-1.5 text-accent-text">
-            <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />
+            <span
+              className="size-1.5 animate-pulse rounded-full bg-accent"
+              aria-hidden="true"
+            />
             refreshing
           </span>
         )}

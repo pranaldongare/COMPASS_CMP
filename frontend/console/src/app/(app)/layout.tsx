@@ -49,9 +49,9 @@ function ShellSkeleton() {
   return (
     <div className="console-frame flex min-h-dvh">
       <div className="console-rail hidden w-[13.25rem] shrink-0 space-y-2 px-2.5 pt-4 lg:block">
-        <div className="mb-6 h-9 w-40 rounded-full bg-white/10" />
+        <div className="rail-wait mb-6 h-9 w-40 rounded-full" />
         {Array.from({ length: 9 }).map((_, i) => (
-          <div key={i} className="h-9 w-full rounded-full bg-white/[0.06]" />
+          <div key={i} className="rail-wait h-9 w-full rounded-full" />
         ))}
       </div>
       <div className="min-w-0 flex-1">

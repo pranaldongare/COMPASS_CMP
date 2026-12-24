@@ -2,7 +2,7 @@
    Console theme (2026-12-24)
 
    The staff console's own frame, layered over the shared tokens in
-   `themes.css`: the navy sidebar, the round buttons in the page's top right
+   `themes.css`: the light green sidebar, the round buttons in the page's top right
    corner with the account card, the phone's bar, the page headings and the
    sign-in pages. What is inside a page - its tables, filters, cards, figures,
    buttons and status chips - is dressed by console-content.css.
@@ -12,143 +12,59 @@
    so the frame's design lives here and the portal is untouched.
 
    The frame's look follows the reference the user named, with our own name,
-   words and drawings: one bright blue, #1a77f2, for icon discs, and a step
-   deeper, #176be0, wherever white words sit on it (4.98:1); a deep navy
-   sidebar; solid round icon discs; Lato. Inside a page the face is Geist.
+   words and drawings: solid round icon discs. One face throughout: Figtree.
 
-   The colours below are set on the frame's own elements, not on the page, so
-   they cannot reach the data. Unlayered rules here outrank Tailwind's
-   utilities.
+   The colour is green everywhere (2026-12-24): the sidebar's own values are
+   here, every page's, the sign-in ones included, in console-content.css.
+   Unlayered rules here outrank Tailwind's utilities.
    =========================================================================== */
 
 :root {
-  /* What is inside a page; the frame names its own below. */
+  /* The one face, on every page and in the frame. */
   --font-sans:
-    var(--font-brand, "Geist Variable"), "Geist Variable", "Inter Variable", ui-sans-serif,
-    system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    var(--font-brand, "Figtree Variable"), "Figtree Variable", "Inter Variable",
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* The product surfaces: the same in light and dark. */
-  --blue: #1a77f2;
-  --navy: #071a35;
-  --navy-2: #0b2a57;
-  --navy-line: rgb(120 180 255 / 0.16);
-  --navy-text: #b9cdea;
-  --navy-label: #8fb0dc;
-  --glow: #55c1ff;
-  --flame: #ffa45c;
+  /* The sidebar and the account card: light green (2026-12-24, the user's
+     order). Change it here alone; dark has its own, below. */
+  --rail-top: #e8f8ed;
+  --rail-end: #d7f2df;
+  --rail-glow: rgb(255 255 255 / 0.45);
+  --rail-name: #1f4631;
+  --rail-text: #2b513c;
+  --rail-label: #406552;
+  --rail-disc: rgb(255 255 255 / 0.75);
+  --rail-disc-ink: #2c784a;
+  --rail-hover: rgb(255 255 255 / 0.6);
+  /* The page you are on, the product's mark, the account and every main button
+     (`--btn`, console-content.css): one fresh green with white on it. */
+  --rail-mark: #429e6a;
+  --rail-mark-2: #429e6a;
+  --rail-on: #ffffff;
+  --rail-ring: rgb(23 130 74 / 0.32);
+  --rail-focus: #246940;
+}
+/* The same green after dark, deeper, so the sidebar does not glare. */
+:root.dark {
+  --rail-top: #1f4f3a;
+  --rail-end: #2b684b;
+  --rail-glow: rgb(52 211 133 / 0.14);
+  --rail-name: #ffffff;
+  --rail-text: #e4f4eb;
+  --rail-label: #b8dbc7;
+  --rail-disc: rgb(255 255 255 / 0.12);
+  --rail-disc-ink: #c9f2db;
+  --rail-hover: rgb(255 255 255 / 0.1);
+  --rail-ring: rgb(52 190 120 / 0.4);
+  --rail-focus: #a6e6c3;
 }
 
 /* The frame's elements: the sidebar, a phone's bar, the corner's buttons with
    the account card, and the sign-in pages. */
 :is(.console-rail, .console-bar, .corner-tools, .console-auth) {
-  --font-sans:
-    var(--font-brand, "Lato"), "Lato", "Inter Variable", ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", Roboto, sans-serif;
   --r-control: 0.5rem;
-  font-family: var(--font-sans);
-  /* Lato needs none of the tightening Inter is given. */
+  /* Figtree needs none of the tightening Inter is given. */
   letter-spacing: 0;
-}
-
-:root:not(.dark) :is(.console-rail, .console-bar, .corner-tools, .console-auth) {
-  --bg: #f3f9ff;
-  --bg-subtle: #f1f7ff;
-  --bg-inset: #e4effc;
-  --surface: #ffffff;
-  --surface-hover: #f1f7ff;
-  --surface-raised: #ffffff;
-
-  --text: #0b1220;
-  --text-muted: #33415c;
-  --text-subtle: #5a6b85;
-
-  --border: #dde8f6;
-  --border-strong: #c3d5ec;
-
-  --accent: #176be0;
-  --accent-hover: #135cc4;
-  --accent-active: #0f4fab;
-  --accent-subtle: #e6f1ff;
-  --accent-border: #b5d3fb;
-  --accent-text: #1560cf;
-  --accent-contrast: #ffffff;
-  --grad-from: #1a77f2;
-  --grad-via: #176be0;
-  --grad-to: #135cc4;
-  --brand-deep: #071a35;
-
-  --success: #1f8a4c;
-  --success-subtle: #e7f7ee;
-  --success-border: #bfe6cf;
-  --success-text: #0c6a37;
-  --warning: #d9730d;
-  --warning-subtle: #fff3e6;
-  --warning-border: #fbd3aa;
-  --warning-text: #96480a;
-  --danger: #cf3027;
-  --danger-subtle: #fdeceb;
-  --danger-border: #f6c5c1;
-  --danger-text: #b3261e;
-  --info: #1560cf;
-  --info-subtle: #e6f1ff;
-  --info-border: #b5d3fb;
-  --info-text: #1560cf;
-
-  --sidebar-bg: var(--navy);
-
-  --card-edge: rgb(26 119 242 / 0.38);
-
-  --focus: #1a77f2;
-
-  --shadow-xs: 0 1px 2px rgb(11 42 87 / 0.05);
-  --shadow-sm: 0 1px 3px rgb(11 42 87 / 0.07);
-  --shadow-card: 0 1px 0 var(--card-edge), 0 6px 18px -12px rgb(11 42 87 / 0.22);
-  --shadow-raised: 0 2px 0 var(--card-edge), 0 14px 28px -14px rgb(11 42 87 / 0.3);
-  --shadow-pop:
-    0 6px 12px -4px rgb(11 42 87 / 0.12), 0 22px 44px -12px rgb(11 42 87 / 0.26);
-  --shadow-glow: 0 0 0 3px rgb(26 119 242 / 0.2);
-}
-
-:root.dark :is(.console-rail, .console-bar, .corner-tools, .console-auth) {
-  --bg: #07111f;
-  --bg-subtle: #12233c;
-  --bg-inset: #17304f;
-  --surface: #0c1a2e;
-  --surface-hover: #12233c;
-  --surface-raised: #102138;
-
-  --text: #eef4fc;
-  --text-muted: #c4d2e6;
-  --text-subtle: #93a7c4;
-  --text-inverse: #07111f;
-
-  --border: #1b3050;
-  --border-strong: #2a456c;
-
-  --accent: #1f6fe0;
-  --accent-hover: #3b86f0;
-  --accent-active: #5ea6ff;
-  --accent-subtle: #102a50;
-  --accent-border: #21488a;
-  --accent-text: #6fb0ff;
-  --accent-contrast: #ffffff;
-  --grad-from: #1a77f2;
-  --grad-via: #1f6fe0;
-  --grad-to: #175cc0;
-  --brand-deep: #071a35;
-
-  --sidebar-bg: var(--navy);
-
-  --card-edge: rgb(26 119 242 / 0.5);
-
-  --focus: #5ea6ff;
-
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow-card: 0 1px 0 var(--card-edge);
-  --shadow-raised: 0 2px 0 var(--card-edge), 0 8px 20px rgb(0 0 0 / 0.4);
-  --shadow-pop: 0 18px 44px -12px rgb(0 0 0 / 0.75);
-  --shadow-glow: 0 0 0 3px rgb(94 166 255 / 0.24);
 }
 
 /* ==================================================================== size */
@@ -164,6 +80,17 @@
   }
 }
 
+/* Figtree's space is narrow and rounds away at small sizes. Controls do not
+   inherit it by themselves. */
+:is(.console-frame, .console-auth, [role="dialog"], [role="menu"], [role="listbox"]) {
+  text-rendering: geometricPrecision;
+  word-spacing: 0.045em;
+}
+:is(.console-frame, .console-auth, [role="dialog"], [role="menu"], [role="listbox"])
+  :is(button, input, select, textarea) {
+  word-spacing: inherit;
+}
+
 /* =================================================================== frame */
 
 .console-frame {
@@ -174,7 +101,7 @@
 .console-bar {
   background: var(--surface);
   border-color: var(--border);
-  box-shadow: 0 2px 10px -6px rgb(11 42 87 / 0.22);
+  box-shadow: 0 2px 10px -6px rgb(11 51 32 / 0.22);
 }
 .bar-btn {
   color: var(--text-muted);
@@ -191,12 +118,12 @@
   }
 }
 
-/* The rail: deep navy. Every destination has a round icon
-   disc; the page you are on is a blue pill whose disc turns white. */
+/* The rail: light green, paler at its foot. Every destination has a round icon
+   disc; the page you are on is a green pill, its words and its disc white. */
 .console-rail {
   background:
-    radial-gradient(120% 34% at 0% 100%, rgb(26 119 242 / 0.34), transparent 70%),
-    linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 130%);
+    radial-gradient(130% 34% at 0% 100%, var(--rail-glow), transparent 72%),
+    linear-gradient(180deg, var(--rail-top) 0%, var(--rail-end) 125%);
 }
 /* No scrollbar: it would take the width the longest names need. The fade at the
    end of the list says there is more below. */
@@ -205,52 +132,67 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
 }
+/* The product's mark, on the rail and on a phone's bar. */
+:is(.console-rail, .console-bar) .disc:has(+ span > .lockup-name) {
+  background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
+  color: var(--rail-on);
+  box-shadow: 0 0 0 4px var(--rail-ring);
+}
 .console-rail .lockup-name {
-  color: #ffffff;
+  color: var(--rail-name);
 }
 .console-rail .lockup-sub {
-  color: var(--navy-label);
+  color: var(--rail-label);
 }
 .console-rail .rail-heading {
-  color: var(--navy-label);
+  color: var(--rail-label);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .console-nav-item {
-  color: var(--navy-text);
+  color: var(--rail-text);
   letter-spacing: -0.004em;
 }
 .console-nav-item .nav-disc {
-  background: rgb(120 180 255 / 0.12);
-  color: #a9cdfb;
+  background: var(--rail-disc);
+  color: var(--rail-disc-ink);
   transition:
     background-color 150ms ease,
     color 150ms ease;
 }
 .console-nav-item:hover {
-  background: rgb(120 180 255 / 0.12);
-  color: #ffffff;
+  background: var(--rail-hover);
+  color: var(--rail-name);
 }
 .console-nav-item[aria-current="page"] {
-  background: linear-gradient(90deg, #176be0, #1a77f2);
-  color: #ffffff;
+  background: linear-gradient(90deg, var(--rail-mark-2), var(--rail-mark));
+  color: var(--rail-on);
   font-weight: 700;
-  box-shadow:
-    0 6px 16px -8px rgb(26 119 242 / 0.9),
-    inset 0 0 0 1px rgb(140 200 255 / 0.35);
+  box-shadow: 0 6px 14px -10px rgb(6 60 32 / 0.55);
 }
 .console-nav-item[aria-current="page"] .nav-disc {
   background: #ffffff;
-  color: #176be0;
+  color: #17824a;
 }
 .console-rail :is(a, button):focus-visible {
-  --tw-ring-color: var(--glow);
+  --tw-ring-color: var(--rail-focus);
+}
+/* Its own shadow would hide the ring, and the ring stands clear of the pill. */
+.console-nav-item[aria-current="page"]:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--rail-top),
+    0 0 0 4px var(--rail-focus);
+}
+/* A page still loading: the sidebar's own places, held. */
+.console-rail .rail-wait {
+  background: var(--rail-disc);
 }
 .console-rail .rail-count {
-  background: var(--flame);
-  color: #2b1400;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--rail-ring);
+  color: #2c784a;
 }
 /* Help, the bell and the account: round, in the page's top right corner. */
 .corner-btn {
@@ -263,7 +205,7 @@
   background: var(--surface);
   color: var(--accent-text);
   outline: none;
-  box-shadow: 0 4px 12px -6px rgb(11 42 87 / 0.28);
+  box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -272,9 +214,9 @@
 }
 .corner-btn:hover,
 .corner-btn[aria-current="page"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #ffffff;
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--btn-on);
 }
 .corner-btn:focus-visible {
   box-shadow:
@@ -294,20 +236,20 @@
   width: 2.375rem;
   height: 2.375rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #1a77f2, #1560cf);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
+  color: var(--rail-on);
   font-size: 0.8125rem;
   font-weight: 700;
   outline: none;
   box-shadow:
     0 0 0 1.5px var(--surface),
-    0 0 0 3px rgb(26 119 242 / 0.4);
+    0 0 0 3px var(--rail-ring);
   transition: box-shadow 150ms ease;
 }
 .account-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
   box-shadow:
     0 0 0 1.5px var(--surface),
-    0 0 0 3px var(--accent);
+    0 0 0 3px var(--rail-focus);
 }
 .account [role="menu"] {
   right: -0.1875rem;
@@ -322,8 +264,8 @@
   gap: 0.875rem;
   padding: 1.125rem 1rem;
   background:
-    radial-gradient(12rem 8rem at 0% 0%, rgb(26 119 242 / 0.5), transparent 75%),
-    linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 100%);
+    radial-gradient(12rem 8rem at 0% 0%, var(--rail-glow), transparent 75%),
+    linear-gradient(120deg, var(--rail-top) 0%, var(--rail-end) 100%);
 }
 .account-face {
   display: grid;
@@ -332,11 +274,11 @@
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 999px;
-  background: #ffffff;
-  color: #1560cf;
+  background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
+  color: var(--rail-on);
   font-size: 1.0625rem;
   font-weight: 900;
-  box-shadow: 0 0 0 4px rgb(120 180 255 / 0.22);
+  box-shadow: 0 0 0 4px var(--rail-ring);
 }
 .account-role {
   width: fit-content;
@@ -344,9 +286,9 @@
   margin-top: 0.375rem;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(120 180 255 / 0.2);
+  background: var(--rail-disc);
   padding: 0.0625rem 0.5rem;
-  color: #ffffff;
+  color: var(--rail-name);
   font-size: 0.6875rem;
   line-height: 1.125rem;
   font-weight: 700;
@@ -396,32 +338,38 @@
 
 /* ==================================================================== type */
 
-.page-title {
-  font-size: 1.4rem;
-  line-height: 1.8rem;
+/* One size and weight for the name of every page, the greeting included. */
+:is(.page-title, .page-title-hero) {
+  font-size: 1.7333rem;
+  line-height: 2.1333rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-/* A section's own page: its name beside its icon, under the trail. */
-.top-line .page-title {
-  font-size: 1.3333rem;
-  line-height: 2.1333rem;
-  font-weight: 600;
-  letter-spacing: -0.012em;
-}
-.page-title-hero {
-  font-size: 1.6rem;
-  line-height: 2rem;
+/* How many the list holds, beside its name. */
+.title-count {
+  display: inline-flex;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--rail-end);
+  padding-inline: 0.6rem;
+  color: var(--rail-text);
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: -0.022em;
+  font-variant-numeric: tabular-nums;
+}
+.title-count:empty {
+  display: none;
 }
 .title-tail {
   color: var(--blue);
 }
 .dark .title-tail {
-  color: #5ea6ff;
+  color: var(--accent-text);
 }
-/* Lato has no 500 or 600 of its own: anything meant to be heavier is bold. */
+/* The frame's words are one step bolder than a page's. */
 :is(.console-rail, .console-bar, .corner-tools, .console-auth)
   :is(.font-medium, .font-semibold) {
   font-weight: 700;
@@ -431,18 +379,33 @@
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: var(--accent-subtle);
+  background: var(--rail-end);
   padding: 0.125rem 0.625rem;
-  color: var(--accent-text);
+  color: var(--rail-text);
   font-size: 0.6667rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 /* The path over a page's title. */
+/* The path is one white pill, of the family of the filters and of the corner's
+   round buttons, whose line it is on. Its last step is green. */
 .crumbs {
   color: var(--text-subtle);
-  font-size: 0.8rem;
+  font-size: 0.8667rem;
+}
+.crumbs > ol {
+  display: inline-flex;
+  min-height: 2.2667rem;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 1.1333rem;
+  background: var(--surface);
+  padding: 0.25rem 1rem 0.25rem 0.8rem;
+  box-shadow: 0 4px 12px -7px rgb(11 51 32 / 0.22);
+}
+.crumb > svg {
+  color: var(--accent-icon);
 }
 .crumb,
 .crumb > a {
@@ -461,9 +424,9 @@ a.crumb:hover,
   color: var(--accent-text);
   text-decoration: none;
 }
-.crumb[aria-current="page"] {
+.crumbs li:last-child > .crumb {
   max-width: 24rem;
-  color: var(--text);
+  color: var(--accent-text);
   font-weight: 600;
 }
 :is(a.crumb, .crumb > a):focus-visible {
@@ -476,8 +439,19 @@ a.crumb:hover,
   place-items: center;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--blue);
-  color: #ffffff;
+  background: var(--btn);
+  color: var(--btn-on);
+}
+/* The page's own icon: the sidebar's sign for it, pale so the name leads. */
+.title-disc {
+  width: 2.5333rem;
+  height: 2.5333rem;
+  background: var(--rail-end);
+  color: var(--rail-disc-ink);
+}
+.title-disc > svg {
+  width: 1.3333rem;
+  height: 1.3333rem;
 }
 /* On a phone the title has the line to itself. */
 @media (max-width: 39.99rem) {
@@ -488,22 +462,15 @@ a.crumb:hover,
 
 /* ================================================================ sign-in */
 
-/* Buttons and fields: a small radius, flat blue. */
+/* Buttons and fields: a small radius. */
 .console-auth :is(button, a).inline-flex.rounded-full.select-none {
   border-radius: var(--r-control);
 }
-/* Primary: flat blue. */
+/* Primary: the green, with white words. */
 .console-auth .bg-linear-135.from-accent {
-  background: var(--accent);
-  box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.08),
-    inset 0 -1px 0 rgb(0 0 0 / 0.1);
+  box-shadow: 0 1px 1px rgb(9 70 39 / 0.12);
 }
-.console-auth .bg-linear-135.from-accent:hover {
-  background: var(--accent-hover);
-  filter: none;
-}
-/* Secondary: white, outlined and lettered in the blue. */
+/* Secondary: white, outlined and lettered in green. */
 .console-auth :is(button, a).inline-flex.select-none.border.bg-surface {
   border-color: var(--accent-border);
   box-shadow: none;
@@ -527,58 +494,456 @@ a.crumb:hover,
   outline: none;
 }
 
-/* The console's sign-in frame (components/layout/console-auth.tsx): the hub on
-   the pale ground at the left, the form at the right. The fields' own look is
-   the shared auth.css; here they take the console's blue and radius. */
+/* The console's sign-in frame (components/layout/console-auth.tsx): the
+   picture on the pale ground at the left, the form on white at the right. The
+   fields' own look is the shared auth.css; here they take the console's green
+   and radius. */
 .console-auth {
   color: var(--text);
-  background:
-    radial-gradient(44rem 34rem at 29% 64%, rgb(26 119 242 / 0.15), transparent 70%),
-    linear-gradient(160deg, #e9f3ff 0%, #f6fbff 55%, #eaf4ff 100%);
+  background: var(--surface);
 }
-.dark .console-auth {
-  background:
-    radial-gradient(44rem 34rem at 29% 64%, rgb(26 119 242 / 0.22), transparent 70%),
-    #07111f;
+.auth-ground {
+  background: linear-gradient(165deg, #f4fbf7 0%, #e6f6ec 55%, #d9f1e2 100%);
 }
-/* The form's side: a white sheet laid over the ground, with the hub's rings
-   coming in at its corner. */
+/* A grid of dots, clearest behind the picture and gone before the words. */
+.auth-ground::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgb(64 154 103 / 0.3) 1px, transparent 1.4px) 0 0 /
+    1.375rem 1.375rem;
+  mask-image: radial-gradient(58% 48% at 50% 64%, #000 25%, transparent 100%);
+}
+.auth-ground > * {
+  position: relative;
+}
+.auth-ground > .absolute {
+  position: absolute;
+}
+.dark .auth-ground {
+  background: linear-gradient(165deg, #1b4331 0%, #205039 55%, #275e45 100%);
+}
+/* The form's sheet lies over the panel's edge; on a phone, where the panel is
+   gone, its ground comes in from the top. */
 .auth-sheet {
-  background:
-    radial-gradient(
-      circle at 100% 0,
-      rgb(26 119 242 / 0.13) 0 5rem,
-      rgb(26 119 242 / 0.075) 5.06rem 9.5rem,
-      rgb(26 119 242 / 0.035) 9.56rem 14.5rem,
-      transparent 14.56rem
-    ),
-    var(--surface);
+  background: radial-gradient(130% 15rem at 50% 0, #e6f6ec, transparent) var(--surface);
+}
+.dark .auth-sheet {
+  background: radial-gradient(130% 15rem at 50% 0, #2b684b, transparent) var(--surface);
 }
 @media (min-width: 64rem) {
-  .auth-sheet {
-    box-shadow: -18px 0 50px -26px rgb(26 119 242 / 0.35);
+  .auth-sheet,
+  .dark .auth-sheet {
+    background: var(--surface);
+    box-shadow: -16px 0 48px -32px rgb(35 110 68 / 0.3);
   }
 }
-.hub-spoke {
-  stroke: #1a77f2;
-  stroke-opacity: 0.35;
-  stroke-width: 0.35;
+/* The page's own sign, over its title. A small screen has the name there. */
+.auth-emblem {
+  position: absolute;
+  bottom: calc(100% + 1.125rem);
+  left: 0;
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, var(--grad-from), var(--btn));
+  color: var(--btn-on);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 5px var(--accent-subtle),
+    0 12px 20px -8px rgb(35 110 68 / 0.5);
 }
-.hub-flow {
-  stroke: #1a77f2;
-  stroke-width: 0.9;
-  stroke-linecap: round;
-  stroke-dasharray: 0.01 5.5;
-  animation: hub-flow 2.4s linear infinite;
+.auth-emblem svg {
+  width: 1.3125rem;
+  height: 1.3125rem;
 }
-@keyframes hub-flow {
+@media (min-width: 64rem) {
+  .auth-emblem {
+    display: grid;
+  }
+}
+.auth-title {
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 2.25rem;
+  letter-spacing: -0.015em;
+}
+
+/* The picture (components/layout/sign-in-scene.tsx). It is laid out on a sheet
+   40em by 25em whose em follows the width it is given, so cards, type and
+   drawing keep their places on any screen. */
+.scene-wrap {
+  position: relative;
+  width: min(100%, 42rem);
+  margin-top: 1rem;
+}
+.scene {
+  --sc-base-1: #ffffff;
+  --sc-base-2: #e3f4ea;
+  --sc-base-side: #bfe0cc;
+  --sc-mid-1: #d5f0df;
+  --sc-mid-2: #aedcc0;
+  --sc-mid-side: #8ccaa5;
+  --sc-top-1: #7fcb9f;
+  --sc-top-2: #4aa572;
+  --sc-top-side: #45996a;
+  --sc-rim: rgb(255 255 255 / 0.85);
+  --sc-etch: #d3ebdc;
+  --sc-etch-2: rgb(255 255 255 / 0.8);
+  --sc-shade: rgb(35 110 68 / 0.24);
+  --sc-glow: #7ccf9f;
+  --sc-wire: #9ed3b3;
+  --sc-haze: #e6f6ec;
+  --sc-face-1: #83d3a5;
+  --sc-face-2: #429e6a;
+  --sc-face-fold: rgb(35 110 68 / 0.12);
+  --sc-face-side: #3a8c62;
+  container-type: inline-size;
+  perspective: 150rem;
+  perspective-origin: 50% 60%;
+}
+.dark .scene {
+  --sc-base-1: #3a7d5a;
+  --sc-base-2: #2c6749;
+  --sc-base-side: #1f4f38;
+  --sc-mid-1: #5aa47c;
+  --sc-mid-2: #428a64;
+  --sc-mid-side: #2f6d4d;
+  --sc-top-1: #92d8b0;
+  --sc-top-2: #5cb584;
+  --sc-top-side: #428f66;
+  --sc-rim: rgb(255 255 255 / 0.28);
+  --sc-etch: rgb(255 255 255 / 0.12);
+  --sc-etch-2: rgb(255 255 255 / 0.3);
+  --sc-shade: rgb(10 42 27 / 0.45);
+  --sc-glow: #5cb584;
+  --sc-wire: #6fb890;
+  --sc-haze: #205039;
+}
+.scene-back {
+  position: absolute;
+  top: -20%;
+  left: -25%;
+  width: 150%;
+  height: 140%;
+}
+.scene-in {
+  position: relative;
+  height: 25em;
+  font-size: 2.5cqw;
+  text-align: left;
+  transform-style: preserve-3d;
+}
+
+/* The orbit: a circle round the shield, tipped as the plates are, so its near
+   side is low and its far side high. What rides on it is turned back to face
+   the reader. The cards stand over the ring, not on its line, or the near part
+   of the ring would be drawn across them. */
+.scene-in {
+  --orbit: 14.5em;
+  --tip: 29deg;
+  --lap: 40s;
+  --ring-y: 15.25em;
+}
+.scene-orbit {
+  position: absolute;
+  top: var(--ring-y);
+  left: 20em;
+  translate: -50% -50%;
+  transform: rotateX(calc(-1 * var(--tip))) rotateY(var(--at)) translateZ(var(--orbit))
+    rotateY(calc(-1 * var(--at))) rotateX(var(--tip));
+  animation: scene-orbit var(--lap) linear infinite;
+}
+@keyframes scene-orbit {
   to {
-    stroke-dashoffset: -5.51;
+    transform: rotateX(calc(-1 * var(--tip))) rotateY(calc(var(--at) + 360deg))
+      translateZ(var(--orbit)) rotateY(calc(-1 * var(--at) - 360deg)) rotateX(var(--tip));
   }
+}
+/* What is far is paler: a haze over the card, which stays solid, so nothing
+   behind it shows through. */
+.scene-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--sc-haze);
+  opacity: 0;
+  animation: scene-far var(--lap) linear calc(var(--turn) * -1 * var(--lap)) infinite;
+}
+@keyframes scene-far {
+  25%,
+  75% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+.scene-bead {
+  width: 1.0625em;
+  height: 1.0625em;
+  background: radial-gradient(
+    closest-side,
+    var(--accent) 38%,
+    var(--surface) 42% 60%,
+    rgb(64 154 103 / 0.22) 64% 94%,
+    transparent
+  );
+}
+.scene-ring {
+  position: absolute;
+  top: calc(var(--ring-y) - var(--orbit));
+  left: calc(20em - var(--orbit));
+  width: calc(2 * var(--orbit));
+  height: calc(2 * var(--orbit));
+  transform: rotateX(calc(90deg - var(--tip)));
+  pointer-events: none;
+}
+.scene-ring[data-half="back"] {
+  clip-path: inset(0 0 50% 0);
+}
+.scene-ring[data-half="front"] {
+  clip-path: inset(50% 0 0 0);
+}
+.scene-ring i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 45deg,
+    var(--accent) 0deg,
+    var(--sc-wire) 40deg,
+    transparent 90deg
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2.5px)
+  );
+  animation: scene-ring var(--lap) linear infinite;
+}
+@keyframes scene-ring {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.scene-ring-in {
+  --orbit: 10.75em;
+  border: 2px dashed var(--sc-wire);
+  border-radius: 50%;
+}
+/* It holds still to be read. */
+.scene:hover *,
+.scene-wrap[data-paused] .scene * {
+  animation-play-state: paused;
+}
+.scene-pause {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  opacity: 0.7;
+  transition: opacity 150ms ease;
+}
+.scene-pause:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.scene-pause svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+.scene-float {
+  animation: scene-float 6s ease-in-out infinite;
+}
+.scene-shine {
+  animation: scene-shine 7s ease-in-out infinite;
+}
+@keyframes scene-shine {
+  55% {
+    transform: none;
+  }
+  80%,
+  to {
+    transform: translateX(34px);
+  }
+}
+@keyframes scene-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* Room for the card's shadow inside the thing that turns: a browser may cut
+   off what a turning layer draws outside itself. */
+.scene-seat {
+  padding: 2.5em;
+  translate: -50% calc(-100% + 1.875em);
+}
+.scene-card {
+  position: relative;
+  text-rendering: geometricPrecision;
+  width: 9.125em;
+  padding: 0.5em 0.5625em 0.5625em;
+  border: 1px solid var(--border);
+  border-radius: 0.625em;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgb(20 80 52 / 0.06),
+    0 0.875em 1.5em -0.75em rgb(20 80 52 / 0.32);
+}
+.scene-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4375em;
+}
+.scene-tile {
+  display: grid;
+  flex: none;
+  width: 1.625em;
+  height: 1.625em;
+  place-items: center;
+  border-radius: 0.4375em;
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.scene-tile svg {
+  width: 0.9375em;
+  height: 0.9375em;
+}
+.scene-head b,
+.scene-head small {
+  display: block;
+  white-space: nowrap;
+}
+.scene-head b {
+  font-size: 0.75em;
+  line-height: 1.25;
+}
+.scene-head small {
+  margin-top: 0;
+  color: var(--text-subtle);
+  font-size: 0.625em;
+  line-height: 1.25;
+}
+.scene-body {
+  margin-top: 0.4375em;
+  padding-top: 0.4375em;
+  border-top: 1px solid var(--border);
+}
+.scene-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4375em;
+  color: var(--text-muted);
+  font-size: 0.6563em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.scene-row > span:first-of-type {
+  flex: 1;
+}
+.scene-row + .scene-row {
+  margin-top: 0.4375em;
+}
+.scene-row > svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.scene-switch {
+  display: flex;
+  width: 2.25em;
+  height: 1.25em;
+  padding: 0.1875em;
+  border-radius: 1em;
+  background: var(--border-strong);
+}
+.scene-switch::before {
+  content: "";
+  width: 0.875em;
+  border-radius: 1em;
+  background: #ffffff;
+}
+.scene-switch[data-on] {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+.scene-track {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+}
+.scene-track span {
+  position: relative;
+  color: var(--text-subtle);
+  font-size: 0.5938em;
+  line-height: 1.25;
+}
+.scene-track i {
+  display: block;
+  width: 0.875em;
+  height: 0.875em;
+  margin-bottom: 0.4em;
+  border: 0.1875em solid var(--border-strong);
+  border-radius: 1em;
+  background: var(--surface);
+}
+.scene-track [data-done] {
+  color: var(--text-muted);
+}
+.scene-track [data-done] i {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.scene-track span:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0.34em;
+  right: -0.55em;
+  left: 1.2em;
+  height: 0.1875em;
+  border-radius: 1em;
+  background: var(--border);
+}
+.scene-track span:first-child::after {
+  background: var(--accent);
+}
+.scene-meter {
+  display: block;
+  height: 0.375em;
+  border-radius: 1em;
+  background: var(--border);
+}
+.scene-meter i {
+  display: block;
+  width: 62%;
+  height: 100%;
+  border-radius: 1em;
+  background: linear-gradient(90deg, var(--sc-mid-2), var(--accent));
+}
+.scene-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4em;
+  color: var(--text-subtle);
+  font-size: 0.6563em;
+  line-height: 1.25;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hub-flow {
+  .scene * {
     animation: none;
+  }
+  .scene-pause {
+    display: none;
   }
 }
 
@@ -593,14 +958,14 @@ a.crumb:hover,
 /* Both sides start on this line, whatever each of them holds, and an error
    under a field pushes down without moving the title. */
 .console-auth {
-  --auth-form: 27.75rem;
+  --auth-form: 27.5rem;
 }
 .console-auth[data-tall] {
-  --auth-form: 34.5rem;
+  --auth-form: 32rem;
 }
 .auth-block {
   padding-top: 6rem;
-  padding-bottom: 2rem;
+  padding-bottom: 0.875rem;
 }
 @media (min-width: 64rem) {
   .auth-block {
@@ -609,78 +974,28 @@ a.crumb:hover,
 }
 
 /* One height and one corner for everything that is pressed or typed in: the
-   fields, the code's boxes, the button, and the messages between them. The
-   tag and the hub's labels take a smaller corner; the panel keeps its edge. */
+   fields, the code's boxes, the button, and the messages between them. */
 .console-auth {
-  --auth-h: 3.25rem;
+  --auth-h: 3.125rem;
   --auth-r: 0.625rem;
-}
-.console-auth .kicker {
-  display: flex;
-  width: fit-content;
-  border-radius: 0.3125rem;
-  padding: 0.125rem 0.625rem;
-  font-size: 0.625rem;
-  line-height: 1rem;
-}
-/* On the tinted ground the tag needs white behind it to read as one. */
-.console-auth > section:not(.auth-sheet) .kicker {
-  background: var(--surface);
-  box-shadow: 0 1px 4px rgb(11 42 87 / 0.1);
 }
 .console-auth .auth-form :is([role="alert"], [role="status"]) {
   border-radius: var(--auth-r);
 }
-.console-auth .auth-form label:not(.entry-label) {
-  font-size: 0.75rem;
-}
-
-/* The two steps. */
-.auth-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  color: var(--text-subtle);
-  white-space: nowrap;
-}
-.auth-step-disc {
-  display: grid;
-  width: 1.375rem;
-  height: 1.375rem;
-  place-items: center;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 900;
-  line-height: 1;
-}
-.auth-step[data-state="now"] {
+.console-auth .auth-form label {
   color: var(--text);
+  font-size: 0.8125rem;
   font-weight: 700;
 }
-.auth-step[data-state="now"] .auth-step-disc {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #ffffff;
-  box-shadow: 0 0 0 3px var(--accent-subtle);
-}
-.auth-step[data-state="done"] .auth-step-disc {
-  border-color: var(--success);
-  background: var(--success);
-  color: #ffffff;
-}
-.auth-step-rule {
-  flex: 1;
-  height: 2px;
-  max-width: 5rem;
-  border-radius: 1px;
-  background: var(--border-strong);
-}
-.auth-step-rule[data-done] {
-  background: var(--success);
+
+/* Every field here has to be filled, so the star tells nobody anything; a
+   screen reader still hears "required". */
+.console-auth .auth-form label > [aria-label="required"] {
+  position: absolute;
+  clip-path: inset(50%);
 }
 
-/* An entry: the input is the whole box; its disc and its name lie over it. */
+/* An entry: its name, then the input as the whole box with its icon over it. */
 .entry {
   position: relative;
 }
@@ -690,17 +1005,16 @@ main.console-auth
   display: block;
   width: 100%;
   height: var(--auth-h);
-  padding: 1.1875rem 0.875rem 0.25rem 4.125rem;
+  padding: 0 0.875rem 0 2.75rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--auth-r);
-  background: var(--bg-subtle);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 80 52 / 0.05);
   color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.9375rem;
   text-overflow: ellipsis;
   transition:
     border-color 150ms ease,
-    background-color 150ms ease,
     box-shadow 150ms ease;
 }
 main.console-auth
@@ -712,19 +1026,18 @@ main.console-auth
 }
 .entry-input::placeholder {
   color: var(--text-subtle);
-  font-weight: 400;
+  opacity: 0.85;
 }
 main.console-auth
   .auth-form
   input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):hover {
-  border-color: var(--accent-border);
+  border-color: var(--accent);
 }
 main.console-auth
   .auth-form
   input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):focus {
   border-color: var(--accent);
-  background: var(--surface);
-  box-shadow: 0 0 0 3px rgb(26 119 242 / 0.16);
+  box-shadow: 0 0 0 4px rgb(64 154 103 / 0.16);
   outline: none;
 }
 /* The browser's own fill would paint the box; keep ours. */
@@ -735,48 +1048,27 @@ main.console-auth
 .entry-input::-ms-reveal {
   display: none;
 }
-/* The icon's block: the field's full height, ruled off from the text, its two
-   outer corners inside the field's own. */
-.entry-disc {
+.entry-icon {
   position: absolute;
-  top: 1px;
-  left: 1px;
-  display: grid;
-  width: calc(var(--auth-h) - 2px);
-  height: calc(var(--auth-h) - 2px);
-  place-items: center;
-  border-right: 1px solid var(--border-strong);
-  border-radius: calc(var(--auth-r) - 1px) 0 0 calc(var(--auth-r) - 1px);
-  background: var(--accent-subtle);
-  color: var(--accent-text);
-  pointer-events: none;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-.entry:focus-within .entry-disc {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #ffffff;
-}
-.entry-disc svg {
+  top: calc((var(--auth-h) - 1.125rem) / 2);
+  left: 0.9375rem;
   width: 1.125rem;
   height: 1.125rem;
-}
-.entry-label {
-  position: absolute;
-  top: 0.4375rem;
-  /* On the typed text's own edge: the padding and the border. */
-  left: calc(4.125rem + 1px);
   color: var(--text-subtle);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1rem;
   pointer-events: none;
   transition: color 150ms ease;
 }
-.entry:focus-within .entry-label {
-  color: var(--accent-text);
+.entry:focus-within .entry-icon {
+  color: var(--accent-icon);
+}
+.entry-label {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.375rem;
+  line-height: 1.25rem;
+}
+.entry-note[role="alert"] {
+  font-weight: 700;
 }
 .entry-note {
   display: flex;
@@ -792,12 +1084,7 @@ main.console-auth
   border-color: var(--danger);
   background: var(--danger-subtle);
 }
-.entry[data-invalid] .entry-disc {
-  border-color: var(--danger);
-  background: var(--danger);
-  color: #ffffff;
-}
-.entry[data-invalid] .entry-label {
+.entry[data-invalid] .entry-icon {
   color: var(--danger-text);
 }
 .entry-eye {
@@ -827,7 +1114,7 @@ main.console-auth
 }
 .entry-caps {
   position: absolute;
-  top: 0.4375rem;
+  top: calc((var(--auth-h) - 1rem) / 2);
   right: 3rem;
   color: var(--warning-text);
   font-size: 0.6875rem;
@@ -868,7 +1155,7 @@ main.console-auth
   place-items: center;
   border: 1px solid var(--border-strong);
   border-radius: var(--auth-r);
-  background: var(--bg-subtle);
+  background: var(--surface);
   color: var(--text);
   font-size: 1.25rem;
   font-weight: 900;
@@ -889,7 +1176,7 @@ main.console-auth
 .otp:focus-within .otp-box[data-next] {
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 3px rgb(26 119 242 / 0.16);
+  box-shadow: 0 0 0 4px rgb(64 154 103 / 0.16);
 }
 /* The caret the unseen input cannot show. */
 .otp:focus-within .otp-box[data-next]:not([data-filled])::after {
@@ -927,15 +1214,17 @@ main.console-auth
 main.console-auth .auth-form button[type="submit"].inline-flex.select-none {
   height: var(--auth-h);
   border-radius: var(--auth-r);
-  background: linear-gradient(180deg, #1a6fe6, #1560cf);
-  box-shadow: 0 10px 20px -14px rgb(21 96 207 / 0.9);
-  font-size: 0.9375rem;
+  background: linear-gradient(180deg, var(--grad-from), var(--btn) 55%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 14px 24px -12px rgb(35 110 68 / 0.6);
+  font-size: 1rem;
   font-weight: 700;
 }
 main.console-auth
   .auth-form
   button[type="submit"].inline-flex.select-none:hover:not(:disabled) {
-  background: linear-gradient(180deg, #186ade, #1055ba);
+  background: var(--btn-press);
 }
 .console-auth .auth-form button[type="submit"] .go {
   width: 1.0625rem;
@@ -952,4 +1241,64 @@ main.console-auth
     input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]) {
     font-size: 1rem;
   }
+}
+
+/* For somebody at the wrong door: a rule with the question on it, then the way
+   to the portal as one row. */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.auth-door {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--auth-r);
+  padding: 0.6875rem 0.875rem 0.6875rem 0.6875rem;
+  color: var(--text-subtle);
+  box-shadow: 0 1px 2px rgb(20 80 52 / 0.05);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.auth-door-tile {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--accent-subtle);
+}
+.auth-door > svg {
+  transition: transform 160ms ease;
+}
+.auth-door:hover > svg {
+  transform: translateX(3px);
+}
+
+.auth-door:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+}
+.auth-door b {
+  display: block;
+  color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.auth-door svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--accent-icon);
 }

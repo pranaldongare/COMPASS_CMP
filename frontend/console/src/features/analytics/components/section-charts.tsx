@@ -761,7 +761,7 @@ export function MyProjects({ ctx }: { ctx: ChartContext }) {
                           aria-hidden="true"
                         >
                           <span
-                            className="block h-full rounded-full bg-[var(--viz-2)]"
+                            className="block h-full rounded-full bg-[var(--viz-one)]"
                             style={{ width: `${Math.min(100, r.rate)}%` }}
                           />
                         </span>

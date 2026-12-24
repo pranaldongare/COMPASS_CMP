@@ -21,36 +21,33 @@
   --t-edge: 1rem;
   --t-fit: 1;
   --t-head-h: 2.6667rem;
-  --t-head-bg: #f6f8fb;
-  --t-head-ink: #5b6880;
-  --t-head-line: #e6ebf2;
-  --t-ink: #37445a;
-  --t-aside: #74819a;
-  --t-name: #0d1626;
-  --t-line: #edf0f5;
-  --t-hover: #f7f9fc;
+  --t-head-bg: #dcf3e4;
+  --t-head-ink: #2b513c;
+  --t-head-line: #c3e3cf;
+  --t-ink: #375344;
+  --t-aside: #5d7468;
+  --t-name: #1d3f2d;
+  --t-line: #dfefe5;
+  --t-hover: #f0faf3;
 }
 .dark .console-sheet {
-  --t-head-bg: #10213a;
-  --t-head-ink: #a9bad3;
-  --t-head-line: #1d3354;
-  --t-ink: #c4d2e6;
-  --t-aside: #8a9dba;
-  --t-name: #eef4fc;
-  --t-line: #172a47;
-  --t-hover: #11233d;
+  --t-head-bg: #23503b;
+  --t-head-ink: #c8e7d5;
+  --t-head-line: #32664b;
+  --t-ink: #d8eae0;
+  --t-aside: #adcebb;
+  --t-name: #ffffff;
+  --t-line: #275541;
+  --t-hover: #214d38;
 }
 
-/* A list stands on a white page, so it needs no box to be seen. */
-:root:not(.dark) .console-frame:has(.list-card, .scroll-x:not(.bg-surface *) > table) {
-  --page-bg: #ffffff;
-}
+/* A list is a white sheet on the green body, so it needs no line round it. */
 .console-sheet .list-card.border.bg-surface.rounded-lg,
 .console-sheet .scroll-x:has(> table):not(.bg-surface *) {
   overflow: clip;
   border: 0;
   border-radius: 0;
-  background: none;
+  background: var(--surface);
   box-shadow: none;
 }
 .console-sheet .scroll-x:has(> table) {
@@ -263,7 +260,7 @@
   font-size: 0.8rem;
   font-weight: 600;
 }
-/* The row's own number: text, and a link's blue where it opens the record. It
+/* The row's own number: text, and a link's green where it opens the record. It
    leaves the bold to the name: one bold thing to a row. */
 .console-sheet .scroll-x > table .id-chip,
 .console-sheet .scroll-x > table .id-chip > .font-mono {
@@ -322,7 +319,7 @@
 }
 /* A count out of a total. */
 .console-sheet .meter {
-  --tone: #4f86e0;
+  --tone: #79c59a;
   display: inline-block;
   width: 1.5rem;
   height: 0.25rem;
@@ -339,13 +336,13 @@
   background: var(--tone);
 }
 .console-sheet .meter.is-good {
-  --tone: #2a9d62;
+  --tone: #409a67;
 }
 .console-sheet .meter.is-near {
-  --tone: #d17a00;
+  --tone: #79c59a;
 }
 .console-sheet .meter.is-bad {
-  --tone: #d92d3a;
+  --tone: #409a67;
 }
 
 .console-sheet .row-btn,

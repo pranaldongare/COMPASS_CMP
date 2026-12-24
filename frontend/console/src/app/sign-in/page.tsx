@@ -17,7 +17,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, ChevronRight, LockKeyhole, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -46,17 +46,21 @@ export default function SignInPage() {
   return (
     <ConsoleAuth
       title={`Sign in to ${config.productName}`}
-      step={1}
+      icon={LockKeyhole}
+      subtitle="The staff console. Use your work account."
       footer={
-        <p>
-          Consented to a project, or want to exercise your rights?{" "}
-          <a
-            href={config.subjectPortalUrl}
-            className="block w-fit font-bold text-accent-text hover:underline hover:underline-offset-2"
-          >
-            Go to the consent portal
+        <>
+          <p className="auth-or">Not a member of staff?</p>
+          <a href={config.subjectPortalUrl} className="auth-door">
+            <span className="auth-door-tile">
+              <UserRound aria-hidden="true" />
+            </span>
+            <span className="flex-1">
+              <b>Go to the consent portal</b> See your consents and exercise your rights
+            </span>
+            <ChevronRight aria-hidden="true" />
           </a>
-        </p>
+        </>
       }
     >
       {/* useSearchParams() forces client-side rendering, so Next requires a
@@ -153,7 +157,7 @@ function StaffForm() {
     // With POST the unhydrated case is a POST to a page route, which fails
     // visibly and puts nothing in the URL. Observed, not theorised: this
     // happened on a first page load in development.
-    <form method="post" onSubmit={onSubmit} className="space-y-3" noValidate>
+    <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
       {formError && <Alert tone="danger">{formError}</Alert>}
 
       <EntryField
@@ -173,29 +177,30 @@ function StaffForm() {
         )}
       </EntryField>
 
-      <EntryField
-        label="Password"
-        icon={LockKeyhole}
-        error={form.formState.errors.password?.message}
-      >
-        {(props) => (
-          <PasswordInput
-            {...props}
-            {...form.register("password")}
-            autoComplete="current-password"
-            placeholder="Enter your password"
-          />
-        )}
-      </EntryField>
-
-      <p className="-mt-1 pb-1 text-right text-xs leading-5">
+      {/* The way out sits on the password's own line; in the page's order it
+          comes after the field, so Tab goes from one entry to the next. */}
+      <div className="relative">
+        <EntryField
+          label="Password"
+          icon={LockKeyhole}
+          error={form.formState.errors.password?.message}
+        >
+          {(props) => (
+            <PasswordInput
+              {...props}
+              {...form.register("password")}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+            />
+          )}
+        </EntryField>
         <Link
           href="/sign-in/reset"
-          className="font-bold text-accent-text hover:underline hover:underline-offset-2"
+          className="absolute top-0 right-0 text-xs leading-5 font-bold text-accent-text hover:underline hover:underline-offset-2"
         >
           Forgotten your password?
         </Link>
-      </p>
+      </div>
 
       <Button
         type="submit"

@@ -8,14 +8,14 @@
  * The layout (2026-12-24, after the reference privacy suite the user named;
  * styles/console-theme.css):
  *
- * - a navy **sidebar** the height of the window: the product at the top, then
+ * - a light green **sidebar** the height of the window: the product at the top, then
  *   the destinations in groups, each with a round icon disc, the current page
- *   a blue pill. It has one width and every group open: nothing folds;
+ *   a green pill. It has one width and every group open: nothing folds;
  * - no top bar: the page starts at the top of the window, with three round
  *   buttons in its corner - help, notifications, the account. Ctrl K still
  *   opens the command palette. A phone keeps a slim bar, for the button that
  *   opens the sidebar as a drawer;
- * - the **page** beside it, on a pale blue ground: a disc, the module's tag and
+ * - the **page** beside it, on a pale green ground: a disc, the module's tag and
  *   a two-colour title on every destination, the way back above the title on a
  *   record, the page's actions at the right.
  *
@@ -48,7 +48,11 @@ import {
   type NavSection,
 } from "@/components/layout/nav";
 import { type Crumb } from "@/components/layout/pill-trail";
-import { ToolbarSlotProvider, useToolbarSlot } from "@/components/layout/toolbar-slot";
+import {
+  TitleCountSlot,
+  ToolbarSlotProvider,
+  useToolbarSlot,
+} from "@/components/layout/toolbar-slot";
 import { useDrawer } from "@/components/layout/use-drawer";
 import { BrandMark } from "@/components/ui/graphics";
 import { Tooltip } from "@/components/ui/overlay";
@@ -137,7 +141,7 @@ function nameCutCell(event: MouseEvent) {
   }
 }
 
-/** The product's mark: the shield, white on the blue disc. */
+/** The product's mark: the shield, white on the green disc. */
 function Mark() {
   return (
     <span
@@ -270,7 +274,7 @@ function Sidebar({
           because the menu button and Escape already do the job. */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-14 z-20 bg-[rgb(7_26_53/0.5)] lg:hidden"
+          className="fixed inset-0 top-14 z-20 bg-[rgb(20_80_52/0.42)] lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -486,28 +490,32 @@ export function PageHeader({
     </div>
   );
 
-  // A section's own page: the way here on the line of the corner's buttons, and
-  // its icon and name together under it. What the page is for is said to
+  // A section's own page: the way here as a pill on the line of the corner's
+  // buttons; under it the page's icon, its name in two greens and how many its
+  // list holds. What the page is for is said to
   // a screen reader only (2026-12-24, the user's order). Its buttons stand at
   // the end of the filters, or of the name where the page has none.
   if (heading && own && !hero) {
     return (
-      <div className="top-line mb-3 pt-3">
+      <div className="top-line mb-4 pt-3">
         {crumbs.length > 1 && (
           <Breadcrumbs
             crumbs={crumbs.slice(0, -1)}
             leads
-            className="hidden min-h-9 items-center sm:flex lg:mr-40"
+            className="hidden min-h-10 items-center sm:flex lg:mr-40"
           />
         )}
-        <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-1">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-2.5">
+          <div className="flex min-w-0 items-center gap-3">
             {Disc && (
-              <span aria-hidden="true" className="disc title-disc size-8 shrink-0">
-                <Disc className="size-4" />
+              <span aria-hidden="true" className="disc title-disc">
+                <Disc />
               </span>
             )}
-            <h1 className="page-title min-w-0 truncate text-text">{title}</h1>
+            <h1 className="page-title min-w-0 truncate text-text">
+              <TwoTone>{title}</TwoTone>
+            </h1>
+            <TitleCountSlot />
           </div>
           {description && <p className="sr-only">{description}</p>}
           {slot ? createPortal(buttons, slot) : buttons}
@@ -517,17 +525,17 @@ export function PageHeader({
   }
 
   return (
-    <div className={cn("pt-3", heading ? "mb-4" : "mb-2.5")}>
-      <Breadcrumbs crumbs={crumbs} className="mb-1.5 flex min-h-10 items-center lg:mr-40" />
+    <div className={cn("pt-3", heading ? "mb-4" : "mb-3")}>
+      <Breadcrumbs
+        crumbs={crumbs}
+        className={cn("flex min-h-10 items-center lg:mr-40", heading && "mb-2.5")}
+      />
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         {heading ? (
           <div className="flex min-w-0 flex-1 basis-[22rem] items-center gap-3">
             {Disc && (
-              <span
-                aria-hidden="true"
-                className="disc title-disc ml-1 size-10 shadow-[0_0_0_4px_var(--accent-subtle)]"
-              >
-                <Disc className="size-5" />
+              <span aria-hidden="true" className="disc title-disc">
+                <Disc />
               </span>
             )}
             <div className="min-w-0 flex-1">
