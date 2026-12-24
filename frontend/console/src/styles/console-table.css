@@ -325,7 +325,7 @@
 }
 /* A count out of a total. */
 .console-sheet .meter {
-  --tone: #79c59a;
+  --tone: var(--state-near);
   display: inline-block;
   width: 1.5rem;
   height: 0.25rem;
@@ -342,13 +342,13 @@
   background: var(--tone);
 }
 .console-sheet .meter.is-good {
-  --tone: #409a67;
+  --tone: var(--state);
 }
 .console-sheet .meter.is-near {
-  --tone: #79c59a;
+  --tone: var(--state-near);
 }
 .console-sheet .meter.is-bad {
-  --tone: #409a67;
+  --tone: var(--state);
 }
 
 .console-sheet .row-btn,

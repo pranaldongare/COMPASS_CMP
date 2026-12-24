@@ -1,0 +1,177 @@
+/* ===========================================================================
+   Console colours (2026-12-24)
+
+   Green is the console's colour. A person may choose another on their account
+   card (components/layout/tint.ts sets `data-tint` on the root). Each choice is
+   one number, `--turn`: how far round the colour wheel every green is moved.
+   Lightness and strength are kept, so every word is as readable as it was drawn
+   to be: white on a button is 3.3 to 3.7:1, a page's name 5.8 to 6.3:1.
+
+   The values are the greens of console-theme.css and console-content.css. When
+   one changes there, change it here. White does not turn, and shadows need not.
+   A browser that cannot do this keeps the greens, and is offered no choice.
+   =========================================================================== */
+
+@supports (color: oklch(from red l c calc(h + 1))) {
+  :root[data-tint="teal"] {
+    --turn: 38;
+  }
+  :root[data-tint="blue"] {
+    --turn: 95;
+  }
+  :root[data-tint="indigo"] {
+    --turn: 122;
+  }
+  :root[data-tint="violet"] {
+    --turn: 150;
+  }
+
+  :root[data-tint] {
+    --rail-mark: oklch(from #429e6a l c calc(h + var(--turn)));
+    --rail-mark-2: oklch(from #429e6a l c calc(h + var(--turn)));
+    --on-white: oklch(from #1f7046 l c calc(h + var(--turn)));
+    --disc-from: oklch(from #56b481 l c calc(h + var(--turn)));
+    --disc-to: oklch(from #378759 l c calc(h + var(--turn)));
+    --bar-from: oklch(from #98d9b2 l c calc(h + var(--turn)));
+    --shade: oklch(from rgb(20 80 52) l c calc(h + var(--turn)) / 0.42);
+    --state: oklch(from #409a67 l c calc(h + var(--turn)));
+    --state-near: oklch(from #79c59a l c calc(h + var(--turn)));
+    --state-new: oklch(from #55af7e l c calc(h + var(--turn)));
+    --state-quiet: oklch(from #8ea598 l c calc(h + var(--turn)));
+    --state-quiet-bg: oklch(from #f4f8f5 l c calc(h + var(--turn)));
+    --face-3: oklch(from #6aba8e l c calc(h + var(--turn)));
+    --face-4: oklch(from #80a391 l c calc(h + var(--turn)));
+  }
+  :root[data-tint]:not(.dark) {
+    --rail-top: oklch(from #d6f1e0 l c calc(h + var(--turn)));
+    --rail-end: oklch(from #c1e8d0 l c calc(h + var(--turn)));
+    --rail-ring: oklch(from rgb(23 130 74) l c calc(h + var(--turn)) / 0.32);
+    --rail-focus: oklch(from #246940 l c calc(h + var(--turn)));
+    --title: oklch(from #1f7046 l c calc(h + var(--turn)));
+    --title-end: oklch(from #389561 l c calc(h + var(--turn)));
+    --page-bg: oklch(from #f3fbf6 l c calc(h + var(--turn)));
+    --bg-subtle: oklch(from #e9f7ee l c calc(h + var(--turn)));
+    --bg-inset: oklch(from #e1f3e8 l c calc(h + var(--turn)));
+    --surface-hover: oklch(from #f1faf4 l c calc(h + var(--turn)));
+    --text: oklch(from #2b513c l c calc(h + var(--turn)));
+    --text-muted: oklch(from #456353 l c calc(h + var(--turn)));
+    --border: oklch(from #cfe6d8 l c calc(h + var(--turn)));
+    --border-strong: oklch(from #b0d3bf l c calc(h + var(--turn)));
+    --blue: oklch(from #429e6a l c calc(h + var(--turn)));
+    --accent: oklch(from #429e6a l c calc(h + var(--turn)));
+    --accent-hover: oklch(from #378759 l c calc(h + var(--turn)));
+    --accent-active: oklch(from #2d734b l c calc(h + var(--turn)));
+    --accent-subtle: oklch(from #e1f5e8 l c calc(h + var(--turn)));
+    --accent-border: oklch(from #aed8bd l c calc(h + var(--turn)));
+    --accent-icon: oklch(from #409a67 l c calc(h + var(--turn)));
+    --btn-press: oklch(from #378759 l c calc(h + var(--turn)));
+    --focus: oklch(from #409a67 l c calc(h + var(--turn)));
+    --grad-from: oklch(from #4baa74 l c calc(h + var(--turn)));
+    --grad-via: oklch(from #429e6a l c calc(h + var(--turn)));
+    --grad-to: oklch(from #378759 l c calc(h + var(--turn)));
+    --brand-deep: oklch(from #153e27 l c calc(h + var(--turn)));
+    --success: oklch(from #409a67 l c calc(h + var(--turn)));
+    --success-subtle: oklch(from #eaf8ef l c calc(h + var(--turn)));
+    --success-border: oklch(from #b5ddc3 l c calc(h + var(--turn)));
+    --warning: oklch(from #6bbd8f l c calc(h + var(--turn)));
+    --warning-subtle: oklch(from #f5fcf8 l c calc(h + var(--turn)));
+    --warning-border: oklch(from #97ceac l c calc(h + var(--turn)));
+    --danger: oklch(from #409a67 l c calc(h + var(--turn)));
+    --danger-subtle: oklch(from #e3f5ea l c calc(h + var(--turn)));
+    --danger-border: oklch(from #85c49f l c calc(h + var(--turn)));
+    --info: oklch(from #6bbd8f l c calc(h + var(--turn)));
+    --info-subtle: oklch(from #f4fcf6 l c calc(h + var(--turn)));
+    --info-border: oklch(from #c8e7d3 l c calc(h + var(--turn)));
+    --viz-1: oklch(from #49a470 l c calc(h + var(--turn)));
+    --viz-2: oklch(from #bae8ca l c calc(h + var(--turn)));
+    --viz-3: oklch(from #8ad3a9 l c calc(h + var(--turn)));
+    --viz-neutral: oklch(from #768c7f l c calc(h + var(--turn)));
+    --cat-1: oklch(from #49a470 l c calc(h + var(--turn)));
+    --cat-2: oklch(from #bae8ca l c calc(h + var(--turn)));
+    --cat-3: oklch(from #71b690 l c calc(h + var(--turn)));
+    --cat-4: oklch(from #d1f1db l c calc(h + var(--turn)));
+    --cat-5: oklch(from #768c7f l c calc(h + var(--turn)));
+    --card-head: oklch(from #e3f5e9 l c calc(h + var(--turn)));
+    --row-line: oklch(from #dfefe5 l c calc(h + var(--turn)));
+    --row-hover: oklch(from #f0faf3 l c calc(h + var(--turn)));
+    --row-alt: oklch(from #f8fdf9 l c calc(h + var(--turn)));
+    --viz-one: oklch(from #55af7e l c calc(h + var(--turn)));
+    --viz-track: oklch(from #dcece3 l c calc(h + var(--turn)));
+    --viz-grid: oklch(from #d5e6dc l c calc(h + var(--turn)));
+    --shadow-glow: 0 0 0 3px oklch(from rgb(64 154 103) l c calc(h + var(--turn)) / 0.2);
+  }
+  :root.dark[data-tint] {
+    --rail-top: oklch(from #1f4f3a l c calc(h + var(--turn)));
+    --rail-end: oklch(from #2b684b l c calc(h + var(--turn)));
+    --rail-glow: oklch(from rgb(52 211 133) l c calc(h + var(--turn)) / 0.14);
+    --rail-disc-ink: oklch(from #c9f2db l c calc(h + var(--turn)));
+    --rail-ring: oklch(from rgb(52 190 120) l c calc(h + var(--turn)) / 0.4);
+    --rail-focus: oklch(from #a6e6c3 l c calc(h + var(--turn)));
+    --title: oklch(from #f5fcf7 l c calc(h + var(--turn)));
+    --title-end: oklch(from #a8e9c5 l c calc(h + var(--turn)));
+    --page-bg: oklch(from #18392a l c calc(h + var(--turn)));
+    --bg: oklch(from #18392a l c calc(h + var(--turn)));
+    --bg-subtle: oklch(from #23503b l c calc(h + var(--turn)));
+    --bg-inset: oklch(from #295b44 l c calc(h + var(--turn)));
+    --surface: oklch(from #1e4632 l c calc(h + var(--turn)));
+    --surface-hover: oklch(from #23503b l c calc(h + var(--turn)));
+    --surface-raised: oklch(from #204b37 l c calc(h + var(--turn)));
+    --text: oklch(from #eef8f2 l c calc(h + var(--turn)));
+    --text-muted: oklch(from #c6dfd1 l c calc(h + var(--turn)));
+    --text-inverse: oklch(from #18392a l c calc(h + var(--turn)));
+    --border: oklch(from #32664b l c calc(h + var(--turn)));
+    --border-strong: oklch(from #4b8a69 l c calc(h + var(--turn)));
+    --blue: oklch(from #53af7d l c calc(h + var(--turn)));
+    --accent: oklch(from #5fc08c l c calc(h + var(--turn)));
+    --accent-hover: oklch(from #79cea1 l c calc(h + var(--turn)));
+    --accent-active: oklch(from #ace7c6 l c calc(h + var(--turn)));
+    --accent-subtle: oklch(from #275942 l c calc(h + var(--turn)));
+    --accent-border: oklch(from #448262 l c calc(h + var(--turn)));
+    --accent-text: oklch(from #a8e9c5 l c calc(h + var(--turn)));
+    --accent-icon: oklch(from #a8e9c5 l c calc(h + var(--turn)));
+    --btn-press: oklch(from #48aa73 l c calc(h + var(--turn)));
+    --focus: oklch(from #a8e9c5 l c calc(h + var(--turn)));
+    --grad-from: oklch(from #48aa73 l c calc(h + var(--turn)));
+    --grad-via: oklch(from #409e69 l c calc(h + var(--turn)));
+    --grad-to: oklch(from #358858 l c calc(h + var(--turn)));
+    --brand-deep: oklch(from #0a241b l c calc(h + var(--turn)));
+    --success: oklch(from #5fc08c l c calc(h + var(--turn)));
+    --success-subtle: oklch(from #295e45 l c calc(h + var(--turn)));
+    --success-border: oklch(from #448262 l c calc(h + var(--turn)));
+    --success-text: oklch(from #b9eed1 l c calc(h + var(--turn)));
+    --warning: oklch(from #85d0a4 l c calc(h + var(--turn)));
+    --warning-subtle: oklch(from #204b37 l c calc(h + var(--turn)));
+    --warning-border: oklch(from #498867 l c calc(h + var(--turn)));
+    --warning-text: oklch(from #d0f1de l c calc(h + var(--turn)));
+    --danger: oklch(from #69c191 l c calc(h + var(--turn)));
+    --danger-subtle: oklch(from #326e50 l c calc(h + var(--turn)));
+    --danger-border: oklch(from #67b68d l c calc(h + var(--turn)));
+    --info: oklch(from #69c191 l c calc(h + var(--turn)));
+    --info-subtle: oklch(from #23503b l c calc(h + var(--turn)));
+    --info-border: oklch(from #448262 l c calc(h + var(--turn)));
+    --info-text: oklch(from #c2eed6 l c calc(h + var(--turn)));
+    --viz-1: oklch(from #5fc08c l c calc(h + var(--turn)));
+    --viz-2: oklch(from #dbf6e6 l c calc(h + var(--turn)));
+    --viz-3: oklch(from #a6e3c1 l c calc(h + var(--turn)));
+    --viz-neutral: oklch(from #829e8f l c calc(h + var(--turn)));
+    --cat-1: oklch(from #5fc08c l c calc(h + var(--turn)));
+    --cat-2: oklch(from #dbf6e6 l c calc(h + var(--turn)));
+    --cat-3: oklch(from #7cbb99 l c calc(h + var(--turn)));
+    --cat-4: oklch(from #beedd3 l c calc(h + var(--turn)));
+    --cat-5: oklch(from #829e8f l c calc(h + var(--turn)));
+    --card-head: oklch(from #23503b l c calc(h + var(--turn)));
+    --row-line: oklch(from #2a5942 l c calc(h + var(--turn)));
+    --row-hover: oklch(from #23503b l c calc(h + var(--turn)));
+    --row-alt: oklch(from #204935 l c calc(h + var(--turn)));
+    --viz-one: oklch(from #6dc899 l c calc(h + var(--turn)));
+    --viz-track: oklch(from #2c5e46 l c calc(h + var(--turn)));
+    --viz-grid: oklch(from #32664b l c calc(h + var(--turn)));
+    --shadow-glow: 0 0 0 3px oklch(from rgb(116 219 163) l c calc(h + var(--turn)) / 0.24);
+  }
+
+  /* The small pictures in a form's fields are drawn in green and cannot be
+     told another colour; they take the field's own instead, a quiet grey. */
+  :root[data-tint] input.control {
+    background-blend-mode: luminosity;
+  }
+}

@@ -111,6 +111,23 @@
   --shadow-glow: 0 0 0 3px rgb(64 154 103 / 0.2);
 }
 
+/* The same by day and after dark: what stands on white, the round icons, and the
+   dots and faces that tell a state or a person. */
+:root {
+  --on-white: #1f7046;
+  --disc-from: #56b481;
+  --disc-to: #378759;
+  --bar-from: #98d9b2;
+  --shade: rgb(20 80 52 / 0.42);
+  --state: #409a67;
+  --state-near: #79c59a;
+  --state-new: #55af7e;
+  --state-quiet: #8ea598;
+  --state-quiet-bg: #f4f8f5;
+  --face-3: #6aba8e;
+  --face-4: #80a391;
+}
+
 /* After dark it is still green and white: deep greens, never black. */
 :root.dark {
   --page-bg: #18392a;
@@ -206,7 +223,7 @@
 
 /* The shade behind a dialog is green too, and lets the page be seen. */
 .overlay-in {
-  background: rgb(20 80 52 / 0.42);
+  background: var(--shade);
 }
 
 /* Icon tiles and tints: one green. */
@@ -237,7 +254,7 @@
 }
 /* A bar on its own, and a meter. */
 .console-sheet .grow-x.from-accent {
-  background: linear-gradient(90deg, #98d9b2, var(--viz-one));
+  background: linear-gradient(90deg, var(--bar-from), var(--viz-one));
 }
 .console-sheet [role="meter"] > .grow-x {
   background: var(--viz-one);
@@ -249,7 +266,7 @@
 }
 .console-sheet .nav-current :is(.nav-tile, .bg-white) {
   background: #ffffff;
-  color: #2c784a;
+  color: var(--on-white);
 }
 
 /* =================================================================== type */
@@ -429,7 +446,7 @@ html:has(.console-frame) {
   width: 2.6667rem;
   height: 2.6667rem;
   margin: 0.2rem;
-  background: linear-gradient(145deg, #56b481, #378759);
+  background: linear-gradient(145deg, var(--disc-from), var(--disc-to));
   box-shadow: 0 0 0 0.2rem var(--rail-top);
 }
 .console-sheet
@@ -520,7 +537,7 @@ html:has(.console-frame) {
   > [role="tab"][aria-selected="true"]
   > .tabular {
   background: #ffffff;
-  color: #1f7046;
+  color: var(--on-white);
 }
 .console-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"]:focus-visible {
   outline: 2px solid var(--focus);
@@ -546,8 +563,8 @@ html:has(.console-frame) {
    waiting, half for partly, full for done, a square for stopped. A tag without
    a dot - a kind, a role, a lawful basis - is the tint alone. */
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 {
-  --tone: #8ea598;
-  --tint: #f4f8f5;
+  --tone: var(--state-quiet);
+  --tint: var(--state-quiet-bg);
   --word: var(--text-muted);
   --dot: var(--tone);
   --ring: transparent;
@@ -583,34 +600,34 @@ html:has(.console-frame) {
   content: "";
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-success-text {
-  --tone: #409a67;
-  --tint: #eaf8ef;
+  --tone: var(--state);
+  --tint: var(--success-subtle);
   --word: var(--accent-text);
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-warning-text {
-  --tone: #409a67;
+  --tone: var(--state);
   --tint: #ffffff;
   --word: var(--accent-text);
   --dot: transparent;
   --ring: var(--tone);
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-danger-text {
-  --tone: #429e6a;
-  --tint: #429e6a;
+  --tone: var(--btn);
+  --tint: var(--btn);
   --word: #ffffff;
   --dot: #ffffff;
   --dot-r: 1.5px;
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-info-text {
-  --tone: #409a67;
-  --tint: #f4fcf6;
+  --tone: var(--state);
+  --tint: var(--info-subtle);
   --word: var(--accent-text);
   --dot: linear-gradient(90deg, var(--tone) 50%, transparent 50%);
   --ring: var(--tone);
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-accent-text {
-  --tone: #55af7e;
-  --tint: #f8fdfa;
+  --tone: var(--state-new);
+  --tint: var(--row-alt);
   --word: var(--accent-text);
   --dot: transparent;
   --ring: var(--tone);
@@ -620,7 +637,7 @@ html:has(.console-frame) {
   --word: color-mix(in srgb, var(--tone) 40%, #ffffff);
 }
 .dark .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-danger-text {
-  --tint: #409e69;
+  --tint: var(--btn);
   --word: #ffffff;
 }
 .console-sheet
@@ -630,7 +647,7 @@ html:has(.console-frame) {
 
 /* A clock, and what is wrong with a row. */
 .console-sheet :is(.due-chip, .flag) {
-  --tone: #409a67;
+  --tone: var(--state);
   border-radius: 999px;
   background: color-mix(in srgb, var(--tone) 11%, var(--surface));
   padding: 0.0625rem 0.4375rem;
@@ -734,19 +751,19 @@ p[role="alert"].text-xs.text-danger-text::before {
 
 /* The circles lead a row: white initials on greens of four depths. */
 .console-sheet .inline-grid.rounded-full.font-semibold {
-  background: #55af7e;
+  background: var(--state-new);
   color: #ffffff;
 }
 .console-sheet
   .inline-grid.rounded-full.font-semibold:is(.bg-success-subtle, .bg-danger-subtle) {
-  background: #429e6a;
+  background: var(--btn);
 }
 .console-sheet
   .inline-grid.rounded-full.font-semibold:is(.bg-warning-subtle, .bg-info-subtle) {
-  background: #6aba8e;
+  background: var(--face-3);
 }
 .console-sheet .inline-grid.rounded-full.font-semibold.bg-bg-inset {
-  background: #80a391;
+  background: var(--face-4);
 }
 
 /* A record's facts, ruled like the rows of a list. In a narrow side card the

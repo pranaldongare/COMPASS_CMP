@@ -429,7 +429,9 @@ because that mail is the check on who the board's reports go to (0064).
 
 ### The browsers
 
-Both portals keep exactly one thing in the browser: `cmp-theme`, light or dark.
+Both portals keep one thing in the browser: `cmp-theme`, light or dark. The staff
+console keeps a second, `cmp-tint`, when somebody chooses a colour other than
+green on their account card: the name of that colour.
 No personal data is stored client-side; the session is an `HttpOnly` cookie the
 JavaScript cannot read.
 

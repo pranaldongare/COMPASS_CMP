@@ -17,12 +17,14 @@
 import * as React from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { useTintOnPage } from "@/components/layout/tint";
 import { RequireSection, SessionWarning } from "@/components/security";
 import { Skeleton } from "@/components/ui/primitives";
 import { RequireAuth } from "@/providers";
 import "@/styles/console-fonts";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  useTintOnPage();
   return (
     <RequireAuth fallback={<ShellSkeleton />}>
       {/* The shell still renders — the nav, the account menu, the way back —

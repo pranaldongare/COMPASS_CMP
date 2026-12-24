@@ -12,6 +12,7 @@
 @import "./console-content.css";
 @import "./console-table.css";
 @import "./console-fields.css";
+@import "./console-tints.css";
 
 @layer utilities {
   .sr-only {

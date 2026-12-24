@@ -665,6 +665,21 @@ measured again after.
 - Checked: types, lint, photographs in light, dark, 1366, 1024 and 390px as DPO,
   Legal and administrator. The unit and browser suites were not run.
 
+## Thirty-first pass, 2026-12-24: the account card, and a choice of colour
+
+- The card is smaller: 218px wide instead of 270, about a third less area.
+- It answers the hand: it opens from the button, the button's ring opens under
+  the pointer, a row's icon fills and an arrow steps forward, a press gives.
+- Light or dark is a switch, and stays in the card while the page fades over.
+- **Colour:** green (the console's own), teal, blue, indigo or violet. It is each
+  person's choice, kept in their browser as `cmp-tint`; green for everybody else
+  and on the sign-in pages. Every green is turned by one angle with lightness
+  kept, so contrast holds: white on a button 3.3 to 3.7:1, a page's name 5.8 to
+  6.3:1 (styles/console-tints.css, components/layout/tint.ts).
+- In another colour the small pictures inside form fields are grey. On a full
+  reload the loading screen is green until the page's script runs.
+- The arrow keys reach every row and colour; less motion is respected.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`
