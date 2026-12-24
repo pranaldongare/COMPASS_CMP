@@ -131,12 +131,12 @@ export function LinkedRequestCard({ request: r }: { request: RightsRequestDetail
         </DescriptionList>
 
         <div>
-          <p className="text-2xs font-semibold uppercase tracking-wide text-text-subtle">What was asked</p>
+          <p className="text-2xs font-semibold text-text-subtle">What was asked</p>
           <p className="mt-1 whitespace-pre-wrap rounded-md bg-bg-inset p-3 text-sm">{linked.request_text}</p>
         </div>
 
         <div>
-          <p className="text-2xs font-semibold uppercase tracking-wide text-text-subtle">
+          <p className="text-2xs font-semibold text-text-subtle">
             What was returned{linked.outcome && ` · ${OUTCOME_COPY[linked.outcome].label}`}
           </p>
           {returned ? (

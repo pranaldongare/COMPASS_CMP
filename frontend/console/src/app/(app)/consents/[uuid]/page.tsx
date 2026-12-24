@@ -143,9 +143,7 @@ export default function ConsentDetailPage() {
         title={record.subject_name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Consent
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Consent</span>
             <StatusBadge kind="consent" value={status} />
             <span>{`${record.project_name} · ${record.site_label}`}</span>
           </>

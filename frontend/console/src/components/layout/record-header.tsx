@@ -1,8 +1,8 @@
 /**
- * The head of a record's page (2026-10-10, "Summary card + underline tabs",
- * the user's pick for detail pages): one white card - a gradient icon, the
+ * The head of a record's page (2026-10-10, "Summary card", the user's pick for
+ * detail pages): one white card - the page icon's round green disc, the
  * record's name and status line, its actions at the right - over a strip of
- * up to four key facts, each with a tinted icon tile. The page's h1 is here;
+ * up to four key facts, each with a round icon. The page's h1 is here;
  * the way back above it is the page header's.
  */
 import Link from "next/link";
@@ -15,7 +15,7 @@ export interface RecordFact {
   label: string;
   value: React.ReactNode;
   icon: React.ComponentType<{ className?: string }>;
-  /** The tile's tint: blue, violet, teal or amber (.nav-tint-0..3). */
+  /** The disc's tint, .nav-tint-0..3 - one green in this console. */
   tint: 0 | 1 | 2 | 3;
   /** Where the rows behind the figure are, when there is somewhere. */
   href?: string;
@@ -44,7 +44,8 @@ export function RecordHeader({
         >
           {React.createElement(icon, { className: "size-6" })}
         </span>
-        <div className="min-w-0 flex-1">
+        {/* Wide enough to read: on a phone the actions go under it. */}
+        <div className="min-w-0 flex-1 basis-56">
           <h1 className="page-title">{title}</h1>
           {meta && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
@@ -82,7 +83,7 @@ export function RecordHeader({
               </>
             );
             const cell = cn(
-              "flex items-center gap-3 px-5 py-3.5",
+              "flex items-center gap-3 px-4 py-3",
               // Rules between the facts, as in the reference: a column rule on
               // a desk; on a phone, two by two.
               i % 2 === 0 && "border-r border-border",

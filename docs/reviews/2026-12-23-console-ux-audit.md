@@ -630,6 +630,41 @@ a tinted page, and a box round nearly everything in a row.
   it read as a badge. The icon and the name stand on the page by themselves.
 - The icon is shown on a phone too.
 
+## Thirtieth pass, 2026-12-24: one scale for the whole console
+
+Asked for: one font style, one look and feel in the sidebar, body, tables and
+detail pages. About forty pages were measured first; the same six pages were
+measured again after.
+
+| On six pages | Before | After |
+| --- | --- | --- |
+| Text sizes (initials in circles apart) | 15 | 5 |
+| Text colours besides white | 15 | 3 |
+| Labels in capitals | 70 | 0 |
+| Faces | 1, and a typewriter face in messages | 1 |
+
+- **Type.** Five sizes, `--f-page` 22, `--f-lead` 17, `--f-head` 14, `--f-text`
+  13, `--f-small` 12 (console-theme.css). Tailwind's `text-*` steps are set to
+  the same five, so a component cannot fall between them.
+- **Ink.** `--text` to read, `--text-muted` beside it, `--title` for names, links
+  and states. The sidebar and the tables use these and have none of their own.
+- **Case.** Labels are written in sentence case; the `uppercase` and `tracking-*`
+  classes are gone from the console's own files and undone in the shared ones.
+- **Shapes.** Cards 12px at the root size, what is inside a card 8px, anything
+  pressed a pill. Heights: 34px on a page, 28px in a row. Lists stay square.
+- **Icons** stand on round discs everywhere: figures, records, facts, headings.
+- **Tabs** are one kind, the filled pill, in lists and in records.
+- **Bands** over cards, tables and dialogs are one green, 47px high.
+- **Records** all open with the same line: what it is, its state, its reference.
+- **Analytics:** the report button is at the end of the period's row, as the
+  main button is on every list (closes item 2 below for the figures tabs).
+  "Red only" and "amber or red" named colours the console does not have.
+- **Ticks and radio buttons** were the browser's blue on two administrator pages.
+- **Sidebar, asked for in the same pass:** names 14px at medium weight, groups in
+  the heading's green. The longest name takes two lines and is no longer cut.
+- Checked: types, lint, photographs in light, dark, 1366, 1024 and 390px as DPO,
+  Legal and administrator. The unit and browser suites were not run.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

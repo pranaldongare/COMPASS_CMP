@@ -114,9 +114,7 @@ export default function HrCategoryPage() {
         title={c.name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              HR category
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">HR category</span>
             <CategoryStatusBadge status={c.status} />
             <Mono className="font-semibold text-text">{c.category_code}</Mono>
           </>

@@ -702,7 +702,7 @@ function TicketPanel({
               : "rounded-md border border-border p-3"
           }
         >
-          <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">Their answer</h3>
+          <h3 className="text-xs font-semibold text-text-subtle">Their answer</h3>
           <p className="mt-1 text-sm">
             {stateBadge(h)}
             {h.returned_at && <span className="ml-2 text-xs text-text-muted">{formatDateTime(h.returned_at)}</span>}
@@ -737,7 +737,7 @@ function TicketPanel({
 
       {!unsent && (h.instruction || h.brief) && (
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">What they were asked</h3>
+          <h3 className="text-xs font-semibold text-text-subtle">What they were asked</h3>
           {h.instruction && <p className="rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">{h.instruction}</p>}
           {h.brief && (
             <details className="text-sm">
@@ -841,7 +841,7 @@ function ThreadSection({ request: r, holder: h }: { request: RightsRequestDetail
   const canWrite = h.moves.some((m) => m.move === "message");
   return (
     <section className="space-y-3">
-      <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">Messages</h3>
+      <h3 className="text-xs font-semibold text-text-subtle">Messages</h3>
       {thread.isLoading ? (
         <Skeleton className="h-24" />
       ) : thread.error ? (

@@ -60,7 +60,6 @@ import { ConsentScope } from "@/features/rights/components/consent-scope";
 import {
   REQUEST_TYPE_COPY,
   RequestStatusBadge,
-  RequestTypeBadge,
   STATUS_COPY,
 } from "@/features/rights/components/copy";
 import { HoldersCard } from "@/features/rights/components/holders-card";
@@ -271,11 +270,10 @@ export default function RequestDetailPage() {
         title={r.reference}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Rights request
+            <span className="text-2xs font-semibold text-accent-text">Rights request</span>
+            <span className="state">
+              <RequestStatusBadge status={r.status} outcome={r.outcome} />
             </span>
-            <RequestTypeBadge type={r.request_type} />
-            <RequestStatusBadge status={r.status} outcome={r.outcome} />
             <span className="basis-full">
               {[typeCopy.label, typeCopy.section, humanise(r.channel), requester]
                 .filter(Boolean)
@@ -665,10 +663,7 @@ function Group({
   const headingId = React.useId();
   return (
     <section id={id} aria-labelledby={headingId} className="scroll-mt-20 space-y-4">
-      <h2
-        id={headingId}
-        className="text-sm font-semibold tracking-wide text-text-muted uppercase"
-      >
+      <h2 id={headingId} className="text-sm font-semibold text-text-muted">
         {title}
       </h2>
       {children}

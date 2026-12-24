@@ -88,7 +88,7 @@ export function BreachTicketCard({ ticket: t, openAtFirst }: { ticket: MyBreachT
       </CardHeader>
       <CardBody className="space-y-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-text-subtle">What you are asked</p>
+          <p className="text-xs font-medium text-text-subtle">What you are asked</p>
           <p className="mt-1 whitespace-pre-wrap text-sm">{t.instruction}</p>
         </div>
         <div className="flex flex-wrap gap-2">

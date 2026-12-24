@@ -35,9 +35,11 @@
   --bg-inset: #e1f3e8;
   --surface-hover: #f1faf4;
 
-  --text: #203f2e;
-  --text-muted: #436051;
-  --text-subtle: #556c60;
+  /* Two inks, the sidebar's and the pages' alike: what is read, and what
+     stands beside it. One deeper green for what is a name, a link or a state. */
+  --text: #2b513c;
+  --text-muted: #456353;
+  --text-subtle: var(--text-muted);
 
   --border: #cfe6d8;
   --border-strong: #b0d3bf;
@@ -49,7 +51,7 @@
   --accent-contrast: #ffffff;
   --accent-subtle: #e1f5e8;
   --accent-border: #aed8bd;
-  --accent-text: #2c784a;
+  --accent-text: var(--title);
   --accent-icon: #409a67;
   --btn: var(--rail-mark);
   --btn-press: #378759;
@@ -63,19 +65,19 @@
   --success: #409a67;
   --success-subtle: #eaf8ef;
   --success-border: #b5ddc3;
-  --success-text: #276a42;
+  --success-text: var(--title);
   --warning: #6bbd8f;
   --warning-subtle: #f5fcf8;
   --warning-border: #97ceac;
-  --warning-text: #33644a;
+  --warning-text: var(--title);
   --danger: #409a67;
   --danger-subtle: #e3f5ea;
   --danger-border: #85c49f;
-  --danger-text: #276a42;
+  --danger-text: var(--title);
   --info: #6bbd8f;
   --info-subtle: #f4fcf6;
   --info-border: #c8e7d3;
-  --info-text: #2b6946;
+  --info-text: var(--title);
 
   /* Parts of a whole. Neighbours differ in lightness (checked: 15 and over to
      the eye and to a colour-blind one), and each is named beside it. */
@@ -89,8 +91,9 @@
   --cat-4: #d1f1db;
   --cat-5: #768c7f;
 
-  --card-head: #ebf8f0;
-  --table-head: #dcf3e4;
+  /* The band over a card and over a table is one band. */
+  --card-head: #e3f5e9;
+  --table-head: var(--card-head);
   --row-line: #dfefe5;
   --row-hover: #f0faf3;
   --row-alt: #f8fdf9;
@@ -118,9 +121,9 @@
   --surface-hover: #23503b;
   --surface-raised: #204b37;
 
-  --text: #f5fcf7;
-  --text-muted: #d5e8dd;
-  --text-subtle: #b3d2c1;
+  --text: #eef8f2;
+  --text-muted: #c6dfd1;
+  --text-subtle: var(--text-muted);
   --text-inverse: #18392a;
 
   --border: #32664b;
@@ -171,8 +174,8 @@
   --cat-4: #beedd3;
   --cat-5: #829e8f;
 
-  --card-head: #204b37;
-  --table-head: #23503b;
+  --card-head: #23503b;
+  --table-head: var(--card-head);
   --row-line: #2a5942;
   --row-hover: #23503b;
   --row-alt: #204935;
@@ -194,6 +197,11 @@
 }
 .brand-text {
   background-image: linear-gradient(120deg, var(--accent-text), var(--accent-icon));
+}
+
+/* Ticks, radio buttons and sliders are the browser's own, blue unless told. */
+:root {
+  accent-color: var(--btn);
 }
 
 /* The shade behind a dialog is green too, and lets the page be seen. */
@@ -246,48 +254,106 @@
 
 /* =================================================================== type */
 
-/* Medium: 13px to read, 12px beside it, 11px for the smallest labels, on the
-   15px root. */
-@media (min-width: 64rem) {
-  html:has(.console-rail) {
-    --text-2xs: 0.7333rem;
-    --text-xs: 0.8rem;
-    --text-sm: 0.8667rem;
-    --text-base: 0.9333rem;
-    --text-lg: 1.0667rem;
-  }
+/* The scale in console-theme.css, given to Tailwind's steps, so a component's
+   `text-sm` is the sidebar's and the tables' size. On the 15px root: 22 for a
+   name, 17 for a greeting, 14 for a heading, 13 to read and 12 beside it. */
+html:has(.console-frame) {
+  --text-2xs: var(--f-small);
+  --text-2xs--line-height: 1.15rem;
+  --text-xs: var(--f-small);
+  --text-xs--line-height: 1.2rem;
+  --text-sm: var(--f-text);
+  --text-sm--line-height: 1.35rem;
+  --text-base: var(--f-head);
+  --text-base--line-height: 1.4rem;
+  --text-lg: var(--f-lead);
+  --text-lg--line-height: 1.6rem;
+  --text-xl: var(--f-page);
+  --text-xl--line-height: 1.8667rem;
+  --text-2xl: var(--f-page);
+  --text-2xl--line-height: 1.8667rem;
+  --text-3xl: var(--f-page);
+  --text-3xl--line-height: 1.8667rem;
 }
-/* At these sizes tightening closes the gaps between words. */
-.console-sheet {
+/* Words stand as the face spaces them, in the case they are written in: a
+   label is told by its weight, not by capitals. What is typed in capitals -
+   a code - stays so. */
+.console-sheet,
+.console-sheet [class*="tracking-"]:not(h1) {
   letter-spacing: 0;
 }
-.console-sheet .text-2xs.uppercase:not(th) {
-  letter-spacing: 0.05em;
+:is(.console-frame, :root:has(.console-frame) [role="dialog"]) .uppercase:not(input) {
+  letter-spacing: 0;
+  text-transform: none;
 }
-/* The dashboard's own sizes, on the same three steps. */
+/* The sizes some components give as a number, on the same five steps. */
 .console-sheet [class*="text-[0.8125rem]"] {
-  font-size: var(--text-sm);
+  font-size: var(--f-text);
 }
-.console-sheet [class*="text-[0.71875rem]"] {
-  font-size: 0.7667rem;
+.console-sheet :is([class*="text-[0.71875rem]"], [class*="text-[0.6875rem]"]) {
+  font-size: var(--f-small);
 }
-.console-sheet [class*="text-[0.6875rem]"] {
-  font-size: 0.7333rem;
-}
-/* A card's title, one size in every card. */
-.console-sheet h2.text-sm.font-semibold,
-.console-sheet h2.text-base.font-semibold {
-  font-size: 0.9333rem;
+.console-sheet
+  :is(
+    [class*="text-[1.875rem]"],
+    [class*="text-[1.75rem]"],
+    [class*="text-[1.625rem]"],
+    .text-2xl,
+    .text-xl
+  ):not(h1) {
+  font-size: var(--f-page);
+  font-weight: 700;
   letter-spacing: -0.01em;
+}
+/* A heading is one size and weight in every card and over every section. */
+.console-sheet :is(h2, h3) {
+  font-size: var(--f-head);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+/* A label inside a card, over what it names. */
+.console-sheet :is(h3, dt, p):is(.text-2xs, .text-xs).font-semibold {
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  font-weight: 600;
+}
+/* One face: a message's words, a code and a reference too. References keep
+   figures of one width and a barred zero, so 0 and O still differ. */
+:is(.console-sheet, :root:has(.console-frame) [role="dialog"])
+  :is(.font-mono, pre, code, textarea, kbd) {
+  font-family: inherit;
+}
+.console-sheet .font-mono:not(pre, pre *, code, textarea) {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+/* The icon beside a card's heading: on a white disc, as in the sidebar. */
+.console-sheet
+  :is(h2 > svg:first-child, .bg-\[var\(--card-head\)\] > svg:first-child:has(+ h2)) {
+  box-sizing: border-box;
+  flex: none;
+  width: 1.7333rem;
+  height: 1.7333rem;
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.4rem;
+  color: var(--accent-text);
 }
 
 /* ================================================================== cards */
 
-.console-sheet {
-  --card-r: 0.75rem;
-  --ctl-r: 0.5rem;
+/* One corner for a card, whatever radius its component names. */
+html:has(.console-frame) {
+  --radius-sm: var(--ctl-r);
+  --radius-md: var(--ctl-r);
+  --radius-lg: var(--card-r);
+  --radius-xl: var(--card-r);
+  --radius-2xl: var(--card-r);
 }
-/* Medium inside too: a title band of about 42px, 15px round the content. */
+/* Every card's band is as tall as the dashboard's, with an icon or without. */
+.console-sheet .bg-\[var\(--card-head\)\] h2 {
+  line-height: 1.7333rem;
+}
+/* Medium inside too: a title band of about 47px, 15px round the content. */
 .console-sheet .border-b.px-5.py-3\.5 {
   padding: 0.6875rem 1rem;
 }
@@ -306,7 +372,7 @@
 .console-sheet
   .border.bg-surface:is(.rounded-lg, .rounded-xl, .rounded-2xl)
   :is(.rounded-lg, .rounded-xl).border {
-  border-radius: 0.625rem;
+  border-radius: var(--ctl-r);
   box-shadow: none;
 }
 
@@ -340,18 +406,31 @@
   box-shadow: var(--shadow-raised);
 }
 .console-sheet [class*="text-[1.875rem]"] {
-  font-size: 1.5333rem;
   margin-top: 0.5rem;
-}
-.console-sheet :is([class*="text-[1.75rem]"], [class*="text-[1.625rem]"]) {
-  font-size: 1.4667rem;
 }
 .console-sheet
   :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
   .size-9 {
   width: 1.8667rem;
   height: 1.8667rem;
-  border-radius: 0.5rem;
+}
+/* Every icon stands on a round disc, as the sidebar's do; a record's own is the
+   page icon's twin (`.title-disc`, console-theme.css). */
+.console-sheet
+  :is(.nav-tile, .tile-blue, :is(.size-7, .size-8, .size-9, .size-10).place-items-center) {
+  border-radius: 999px;
+}
+/* On a card's band the disc and the count are white, so they are seen. */
+.console-sheet .h-\[3\.125rem\].border-b > :is(.size-7, .bg-bg-inset) {
+  background: var(--surface);
+  color: var(--accent-text);
+}
+.console-sheet .tile-blue.size-13 {
+  width: 2.6667rem;
+  height: 2.6667rem;
+  margin: 0.2rem;
+  background: linear-gradient(145deg, #56b481, #378759);
+  box-shadow: 0 0 0 0.2rem var(--rail-top);
 }
 .console-sheet
   :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
@@ -393,30 +472,57 @@
 
 /* =================================================================== tabs */
 
-/* A tray of tabs: pills, and the open one filled as the sidebar's page is. */
-.console-sheet [role="tablist"].bg-bg-subtle {
+/* One kind of tabs, over a list and in a record: pills in a white tray, and the
+   open one filled as the sidebar's page is. */
+.console-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) {
+  gap: 0.25rem;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
+  padding: 0.25rem;
 }
-.console-sheet [role="tablist"].bg-bg-subtle > [role="tab"] {
+.console-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"] {
+  margin: 0;
+  border: 0;
   border-radius: 999px;
-  padding-inline: 0.9375rem;
-  font-size: 0.8333rem;
+  padding: 0.3333rem 0.9375rem;
+  color: var(--text);
+  font-size: var(--f-text);
   font-weight: 500;
 }
+.console-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"] > svg {
+  color: var(--accent-icon);
+}
 .console-sheet
-  [role="tablist"].bg-bg-subtle
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
   > [role="tab"]:not([aria-selected="true"], :disabled):hover {
   background: var(--accent-subtle);
   color: var(--accent-text);
 }
-.console-sheet [role="tablist"].bg-bg-subtle > [role="tab"][aria-selected="true"] {
+.console-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"][aria-selected="true"] {
   background: var(--btn);
   box-shadow: none;
   color: var(--btn-on);
-  font-weight: 600;
+  font-weight: 700;
 }
-.console-sheet [role="tablist"].bg-bg-subtle > [role="tab"]:focus-visible {
+.console-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"][aria-selected="true"]
+  > svg {
+  color: inherit;
+}
+.console-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"][aria-selected="true"]
+  > .tabular {
+  background: #ffffff;
+  color: #1f7046;
+}
+.console-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"]:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -442,7 +548,7 @@
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 {
   --tone: #8ea598;
   --tint: #f4f8f5;
-  --word: #4c5e55;
+  --word: var(--text-muted);
   --dot: var(--tone);
   --ring: transparent;
   --dot-r: 999px;
@@ -451,8 +557,8 @@
   background: var(--tint);
   padding: 0.125rem 0.5625rem;
   color: var(--word);
-  font-size: 0.7667rem;
-  font-weight: 500;
+  font-size: var(--f-small);
+  font-weight: 600;
   line-height: 1.2rem;
 }
 .console-sheet
@@ -479,12 +585,12 @@
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-success-text {
   --tone: #409a67;
   --tint: #eaf8ef;
-  --word: #276a42;
+  --word: var(--accent-text);
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-warning-text {
   --tone: #409a67;
   --tint: #ffffff;
-  --word: #33644a;
+  --word: var(--accent-text);
   --dot: transparent;
   --ring: var(--tone);
 }
@@ -498,14 +604,14 @@
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-info-text {
   --tone: #409a67;
   --tint: #f4fcf6;
-  --word: #2b6946;
+  --word: var(--accent-text);
   --dot: linear-gradient(90deg, var(--tone) 50%, transparent 50%);
   --ring: var(--tone);
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-accent-text {
   --tone: #55af7e;
   --tint: #f8fdfa;
-  --word: #2c784a;
+  --word: var(--accent-text);
   --dot: transparent;
   --ring: var(--tone);
 }
@@ -528,8 +634,8 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--tone) 11%, var(--surface));
   padding: 0.0625rem 0.4375rem;
-  color: color-mix(in srgb, var(--tone) 78%, var(--text));
-  font-size: 0.7333rem;
+  color: var(--accent-text);
+  font-size: var(--f-small);
   font-weight: 600;
   line-height: 1.15rem;
   white-space: nowrap;
@@ -626,12 +732,6 @@ p[role="alert"].text-xs.text-danger-text::before {
   order: 9;
 }
 
-/* References and IDs in the page's own face, with figures of one width and a
-   barred zero, so 0 and O still differ. */
-.console-sheet .font-mono:not(pre, pre *, code, textarea) {
-  font-family: inherit;
-  font-variant-numeric: tabular-nums slashed-zero;
-}
 /* The circles lead a row: white initials on greens of four depths. */
 .console-sheet .inline-grid.rounded-full.font-semibold {
   background: #55af7e;
@@ -680,12 +780,12 @@ p[role="alert"].text-xs.text-danger-text::before {
   margin-bottom: 0.75rem;
 }
 .console-sheet .list-tools :is(.h-9, input.control) {
-  height: 2.2667rem;
+  height: var(--ctl-h);
   border-radius: var(--ctl-r);
   box-shadow: none;
 }
 .console-sheet .list-tools .tool-actions .h-9 {
-  height: 2.2667rem;
+  height: var(--ctl-h);
 }
 /* A filter is a chip, and so is the button that opens the rest. */
 .console-sheet .list-tools .tool :is(.h-9.rounded-full, label:has(> [type="checkbox"])) {
@@ -696,13 +796,13 @@ p[role="alert"].text-xs.text-danger-text::before {
   flex: none;
   align-items: center;
   gap: 0.375rem;
-  height: 2.2667rem;
+  height: var(--ctl-h);
   border: 1px dashed var(--border-strong);
   border-radius: 999px;
   background: var(--surface);
   padding: 0 0.6875rem;
   color: var(--text-muted);
-  font-size: 0.8333rem;
+  font-size: var(--f-text);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -731,9 +831,9 @@ p[role="alert"].text-xs.text-danger-text::before {
   font-size: 0.6667rem;
 }
 .console-sheet .list-tools input.control.h-10 {
-  height: 2.2667rem;
+  height: var(--ctl-h);
   border-color: var(--border);
-  font-size: 0.8333rem;
+  font-size: var(--f-text);
 }
 /* The search is a pill like the filters, with a green glass, the same on every
    page; where it waits to be sent, its button shows once there is a word. */
@@ -772,7 +872,7 @@ p[role="alert"].text-xs.text-danger-text::before {
   box-shadow: none;
   padding-inline: 0.75rem;
   color: var(--accent-text);
-  font-size: 0.8rem;
+  font-size: var(--f-small);
 }
 .console-sheet
   .list-tools
@@ -799,10 +899,10 @@ p[role="alert"].text-xs.text-danger-text::before {
   border-color: var(--accent);
 }
 .console-sheet .list-tools .text-sm {
-  font-size: 0.8333rem;
+  font-size: var(--f-text);
 }
 .console-sheet .list-tools .text-xs {
-  font-size: 0.7667rem;
+  font-size: var(--f-small);
 }
 .console-sheet .list-tools label > .size-6 {
   width: 1.25rem;
@@ -823,12 +923,43 @@ p[role="alert"].text-xs.text-danger-text::before {
   background-position: right 0.5rem center;
 }
 
-/* A field on a page is as tall as the filters' and the buttons'; in a dialog,
-   where it is filled in, it keeps its height. */
+/* A field is as tall as the filters and the buttons. */
 .console-sheet :is(input, select).control.h-10 {
-  height: 2.2667rem;
-  border-radius: 0.5rem;
-  font-size: 0.8667rem;
+  height: var(--ctl-h);
+  border-radius: var(--ctl-r);
+  font-size: var(--f-text);
+}
+/* A dialog is a card that opens over the page: the same band, the same heading,
+   fields and buttons of the same size. */
+:root:has(.console-frame) [role="dialog"] > .glass {
+  background: var(--card-head);
+  padding-block: 0.875rem;
+  backdrop-filter: none;
+}
+:root:has(.console-frame) [role="dialog"] :is(h2, h3) {
+  color: var(--title);
+  font-size: var(--f-head);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+:root:has(.console-frame) [role="dialog"] :is(input, select).control.h-10 {
+  height: var(--ctl-h);
+  font-size: var(--f-text);
+}
+:root:has(.console-frame)
+  [role="dialog"]
+  :is(a, button).inline-flex.rounded-full.font-medium.h-9 {
+  height: var(--ctl-h);
+  font-weight: 600;
+}
+/* A choice beside a button is a pill of the filters' own kind. */
+.console-sheet select.control.rounded-full {
+  height: var(--ctl-h);
+  border-color: var(--border);
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: var(--f-text);
+  font-weight: 600;
 }
 
 /* ================================================================ buttons */
@@ -840,11 +971,11 @@ p[role="alert"].text-xs.text-danger-text::before {
   border-radius: 999px;
 }
 .console-sheet [data-testid="page-actions"] > span.rounded-full {
-  height: 2.2667rem;
+  height: var(--ctl-h);
   border-radius: 999px;
 }
 .console-sheet :is(a, button).inline-flex.rounded-full.font-medium.h-9 {
-  height: 2.2rem;
+  height: var(--ctl-h);
   padding-inline: 0.875rem;
 }
 
@@ -858,14 +989,29 @@ p[role="alert"].text-xs.text-danger-text::before {
   .console-sheet
   .list-tools
   ~ :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9) {
-  height: 2.2667rem;
+  height: var(--ctl-h);
   min-width: 9.0667rem;
   gap: 0.4375rem;
   border-radius: 999px;
   padding-inline: 0.8rem;
-  font-size: 0.8333rem;
+  font-size: var(--f-text);
   font-weight: 600;
-  letter-spacing: -0.003em;
+}
+/* One that takes something away - Retire, Delete - is outlined as its neighbours
+   are; its words are green. */
+.console-frame
+  .console-sheet
+  [data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:not(.from-accent, .border) {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.console-frame
+  .console-sheet
+  [data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:not(.from-accent, .border):hover {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
 }
 /* The icon of a white button is green, as a filter's is. */
 .console-frame
@@ -904,6 +1050,7 @@ p[role="alert"].text-xs.text-danger-text::before {
   color: var(--btn-on);
 }
 input[type="file"]::file-selector-button {
+  border-radius: 999px;
   background: var(--btn);
   color: var(--btn-on);
 }
@@ -927,6 +1074,5 @@ input[type="file"]::file-selector-button {
   padding-block: 2.75rem;
 }
 .console-sheet .px-6.py-14.text-center:not(.bg-surface *) {
-  border-radius: 0.625rem;
   background: var(--surface);
 }

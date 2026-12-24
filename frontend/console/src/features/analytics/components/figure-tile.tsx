@@ -182,7 +182,7 @@ export function FigureTile({
 
       {dimLabel && (
         <div className="mt-4 border-t border-border pt-3">
-          <p className="mb-2 text-2xs font-semibold tracking-wide text-text-subtle uppercase">
+          <p className="mb-2 text-2xs font-semibold text-text-subtle">
             By {dimLabel.toLowerCase()}
           </p>
           <BreakdownBars

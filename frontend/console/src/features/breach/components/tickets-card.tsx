@@ -472,7 +472,7 @@ function TicketDialog({
                     : "rounded-md border border-border p-3"
                 }
               >
-                <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">Their answer</h3>
+                <h3 className="text-xs font-semibold text-text-subtle">Their answer</h3>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                   {answer.outcome && (
                     <Badge tone={outcomeTone(answer.outcome)} dot>
@@ -561,13 +561,13 @@ function TicketDialog({
 
             {detail.data?.instruction && (
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">What they were asked</h3>
+                <h3 className="text-xs font-semibold text-text-subtle">What they were asked</h3>
                 <p className="rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">{detail.data.instruction}</p>
               </section>
             )}
 
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">Messages</h3>
+              <h3 className="text-xs font-semibold text-text-subtle">Messages</h3>
               <Thread
                 messages={messages}
                 you="office"

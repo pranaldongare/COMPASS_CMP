@@ -69,7 +69,7 @@ export default function TrainingPage() {
           <Card>
             <CardBody className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <div className="min-w-0 flex-1 basis-72">
-                <p className="text-xs font-semibold tracking-wider text-accent-text uppercase">
+                <p className="text-xs font-semibold text-accent-text">
                   Your course · {statusLabel("role", me?.role)}
                 </p>
                 <h2 className="mt-1 text-lg font-semibold text-text">
@@ -99,7 +99,7 @@ export default function TrainingPage() {
               {next && (
                 <Link
                   href={`/training/${next.id}`}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <PlayCircle className="size-4" aria-hidden="true" />
                   {stateOf(next, progress[next.id]) === "in-progress"

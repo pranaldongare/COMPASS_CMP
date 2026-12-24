@@ -106,9 +106,7 @@ export default function CollectionDetailPage() {
         title={record.source_collection_ref}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Collection
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Collection</span>
             <Badge tone={!declared ? "neutral" : reconciled ? "success" : "warning"} dot>
               {!declared
                 ? "Nothing declared"

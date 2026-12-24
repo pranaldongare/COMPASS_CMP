@@ -117,45 +117,46 @@ export function FiguresPanel({
   };
 
   return (
-    <div className="space-y-8" aria-busy={query.isFetching || undefined}>
-      <p className="text-sm text-text-muted" aria-live="polite">
-        {data.period.label}
-        {catalogue.may_choose_office && <> · {officeLabel(data.office)}</>}
-        {data.previous && filters.compare && <> · compared with {data.previous.label}</>}
-      </p>
-
-      {section !== "quality" && (
-        <FilterBar>
-          <SearchBox
-            label="Find a figure"
-            value={find}
-            placeholder="Overdue, consent, erasure…"
-            onSubmit={setFind}
-          />
-          <FilterSelect
-            label="Show"
-            value={show}
-            onChange={setShow}
-            allLabel="Every figure"
-            options={[
-              { value: "off_target", label: "Off target (amber or red)" },
-              { value: "red", label: "Red only" },
-              { value: "targeted", label: "With a target" },
-            ]}
-          />
-          {narrowed && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setFind("");
-                setShow("");
-              }}
-            >
-              Show every figure
-            </Button>
-          )}
-        </FilterBar>
-      )}
+    <div className="space-y-6" aria-busy={query.isFetching || undefined}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {section !== "quality" && (
+          <FilterBar>
+            <SearchBox
+              label="Find a figure"
+              value={find}
+              placeholder="Overdue, consent, erasure…"
+              onSubmit={setFind}
+            />
+            <FilterSelect
+              label="Show"
+              value={show}
+              onChange={setShow}
+              allLabel="Every figure"
+              options={[
+                { value: "off_target", label: "Off target or close to it" },
+                { value: "red", label: "Off target only" },
+                { value: "targeted", label: "With a target" },
+              ]}
+            />
+            {narrowed && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setFind("");
+                  setShow("");
+                }}
+              >
+                Show every figure
+              </Button>
+            )}
+          </FilterBar>
+        )}
+        <p className="text-sm text-text-muted" aria-live="polite">
+          {data.period.label}
+          {catalogue.may_choose_office && <> · {officeLabel(data.office)}</>}
+          {data.previous && filters.compare && <> · compared with {data.previous.label}</>}
+        </p>
+      </div>
 
       {section === "health" && !narrowed && <HealthBoard data={data} hrefOf={hrefOf} />}
       {section !== "quality" && (
@@ -202,10 +203,7 @@ export function FiguresPanel({
             aria-labelledby={`${slug(group)}-h`}
             className="scroll-mt-24 space-y-4"
           >
-            <h2
-              id={`${slug(group)}-h`}
-              className="text-sm font-semibold tracking-wide text-text-muted uppercase"
-            >
+            <h2 id={`${slug(group)}-h`} className="text-sm font-semibold text-text-muted">
               {group}
             </h2>
             {charts.length > 0 && (

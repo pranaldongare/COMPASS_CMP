@@ -262,7 +262,7 @@ function MessagesPageView() {
                     <div key={g}>
                       <a
                         href={`#group-${slug(g)}`}
-                        className="text-xs font-semibold tracking-wide text-text-subtle uppercase hover:text-text"
+                        className="text-xs font-semibold text-text-subtle hover:text-text"
                       >
                         {g}
                       </a>
@@ -288,7 +288,7 @@ function MessagesPageView() {
                   <section key={g} aria-labelledby={`group-${slug(g)}`}>
                     <h2
                       id={`group-${slug(g)}`}
-                      className="flex scroll-mt-20 items-center gap-2 text-sm font-semibold tracking-wide text-text-muted uppercase"
+                      className="flex scroll-mt-20 items-center gap-2 text-sm font-semibold text-text-muted"
                     >
                       <MessageSquareText className="size-4" aria-hidden="true" />
                       {g}

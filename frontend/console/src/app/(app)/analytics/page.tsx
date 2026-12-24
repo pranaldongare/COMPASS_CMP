@@ -169,6 +169,20 @@ function AnalyticsTabs({ catalogue }: { catalogue: Catalogue }) {
           showCompare={isFigures}
           showPeriod={tab !== "inventory"}
           showOffice={tab !== "audit"}
+          action={
+            isFigures && report && period && canWriteReports ? (
+              <MakeReport
+                key={report}
+                catalogue={catalogue}
+                kind={report}
+                params={{
+                  ...(tab === "quality" ? {} : period),
+                  ...(office ? { office: office as OfficeCode } : {}),
+                }}
+                onMade={toReports}
+              />
+            ) : null
+          }
         />
       )}
 
@@ -179,20 +193,7 @@ function AnalyticsTabs({ catalogue }: { catalogue: Catalogue }) {
             <>
               {FIGURES.has(t) && (
                 <>
-                  <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                    <p className="max-w-3xl text-sm text-text-muted">{TABS[t].about}</p>
-                    {report && period && canWriteReports && (
-                      <MakeReport
-                        catalogue={catalogue}
-                        kind={report}
-                        params={{
-                          ...(t === "quality" ? {} : period),
-                          ...(office ? { office: office as OfficeCode } : {}),
-                        }}
-                        onMade={toReports}
-                      />
-                    )}
-                  </div>
+                  <p className="sr-only">{TABS[t].about}</p>
                   <FiguresPanel section={t} catalogue={catalogue} filters={filters} />
                 </>
               )}

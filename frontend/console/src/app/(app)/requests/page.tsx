@@ -243,18 +243,18 @@ function RequestsPageView() {
                 <UnreadBadge count={r.threads_unread} />
               </span>
               {r.about_dpo && (
-                <p className="mt-0.5 text-2xs font-semibold tracking-wide text-warning-text uppercase">
+                <p className="mt-0.5 text-2xs font-semibold text-warning-text">
                   about the office
                 </p>
               )}
               {r.office === null && (
-                <p className="mt-0.5 flex items-center gap-2 text-2xs font-semibold tracking-wide text-accent-text uppercase">
+                <p className="mt-0.5 flex items-center gap-2 text-2xs font-semibold text-accent-text">
                   shared intake <ClaimButton request={r} />
                 </p>
               )}
               {r.consent_uuid && (
                 <p
-                  className="mt-0.5 text-2xs font-semibold tracking-wide text-accent-text uppercase"
+                  className="mt-0.5 text-2xs font-semibold text-accent-text"
                   title={r.consent_project ?? undefined}
                 >
                   one consent{r.consent_project ? ` · ${r.consent_project}` : ""}

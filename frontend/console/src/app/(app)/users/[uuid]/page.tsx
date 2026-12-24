@@ -118,7 +118,7 @@ export default function UserDetailPage() {
         title={u.full_name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
+            <span className="text-2xs font-semibold text-accent-text">
               Account
             </span>
             <StatusBadge kind="user" value={u.status} />

@@ -222,7 +222,7 @@ export function RequireAuth({
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
             href={config.subjectPortalUrl}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white"
+            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white"
           >
             Go to the consent portal
           </a>

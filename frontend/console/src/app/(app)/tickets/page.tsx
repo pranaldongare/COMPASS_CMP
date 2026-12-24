@@ -139,7 +139,7 @@ function TicketsInner() {
 
       {breach.data && breach.data.length > 0 && (
         <section id={BREACH_TICKETS_ANCHOR} className="mb-8 scroll-mt-6 space-y-3" aria-label="Breach tickets">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-text-subtle">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-subtle">
             <ShieldAlert className="size-4" aria-hidden="true" />
             Breach tickets · {breachOpen.length} open
           </h2>
@@ -251,7 +251,7 @@ function Group({ icon, title, tickets, wanted }: { icon: React.ReactNode; title:
   if (tickets.length === 0) return null;
   return (
     <section className="mb-8 space-y-3">
-      <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-text-subtle">
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-text-subtle">
         {icon}
         {title} · {tickets.length}
       </h2>
@@ -350,7 +350,7 @@ function TicketCard({ ticket: t, openAtFirst }: { ticket: MyTicket; openAtFirst?
           </div>
         )}
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-text-subtle">What you are asked</p>
+          <p className="text-xs font-medium text-text-subtle">What you are asked</p>
           <p className="mt-1 whitespace-pre-wrap text-sm">{t.instruction ?? "See the Privacy Office."}</p>
         </div>
         {t.return_summary && (
@@ -484,7 +484,7 @@ function Respond({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => void }
     <div className="space-y-4">
       {brief && (
         <details open={!detail.data?.messages.some((m) => m.kind === "brief")}>
-          <summary className="cursor-pointer text-xs font-medium uppercase tracking-wider text-text-subtle">
+          <summary className="cursor-pointer text-xs font-medium text-text-subtle">
             What the platform already knows
           </summary>
           <div className="mt-2">

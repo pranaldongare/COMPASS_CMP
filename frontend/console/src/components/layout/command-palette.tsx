@@ -275,7 +275,7 @@ function PaletteBody({ close }: { close: () => void }) {
           >
             <p
               id={`${listId}-group-${g}`}
-              className="px-3 pt-2 pb-1 text-2xs font-semibold tracking-wider text-text-subtle uppercase"
+              className="px-3 pt-2 pb-1 text-2xs font-semibold text-text-subtle"
             >
               {group.title}
             </p>

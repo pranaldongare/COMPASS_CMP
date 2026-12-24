@@ -22,7 +22,7 @@ export function TicketDataVault({ holderUuid }: { holderUuid: Uuid }) {
   if (!d || !d.asked_at) return null;
   return (
     <details open>
-      <summary className="cursor-pointer text-xs font-medium tracking-wider text-text-subtle uppercase">
+      <summary className="cursor-pointer text-xs font-medium text-text-subtle">
         Held in DataVault for this project
       </summary>
       <div className="mt-2 space-y-2">

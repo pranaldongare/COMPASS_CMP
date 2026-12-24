@@ -245,7 +245,7 @@ function StepView({
   return (
     <>
       <div>
-        <p className="text-xs font-semibold tracking-wider text-accent-text uppercase">
+        <p className="text-xs font-semibold text-accent-text">
           Step {index + 1} of {mod.steps.length}
         </p>
         <h2
@@ -370,9 +370,7 @@ function CheckView({
       noValidate
     >
       <div>
-        <p className="text-xs font-semibold tracking-wider text-accent-text uppercase">
-          Last step
-        </p>
+        <p className="text-xs font-semibold text-accent-text">Last step</p>
         <h2
           ref={heading}
           tabIndex={-1}
@@ -504,7 +502,7 @@ function Complete({
         {nextModule ? (
           <Link
             href={`/training/${nextModule.id}`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
           >
             Next: {nextModule.title}
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -512,7 +510,7 @@ function Complete({
         ) : (
           <Link
             href="/training"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
           >
             Back to your course
           </Link>

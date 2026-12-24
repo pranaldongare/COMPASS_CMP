@@ -166,7 +166,7 @@ export default function BreachPage() {
         title={b.reference}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
+            <span className="text-2xs font-semibold text-accent-text">
               {b.breach_reference ? "Personal data breach" : "Incident, being validated"}
             </span>
             <OutcomeBadge outcome={b.determination} />
@@ -369,7 +369,7 @@ function DetailsCard({ breach: b }: { breach: Breach }) {
         </DescriptionList>
         {b.reported && (
           <div className="mt-4 border-t border-border pt-4">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-text-muted uppercase">
+            <p className="mb-2 text-xs font-semibold text-text-muted">
               Acknowledgement to the reporter
             </p>
             <AcknowledgeReporter breach={b} />

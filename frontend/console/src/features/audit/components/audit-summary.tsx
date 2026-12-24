@@ -31,9 +31,7 @@ function Bars({
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <div>
-      <h3 className="mb-2 text-2xs font-semibold tracking-wider text-text-subtle uppercase">
-        {title}
-      </h3>
+      <h3 className="mb-2 text-2xs font-semibold text-text-subtle">{title}</h3>
       {rows.length === 0 ? (
         <p className="text-sm text-text-subtle">Nothing yet.</p>
       ) : (
@@ -76,7 +74,7 @@ function Daily({ rows, days }: { rows: { day: string; count: number }[]; days: n
   const total = rows.reduce((n, r) => n + r.count, 0);
   return (
     <div>
-      <h3 className="mb-2 text-2xs font-semibold tracking-wider text-text-subtle uppercase">
+      <h3 className="mb-2 text-2xs font-semibold text-text-subtle">
         Last {days} days · {total} entries
       </h3>
       {rows.length === 0 ? (

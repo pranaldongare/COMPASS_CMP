@@ -287,9 +287,7 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
         {pairs.length > 0 && (
           <div className="mt-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
-                Recorded details
-              </h3>
+              <h3 className="text-2xs font-semibold text-text-subtle">Recorded details</h3>
               <button
                 type="button"
                 onClick={() => setRaw((v) => !v)}

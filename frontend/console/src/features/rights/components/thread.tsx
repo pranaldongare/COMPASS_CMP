@@ -55,7 +55,7 @@ export function BriefPanel({ brief }: { brief: HolderBrief }) {
         </p>
       ) : (
         <>
-          <p className="text-xs font-medium uppercase tracking-wider text-text-subtle">
+          <p className="text-xs font-medium text-text-subtle">
             What the platform already records this holder as holding
           </p>
           {brief.consents.length > 0 && (

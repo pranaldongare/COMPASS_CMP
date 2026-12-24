@@ -100,9 +100,7 @@ export default function ProcessorDetailPage() {
         title={p.legal_name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Processor
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Processor</span>
             <StatusBadge kind="record" value={p.status} />
             <span>
               {humanise(p.type)} · {p.is_in_house ? "in-house" : "a third party"}

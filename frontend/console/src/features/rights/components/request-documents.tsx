@@ -43,7 +43,7 @@ export function RequestDocuments({ request: r }: { request: RightsRequestDetail 
 
   return (
     <div className="mt-4">
-      <p className="text-2xs font-semibold tracking-wide text-text-subtle uppercase">
+      <p className="text-2xs font-semibold text-text-subtle">
         Documents from the requester · {documents.length}
       </p>
       <ul className="mt-1 divide-y divide-border rounded-md border border-border">

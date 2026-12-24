@@ -45,7 +45,7 @@ export function TicketItems({ items, title = "What to do with each item" }: { it
   if (decided.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">
+      <h3 className="text-xs font-semibold text-text-subtle">
         {title} · {decided.length}
       </h3>
       <Table>

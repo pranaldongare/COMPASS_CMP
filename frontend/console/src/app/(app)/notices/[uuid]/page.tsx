@@ -235,9 +235,7 @@ export default function NoticeDetailPage() {
         title={`${n.notice_code} · version ${n.version}`}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Notice
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Notice</span>
             <StatusBadge kind="notice" value={n.status} />
             <Link
               href={`/projects/${n.project_uuid}`}

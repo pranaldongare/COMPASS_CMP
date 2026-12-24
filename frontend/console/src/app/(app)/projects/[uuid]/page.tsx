@@ -359,6 +359,7 @@ export default function ProjectDetailPage() {
         title={p.project_name}
         meta={
           <>
+            <span className="text-2xs font-semibold text-accent-text">Project</span>
             <StatusBadge kind="project" value={p.project_status} />
             <span>
               {[p.internal_project_name, p.requesting_team].filter(Boolean).join(" · ")}
@@ -444,7 +445,7 @@ export default function ProjectDetailPage() {
                     ] as const
                   ).map(([term, value]) => (
                     <div key={term} className="min-w-0">
-                      <dt className="mb-1 text-2xs font-semibold tracking-wider text-text-subtle uppercase">
+                      <dt className="mb-1 text-2xs font-semibold text-text-subtle">
                         {term}
                       </dt>
                       <dd className="text-sm break-words">{value}</dd>
@@ -452,7 +453,7 @@ export default function ProjectDetailPage() {
                   ))}
                   {p.description && (
                     <div className="sm:col-span-2 xl:col-span-3">
-                      <dt className="mb-1 text-2xs font-semibold tracking-wider text-text-subtle uppercase">
+                      <dt className="mb-1 text-2xs font-semibold text-text-subtle">
                         Description
                       </dt>
                       <dd className="text-sm text-text-muted">{p.description}</dd>
@@ -502,9 +503,7 @@ export default function ProjectDetailPage() {
                     </div>
 
                     <div className="border-t border-border pt-3">
-                      <p className="mb-2 text-xs font-medium tracking-wide text-text-subtle uppercase">
-                        Consent
-                      </p>
+                      <p className="mb-2 text-xs font-medium text-text-subtle">Consent</p>
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         {Object.entries(summary.data.consents).map(([key, value]) => {
                           const figure = (

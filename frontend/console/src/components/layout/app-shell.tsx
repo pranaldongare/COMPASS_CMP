@@ -304,7 +304,7 @@ function Sidebar({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className="console-nav-item flex h-[2.0625rem] items-center gap-2 rounded-full pr-1 pl-[0.3125rem] text-[0.8333rem] transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+                      className="console-nav-item flex items-center gap-2 rounded-full pr-1 pl-[0.3125rem] transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
                     >
                       <span
                         aria-hidden="true"

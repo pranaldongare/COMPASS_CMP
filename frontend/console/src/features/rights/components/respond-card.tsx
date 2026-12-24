@@ -126,7 +126,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
           )}
           {r.response_files.length > 0 && (
             <div>
-              <p className="text-2xs font-semibold uppercase tracking-wide text-text-subtle">Released with the response</p>
+              <p className="text-2xs font-semibold text-text-subtle">Released with the response</p>
               <ul className="mt-1 space-y-1">
                 {r.response_files.map((f) => (
                   <li key={f.file_uuid} className="flex flex-wrap items-center gap-2 text-sm">

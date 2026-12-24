@@ -78,6 +78,7 @@ export function AnalyticsToolbar({
   showCompare,
   showPeriod = true,
   showOffice = true,
+  action,
 }: {
   catalogue: Catalogue;
   filters: AnalyticsFilters;
@@ -88,6 +89,8 @@ export function AnalyticsToolbar({
   showPeriod?: boolean;
   /** Management's office choice, where the tab's figures can take one. */
   showOffice?: boolean;
+  /** The tab's own button, at the right end of the row, as on every list. */
+  action?: React.ReactNode;
 }) {
   const periods = catalogue.periods.map((p) => ({ value: p.key, label: p.label }));
   const dimOptions = catalogue.dimensions
@@ -99,60 +102,67 @@ export function AnalyticsToolbar({
     filters.end &&
     filters.end < filters.start;
 
+  // Nothing to choose here: no empty row over the tab.
+  const office = showOffice && catalogue.may_choose_office;
+  if (!showPeriod && !office && !showCompare && !dimOptions.length && !action) return null;
+
   return (
     <>
-      <FilterBar>
-        {showPeriod && (
-          <FilterSelect
-            label="Period"
-            value={filters.period}
-            onChange={(v) => set.setPeriod(v || DEFAULT_PERIOD)}
-            options={periods}
-            allLabel={null}
-          />
-        )}
-        {showPeriod && filters.period === "custom" && (
-          <>
-            <FilterDate
-              label="From"
-              value={filters.start}
-              onChange={set.setStart}
-              max={filters.end || undefined}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <FilterBar>
+          {showPeriod && (
+            <FilterSelect
+              label="Period"
+              value={filters.period}
+              onChange={(v) => set.setPeriod(v || DEFAULT_PERIOD)}
+              options={periods}
+              allLabel={null}
             />
-            <FilterDate
-              label="To"
-              value={filters.end}
-              onChange={set.setEnd}
-              min={filters.start || undefined}
+          )}
+          {showPeriod && filters.period === "custom" && (
+            <>
+              <FilterDate
+                label="From"
+                value={filters.start}
+                onChange={set.setStart}
+                max={filters.end || undefined}
+              />
+              <FilterDate
+                label="To"
+                value={filters.end}
+                onChange={set.setEnd}
+                min={filters.start || undefined}
+              />
+            </>
+          )}
+          {office && (
+            <FilterSelect
+              label="Office"
+              value={filters.office}
+              onChange={set.setOffice}
+              options={[...OFFICES]}
+              allLabel="All offices"
             />
-          </>
-        )}
-        {showOffice && catalogue.may_choose_office && (
-          <FilterSelect
-            label="Office"
-            value={filters.office}
-            onChange={set.setOffice}
-            options={[...OFFICES]}
-            allLabel="All offices"
-          />
-        )}
-        {dimOptions.length > 0 && (
-          <FilterSelect
-            label="Breakdown"
-            value={dimOptions.some((d) => d.value === filters.dim) ? filters.dim : ""}
-            onChange={set.setDim}
-            options={dimOptions}
-            allLabel="None"
-          />
-        )}
-        {showCompare && (
-          <FilterToggle
-            label="Compare with previous period"
-            checked={filters.compare}
-            onChange={set.setCompare}
-          />
-        )}
-      </FilterBar>
+          )}
+          {dimOptions.length > 0 && (
+            <FilterSelect
+              label="Breakdown"
+              value={dimOptions.some((d) => d.value === filters.dim) ? filters.dim : ""}
+              onChange={set.setDim}
+              options={dimOptions}
+              allLabel="None"
+            />
+          )}
+          {showCompare && (
+            <FilterToggle
+              label="Compare with previous period"
+              checked={filters.compare}
+              onChange={set.setCompare}
+            />
+          )}
+        </FilterBar>
+        {action}
+      </div>
       {showPeriod && filters.period === "custom" && (!filters.start || !filters.end) && (
         <p className="-mt-2 mb-4 text-xs text-text-muted">
           Choose the first and the last day.

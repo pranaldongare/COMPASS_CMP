@@ -25,16 +25,34 @@
     var(--font-brand, "Figtree Variable"), "Figtree Variable", "Inter Variable",
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
+  /* One scale for the sidebar, the pages, the tables, the records and the
+     dialogs (2026-12-24, the user's order: one font style, one look). Five
+     sizes: a page's name and a large figure; a greeting; a heading; what is
+     read or pressed; what stands beside it. Tailwind's steps are set to the
+     same five in console-content.css, so a component cannot fall between. */
+  --f-page: 1.4667rem;
+  --f-lead: 1.1333rem;
+  --f-head: 0.9333rem;
+  --f-text: 0.8667rem;
+  --f-small: 0.8rem;
+  /* Three shapes: a card, what stands inside one, and a pill for anything that
+     is pressed. Two heights for what is pressed: on a page, and in a row. */
+  --card-r: 0.75rem;
+  --ctl-r: 0.5rem;
+  --ctl-h: 2.2667rem;
+  --ctl-h-row: 1.8667rem;
+
   /* The sidebar and the account card: light green (2026-12-24, the user's
      order). Change it here alone; dark has its own, below. */
   --rail-top: #d6f1e0;
   --rail-end: #c1e8d0;
   --rail-glow: rgb(255 255 255 / 0.45);
-  --rail-name: #1f4631;
-  --rail-text: #2b513c;
-  --rail-label: #345a46;
+  /* Its words are the page's: the text, and a heading's green for its groups. */
+  --rail-name: var(--text);
+  --rail-text: var(--text);
+  --rail-label: var(--title);
   --rail-disc: rgb(255 255 255 / 0.75);
-  --rail-disc-ink: #2c784a;
+  --rail-disc-ink: var(--accent-text);
   --rail-hover: rgb(255 255 255 / 0.6);
   /* The page you are on, the product's mark, the account and every main button
      (`--btn`, console-content.css): one fresh green with white on it. */
@@ -51,12 +69,10 @@
 }
 /* The same green after dark, deeper, so the sidebar does not glare. */
 :root.dark {
+  --rail-label: var(--title-end);
   --rail-top: #1f4f3a;
   --rail-end: #2b684b;
   --rail-glow: rgb(52 211 133 / 0.14);
-  --rail-name: #ffffff;
-  --rail-text: #e4f4eb;
-  --rail-label: #b8dbc7;
   --rail-disc: rgb(255 255 255 / 0.12);
   --rail-disc-ink: #c9f2db;
   --rail-hover: rgb(255 255 255 / 0.1);
@@ -149,18 +165,29 @@
   color: var(--rail-name);
 }
 .console-rail .lockup-sub {
-  color: var(--rail-label);
+  color: var(--text-muted);
 }
 .console-rail .rail-heading {
   color: var(--rail-label);
-  font-size: 0.65rem;
+  font-size: var(--f-small);
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
+/* A heading's size at medium weight, so the names are read at a glance. The
+   longest takes two lines rather than lose its end. */
 .console-nav-item {
+  height: auto;
+  min-height: 2.0625rem;
+  padding-block: 0.1875rem;
   color: var(--rail-text);
-  letter-spacing: -0.004em;
+  font-size: var(--f-head);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.console-nav-item > .truncate {
+  line-height: 1.25;
+  white-space: normal;
 }
 .console-nav-item .nav-disc {
   background: var(--rail-disc);
@@ -245,7 +272,7 @@
   border-radius: 999px;
   background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
   color: var(--rail-on);
-  font-size: 0.8125rem;
+  font-size: var(--f-text);
   font-weight: 700;
   outline: none;
   box-shadow:
@@ -263,7 +290,7 @@
   width: min(18rem, calc(100vw - 1.5rem));
   margin-top: 0.875rem;
   padding: 0;
-  border-radius: 0.875rem;
+  border-radius: var(--card-r);
 }
 .account-head {
   display: flex;
@@ -283,8 +310,8 @@
   border-radius: 999px;
   background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
   color: var(--rail-on);
-  font-size: 1.0625rem;
-  font-weight: 900;
+  font-size: var(--f-lead);
+  font-weight: 700;
   box-shadow: 0 0 0 4px var(--rail-ring);
 }
 .account-role {
@@ -296,8 +323,8 @@
   background: var(--rail-disc);
   padding: 0.0625rem 0.5rem;
   color: var(--rail-name);
-  font-size: 0.6875rem;
-  line-height: 1.125rem;
+  font-size: var(--f-small);
+  line-height: 1.25rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -309,10 +336,10 @@
 .account-list [role="menuitem"] {
   height: 2.75rem;
   gap: 0.75rem;
-  border-radius: 0.625rem;
+  border-radius: var(--ctl-r);
   padding: 0 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: var(--f-text);
+  font-weight: 600;
 }
 .account-list [role="menuitem"] > svg {
   width: 2rem;
@@ -348,10 +375,10 @@
 /* One size and weight for the name of every page, the greeting included. */
 .page-title {
   color: var(--title);
-  font-size: 1.4667rem;
+  font-size: var(--f-page);
   line-height: 1.8667rem;
   font-weight: 700;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.01em;
 }
 .title-tail {
   color: var(--title-end);
@@ -368,10 +395,10 @@
 /* The dashboard's greeting, under its name. */
 .greeting {
   color: var(--title);
-  font-size: 1.1333rem;
+  font-size: var(--f-lead);
   line-height: 1.6rem;
   font-weight: 700;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
 }
 /* The kicker over a title: a pill tag. */
 .kicker {
@@ -381,12 +408,9 @@
   background: var(--rail-top);
   padding: 0.125rem 0.625rem;
   color: var(--rail-text);
-  font-size: 0.6667rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: var(--f-small);
+  font-weight: 600;
 }
-/* The path over a page's title. */
 /* The way back from a record: an arrow on white, with its list's name. */
 .head-back {
   display: flex;
@@ -397,7 +421,7 @@
   gap: 0.75rem;
   border-radius: 999px;
   color: var(--title);
-  font-size: 1.1333rem;
+  font-size: var(--f-lead);
   font-weight: 700;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -447,8 +471,8 @@
   align-items: center;
   gap: 0.75rem;
 }
-/* The page's own icon, drawn as the product's mark is at the head of the
-   sidebar: a solid green disc in a soft ring. */
+/* The page's own icon, and a record's in its card, drawn as the product's mark
+   is at the head of the sidebar: a solid green disc in a soft ring. */
 .title-disc {
   width: 2.1333rem;
   height: 2.1333rem;

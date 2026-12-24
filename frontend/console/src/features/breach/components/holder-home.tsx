@@ -165,7 +165,7 @@ function Banner({ first, now }: { first: string; now: Date }) {
   return (
     <div className="hero-line flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-border bg-surface px-6 py-6 shadow-[var(--shadow-xs)] sm:col-span-2 lg:col-span-12">
       <div className="min-w-0">
-        <p className="mb-1 text-[0.6875rem] font-semibold tracking-[0.09em] text-accent-text uppercase">
+        <p className="mb-1 text-[0.6875rem] font-semibold text-accent-text">
           Temporary access
         </p>
         <h2 className="text-[1.625rem] leading-tight font-bold tracking-tight">

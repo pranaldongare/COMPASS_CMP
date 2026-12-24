@@ -141,7 +141,7 @@ export default function NoticeTemplatePage() {
         title={t.title}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
+            <span className="text-2xs font-semibold text-accent-text">
               Notice template
             </span>
             <TemplateStatusBadge status={t.status} />

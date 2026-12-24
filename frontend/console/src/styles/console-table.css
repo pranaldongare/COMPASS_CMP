@@ -13,32 +13,22 @@
    =========================================================================== */
 
 .console-sheet {
-  /* Two sizes: what is read, and what stands beside or over it. */
-  --t-text: 0.9rem;
-  --t-small: 0.8rem;
+  /* Two sizes, the page's own: what is read, and what stands beside or over it. */
+  --t-text: var(--f-text);
+  --t-small: var(--f-small);
   --t-row: 3.2rem;
   --t-pad: 0.75rem;
   --t-edge: 1rem;
   --t-fit: 1;
   --t-head-h: 2.6667rem;
-  --t-head-bg: #dcf3e4;
-  --t-head-ink: #2b513c;
-  --t-head-line: #c3e3cf;
-  --t-ink: #375344;
-  --t-aside: #5d7468;
-  --t-name: #1d3f2d;
-  --t-line: #dfefe5;
-  --t-hover: #f0faf3;
-}
-.dark .console-sheet {
-  --t-head-bg: #23503b;
-  --t-head-ink: #c8e7d5;
-  --t-head-line: #32664b;
-  --t-ink: #d8eae0;
-  --t-aside: #adcebb;
-  --t-name: #ffffff;
-  --t-line: #275541;
-  --t-hover: #214d38;
+  --t-head-bg: var(--table-head);
+  --t-head-ink: var(--text);
+  --t-head-line: var(--border);
+  --t-ink: var(--text);
+  --t-aside: var(--text-muted);
+  --t-name: var(--text);
+  --t-line: var(--row-line);
+  --t-hover: var(--row-hover);
 }
 
 /* A list is a white sheet on the green body, so it needs no line round it. */
@@ -88,8 +78,8 @@
   border-block: 1px solid var(--t-head-line);
   background: var(--t-head-bg);
   color: var(--t-head-ink);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--t-small);
+  font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -260,11 +250,20 @@
   --t-edge: 0.75rem;
 }
 
+/* Inside a record's card the first column starts under the card's heading, and
+   the last row keeps the card's corners. */
+.console-sheet .bg-surface:not(.list-card) .scroll-x > table:has(> thead th:first-child) {
+  --t-edge: 1rem;
+}
+.console-sheet .bg-surface:not(.list-card) > .scroll-x:last-child {
+  border-radius: 0 0 calc(var(--card-r) - 1px) calc(var(--card-r) - 1px);
+}
+
 /* ================================================================ in cells */
 
 /* The one thing in colour: the row's state. */
 .console-sheet .scroll-x > table .inline-flex.rounded-full.border.px-2.py-0\.5 {
-  font-size: 0.8rem;
+  font-size: var(--t-small);
   font-weight: 600;
 }
 /* The row's own number: text, and a link's green where it opens the record. It
@@ -359,13 +358,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.3125rem;
-  height: 1.7333rem;
+  height: var(--ctl-h-row);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
   padding: 0 0.5625rem;
   color: var(--t-ink);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -373,7 +372,7 @@
     background-color 150ms;
 }
 .console-sheet td .size-8[aria-haspopup="menu"] {
-  width: 1.7333rem;
+  width: var(--ctl-h-row);
   padding: 0;
 }
 .console-sheet .row-btn:hover,
@@ -394,15 +393,15 @@
 }
 .console-sheet .list-foot > * {
   color: var(--text-subtle);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
 }
 .console-sheet .rows-choice {
-  height: 1.8667rem;
+  height: var(--ctl-h-row);
   border: 1px solid var(--border);
-  border-radius: 0.375rem;
+  border-radius: 999px;
   background-color: var(--surface);
   background-position: right 0.375rem center;
-  padding: 0 1.5rem 0 0.5rem;
+  padding: 0 1.5rem 0 0.6875rem;
   color: var(--text);
   font-weight: 500;
 }
@@ -410,11 +409,11 @@
   display: inline-grid;
   place-items: center;
   min-width: 1.8667rem;
-  height: 1.8667rem;
-  border-radius: 0.375rem;
+  height: var(--ctl-h-row);
+  border-radius: 999px;
   padding: 0 0.375rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
   font-weight: 500;
 }
 .console-sheet .page-btn svg {
@@ -607,7 +606,7 @@
       left: 0;
       width: 7.5rem;
       color: var(--text-subtle);
-      font-size: 0.8rem;
+      font-size: var(--t-small);
       font-weight: 400;
     }
     & > tbody > tr > td[colspan] {
@@ -620,7 +619,7 @@
   .console-sheet .scroll-x > table .row-btn {
     gap: 0.3125rem;
     padding: 0 0.5rem;
-    font-size: 0.8rem;
+    font-size: var(--t-small);
   }
   .console-sheet .scroll-x > table > tbody > tr > td:nth-child(1) {
     --label: var(--c1);

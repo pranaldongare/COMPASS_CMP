@@ -19,7 +19,7 @@ export default function NotFound() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/dashboard"
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
+            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover"
           >
             Go to your dashboard
           </Link>

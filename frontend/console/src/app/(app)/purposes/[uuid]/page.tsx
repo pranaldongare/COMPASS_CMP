@@ -145,7 +145,7 @@ export default function PurposeDetailPage() {
         title={record.name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
+            <span className="text-2xs font-semibold text-accent-text">
               Purpose
             </span>
             <StatusBadge kind="purpose" value={record.status} />
@@ -238,7 +238,7 @@ export default function PurposeDetailPage() {
                 </CardHeader>
                 <CardBody className="space-y-4">
                   <section>
-                    <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
+                    <h3 className="text-2xs font-semibold text-text-subtle">
                       Description
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-text-muted">
@@ -246,7 +246,7 @@ export default function PurposeDetailPage() {
                     </p>
                   </section>
                   <section>
-                    <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
+                    <h3 className="text-2xs font-semibold text-text-subtle">
                       Uses
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-text-muted">
@@ -254,7 +254,7 @@ export default function PurposeDetailPage() {
                     </p>
                   </section>
                   <section>
-                    <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
+                    <h3 className="text-2xs font-semibold text-text-subtle">
                       Data categories
                     </h3>
                     <ul className="mt-1.5 flex flex-wrap gap-1.5">

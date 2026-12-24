@@ -123,45 +123,44 @@ export function AuditPanel({
 
   return (
     <div className="space-y-5">
-      <FilterBar>
-        <FilterSelect
-          label="Audit report"
-          value={key}
-          onChange={(v) => {
-            if (!v) return;
-            setKey(v);
-            setEvent("");
-          }}
-          options={reports.map((r) => ({ value: r.key, label: r.title }))}
-          allLabel={null}
-        />
-        <FilterSelect
-          label="Event"
-          value={event}
-          onChange={setEvent}
-          options={(query.data?.events ?? []).map((e) => ({
-            value: e,
-            label: eventLabel(e),
-          }))}
-          allLabel="Every event"
-        />
-        <FilterSelect
-          label="Role"
-          value={role}
-          onChange={setRole}
-          options={ROLES.map((r) => ({ value: r, label: roleTitle(r) }))}
-          allLabel="Anyone"
-        />
-        <SearchBox
-          label="Search"
-          value={q}
-          instant={false}
-          placeholder="A reference, a name, a reason"
-          onSubmit={setQ}
-        />
-      </FilterBar>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-3xl text-sm text-text-muted">{info.description}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterBar>
+          <FilterSelect
+            label="Audit report"
+            value={key}
+            onChange={(v) => {
+              if (!v) return;
+              setKey(v);
+              setEvent("");
+            }}
+            options={reports.map((r) => ({ value: r.key, label: r.title }))}
+            allLabel={null}
+          />
+          <FilterSelect
+            label="Event"
+            value={event}
+            onChange={setEvent}
+            options={(query.data?.events ?? []).map((e) => ({
+              value: e,
+              label: eventLabel(e),
+            }))}
+            allLabel="Every event"
+          />
+          <FilterSelect
+            label="Role"
+            value={role}
+            onChange={setRole}
+            options={ROLES.map((r) => ({ value: r, label: roleTitle(r) }))}
+            allLabel="Anyone"
+          />
+          <SearchBox
+            label="Search"
+            value={q}
+            instant={false}
+            placeholder="A reference, a name, a reason"
+            onSubmit={setQ}
+          />
+        </FilterBar>
         {period && (
           <MakeReport
             catalogue={catalogue}
@@ -171,6 +170,7 @@ export function AuditPanel({
           />
         )}
       </div>
+      <p className="text-sm text-text-muted">{info.description}</p>
 
       {period === null ? null : query.isLoading ? (
         <Skeleton className="h-60" />

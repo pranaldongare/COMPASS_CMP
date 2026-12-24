@@ -202,12 +202,27 @@ export function InventoryPanel({
   }, [query.data]);
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-3xl text-sm text-text-muted">
-          What the organisation processes, for what, on what basis and for how long, by whom
-          and where: the registers as they stand today.
-          {catalogue.may_choose_office && <> Purposes shown: {officeLabel(office)}.</>}
-        </p>
+      <p className="sr-only">
+        What the organisation processes, for what, on what basis and for how long, by whom
+        and where: the registers as they stand today.
+        {catalogue.may_choose_office && <> Purposes shown: {officeLabel(office)}.</>}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterBar>
+          <SearchBox
+            label="Search"
+            value={q}
+            placeholder="A purpose, processor, source, category or country"
+            onSubmit={setQ}
+          />
+          <FilterSelect
+            label="Status"
+            value={status}
+            onChange={setStatus}
+            options={statuses.map((v) => ({ value: v, label: humanise(v) }))}
+            allLabel="Any status"
+          />
+        </FilterBar>
         <MakeReport
           catalogue={catalogue}
           kind="data_inventory"
@@ -216,21 +231,6 @@ export function InventoryPanel({
           onMade={onMade}
         />
       </div>
-      <FilterBar>
-        <SearchBox
-          label="Search"
-          value={q}
-          placeholder="A purpose, processor, source, category or country"
-          onSubmit={setQ}
-        />
-        <FilterSelect
-          label="Status"
-          value={status}
-          onChange={setStatus}
-          options={statuses.map((v) => ({ value: v, label: humanise(v) }))}
-          allLabel="Any status"
-        />
-      </FilterBar>
       {query.isLoading ? (
         <Skeleton className="h-60" />
       ) : query.isError ? (

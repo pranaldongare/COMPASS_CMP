@@ -89,9 +89,7 @@ export default function SourceDetailPage() {
         title={s.name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Data source
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Data source</span>
             <StatusBadge kind="record" value={s.status} />
             <span className="font-mono">{s.source_code}</span>
           </>

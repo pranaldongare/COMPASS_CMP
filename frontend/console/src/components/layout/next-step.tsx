@@ -34,9 +34,7 @@ export function NextStepBar({
       )}
     >
       <div className="min-w-0 pl-1">
-        <p className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-          Next
-        </p>
+        <p className="text-2xs font-semibold text-accent-text">Next</p>
         <p className="text-sm">
           <span className="font-semibold">{title}</span>
           {why && <span className="text-text-muted"> - {why}</span>}

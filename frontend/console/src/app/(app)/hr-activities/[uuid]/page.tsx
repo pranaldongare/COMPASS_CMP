@@ -99,7 +99,7 @@ export default function HrActivityPage() {
         title={a.name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
+            <span className="text-2xs font-semibold text-accent-text">
               HR activity
             </span>
             <StatusBadge kind="project" value={a.status} />

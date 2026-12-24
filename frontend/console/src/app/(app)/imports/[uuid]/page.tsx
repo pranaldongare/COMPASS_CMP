@@ -118,9 +118,7 @@ export default function ImportDetailPage() {
         title={record.file_name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Import
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Import</span>
             <StatusBadge kind="batch" value={record.status} />
             <span className="basis-full">
               {record.source_name} · received {formatDateTime(record.received_at)}

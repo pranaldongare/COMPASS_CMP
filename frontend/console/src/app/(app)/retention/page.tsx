@@ -465,10 +465,10 @@ function RetentionPageView() {
           <Tab value="reviews">Reviews</Tab>
           <Tab value="settings">Settings</Tab>
         </TabList>
-        <TabPanel value="reviews" className="pt-4">
+        <TabPanel value="reviews">
           <Register />
         </TabPanel>
-        <TabPanel value="settings" className="pt-4">
+        <TabPanel value="settings">
           <Settings />
         </TabPanel>
       </Tabs>
