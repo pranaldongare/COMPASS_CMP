@@ -98,7 +98,7 @@ function ModuleRunner({ mod, course }: { mod: TrainingModule; course: TrainingMo
         {/* The steps, down the side; on a phone, above. */}
         <nav
           aria-label="Steps in this module"
-          className="w-full lg:sticky lg:top-20 lg:w-72 lg:flex-none"
+          className="w-full lg:sticky lg:top-6 lg:w-72 lg:flex-none"
         >
           <Card>
             <CardBody className="space-y-3">

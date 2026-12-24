@@ -17,16 +17,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { AuthLayout } from "@/components/layout/auth-layout";
+import { ConsoleAuth } from "@/components/layout/console-auth";
 import { AuthPageGate } from "@/components/security";
-import { Alert, Button, Field, Input } from "@/components/ui/primitives";
+import { Alert, Button } from "@/components/ui/primitives";
+import { EntryField, EntryInput, PasswordInput } from "@/components/ui/sign-in-fields";
 import { signInWithPassword } from "@/features/auth";
+import { rememberSentTo } from "@/features/auth/sent-to";
 import { config } from "@/lib/config";
 import { ApiError, unexpectedErrorMessage } from "@/lib/errors";
 import { safeRedirectPath, useHydrated } from "@/lib/security";
@@ -41,21 +44,19 @@ type PasswordForm = z.infer<typeof passwordSchema>;
 
 export default function SignInPage() {
   return (
-    <AuthLayout
-      title="Sign in"
-      subtitle="Sign in with your password, then the code sent to your email."
+    <ConsoleAuth
+      title={`Sign in to ${config.productName}`}
+      step={1}
       footer={
-        <div className="space-y-2">
-          <p className="text-center text-xs text-text-subtle">
-            Consented to a project, or want to exercise your rights?{" "}
-            <a
-              href={config.subjectPortalUrl}
-              className="underline underline-offset-2 hover:text-text-muted"
-            >
-              Go to the consent portal
-            </a>
-          </p>
-        </div>
+        <p>
+          Consented to a project, or want to exercise your rights?{" "}
+          <a
+            href={config.subjectPortalUrl}
+            className="block w-fit font-bold text-accent-text hover:underline hover:underline-offset-2"
+          >
+            Go to the consent portal
+          </a>
+        </p>
       }
     >
       {/* useSearchParams() forces client-side rendering, so Next requires a
@@ -66,7 +67,7 @@ export default function SignInPage() {
           <StaffForm />
         </AuthPageGate>
       </React.Suspense>
-    </AuthLayout>
+    </ConsoleAuth>
   );
 }
 
@@ -103,6 +104,7 @@ function StaffForm() {
       const next = safeRedirectPath(params.get("next"), "");
 
       if (result.mfa_required) {
+        rememberSentTo(values.login);
         // The partial session is already set as a cookie. The verify screen is
         // the only thing it unlocks - and it must carry the destination, or
         // every staff sign-in ends on the dashboard whatever link began it.
@@ -151,16 +153,16 @@ function StaffForm() {
     // With POST the unhydrated case is a POST to a page route, which fails
     // visibly and puts nothing in the URL. Observed, not theorised: this
     // happened on a first page load in development.
-    <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="space-y-3" noValidate>
       {formError && <Alert tone="danger">{formError}</Alert>}
 
-      <Field
+      <EntryField
         label="Email or username"
+        icon={Mail}
         error={form.formState.errors.login?.message}
-        required
       >
         {(props) => (
-          <Input
+          <EntryInput
             {...props}
             {...form.register("login")}
             type="text"
@@ -169,18 +171,31 @@ function StaffForm() {
             placeholder="you@organisation.example"
           />
         )}
-      </Field>
+      </EntryField>
 
-      <Field label="Password" error={form.formState.errors.password?.message} required>
+      <EntryField
+        label="Password"
+        icon={LockKeyhole}
+        error={form.formState.errors.password?.message}
+      >
         {(props) => (
-          <Input
+          <PasswordInput
             {...props}
             {...form.register("password")}
-            type="password"
             autoComplete="current-password"
+            placeholder="Enter your password"
           />
         )}
-      </Field>
+      </EntryField>
+
+      <p className="-mt-1 pb-1 text-right text-xs leading-5">
+        <Link
+          href="/sign-in/reset"
+          className="font-bold text-accent-text hover:underline hover:underline-offset-2"
+        >
+          Forgotten your password?
+        </Link>
+      </p>
 
       <Button
         type="submit"
@@ -193,16 +208,8 @@ function StaffForm() {
         disabled={!hydrated}
       >
         Sign in
+        <ArrowRight className="go" aria-hidden="true" />
       </Button>
-
-      <p className="text-center text-sm">
-        <Link
-          href="/sign-in/reset"
-          className="text-accent-text underline underline-offset-2 hover:text-accent"
-        >
-          Forgotten your password?
-        </Link>
-      </p>
     </form>
   );
 }

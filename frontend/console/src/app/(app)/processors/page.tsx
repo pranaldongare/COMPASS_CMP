@@ -12,12 +12,12 @@
 
 import {
   Ban,
+  Building2,
   Eye,
   FileSpreadsheet,
   Pencil,
-  Plus,
-  UsersRound,
   RotateCcw,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
@@ -32,15 +32,16 @@ import {
   useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { ProcessorForm } from "@/features/registry/components/forms";
 import { RespondentsPanel } from "@/features/registry/components/respondents";
 import { RestrictedCountries } from "@/features/registry/components/restricted-countries";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { RowActions } from "@/components/ui/overlay";
 import { Button, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
 import {
   useProcessors,
@@ -71,7 +72,7 @@ export default function ProcessorsPage() {
     status: status || undefined,
     q: q || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const canSuspend = me?.role === "dpo" || me?.role === "admin";
@@ -135,13 +136,13 @@ export default function ProcessorsPage() {
               {canImport && (
                 <Button variant="secondary" onClick={() => setImporting(true)}>
                   <FileSpreadsheet className="size-4" />
-                  Import from Excel
+                  <ShortLabel short="Import Excel">Import from Excel</ShortLabel>
                 </Button>
               )}
               {canSuspend && (
                 <Button variant="primary" onClick={() => setCreating(true)}>
-                  <Plus className="size-4" />
-                  Register processor
+                  <Building2 className="size-4" />
+                  New processor
                 </Button>
               )}
             </>
@@ -183,6 +184,15 @@ export default function ProcessorsPage() {
           "Status",
           "",
         ]}
+        widths={{
+          "Legal name": 18.07,
+          Type: 3.53,
+          Country: 4.33,
+          Contract: 14.67,
+          "Security confirmed": 8.53,
+          Status: 7.13,
+          Actions: 12.53,
+        }}
         keyOf={(p) => p.processor_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -220,7 +230,7 @@ export default function ProcessorsPage() {
             <Td>
               <StatusBadge kind="record" value={p.status} />
             </Td>
-            <Td className="w-12 text-right">
+            <Td className="w-12 whitespace-nowrap">
               <RowActions
                 label={`Actions for ${p.legal_name}`}
                 actions={[

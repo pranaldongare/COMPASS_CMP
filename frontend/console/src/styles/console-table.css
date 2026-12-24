@@ -1,0 +1,654 @@
+/* ===========================================================================
+   Console tables (2026-12-24)
+
+   One table for every page. Its measures and colours are the `--t-*` values at
+   the top; everything under them only uses those. The rule it is drawn by: a
+   row has one thing in colour - its state - and the rest is even, quiet text.
+
+   A list (`.list-card`, or a table straight on the page) never scrolls
+   sideways: its columns add up to its width (`--w`, set by `Th`), one line
+   to a cell, and a longer value ends in an ellipsis with the whole of it under
+   the pointer. A table inside a record's card is read in full. So is a list
+   that says `reads-full`: the breach register, whose rows carry legal duties.
+   =========================================================================== */
+
+.console-sheet {
+  /* Two sizes: what is read, and what stands beside or over it. */
+  --t-text: 0.9rem;
+  --t-small: 0.8rem;
+  --t-row: 3.2rem;
+  --t-pad: 0.75rem;
+  --t-edge: 1rem;
+  --t-fit: 1;
+  --t-head-h: 2.6667rem;
+  --t-head-bg: #f6f8fb;
+  --t-head-ink: #5b6880;
+  --t-head-line: #e6ebf2;
+  --t-ink: #37445a;
+  --t-aside: #74819a;
+  --t-name: #0d1626;
+  --t-line: #edf0f5;
+  --t-hover: #f7f9fc;
+}
+.dark .console-sheet {
+  --t-head-bg: #10213a;
+  --t-head-ink: #a9bad3;
+  --t-head-line: #1d3354;
+  --t-ink: #c4d2e6;
+  --t-aside: #8a9dba;
+  --t-name: #eef4fc;
+  --t-line: #172a47;
+  --t-hover: #11233d;
+}
+
+/* A list stands on a white page, so it needs no box to be seen. */
+:root:not(.dark) .console-frame:has(.list-card, .scroll-x:not(.bg-surface *) > table) {
+  --page-bg: #ffffff;
+}
+.console-sheet .list-card.border.bg-surface.rounded-lg,
+.console-sheet .scroll-x:has(> table):not(.bg-surface *) {
+  overflow: clip;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.console-sheet .scroll-x:has(> table) {
+  container: sheet / inline-size;
+}
+.console-sheet .list-card > .scroll-x {
+  overflow: clip;
+  background: none;
+}
+/* A row of tabs moves sideways only. */
+.console-sheet .scroll-x[role="tablist"] {
+  overflow-y: hidden;
+}
+
+/* ================================================================ headings */
+
+.console-sheet .scroll-x > table {
+  color: var(--t-ink);
+  font-size: var(--t-text);
+  line-height: 1.4;
+  letter-spacing: 0;
+  /* Letters stand where the face puts them, not on whole pixels. */
+  text-rendering: geometricPrecision;
+}
+.console-sheet .scroll-x > table > thead > tr {
+  background: var(--t-head-bg);
+}
+.console-sheet .scroll-x > table > thead th {
+  height: var(--t-head-h);
+  padding: 0 var(--t-pad);
+  border-block: 1px solid var(--t-head-line);
+  background: var(--t-head-bg);
+  color: var(--t-head-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* A long list keeps its headings in sight while the page scrolls. */
+@media (min-width: 64rem) {
+  .console-sheet .list-card > .scroll-x > table:not(.reads-full) > thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+/* ==================================================================== rows */
+
+.console-sheet .scroll-x > table > tbody > tr > td {
+  height: var(--t-row);
+  padding: 0.25rem var(--t-pad);
+  border-bottom: 1px solid var(--t-line);
+  color: inherit;
+}
+.console-sheet .scroll-x > table > :is(thead, tbody) > tr > :first-child {
+  padding-left: var(--t-edge);
+}
+.console-sheet .scroll-x > table > :is(thead, tbody) > tr > :last-child {
+  padding-right: var(--t-edge);
+}
+/* From one edge to the other: the first column starts on the left edge of the
+   list and the last ends on the right one. */
+@container sheet (min-width: 46.01rem) {
+  .console-sheet
+    :is(.list-card > .scroll-x, .scroll-x:not(.bg-surface *))
+    > table
+    > :is(thead, tbody)
+    > tr
+    > :last-child {
+    text-align: right;
+  }
+}
+.console-sheet .scroll-x > table > tbody > tr:hover {
+  background: var(--t-hover);
+}
+.console-sheet .scroll-x > table > tbody > tr:hover > td:first-child {
+  box-shadow: none;
+}
+.console-sheet .scroll-x > table .text-sm {
+  font-size: inherit;
+}
+.console-sheet .scroll-x > table :is(.text-xs, .text-2xs, .due-chip) {
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+.console-sheet .scroll-x > table td > p.mt-0\.5 {
+  margin-top: 0;
+}
+.console-sheet
+  .scroll-x
+  > table
+  > tbody
+  > tr
+  > td
+  :is(.text-text-muted, .text-text-subtle) {
+  color: inherit;
+}
+/* What the row is about leads it, by its ink. */
+.console-sheet .scroll-x > table > tbody > tr > td :is(a, span, p).font-medium.text-text,
+.console-sheet .scroll-x > table > tbody > tr > td.font-medium,
+.console-sheet .scroll-x > table > tbody > tr > td > span.font-medium {
+  color: var(--t-name);
+  font-weight: 600;
+}
+.console-sheet .scroll-x > table > tbody > tr > td a.text-text:hover {
+  color: var(--accent-text);
+}
+/* A date, a count, a reference or a state is one token. */
+.console-sheet tbody td :is(.tabular, .font-mono, .inline-flex.rounded-full) {
+  white-space: nowrap;
+}
+/* Figures of one width where they are read down a column. Not in a reference:
+   the same setting widens its hyphens. */
+.console-sheet .scroll-x > table > tbody td :is(.when, .tabular, .due-chip) {
+  font-variant-numeric: tabular-nums;
+}
+.console-sheet .scroll-x > table > tbody td .font-mono {
+  font-variant-numeric: normal;
+}
+/* What stands beside a value: a time, a section of the Act, an email. */
+.console-sheet .scroll-x > table > tbody > tr > td .cell-aside,
+.console-sheet .scroll-x > table > tbody > tr > td .truncate + .text-xs {
+  color: var(--t-aside);
+}
+.console-sheet .cell-aside {
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+.console-sheet .cell-stack > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.console-sheet .when > .due-chip {
+  margin-left: 0;
+}
+.console-sheet .when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4375rem;
+  white-space: nowrap;
+}
+
+/* ================================================================= columns */
+
+.console-sheet
+  :is(.list-card > .scroll-x, .scroll-x:not(.bg-surface *))
+  > table:not(.reads-full) {
+  /* The list's own scale: a heading that takes two lines changes `--t-fit` for
+     itself, and must not count the room by it. */
+  --t-room: var(--t-fit);
+  table-layout: fixed;
+
+  /* Room left over is shared evenly by every column. Room that is missing is
+     taken from the long text alone, so a reference or a date stays whole. The
+     totals are the table's own (`tellTable` in column-head.tsx). */
+  & > thead th {
+    --need: calc(var(--w, 10) * var(--t-fit) * 1rem);
+    --spare: calc(
+      (100cqi - var(--t-sum, var(--sum, 75)) * var(--t-room) * 1rem) / var(--cols, 7)
+    );
+    width: calc(var(--need) + max(0px, var(--spare)));
+    overflow: hidden;
+  }
+  & > thead th[data-soft] {
+    width: calc(
+      var(--need) + max(0px, var(--spare)) + min(0px, var(--spare)) * var(--cols, 7) *
+        var(--w, 10) / var(--soft, 75)
+    );
+  }
+  & > tbody > tr > td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & > tbody > tr > td > :is(p, div, a.block) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Buttons are never cut. */
+  & > tbody > tr > td:has(button, .row-btn) {
+    overflow: visible;
+    text-overflow: clip;
+  }
+  /* A value with its cell to itself is the size of the others. */
+  & > tbody > tr > td.text-xs,
+  & > tbody > tr > td > span.text-xs:only-child:not(.flag, .due-chip, .rounded-full) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+.console-sheet .scroll-x > table > tbody > tr > td > .inline-flex {
+  vertical-align: middle;
+}
+.console-sheet .scroll-x > table > tbody > tr > td > :is(.flag, .due-chip) {
+  vertical-align: baseline;
+}
+.console-sheet .scroll-x > table:has(> thead th:nth-child(7)) {
+  --t-pad: 0.5rem;
+  --t-edge: 0.75rem;
+}
+
+/* ================================================================ in cells */
+
+/* The one thing in colour: the row's state. */
+.console-sheet .scroll-x > table .inline-flex.rounded-full.border.px-2.py-0\.5 {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+/* The row's own number: text, and a link's blue where it opens the record. It
+   leaves the bold to the name: one bold thing to a row. */
+.console-sheet .scroll-x > table .id-chip,
+.console-sheet .scroll-x > table .id-chip > .font-mono {
+  color: var(--t-name);
+  font-size: inherit;
+  font-weight: 500;
+}
+.console-sheet .scroll-x > table a.id-chip,
+.console-sheet .scroll-x > table a.id-chip > .font-mono {
+  color: var(--accent-text);
+}
+.console-sheet .scroll-x > table a.id-chip:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+/* A kind or a role is a word. */
+.console-sheet .scroll-x > table .tag > .inline-flex.rounded-full.border.px-2.py-0\.5 {
+  display: inline;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+/* A clock takes colour as it runs down. */
+.console-sheet .scroll-x > table .due-chip.is-clear {
+  background: none;
+  padding-inline: 0;
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+/* People: one size of circle for the row's own, a smaller one beside it. */
+.console-sheet .scroll-x > table .inline-grid.rounded-full.font-semibold {
+  width: 1.7333rem;
+  height: 1.7333rem;
+  font-size: 0.6333rem;
+}
+.console-sheet .scroll-x > table .flex.gap-3:has(> .inline-grid.rounded-full) {
+  gap: 0.625rem;
+}
+/* The name on the row's own middle line, whatever the circle beside it. */
+.console-sheet .person {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.console-sheet .scroll-x > table .person > .inline-grid.rounded-full.font-semibold {
+  width: 1.3333rem;
+  height: 1.3333rem;
+  margin-right: 0.4375rem;
+  font-size: 0.5333rem;
+  vertical-align: middle;
+}
+/* A count out of a total. */
+.console-sheet .meter {
+  --tone: #4f86e0;
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.25rem;
+  margin-left: 0.4375rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 20%, var(--surface));
+  overflow: hidden;
+  vertical-align: middle;
+}
+.console-sheet .meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+}
+.console-sheet .meter.is-good {
+  --tone: #2a9d62;
+}
+.console-sheet .meter.is-near {
+  --tone: #d17a00;
+}
+.console-sheet .meter.is-bad {
+  --tone: #d92d3a;
+}
+
+.console-sheet .row-btn,
+.console-sheet td .size-8[aria-haspopup="menu"],
+.console-sheet td :is(a, button).inline-flex.rounded-full.font-medium.h-8 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  height: 1.7333rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 0.5625rem;
+  color: var(--t-ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+.console-sheet td .size-8[aria-haspopup="menu"] {
+  width: 1.7333rem;
+  padding: 0;
+}
+.console-sheet .row-btn:hover,
+.console-sheet td .size-8[aria-haspopup="menu"]:is(:hover, [data-state="open"]) {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--t-name);
+}
+.console-sheet .row-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* ==================================================================== foot */
+
+.console-sheet .list-foot {
+  padding: 0.75rem 0 0;
+}
+.console-sheet .list-foot > * {
+  color: var(--text-subtle);
+  font-size: 0.8rem;
+}
+.console-sheet .rows-choice {
+  height: 1.8667rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background-color: var(--surface);
+  background-position: right 0.375rem center;
+  padding: 0 1.5rem 0 0.5rem;
+  color: var(--text);
+  font-weight: 500;
+}
+.console-sheet .page-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.8667rem;
+  height: 1.8667rem;
+  border-radius: 0.375rem;
+  padding: 0 0.375rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.console-sheet .page-btn svg {
+  width: 0.9333rem;
+  height: 0.9333rem;
+}
+.console-sheet .page-btn:not(:disabled):hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+.console-sheet .page-btn[aria-current="page"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.console-sheet .page-btn:disabled {
+  opacity: 0.4;
+}
+.console-sheet :is(.page-btn, .rows-choice):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* =========================================================== narrow, phone */
+
+/* Eight columns with buttons on a laptop, or a list that asks for it
+   (`compact`): their pictures, and the word under the pointer. */
+@media (max-width: 90rem) {
+  .console-sheet .scroll-x > table .row-btn.is-compact,
+  .console-sheet .scroll-x > table:has(> thead th:nth-child(8)) .row-btn[title] {
+    gap: 0;
+    padding: 0 0.4375rem;
+    font-size: 0;
+  }
+}
+/* Narrower than a laptop's: a step smaller and closer, still one line to a
+   cell. */
+@container sheet (max-width: 66rem) {
+  .console-sheet .scroll-x > table:has(> thead th:first-child) {
+    --t-text: 0.8rem;
+    --t-fit: 0.93;
+    --t-sum: var(--sum-tight);
+    --t-pad: 0.375rem;
+    --t-edge: 0.5rem;
+  }
+  .console-sheet .scroll-x > table > thead th {
+    font-size: 0.7667rem;
+  }
+  .console-sheet .scroll-x > table > thead th > .col-label {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .console-sheet
+    .scroll-x
+    > table
+    :is(.meter, .due-chip.is-clear, .inline-grid.rounded-full.font-semibold) {
+    display: none;
+  }
+  .console-sheet .scroll-x > table .inline-flex.rounded-full.border.px-2.py-0\.5 {
+    padding-inline: 0.375rem;
+    font-size: 0.7333rem;
+  }
+  .console-sheet .scroll-x > table .row-btn {
+    gap: 0;
+    padding: 0 0.4375rem;
+    font-size: 0;
+  }
+}
+/* There, a date, a hash or a person's name takes two short lines, so nothing of
+   it is lost and a reference stays whole (`data-two`, from column-head.tsx). */
+@container sheet (min-width: 46.01rem) and (max-width: 66rem) {
+  .console-sheet .scroll-x > table[data-two~="1"] > thead th:nth-child(1),
+  .console-sheet .scroll-x > table[data-two~="2"] > thead th:nth-child(2),
+  .console-sheet .scroll-x > table[data-two~="3"] > thead th:nth-child(3),
+  .console-sheet .scroll-x > table[data-two~="4"] > thead th:nth-child(4),
+  .console-sheet .scroll-x > table[data-two~="5"] > thead th:nth-child(5),
+  .console-sheet .scroll-x > table[data-two~="6"] > thead th:nth-child(6),
+  .console-sheet .scroll-x > table[data-two~="7"] > thead th:nth-child(7),
+  .console-sheet .scroll-x > table[data-two~="8"] > thead th:nth-child(8),
+  .console-sheet .scroll-x > table[data-two~="9"] > thead th:nth-child(9) {
+    --t-fit: 0.6324;
+  }
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="1"]
+    > tbody
+    > tr
+    > td:nth-child(1),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="2"]
+    > tbody
+    > tr
+    > td:nth-child(2),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="3"]
+    > tbody
+    > tr
+    > td:nth-child(3),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="4"]
+    > tbody
+    > tr
+    > td:nth-child(4),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="5"]
+    > tbody
+    > tr
+    > td:nth-child(5),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="6"]
+    > tbody
+    > tr
+    > td:nth-child(6),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="7"]
+    > tbody
+    > tr
+    > td:nth-child(7),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="8"]
+    > tbody
+    > tr
+    > td:nth-child(8),
+  .console-sheet
+    .list-card
+    > .scroll-x
+    > table[data-two~="9"]
+    > tbody
+    > tr
+    > td:nth-child(9) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+
+    /* What is inside follows its cell onto the second line. */
+    & :is(.tabular, .font-mono, .tag, .tag > span) {
+      overflow: visible;
+      white-space: normal;
+    }
+  }
+}
+/* A phone: a row is a block, each value beside its heading. The headings come
+   from the table itself (`--c1`, `--c2`... set by `Th`). */
+@container sheet (max-width: 46rem) {
+  .console-sheet .scroll-x > table:has(.col-label) {
+    display: block;
+    border-top: 1px solid var(--t-head-line);
+
+    & > thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & > tbody {
+      display: block;
+    }
+    & > tbody > tr {
+      display: block;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--t-head-line);
+    }
+    & > tbody > tr > td {
+      position: relative;
+      display: block;
+      height: auto;
+      min-height: 1.875rem;
+      padding: 0.25rem 0 0.25rem 8.25rem;
+      border: 0;
+      text-align: left;
+    }
+    & > tbody > tr > td::before {
+      content: var(--label, "");
+      position: absolute;
+      left: 0;
+      width: 7.5rem;
+      color: var(--text-subtle);
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    & > tbody > tr > td[colspan] {
+      padding-left: 0;
+    }
+    & > tbody > tr > td[colspan]::before {
+      content: none;
+    }
+  }
+  .console-sheet .scroll-x > table .row-btn {
+    gap: 0.3125rem;
+    padding: 0 0.5rem;
+    font-size: 0.8rem;
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(1) {
+    --label: var(--c1);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(2) {
+    --label: var(--c2);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(3) {
+    --label: var(--c3);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(4) {
+    --label: var(--c4);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(5) {
+    --label: var(--c5);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(6) {
+    --label: var(--c6);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(7) {
+    --label: var(--c7);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(8) {
+    --label: var(--c8);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(9) {
+    --label: var(--c9);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(10) {
+    --label: var(--c10);
+  }
+  .console-sheet .scroll-x > table > tbody > tr > td:nth-child(11) {
+    --label: var(--c11);
+  }
+}

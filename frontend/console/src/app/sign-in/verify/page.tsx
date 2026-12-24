@@ -12,13 +12,16 @@
  */
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
-import { AuthLayout } from "@/components/layout/auth-layout";
+import { ConsoleAuth } from "@/components/layout/console-auth";
 import { AuthPageGate } from "@/components/security";
-import { Alert, Button, Field, Input } from "@/components/ui/primitives";
+import { Alert, Button, Field } from "@/components/ui/primitives";
+import { OtpInput } from "@/components/ui/sign-in-fields";
 import { resendMfa, signOut, verifyMfa } from "@/features/auth";
+import { forgetSentTo, useSentTo } from "@/features/auth/sent-to";
 import { ApiError, unexpectedErrorMessage } from "@/lib/errors";
 import { navigateFresh, safeRedirectPath, useHydrated } from "@/lib/security";
 import { useAuth } from "@/providers";
@@ -26,20 +29,22 @@ import { useAuth } from "@/providers";
 const CODE_LENGTH = 6;
 
 export default function VerifyPage() {
+  const sentTo = useSentTo();
   return (
-    <AuthLayout
-      title="Verify it is you"
-      subtitle={`Your role requires a second factor. We have sent a ${CODE_LENGTH}-digit code to your registered email.`}
+    <ConsoleAuth
+      title="OTP verification"
+      step={2}
+      subtitle={
+        <span className="font-bold text-success-text">
+          An OTP has been sent to {sentTo ?? "your registered email"}
+        </span>
+      }
       assurances={[
         "A second factor is required for privileged roles",
-        "Codes expire after ten minutes",
+        "Codes expire after five minutes",
         "Requesting a new code invalidates the previous one",
       ]}
-      footer={
-        <p className="text-center text-xs text-text-subtle">
-          If you did not try to sign in, tell the Privacy Office.
-        </p>
-      }
+      footer={<p>If you did not try to sign in, tell the Privacy Office.</p>}
     >
       {/* useSearchParams() forces client-side rendering, so Next requires a
           suspense boundary around anything that reads it. Without this the
@@ -49,7 +54,7 @@ export default function VerifyPage() {
           <VerifyForm />
         </AuthPageGate>
       </React.Suspense>
-    </AuthLayout>
+    </ConsoleAuth>
   );
 }
 
@@ -77,6 +82,10 @@ function VerifyForm() {
 
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
+  // The boxes stay red until the code is changed; the words stay until the
+  // next try, since they may say to wait.
+  const [refused, setRefused] = React.useState(false);
+  const field = React.useRef<HTMLInputElement>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [resending, setResending] = React.useState(false);
@@ -110,11 +119,16 @@ function VerifyForm() {
     setNotice(null);
     try {
       await verifyMfa({ code });
+      forgetSentTo();
       await refresh();
       router.replace(destination);
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.userMessage());
+        setRefused(true);
+        // Back in the boxes with the wrong code taken whole: typing replaces it.
+        field.current?.focus();
+        field.current?.select();
         // A rate limit here means the code was discarded after too many
         // attempts. Say so, rather than letting them keep typing into a code
         // that no longer exists.
@@ -141,6 +155,7 @@ function VerifyForm() {
       await resendMfa();
       setNotice("A new code has been sent. The previous one no longer works.");
       setCode("");
+      setRefused(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.userMessage() : "Could not resend the code.");
     } finally {
@@ -150,23 +165,23 @@ function VerifyForm() {
 
   return (
     <>
-      <form method="post" onSubmit={verify} className="space-y-4" noValidate>
+      <form method="post" onSubmit={verify} className="space-y-5" noValidate>
         {error && <Alert tone="danger">{error}</Alert>}
         {notice && <Alert tone="info">{notice}</Alert>}
 
         <Field label={`${CODE_LENGTH}-digit code`} required>
           {(props) => (
-            <Input
+            <OtpInput
               {...props}
+              ref={field}
+              aria-invalid={refused || undefined}
+              length={CODE_LENGTH}
               value={code}
-              onChange={(e) =>
-                setCode(e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH))
-              }
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="000000"
+              onChange={(value) => {
+                setCode(value);
+                setRefused(false);
+              }}
               autoFocus
-              className="h-14 text-center indent-[0.5em] font-mono text-2xl tracking-[0.5em]"
             />
           )}
         </Field>
@@ -182,15 +197,16 @@ function VerifyForm() {
           disabled={!hydrated || code.length !== CODE_LENGTH}
         >
           Verify and continue
+          <ArrowRight className="go" aria-hidden="true" />
         </Button>
       </form>
 
-      <div className="mt-5 flex items-center justify-between text-xs">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
         <button
           type="button"
           onClick={resend}
           disabled={resending}
-          className="text-accent-text underline underline-offset-2 disabled:opacity-50"
+          className="font-bold text-accent-text hover:underline hover:underline-offset-2 disabled:opacity-50"
         >
           {resending ? "Sending…" : "Send a new code"}
         </button>

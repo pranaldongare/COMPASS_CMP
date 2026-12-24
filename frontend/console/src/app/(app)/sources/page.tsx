@@ -11,16 +11,17 @@
 import {
   Ban,
   Building2,
+  Database,
   Eye,
   FileSpreadsheet,
   Pencil,
-  Plus,
-  UserRoundCog,
   RotateCcw,
+  UserRoundCog,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { Stacked } from "@/components/data-display/cell-parts";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -32,6 +33,7 @@ import {
   useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { SourceForm } from "@/features/registry/components/forms";
 import {
   AssignSourceOwnerDialog,
@@ -39,10 +41,11 @@ import {
 } from "@/features/registry/components/source-owner";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
-import { RowActions, Tooltip } from "@/components/ui/overlay";
+import { Tooltip } from "@/components/ui/overlay";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Alert, Badge, Button, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
 import {
   useAllProcessors,
@@ -109,7 +112,7 @@ export default function SourcesPage() {
     unmapped: unmapped || undefined,
     unowned: unowned || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const canSuspend = me?.role === "dpo" || me?.role === "admin";
@@ -182,13 +185,13 @@ export default function SourcesPage() {
               {canImport && (
                 <Button variant="secondary" onClick={() => setImporting(true)}>
                   <FileSpreadsheet className="size-4" />
-                  Import from Excel
+                  <ShortLabel short="Import Excel">Import from Excel</ShortLabel>
                 </Button>
               )}
               {canCreate && (
                 <Button variant="primary" onClick={() => setCreating(true)}>
-                  <Plus className="size-4" />
-                  Register source
+                  <Database className="size-4" />
+                  New source
                 </Button>
               )}
             </>
@@ -277,7 +280,24 @@ export default function SourcesPage() {
         query={query}
         stack={stack}
         caption="Registered data sources"
-        columns={["Source", "Processor", "Accountable", "Authoritative for", "Status", ""]}
+        columns={[
+          "Source",
+          "Exchange",
+          "Processor",
+          "Accountable",
+          "Authoritative for",
+          "Status",
+          "",
+        ]}
+        widths={{
+          Source: 13.6,
+          Exchange: 12.07,
+          Processor: 15.2,
+          Accountable: 11,
+          "Authoritative for": 8.47,
+          Status: 6.2,
+          Actions: 8.13,
+        }}
         keyOf={(s) => s.source_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -291,18 +311,18 @@ export default function SourcesPage() {
         row={(s) => (
           <Tr>
             <Td className="max-w-72">
-              <Link
-                href={`/sources/${s.source_uuid}`}
-                className="block truncate font-medium text-text hover:text-accent-text hover:underline"
-                title={s.name}
-              >
-                {s.name}
-              </Link>
-              <p className="mt-0.5 truncate text-xs text-text-subtle">
-                <span className="font-mono">{s.source_code}</span>
-                {" · "}
-                {humanise(s.source_role)} · {humanise(s.exchange_mode)}
-              </p>
+              <Stacked under={s.source_code}>
+                <Link
+                  href={`/sources/${s.source_uuid}`}
+                  className="font-medium text-text hover:text-accent-text hover:underline"
+                  title={s.name}
+                >
+                  {s.name}
+                </Link>
+              </Stacked>
+            </Td>
+            <Td className="text-text-muted">
+              {humanise(s.source_role)} · {humanise(s.exchange_mode)}
             </Td>
             {/* Who operates this source. Optional by design: a source the
                 organisation runs itself has no processor, and requiring one
@@ -349,8 +369,9 @@ export default function SourcesPage() {
             <Td>
               <StatusBadge kind="record" value={s.status} />
             </Td>
-            <Td className="w-12 text-right">
+            <Td className="w-12 whitespace-nowrap">
               <RowActions
+                compact
                 label={`Actions for ${s.name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/sources/${s.source_uuid}` },

@@ -15,6 +15,7 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Card,
@@ -24,7 +25,6 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { MakeReport } from "@/features/analytics/components/make-report";

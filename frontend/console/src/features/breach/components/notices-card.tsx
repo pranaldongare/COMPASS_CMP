@@ -22,6 +22,7 @@ import * as React from "react";
 
 import { useConfirm } from "@/components/ui/confirm";
 import { ConfirmDialog } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -34,7 +35,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { approveNotice, draftNotice, editNotice, getNotices, sendNotice } from "@/features/breach/api";

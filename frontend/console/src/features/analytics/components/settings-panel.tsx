@@ -18,6 +18,7 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -31,7 +32,6 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { errorText, formatValue } from "@/features/analytics/format";

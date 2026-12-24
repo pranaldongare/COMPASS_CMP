@@ -8,11 +8,12 @@
  */
 "use client";
 
-import { Plus, Tags } from "lucide-react";
+import { Tags } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -20,6 +21,7 @@ import {
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -28,7 +30,6 @@ import {
   Table,
   TableSkeleton,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import {
@@ -36,7 +37,6 @@ import {
   CategoryStatusBadge,
 } from "@/features/hr-categories/components/category-form";
 import { useHrCategories } from "@/features/hr-categories";
-import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
 
 export default function HrCategoriesPage() {
@@ -51,7 +51,7 @@ export default function HrCategoriesPage() {
 
   const newButton = canWrite ? (
     <Button variant="primary" size="sm" onClick={() => setCreating(true)}>
-      <Plus className="size-4" />
+      <Tags className="size-4" />
       New category
     </Button>
   ) : null;
@@ -118,10 +118,7 @@ export default function HrCategoriesPage() {
               {rows.map((c) => (
                 <Tr key={c.category_uuid}>
                   <Td>
-                    <Link
-                      href={`/hr-categories/${c.category_uuid}`}
-                      className="font-medium text-text hover:text-accent-text hover:underline"
-                    >
+                    <Link href={`/hr-categories/${c.category_uuid}`} className="id-chip">
                       <Mono>{c.category_code}</Mono>
                     </Link>
                   </Td>
@@ -133,7 +130,7 @@ export default function HrCategoriesPage() {
                   <Td className="tabular text-text-muted">{c.poc_count}</Td>
                   <Td className="tabular text-text-muted">{c.template_count}</Td>
                   <Td className="whitespace-nowrap text-text-muted">
-                    {formatDateTime(c.updated_at)}
+                    <When at={c.updated_at} />
                   </Td>
                 </Tr>
               ))}

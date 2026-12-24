@@ -23,6 +23,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
   CircleDot,
   FolderKanban,
   Search,
@@ -35,6 +36,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -43,7 +45,6 @@ import {
   Input,
   Table,
   TableSkeleton,
-  Th,
 } from "@/components/ui/primitives";
 import type { ApiError } from "@/lib/errors";
 import { cn } from "@/lib/format";
@@ -65,6 +66,9 @@ import type { Page } from "@/types";
 const CURSOR = "cursor";
 /** The cursors of the pages before this one, in order; "" is the first page. */
 const PREVIOUS = "prev";
+/** How many rows a page holds, when the reader has chosen. */
+const ROWS = "rows";
+const ROW_CHOICES = [10, 15, 25, 50, 100];
 
 function writeUrl(change: (params: URLSearchParams) => void): void {
   const url = new URL(window.location.href);
@@ -79,21 +83,49 @@ function useRerender(): () => void {
 }
 
 /** Cursor stack, plus the reset that filter changes must trigger. In the URL. */
-export function useCursorStack(): {
+export function useCursorStack(defaultRows = 25): {
   cursor: string | undefined;
   canGoBack: boolean;
   /** 1 for the first page: how many pages back the cursor stack goes, plus one. */
   page: number;
   next: (cursor: string | null) => void;
   back: () => void;
+  /** To a page already passed through: a cursor list knows the way back only. */
+  goTo: (page: number) => void;
   reset: () => void;
+  /** Rows to a page: what the query asks for. */
+  limit: number;
+  setLimit: (rows: number) => void;
 } {
   const params = useSearchParams();
   const rerender = useRerender();
   const cursor = params.get(CURSOR) ?? undefined;
   const previous = params.getAll(PREVIOUS);
+  const asked = Number(params.get(ROWS));
+
+  const goTo = (page: number) => {
+    writeUrl((p) => {
+      const before = p.getAll(PREVIOUS);
+      const target = before[page - 1];
+      p.delete(PREVIOUS);
+      for (const c of before.slice(0, page - 1)) p.append(PREVIOUS, c);
+      if (target) p.set(CURSOR, target);
+      else p.delete(CURSOR);
+    });
+    rerender();
+  };
 
   return {
+    limit: ROW_CHOICES.includes(asked) ? asked : defaultRows,
+    setLimit: (rows) => {
+      writeUrl((p) => {
+        if (rows === defaultRows) p.delete(ROWS);
+        else p.set(ROWS, String(rows));
+        resetPage(p);
+      });
+      rerender();
+    },
+    goTo,
     cursor,
     canGoBack: previous.length > 0,
     page: previous.length + 1,
@@ -105,17 +137,7 @@ export function useCursorStack(): {
       });
       rerender();
     },
-    back: () => {
-      writeUrl((p) => {
-        const before = p.getAll(PREVIOUS);
-        const last = before.pop();
-        p.delete(PREVIOUS);
-        for (const c of before) p.append(PREVIOUS, c);
-        if (last) p.set(CURSOR, last);
-        else p.delete(CURSOR);
-      });
-      rerender();
-    },
+    back: () => goTo(previous.length),
     reset: () => {
       writeUrl(resetPage);
       rerender();
@@ -364,20 +386,10 @@ export function SearchBox({
   );
 }
 
-/**
- * The toolbar above a list.
- *
- * One row of compact controls over the table (2026-10-10; it was a boxed
- * panel with a label over every control, which pushed the data a third of the
- * way down the page). The table reads as the answer to the row above it.
- */
-export function FilterBar({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-2.5" role="group" aria-label="Filters">
-      {children}
-    </div>
-  );
-}
+/** The search leads the row of filters, wherever a page writes it. */
+SearchBox.leadsRow = true;
+
+export { FilterBar } from "@/components/data-display/filter-bar";
 
 /**
  * A date filter in the same shape as `FilterSelect`: the label inside, blue
@@ -528,7 +540,7 @@ export function ResourceList<T>({
   empty,
   stack,
   keyOf,
-  pageSize = 25,
+  widths,
 }: {
   query: {
     data?: Page<T>;
@@ -548,8 +560,8 @@ export function ResourceList<T>({
   };
   stack: ReturnType<typeof useCursorStack>;
   keyOf: (item: T) => string;
-  /** The `limit` the page asks for, to number the rows and pages. */
-  pageSize?: number;
+  /** Column widths in rem, by heading, where the usual one does not suit. */
+  widths?: Record<string, number>;
 }) {
   const items = query.data?.items ?? [];
   const rowKeys = items.map(keyOf);
@@ -593,7 +605,7 @@ export function ResourceList<T>({
 
   if (query.isLoading) {
     return (
-      <Card>
+      <Card className="list-card">
         <TableSkeleton rows={6} cols={columns.length} />
       </Card>
     );
@@ -601,23 +613,23 @@ export function ResourceList<T>({
 
   if (items.length === 0) {
     return (
-      <Card>
+      <Card className="list-card">
         <EmptyState {...empty} />
       </Card>
     );
   }
 
+  // The rows, then where this page sits, on one sheet (2026-12-24).
   return (
-    <>
+    <Card className="list-card">
       <Table>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
             {columns.map((c, i) => (
-              <Th key={c || `col-${i}`}>
-                {/* A blank heading is the row-menu column: named for screen
-                    readers, silent on screen. */}
-                {c || <span className="sr-only">Actions</span>}
+              <Th key={c || `col-${i}`} width={widths?.[c || "Actions"]}>
+                {/* A blank heading is the column of row actions. */}
+                {c || "Actions"}
               </Th>
             ))}
           </tr>
@@ -629,58 +641,125 @@ export function ResourceList<T>({
         </tbody>
       </Table>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="tabular text-xs text-text-subtle">
-          {/* "Showing 26-50 of 312" (2026-10-10): where this page sits. */}
-          Showing{" "}
-          <span className="font-medium text-text-muted">
-            {(stack.page - 1) * pageSize + 1}–{(stack.page - 1) * pageSize + items.length}
+      <Pager
+        stack={stack}
+        shown={items.length}
+        total={query.data?.total ?? null}
+        hasNext={Boolean(query.data?.next_cursor)}
+        onNext={() => stack.next(query.data?.next_cursor ?? null)}
+        refreshing={query.isFetching}
+      />
+    </Card>
+  );
+}
+
+/**
+ * A list's foot: how many rows to a page, which rows these are, and the pages.
+ *
+ * The list is cursor-paginated, so only the pages already passed through and
+ * the next one can be opened; those are the numbers shown.
+ */
+function Pager({
+  stack,
+  shown,
+  total,
+  hasNext,
+  onNext,
+  refreshing,
+}: {
+  stack: ReturnType<typeof useCursorStack>;
+  shown: number;
+  total: number | null;
+  hasNext: boolean;
+  onNext: () => void;
+  refreshing: boolean;
+}) {
+  const id = React.useId();
+  const { page, limit } = stack;
+  const first = (page - 1) * limit + 1;
+  // The first page, then the ones around this one.
+  const pages = [1, page - 1, page, ...(hasNext ? [page + 1] : [])].filter(
+    (n, i, all) => n >= 1 && all.indexOf(n) === i,
+  );
+  const choices = ROW_CHOICES.includes(limit) ? ROW_CHOICES : [limit, ...ROW_CHOICES];
+  return (
+    <div className="list-foot flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
+        <label htmlFor={id}>Rows per page</label>
+        <select
+          id={id}
+          value={limit}
+          onChange={(e) => stack.setLimit(Number(e.target.value))}
+          className="rows-choice select-chevron cursor-pointer appearance-none"
+        >
+          {choices.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <span className="tabular">
+          {first}–{first + shown - 1}
+          {total != null && <> of {total}</>} rows
+        </span>
+        {refreshing && (
+          <span className="inline-flex items-center gap-1.5 text-accent-text">
+            <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />
+            refreshing
           </span>
-          {query.data?.total != null && (
-            <>
-              {" "}of <span className="font-medium text-text-muted">{query.data.total}</span>
-            </>
-          )}
-          {query.isFetching && (
-            <span className="ml-2 inline-flex items-center gap-1.5 text-accent-text">
-              <span
-                className="size-1.5 animate-pulse rounded-full bg-accent"
-                aria-hidden="true"
-              />
-              refreshing
-            </span>
-          )}
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!stack.canGoBack}
-            onClick={stack.back}
-          >
-            <ChevronLeft aria-hidden="true" />
-            Previous
-          </Button>
-          <span className="grid h-8 min-w-8 place-items-center rounded-md bg-accent px-2.5 text-xs font-semibold text-accent-contrast tabular">
-            {stack.page}
-          </span>
-          {query.data?.total != null && query.data.total > pageSize && (
-            <span className="self-center text-xs text-text-subtle tabular">
-              of {Math.max(1, Math.ceil(query.data.total / pageSize))}
-            </span>
-          )}
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!query.data?.next_cursor}
-            onClick={() => stack.next(query.data?.next_cursor ?? null)}
-          >
-            Next
-            <ChevronRight aria-hidden="true" />
-          </Button>
-        </div>
+        )}
       </div>
-    </>
+      <nav aria-label="Pages" className="flex items-center gap-1">
+        <button
+          type="button"
+          className="page-btn page-step"
+          aria-label="First page"
+          disabled={!stack.canGoBack}
+          onClick={stack.reset}
+        >
+          <ChevronsLeft aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="page-btn page-step"
+          aria-label="Previous page"
+          disabled={!stack.canGoBack}
+          onClick={stack.back}
+        >
+          <ChevronLeft aria-hidden="true" />
+        </button>
+        {pages.map((n, i) => (
+          <React.Fragment key={n}>
+            {i > 0 && n - pages[i - 1] > 1 && (
+              <span aria-hidden="true" className="px-1 text-xs text-text-subtle">
+                …
+              </span>
+            )}
+            <button
+              type="button"
+              className="page-btn tabular"
+              aria-label={`Page ${n}`}
+              aria-current={n === page ? "page" : undefined}
+              onClick={() => {
+                if (n > page) onNext();
+                else if (n < page) stack.goTo(n);
+              }}
+            >
+              {n}
+            </button>
+          </React.Fragment>
+        ))}
+        <button
+          type="button"
+          className="page-btn page-step"
+          aria-label="Next page"
+          disabled={!hasNext}
+          onClick={onNext}
+        >
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </nav>
+    </div>
   );
 }
 

@@ -20,6 +20,7 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { useConfirm } from "@/components/ui/confirm";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -35,7 +36,6 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import {

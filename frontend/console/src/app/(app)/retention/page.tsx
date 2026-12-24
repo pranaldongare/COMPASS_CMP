@@ -21,6 +21,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -36,7 +37,6 @@ import {
   Table,
   TableSkeleton,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import {
@@ -47,6 +47,7 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
+import { ShortLabel } from "@/components/ui/short-label";
 import {
   KIND_LABEL,
   STATUS_LABEL,
@@ -111,7 +112,7 @@ function Tiles({
           aria-pressed={status === t.key}
           onClick={() => onPick(status === t.key ? "" : t.key)}
           className={cn(
-            "bg-bg-raised rounded-xl border p-4 text-left transition hover:border-accent-border",
+            "rounded-xl border bg-surface p-4 text-left shadow-[var(--shadow-card)] transition hover:border-accent-border",
             status === t.key
               ? "border-accent-border ring-2 ring-accent-subtle"
               : "border-border",
@@ -163,7 +164,7 @@ function Register() {
   return (
     <div className="space-y-4">
       {all.data && <Tiles reviews={all.data} status={status} onPick={setStatus} />}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <FilterBar>
           <SearchBox
             label="Search"
@@ -203,10 +204,14 @@ function Register() {
           disabled={refresh.isPending}
         >
           <RefreshCw className="size-4" aria-hidden="true" />
-          {refresh.isPending ? "Looking…" : "Look again now"}
+          {refresh.isPending ? (
+            "Looking…"
+          ) : (
+            <ShortLabel short="Look again">Look again now</ShortLabel>
+          )}
         </Button>
       </div>
-      <Card>
+      <Card className="list-card">
         {all.isLoading ? (
           <CardBody>
             <TableSkeleton rows={5} cols={6} />
@@ -451,7 +456,10 @@ function RetentionPageView() {
   const [tab, setTab] = useHashTab(TABS, "reviews");
   return (
     <>
-      <PageHeader title="Retention" />
+      <PageHeader
+        title="Retention"
+        description="Consents about to run out and data that must go: each review, who has answered for it, and the settings that decide when one starts."
+      />
       <Tabs value={tab} onValueChange={setTab} label="Retention" layout="underline">
         <TabList>
           <Tab value="reviews">Reviews</Tab>

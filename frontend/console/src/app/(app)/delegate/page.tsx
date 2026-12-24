@@ -22,7 +22,7 @@
  */
 "use client";
 
-import { CalendarClock, HandHelping, Plus, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { CalendarClock, HandHelping, ShieldCheck, UserRoundCheck } from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
@@ -39,6 +39,7 @@ import {
   Skeleton,
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import {
   useAllDelegations,
   useHeldDelegations,
@@ -83,12 +84,15 @@ export default function CoverPage() {
               {isAdmin && (
                 <Button variant="primary" onClick={() => setArranging("someone")}>
                   <UserRoundCheck className="size-4" />
-                  Arrange cover for someone
+                  <ShortLabel short="Arrange cover">Arrange cover for someone</ShortLabel>
                 </Button>
               )}
-              <Button variant={isAdmin ? "secondary" : "primary"} onClick={() => setArranging("mine")}>
-                <Plus className="size-4" />
-                Delegate my work
+              <Button
+                variant={isAdmin ? "secondary" : "primary"}
+                onClick={() => setArranging("mine")}
+              >
+                <HandHelping className="size-4" />
+                <ShortLabel short="Delegate work">Delegate my work</ShortLabel>
               </Button>
             </div>
           ) : null
@@ -97,9 +101,9 @@ export default function CoverPage() {
 
       {!canArrange && (
         <Alert tone="info" className="mb-4">
-          Delegation applies to roles whose access is defined by assignment — a DPO or
-          a Data Collection Owner. Your projects are the ones you created, and
-          authorship is not something somebody else can stand in for.
+          Delegation applies to roles whose access is defined by assignment — a DPO or a
+          Data Collection Owner. Your projects are the ones you created, and authorship is
+          not something somebody else can stand in for.
         </Alert>
       )}
 
@@ -134,7 +138,10 @@ export default function CoverPage() {
         )}
       </div>
 
-      <Dialog open={arranging !== null} onOpenChange={(open) => !open && setArranging(null)}>
+      <Dialog
+        open={arranging !== null}
+        onOpenChange={(open) => !open && setArranging(null)}
+      >
         <DialogContent
           title={arranging === "someone" ? "Arrange cover for someone" : "Delegate my work"}
           description={
@@ -144,7 +151,10 @@ export default function CoverPage() {
           }
         >
           {arranging && (
-            <GrantCoverForm forSomeone={arranging === "someone"} onDone={() => setArranging(null)} />
+            <GrantCoverForm
+              forSomeone={arranging === "someone"}
+              onDone={() => setArranging(null)}
+            />
           )}
         </DialogContent>
       </Dialog>
@@ -184,11 +194,19 @@ function Section({
             <Skeleton className="h-12" />
           </div>
         ) : !query.data?.length ? (
-          <EmptyState illustration={<EmptyRecords />} title={empty} description={emptyHint} />
+          <EmptyState
+            illustration={<EmptyRecords />}
+            title={empty}
+            description={emptyHint}
+          />
         ) : (
           <ul className="divide-y divide-border">
             {query.data.map((d) => (
-              <DelegationRow key={d.delegation_uuid} delegation={d} perspective={perspective} />
+              <DelegationRow
+                key={d.delegation_uuid}
+                delegation={d}
+                perspective={perspective}
+              />
             ))}
           </ul>
         )}
@@ -253,7 +271,7 @@ function DelegationRow({
             )}
           </span>
         </p>
-        {d.reason && <p className="mt-1 text-xs italic text-text-subtle">“{d.reason}”</p>}
+        {d.reason && <p className="mt-1 text-xs text-text-subtle italic">“{d.reason}”</p>}
       </div>
 
       {/* Either party may end it — the delegate as well as the delegator,

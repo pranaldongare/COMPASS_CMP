@@ -24,6 +24,7 @@ import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
 import { useConfirm } from "@/components/ui/confirm";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -36,7 +37,6 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import {

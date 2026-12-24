@@ -42,11 +42,11 @@ describe("QuickAction", () => {
     const { unmount } = render(
       <QuickAction me={makeMe({ role: "rnd_user", writes: ["project"] })} />,
     );
-    expect(screen.getByRole("button", { name: "Register a project" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New project" })).toBeInTheDocument();
     unmount();
     render(<QuickAction me={makeMe({ role: "admin", writes: ["user"] })} />);
     expect(
-      screen.getByRole("button", { name: "Provision an account" }),
+      screen.getByRole("button", { name: "New account" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "New notice template" }),
@@ -76,7 +76,7 @@ describe("QuickAction", () => {
     for (const [role, label, href] of [
       ["dco", /new consent link/i, "/links"],
       ["rco", /new consent link/i, "/links"],
-      ["dco_admin", /register a data source/i, "/sources?new=1"],
+      ["dco_admin", /new source/i, "/sources?new=1"],
     ] as const) {
       const { unmount } = render(
         <QuickAction

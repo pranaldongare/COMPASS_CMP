@@ -13,7 +13,7 @@
  */
 "use client";
 
-import { CheckCircle2, Eye, Pencil, Plus, XCircle } from "lucide-react";
+import { CheckCircle2, ClipboardPlus, Eye, Pencil, XCircle } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -26,10 +26,11 @@ import {
   useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { PurposeForm } from "@/features/registry/components/purpose-form";
 import { ConfirmDialog, Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { RowActions, Truncate } from "@/components/ui/overlay";
+import { Truncate } from "@/components/ui/overlay";
 import { Badge, Button, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
@@ -58,7 +59,7 @@ function PurposesPageView() {
     lawful_basis: basis || undefined,
     q: q || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   // Either office's officer: the DPO's purposes, or the Legal office's (ADR 0032).
@@ -72,7 +73,7 @@ function PurposesPageView() {
         actions={
           canWrite ? (
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="size-4" />
+              <ClipboardPlus className="size-4" />
               New purpose
             </Button>
           ) : null
@@ -116,12 +117,22 @@ function PurposesPageView() {
         caption="Purposes in the registry"
         columns={[
           "Purpose",
+          "Code",
           "Status",
           "Lawful basis",
           "Data collected",
           "Retention",
           ...(canWrite ? [""] : []),
         ]}
+        widths={{
+          Purpose: 16,
+          Code: 9.73,
+          Status: 6.87,
+          "Lawful basis": 7,
+          "Data collected": 16.93,
+          Retention: 4.93,
+          Actions: 8.27,
+        }}
         keyOf={(p) => p.purpose_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -139,7 +150,9 @@ function PurposesPageView() {
               >
                 {p.name}
               </Link>
-              <p className="mt-0.5 font-mono text-xs text-text-subtle">{p.purpose_code}</p>
+            </Td>
+            <Td>
+              <span className="id-chip">{p.purpose_code}</span>
             </Td>
             <Td>
               <StatusBadge kind="purpose" value={p.status} />
@@ -155,7 +168,7 @@ function PurposesPageView() {
             <Td className="max-w-xs">
               {/* Rule 3(b)(i): itemised, never a vague category - all of it in
                   the tooltip when the line is cut. */}
-              <Truncate className="text-xs text-text-muted">
+              <Truncate className="text-text-muted">
                 {p.data_categories.map(humanise).join(", ")}
               </Truncate>
             </Td>
@@ -165,7 +178,7 @@ function PurposesPageView() {
             {/* Editing is permitted only while the purpose is a draft: once
                 it is active a notice may already reference it. */}
             {canWrite && (
-              <Td className="w-12 text-right">
+              <Td className="w-12 whitespace-nowrap">
                 <RowActions
                   label={`Actions for ${p.name}`}
                   actions={[
@@ -180,7 +193,10 @@ function PurposesPageView() {
                             onSelect: async () => {
                               try {
                                 await activate.mutateAsync(p.purpose_uuid);
-                                toast.success("Purpose activated", "Notices can now use it.");
+                                toast.success(
+                                  "Purpose activated",
+                                  "Notices can now use it.",
+                                );
                               } catch (err) {
                                 toast.error(
                                   "Could not activate",

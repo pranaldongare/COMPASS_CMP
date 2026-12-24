@@ -28,6 +28,7 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { StackedBar, type Segment } from "@/components/ui/charts";
 import { EmptyQueue } from "@/components/ui/graphics";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Card,
@@ -41,7 +42,6 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";

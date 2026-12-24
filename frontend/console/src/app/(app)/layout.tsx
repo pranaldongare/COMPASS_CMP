@@ -20,6 +20,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { RequireSection, SessionWarning } from "@/components/security";
 import { Skeleton } from "@/components/ui/primitives";
 import { RequireAuth } from "@/providers";
+import "@/styles/console-fonts";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -42,26 +43,31 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Mirrors the real shell's geometry so nothing jumps when it resolves. */
+/** Mirrors the real shell's geometry so nothing jumps when it resolves:
+ *  the sidebar down the left, the page beside it, and a phone's bar. */
 function ShellSkeleton() {
   return (
-    <div className="min-h-dvh bg-[var(--page-bg)]">
-      <div className="frame-light h-16 border-b border-border bg-surface lg:hidden" />
-      <div className="mx-auto flex w-full max-w-[1600px]">
-        <div className="frame-light hidden min-h-dvh w-64 shrink-0 border-r border-border bg-surface p-3 lg:block">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="mb-1.5 h-9 w-full" />
-          ))}
+    <div className="console-frame flex min-h-dvh">
+      <div className="console-rail hidden w-[13.25rem] shrink-0 space-y-2 px-2.5 pt-4 lg:block">
+        <div className="mb-6 h-9 w-40 rounded-full bg-white/10" />
+        {Array.from({ length: 9 }).map((_, i) => (
+          <div key={i} className="h-9 w-full rounded-full bg-white/[0.06]" />
+        ))}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="console-bar flex h-14 items-center gap-3 border-b px-4 lg:hidden">
+          <Skeleton className="h-8 w-32 rounded-lg" />
+          <Skeleton className="ml-auto size-9 rounded-full" />
         </div>
-        <div className="min-w-0 flex-1 space-y-4 px-4 py-6 sm:px-6 lg:px-8">
-          <Skeleton className="h-7 w-56" />
-          <Skeleton className="h-4 w-80" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4 px-4 pt-5">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-24" />
+              <Skeleton key={i} className="h-28 rounded-xl" />
             ))}
           </div>
-          <Skeleton className="h-64" />
+          <Skeleton className="h-72 rounded-xl" />
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@
 import Link from "next/link";
 import * as React from "react";
 
+import { Stacked } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -39,7 +40,7 @@ export default function SitesPage() {
     status: status || undefined,
     project: project || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   return (
@@ -79,7 +80,24 @@ export default function SitesPage() {
         query={query}
         stack={stack}
         caption="Collection sites across all projects in scope"
-        columns={["Site", "Project", "Operated by", "Active links", "Status", "Created"]}
+        columns={[
+          "Site",
+          "Project",
+          "Project status",
+          "Operated by",
+          "Active links",
+          "Status",
+          "Created",
+        ]}
+        widths={{
+          Site: 13.27,
+          Project: 15.73,
+          "Project status": 9.67,
+          "Operated by": 17.07,
+          "Active links": 5.67,
+          Status: 5.73,
+          Created: 7.2,
+        }}
         keyOf={(s) => s.site_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -90,10 +108,9 @@ export default function SitesPage() {
         row={(s) => (
           <Tr>
             <Td>
-              <span className="font-medium">{s.site_label}</span>
-              {s.location && (
-                <p className="mt-0.5 text-xs text-text-subtle">{s.location}</p>
-              )}
+              <Stacked under={s.location}>
+                <span className="font-medium text-text">{s.site_label}</span>
+              </Stacked>
             </Td>
             <Td>
               {/* A site's project opens on its sites, where this row's controls are. */}
@@ -103,9 +120,9 @@ export default function SitesPage() {
               >
                 {s.project_name}
               </Link>
-              <div className="mt-0.5">
-                <StatusBadge kind="project" value={s.project_status} dot={false} />
-              </div>
+            </Td>
+            <Td>
+              <StatusBadge kind="project" value={s.project_status} />
             </Td>
             <Td className="text-text-muted">
               {s.processor_name ?? (

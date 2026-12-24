@@ -72,7 +72,7 @@ export function AttentionList({ rows }: { rows: AttentionRow[] }) {
               <li key={row.key} className="border-b border-border/60 last:border-b-0">
                 <Link
                   href={row.href}
-                  className="group grid h-[2.875rem] grid-cols-[1.375rem_3.5rem_minmax(0,1fr)_auto_1.125rem] items-center px-[18px] text-[0.8125rem] transition-colors hover:bg-[var(--row-hover)]"
+                  className="group grid h-[2.875rem] grid-cols-[1.125rem_2.5rem_minmax(0,1fr)_auto_1.125rem] items-center px-[18px] text-[0.8125rem] transition-colors hover:bg-[var(--row-hover)]"
                 >
                   <span
                     className={cn("size-[9px] rounded-full", mark.dot)}

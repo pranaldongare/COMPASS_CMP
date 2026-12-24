@@ -53,7 +53,10 @@ export default function TrainingPage() {
 
   return (
     <>
-      <PageHeader title="Training" />
+      <PageHeader
+        title="Training"
+        description="Short courses for your role. Each walks through the work step by step and ends with a few questions."
+      />
 
       {modules.length === 0 ? (
         <EmptyState

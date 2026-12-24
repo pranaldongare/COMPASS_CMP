@@ -7,7 +7,8 @@
  */
 import Link from "next/link";
 
-import { Badge, Mono, Table, Td, Th, Tr } from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import { Badge, Mono, Table, Td, Tr } from "@/components/ui/primitives";
 import type { DataVaultAsset } from "@/features/datavault/api";
 import { formatDateTime } from "@/lib/format";
 

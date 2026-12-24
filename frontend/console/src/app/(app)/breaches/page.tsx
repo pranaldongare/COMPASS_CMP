@@ -30,7 +30,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlarmClock, Inbox, Plus, Sparkles, X } from "lucide-react";
+import { AlarmClock, Inbox, ShieldAlert, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -45,6 +45,7 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { StatTile } from "@/components/ui/charts";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -54,9 +55,9 @@ import {
   Table,
   TableSkeleton,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import {
   BreachStatusBadge,
   OutcomeBadge,
@@ -217,8 +218,8 @@ function BreachesPageView() {
           <>
             <DismissedReportsButton />
             <Button variant="primary" onClick={() => setRecording(true)}>
-              <Plus className="size-4" />
-              Log an incident
+              <ShieldAlert className="size-4" />
+              <ShortLabel short="Log incident">Log an incident</ShortLabel>
             </Button>
           </>
         }
@@ -382,8 +383,8 @@ function BreachesPageView() {
               {rows.length} of {all.length} shown
             </p>
           )}
-          <Card>
-            <Table>
+          <Card className="list-card">
+            <Table className="reads-full">
               <caption className="sr-only">
                 Incidents and breaches, with every outstanding duty
               </caption>
@@ -421,10 +422,7 @@ function BreachesPageView() {
                             <span className="sr-only">New</span>
                           </span>
                         )}
-                        <Link
-                          href={`/breaches/${b.breach_uuid}`}
-                          className="font-medium text-text hover:text-accent-text hover:underline"
-                        >
+                        <Link href={`/breaches/${b.breach_uuid}`} className="id-chip">
                           <Mono>{b.reference}</Mono>
                         </Link>
                         {unread && (
@@ -495,7 +493,9 @@ function BreachesPageView() {
                       <Td className="text-sm" title={formatDateTime(b.last_activity_at)}>
                         {formatRelative(b.last_activity_at)}
                       </Td>
-                      <Td className="text-sm">{formatDateTime(b.detected_at)}</Td>
+                      <Td className="text-sm whitespace-nowrap">
+                        {formatDateTime(b.detected_at)}
+                      </Td>
                     </Tr>
                   );
                 })}

@@ -14,10 +14,11 @@
  */
 "use client";
 
-import { Plus } from "lucide-react";
+import { MailPlus } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import {
   FilterBar,
   FilterDate,
@@ -31,16 +32,13 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Button, Mono, Td, Tr, PersonCell } from "@/components/ui/primitives";
-import {
-  REQUEST_TYPE_COPY,
-  RequestStatusBadge,
-  RequestTypeBadge,
-} from "@/features/rights/components/copy";
+import { REQUEST_TYPE_COPY, RequestStatusBadge } from "@/features/rights/components/copy";
 import { UnreadBadge } from "@/components/data-display/thread";
+import { ShortLabel } from "@/components/ui/short-label";
 import { LogRequestForm } from "@/features/rights/components/log-request-form";
 import { ClaimButton } from "@/features/rights/components/office-card";
 import { useRequests } from "@/features/rights/queries";
-import { cn, formatDate, formatDateTime } from "@/lib/format";
+import { cn, formatDate } from "@/lib/format";
 import { useAuth } from "@/providers";
 import type { RightsRequestRow } from "@/types";
 import { RIGHTS_REQUEST_STATUSES, RIGHTS_REQUEST_TYPES_TAKEN } from "@/types";
@@ -84,7 +82,7 @@ function RequestsPageView() {
     to: to ? `${to}T23:59:59.999+05:30` : undefined,
     date: dated === "closed" ? "closed" : undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const isAdmin = me?.role === "admin";
@@ -101,8 +99,8 @@ function RequestsPageView() {
         actions={
           !isAdmin ? (
             <Button variant="primary" onClick={() => setLogging(true)}>
-              <Plus className="size-4" />
-              Log a request received by email
+              <MailPlus className="size-4" />
+              <ShortLabel short="Log request">Log a request received by email</ShortLabel>
             </Button>
           ) : null
         }
@@ -216,6 +214,14 @@ function RequestsPageView() {
         stack={stack}
         caption="Rights requests in scope, with their deadlines"
         columns={["Reference", "Who", "Kind", "Status", "Received", "Due"]}
+        widths={{
+          Reference: 9.87,
+          Who: 14.8,
+          Kind: 12.47,
+          Status: 9.4,
+          Received: 9.67,
+          Due: 12.4,
+        }}
         keyOf={(r) => r.request_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -231,10 +237,7 @@ function RequestsPageView() {
           <Tr className={cn(r.clock.overdue && "bg-danger-subtle/40")}>
             <Td>
               <span className="inline-flex flex-wrap items-center gap-2">
-                <Link
-                  href={`/requests/${r.request_uuid}`}
-                  className="font-medium text-text hover:text-accent-text hover:underline"
-                >
+                <Link href={`/requests/${r.request_uuid}`} className="id-chip">
                   <Mono>{r.reference}</Mono>
                 </Link>
                 <UnreadBadge count={r.threads_unread} />
@@ -262,7 +265,7 @@ function RequestsPageView() {
               <PersonCell
                 label={r.subject_name ?? r.submitted_name ?? "?"}
                 name={
-                  <span className="text-sm">
+                  <span className="font-medium text-text">
                     {r.subject_name ?? r.submitted_name ?? "Unmatched contact"}
                   </span>
                 }
@@ -270,10 +273,13 @@ function RequestsPageView() {
               />
             </Td>
             <Td>
-              <RequestTypeBadge type={r.request_type} />
+              {REQUEST_TYPE_COPY[r.request_type].label}{" "}
+              <span className="cell-aside">
+                {REQUEST_TYPE_COPY[r.request_type].section}
+              </span>
             </Td>
             <Td>
-              <div className="flex flex-wrap gap-1">
+              <div className="state flex flex-wrap gap-1">
                 <RequestStatusBadge status={r.status} outcome={r.outcome} />
                 {r.verification_status === "pending" && r.status !== "closed" && (
                   <span className="text-2xs text-warning-text">unverified</span>
@@ -281,28 +287,39 @@ function RequestsPageView() {
               </div>
             </Td>
             <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(r.received_at)}
+              <When at={r.received_at} />
             </Td>
             <Td className="whitespace-nowrap">
-              <span
-                className={cn(
-                  "tabular",
-                  r.clock.overdue
-                    ? "font-medium text-danger-text"
-                    : r.clock.at_risk
-                      ? "text-warning-text"
-                      : "text-text-muted",
+              <span className="when">
+                <span
+                  className={cn(
+                    "tabular",
+                    r.clock.overdue
+                      ? "font-medium text-danger-text"
+                      : r.clock.at_risk
+                        ? "text-warning-text"
+                        : "text-text-muted",
+                  )}
+                >
+                  {formatDate(r.due_at)}
+                </span>
+                {r.status !== "closed" && (
+                  <span
+                    className={cn(
+                      "due-chip",
+                      r.clock.overdue
+                        ? "is-late"
+                        : r.clock.at_risk
+                          ? "is-near"
+                          : "is-clear",
+                    )}
+                  >
+                    {r.clock.overdue
+                      ? `${Math.abs(r.clock.days_remaining)} day${Math.abs(r.clock.days_remaining) === 1 ? "" : "s"} late`
+                      : `${r.clock.days_remaining} day${r.clock.days_remaining === 1 ? "" : "s"} left`}
+                  </span>
                 )}
-              >
-                {formatDate(r.due_at)}
               </span>
-              {r.status !== "closed" && (
-                <p className="text-xs text-text-subtle">
-                  {r.clock.overdue
-                    ? `${Math.abs(r.clock.days_remaining)} day${Math.abs(r.clock.days_remaining) === 1 ? "" : "s"} late`
-                    : `${r.clock.days_remaining} day${r.clock.days_remaining === 1 ? "" : "s"} left`}
-                </p>
-              )}
             </Td>
           </Tr>
         )}

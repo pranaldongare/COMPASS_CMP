@@ -5,13 +5,19 @@
  */
 "use client";
 
-import { Plus, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
-import { FilterBar, FilterSelect, SearchBox } from "@/components/data-display/resource-list";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+} from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -20,14 +26,12 @@ import {
   Table,
   TableSkeleton,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useHrCategories } from "@/features/hr-categories";
 import { useHrActivities } from "@/features/hr-activities";
 import { ActivityWizard } from "@/features/hr-activities/components/activity-wizard";
-import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
 
 export default function HrActivitiesPage() {
@@ -47,7 +51,7 @@ export default function HrActivitiesPage() {
 
   const newButton = isPoc ? (
     <Button variant="primary" size="sm" onClick={() => setCreating(true)}>
-      <Plus className="size-4" />
+      <Sparkles className="size-4" />
       New activity
     </Button>
   ) : null;
@@ -98,7 +102,11 @@ export default function HrActivitiesPage() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={<Sparkles />}
-            title={q || category || status !== "approved" ? "No activities match" : "No activities yet"}
+            title={
+              q || category || status !== "approved"
+                ? "No activities match"
+                : "No activities yet"
+            }
             description="An activity is one run of a category: a wellness week, a CSR drive, a background check."
             action={newButton}
           />
@@ -137,7 +145,7 @@ export default function HrActivitiesPage() {
                   </Td>
                   <Td className="tabular text-text-muted">{a.consent_count}</Td>
                   <Td className="whitespace-nowrap text-text-muted">
-                    {formatDateTime(a.created_at)}
+                    <When at={a.created_at} />
                   </Td>
                 </Tr>
               ))}

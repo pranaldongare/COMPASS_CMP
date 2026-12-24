@@ -14,6 +14,7 @@ import { ArrowDown, ArrowUp, CheckCircle2, Eye, Plus, Trash2, XCircle } from "lu
 import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -33,7 +34,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { useEnums } from "@/features/meta";

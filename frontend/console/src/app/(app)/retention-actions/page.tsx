@@ -179,16 +179,21 @@ function RetentionActionsPageView() {
     null;
   return (
     <>
-      <PageHeader title="Retention actions" />
+      <PageHeader
+        title="Retention actions"
+        description="What the Privacy Office has asked you about consents running out, or data that must go, on the projects you answer for."
+      />
       {mine.isLoading ? (
         <Skeleton className="h-64" />
       ) : mine.error ? (
         <Alert tone="danger">{said(mine.error, "Your actions could not be loaded.")}</Alert>
       ) : !mine.data?.length ? (
-        <EmptyState
-          title="Nothing to answer"
-          description="When consents for a project you answer for run out, or their data must go, the Privacy Office asks you here."
-        />
+        <Card>
+          <EmptyState
+            title="Nothing to answer"
+            description="When consents for a project you answer for run out, or their data must go, the Privacy Office asks you here."
+          />
+        </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div className="space-y-3">
@@ -233,7 +238,7 @@ function RetentionActionsPageView() {
                     aria-current={current === a.action_uuid}
                     onClick={() => setPicked(a.action_uuid)}
                     className={cn(
-                      "bg-bg-raised w-full rounded-lg border p-3 text-left text-sm",
+                      "w-full rounded-lg border bg-surface p-3 text-left text-sm",
                       current === a.action_uuid ? "border-accent-border" : "border-border",
                     )}
                   >

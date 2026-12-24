@@ -25,6 +25,7 @@ import { CheckCircle2, Download, ShieldAlert, ShieldCheck } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import { ActiveFilters } from "@/components/data-display/active-filters";
 import {
   AuditDetailDialog,
@@ -52,7 +53,8 @@ import {
   toApiParams,
 } from "@/features/audit/components/audit-filters";
 import { AuditSummaryStrip } from "@/features/audit/components/audit-summary";
-import { formatDateTime, humanise, saveBlob } from "@/lib/format";
+import { eventWords } from "@/features/audit/words";
+import { saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { AuditEntry } from "@/types";
 
@@ -60,7 +62,7 @@ function AuditPage() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const stack = useCursorStack();
+  const stack = useCursorStack(50);
   const toast = useToast();
 
   // The URL is the state. Read once at mount; written on every change, with
@@ -92,7 +94,7 @@ function AuditPage() {
 
   const apiParams = React.useMemo(() => toApiParams(filters), [filters]);
   const vocabulary = useAuditVocabulary();
-  const query = useAudit({ ...apiParams, cursor: stack.cursor, limit: 50 });
+  const query = useAudit({ ...apiParams, cursor: stack.cursor, limit: stack.limit });
   const summary = useAuditSummary(apiParams);
   const verification = useAuditVerify(verifying);
   const chips = describeFilters(filters, vocabulary.data, clear);
@@ -116,7 +118,7 @@ function AuditPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Oversight"
+        eyebrow="Security & audit"
         title="Audit trail"
         description="Append-only and hash-chained. Nothing here can be edited or deleted by anyone, including the Privacy Office. Ask it a question: about a person, a record, an area, a period."
         actions={
@@ -165,11 +167,17 @@ function AuditPage() {
       />
 
       <ResourceList<AuditEntry>
-        pageSize={50}
         query={query}
         stack={stack}
         caption="Audit entries, most recent first"
         columns={["When", "Event", "Actor", "About", "Record"]}
+        widths={{
+          When: 9.87,
+          Event: 19.27,
+          Actor: 17.27,
+          About: 9.8,
+          Record: 15.73,
+        }}
         keyOf={(e) => e.log_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -186,7 +194,7 @@ function AuditPage() {
             className="cursor-pointer"
             tabIndex={0}
             role="button"
-            aria-label={`Open ${humanise(e.event_type.replace(/\./g, " "))}`}
+            aria-label={`Open ${eventWords(e.event_type)}`}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
@@ -195,12 +203,10 @@ function AuditPage() {
             }}
           >
             <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(e.occurred_at)}
+              <When at={e.occurred_at} />
             </Td>
             <Td>
-              <span className="font-medium">
-                {humanise(e.event_type.replace(/\./g, " "))}
-              </span>
+              <span className="font-medium">{eventWords(e.event_type)}</span>
               {/* Only where it says something the title does not. For an event
                   with no mapped sentence the fallback *is* the title, and
                   printing it twice reads as a rendering bug. */}

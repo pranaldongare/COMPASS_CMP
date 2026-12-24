@@ -11,6 +11,7 @@
 import Link from "next/link";
 import * as React from "react";
 
+import { Meter, When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import { ConsentRecordsById, DownloadConsentRecords } from "@/features/consent/components";
 import {
@@ -29,7 +30,6 @@ import { useAllConsents } from "@/features/consent";
 import { useSites } from "@/features/projects";
 import { ProjectFilter } from "@/features/projects/components";
 import type { ConsentListRow } from "@/types";
-import { formatDateTime } from "@/lib/format";
 
 /** Not from /meta/enums: these are derived states, not a database enum. */
 const STATUS_OPTIONS = [
@@ -61,7 +61,7 @@ function ConsentsPageView() {
     from: from ? `${from}T00:00:00` : undefined,
     to: to ? `${to}T23:59:59` : undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   function set(apply: () => void) {
@@ -113,7 +113,10 @@ function ConsentsPageView() {
           label="Site"
           value={site}
           onChange={(v) => set(() => setSite(v))}
-          options={(project ? (sites.data ?? []) : []).map((s) => ({ value: s.site_uuid, label: s.site_label }))}
+          options={(project ? (sites.data ?? []) : []).map((s) => ({
+            value: s.site_uuid,
+            label: s.site_label,
+          }))}
           allLabel={project ? "All sites" : "Choose a project first"}
         />
         <FilterSelect
@@ -174,6 +177,17 @@ function ConsentsPageView() {
           "Purposes",
           "Recorded",
         ]}
+        widths={{
+          "Consent ID": 5.67,
+          "Data subject": 14.27,
+          "Person ID": 4.87,
+          "Projects/HR Activity": 15.73,
+          "Project ID": 5,
+          Site: 12.47,
+          Status: 7.4,
+          Purposes: 5.53,
+          Recorded: 9.8,
+        }}
         keyOf={(c) => c.consent_uuid}
         empty={{
           illustration: <EmptyConsent />,
@@ -183,7 +197,9 @@ function ConsentsPageView() {
         }}
         row={(c) => (
           <Tr>
-            <Td className="tabular whitespace-nowrap text-text-muted">{c.consent_no}</Td>
+            <Td className="tabular whitespace-nowrap text-text-muted">
+              <span className="id-chip">{c.consent_no}</span>
+            </Td>
             <Td>
               <PersonCell
                 label={c.subject_name}
@@ -214,9 +230,10 @@ function ConsentsPageView() {
             </Td>
             <Td className="tabular text-text-muted">
               {c.granted_count} of {c.granted_count + c.refused_count}
+              <Meter value={c.granted_count} total={c.granted_count + c.refused_count} />
             </Td>
             <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(c.affirmative_action_at)}
+              <When at={c.affirmative_action_at} />
             </Td>
           </Tr>
         )}

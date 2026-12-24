@@ -16,6 +16,7 @@ import {
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -27,7 +28,6 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { useAuditVocabulary } from "@/features/audit";

@@ -45,7 +45,7 @@ export function SourceOwner({ source }: { source: DataSource }) {
       {source.owner_name}
       {source.owner_role === "rco" && (
         <span
-          className="inline-flex items-center gap-1 text-[11px] text-text-subtle"
+          className="inline-flex items-center gap-1 text-xs text-text-subtle"
           title="An R&D Collection Owner: accountable for collection the R&D team does itself"
         >
           <Home className="size-2.5" aria-hidden="true" />

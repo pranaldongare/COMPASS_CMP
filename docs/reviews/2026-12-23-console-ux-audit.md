@@ -1,0 +1,460 @@
+# Console UX audit and redesign, 2026-12-23
+
+[Reviews](README.md)
+
+A page-by-page review of the staff console (`frontend/console`) on `beta-launch`.
+The redesign it led to touches only the frontend. It changed no API, schema,
+permission or backend service. Every page keeps its data, calls and actions;
+what changed is how they are laid out and read.
+
+The audit was done against the demo data set (16 staff across the nine roles,
+12 data principals, consents, imports, notices, rights requests), signed in as
+each role in turn. Validation was by screenshot at 1280×800, 820×1180 and
+390×844. The unit and end-to-end suites were not run. The Playwright visual
+baselines in `e2e/__screenshots__` will not match the new look and need
+regenerating.
+
+## What was wrong, across the console
+
+These problems showed up on many pages. Most fixes were made once, in the
+shell, the list component or the console stylesheet, rather than page by page.
+
+| # | Finding | Where | Fix |
+|---|---|---|---|
+| 1 | Two tab styles: a grey segmented tray on Analytics and Notices, underlined tabs on every record page | `Tabs` | Underlined everywhere (`layout="underline"` on the two list pages) |
+| 2 | References, hashes and counts broke mid-token in tables ("SEC-2026-" / "0309", "1 /" / "500"); status chips wrapped onto two lines | Tables | `nowrap` on mono, tabular and chip content inside `td` |
+| 3 | Side-card term lists had a fixed 9rem term column, so values wrapped badly ("23 Dec 2026," / "22:10", a SHA's last two characters alone on a line) | `DescriptionList` in 20rem side cards | Term column sized to its longest term, up to 11rem |
+| 4 | Large tinted callouts above lists, the whole paragraph in the tone's colour | Collection sites, Consent links, Imports, Message templates, Employee check, Notice templates, record pages | Tighter padding and rounder corners; title keeps the tone, body reads as text |
+| 5 | Eyebrow kicker ("Oversight", "Your work") on some destination pages only, repeating the rail | Audit trail, Message templates, My tasks | Kicker shown only on the dashboard greeting and on record pages |
+| 6 | Pages with no description | Analytics, Retention, Retention actions, Training | One-line purpose added to each |
+| 7 | Audit trail filters were an eight-field boxed form unlike every other list | Audit trail | Search and "About" up front; the six narrowing selects behind "More filters (n)", open on their own when one is set |
+| 8 | Lists with many filters ran to two or three rows of pills | Consents, Exports, Rights requests | First four inline, the rest behind "More filters (n)", kept mounted so values persist |
+| 9 | Empty states drew a decorative grid; Retention actions' empty state floated without a card | All empty states | Grid removed; the floating one put on a card |
+| 10 | Settings forms at different widths | DataVault, Employee check (2/3), Portal address (full) | All at `max-w-2xl` |
+| 11 | Dashboard: flat or all-zero sparklines; an odd queue card left a half-width hole; "Clear: …" read as a stray line | Dashboard, every role | Sparkline only when the series varies; an odd last queue spans the row; the clear line says "Nothing waiting in …" with a tick |
+| 12 | Imports rows tinted amber end to end | Imports | Amber mark on the row's leading edge; the "Partial" chip carries the meaning |
+| 13 | Profile "Change" name button dropped under the name, indented by its own padding | My profile | Name and button on one row |
+| 14 | Phone dashboard: one figure per screen | Dashboard at 390px | Two figures to a row, trend line hidden at that width |
+
+## The design system
+
+All in `src/styles/console-theme.css`, imported from the console's
+`utilities.css`. It overrides tokens under `:root:not(.dark)` and `:root.dark`,
+so the shared stylesheets (`frontend/shared-files.txt`) stay byte-identical with
+the portal.
+
+- **Surfaces.** The page is a cool grey (`#f3f6fb`; dark `#101317`). Cards are
+  white with a 1px `#e1e6ee` border, a 1rem radius and a faint shadow.
+- **Accent.** One blue, `#1a5fd0` (dark `#8ab4f8`), with a subtle fill
+  `#dce7fb` for the selected nav item, page chips and tonal icons.
+- **Type.** Page titles 1.625rem (1.875rem for the dashboard greeting), record
+  titles 1.5rem, table heads in sentence case at 0.75rem.
+- **Density.** Table cells 0.625rem vertical padding. The last row has no rule,
+  because the card's edge closes it.
+- **Icons.** Monochrome in the rail. Tonal (accent-subtle) on record headers;
+  neutral grey tiles on fact cells.
+- **Status.** Chips stay the shared `Badge` and `StatusBadge`, never wrapped.
+  Warning tops on tiles become a warning border, not an inset bar.
+
+## Information architecture
+
+The routes and the server-owned `nav` keys are unchanged. Each role sees the
+same destinations as before, in the same order.
+
+- **Top bar** (new): drawer or fold button, the SPARC lockup, a pill search that
+  opens the command palette (Ctrl K / ⌘K), help, notifications (for roles that
+  have them) and the user menu.
+- **Rail**: on the page background, not a white panel. The first group has no
+  heading; the rest have small collapsible sentence-case headings. The current
+  page is a tonal pill. Folds to icons (4.75rem) on desktop and becomes a drawer
+  under 1024px.
+- **Page header**: always a visible h1 and a two-line description; actions on
+  the right. A breadcrumb only on record pages, and only when the page gives no
+  back link of its own (this fixed the doubled "Rights requests › ← Rights
+  requests").
+- **Record pages**: one header card. Icon, title, kind, status, a context line,
+  then a strip of four facts. Tabs, if any, below it.
+
+## Page by page
+
+"Seen" means screenshotted and reviewed as the roles that reach the page.
+"Code" means reviewed in source only.
+
+### Every role
+
+| Page | Purpose | Problems found | Done | Still open |
+|---|---|---|---|---|
+| Dashboard | What needs doing today, by role | Flat sparklines; odd-card hole; loose "Clear" line; half-width single cards on DCO and R&D; one figure per phone screen | 11, 14 | Seen: all roles |
+| Analytics | Reported figures against targets | Tray tabs; no description; header carries tabs, period, compare, PDF, make report, search, show filter, needs attention and section chips | 1, 6 | The toolbar is still dense. Next step: move PDF and "Make this a report" into one overflow menu, and the section chips into a sticky in-page index |
+| Analytics figure | One figure, with breakdowns | — | — | Code only |
+| Tickets | Support requests | — | Shell | Seen |
+| Training | Courses per role | No description | 6 | Seen. Module page (`training/[id]`): code only |
+| Notifications | What the platform told you | — | Shell | Seen |
+| My profile | Contacts, sessions, password | "Change" misaligned | 13 | In the narrow Identity card a long name wraps to two lines beside the button |
+| Retention actions | Answer the Privacy Office | No description; empty state off-card | 6, 9 | Seen |
+| Help | How-to pages | — | Shell | Code only |
+
+### Privacy Office (DPO, Legal) and administration
+
+| Page | Problems found | Done | Still open |
+|---|---|---|---|
+| Rights requests, list and record | Doubled breadcrumb | Breadcrumb rule | Seen |
+| Breaches, list | — | Shell, list | Seen. Record page: code only |
+| Breach settings | — | Shell | Seen |
+| My tasks | Eyebrow | 5 | Seen |
+| Approval documents | — | Shell, list | Seen |
+| Purposes, list and record | Callout weight on the record | 4, 3 | Seen |
+| Notices, list and record; notice templates | Tray tabs; checklist and Rule 3 side card values wrapping | 1, 3 | Seen. Template record: code only |
+| Audit trail | Boxed eight-field form; eyebrow | 7, 5 | On a phone the Search button drops under the input |
+| Retention | No description | 6 | Seen. Review record (`retention/[uuid]`): code only |
+| Users, list and record | — | Shell, list, record header | Seen |
+| Message templates | Callout; eyebrow | 4, 5 | Seen |
+| Processors, Data sources (list and record) | — | Record header, 3 | Fact cells truncate long values ("in-house - no proces…"), with no tooltip |
+| DataVault, Employee check, Portal address | Inconsistent widths; callouts | 10, 4 | Seen |
+| Monitoring, Delegate | — | Shell | Seen |
+| HR activities, HR categories, Templates | — | Shell, list | Seen. HR activity record: code only |
+
+### Collection (DCO admin, DCO, RCO) and R&D
+
+| Page | Problems found | Done | Still open |
+|---|---|---|---|
+| Projects, list and record | — | Record header, tabs | Seen |
+| Collection sites | Callout above the list | 4 | Seen |
+| Data sources | — | List | Seen |
+| Consent links | "The link is a credential" callout | 4 | Seen |
+| Consents, list and record | Filter rows; badges wrapping; Site column wraps to three lines; Evidence values wrapping | 8, 2, 3 | Site column still wraps on narrow desktops. A max width with ellipsis plus a tooltip would fix it |
+| Exports | Filter rows; "Project export" chip wrapping | 8, 2 | Seen |
+| Imports, list and record | Rows tinted amber; partial-batch callout | 12, 4 | Seen |
+| Collections, list and record | Callout; Provenance values wrapping | 4, 3 | Seen |
+
+### Management
+
+| Page | Problems found | Done | Still open |
+|---|---|---|---|
+| Analytics (their only destination) | The same crowded header | 1, 6 | As Analytics above |
+
+### Sign-in
+
+`/sign-in`, `/sign-in/verify` and `/sign-in/reset` use the shared auth layout
+(`components/layout/auth-layout.tsx`, shared with the portal) and were left
+unchanged. They were checked in code only.
+
+## Files changed
+
+All under `frontend/console/src`, none in `shared-files.txt`:
+
+- `styles/console-theme.css` (new) and its import in `styles/utilities.css`
+- `components/layout/app-shell.tsx`, `components/layout/record-header.tsx`,
+  `components/data-display/resource-list.tsx`, `app/(app)/layout.tsx`
+- `app/(app)/{analytics,notices,retention,retention-actions,training,portal-address,dashboard,imports}/page.tsx`
+- `features/audit/components/audit-filters.tsx`,
+  `features/dashboard/components/{kpi-row,queue-card}.tsx`,
+  `features/account/components/name-editor.tsx`
+
+The test IDs and accessible names that the existing tests use are kept:
+`#sidebar-nav`, `page-actions`, "Collapse sidebar" / "Expand sidebar",
+`name-view`, and the "Change" button.
+
+## Second pass, the same day: the look, the modules, compliance health
+
+The user rejected the first pass's look, a grey canvas with blue, and then a
+dark-frame direction tried after it. The console now uses the look they chose
+for their other product (HR_AGENT "look A"), with the same tokens:
+
+- **Look.** White everywhere: a full-height white sidebar with a hairline,
+  the product at its top, the current page a soft purple row; a white
+  60px bar over the content with a grey search well; white cards with
+  `#ebeef1` hairlines and 12px corners; one purple, `#5e5be8`, for actions and
+  the current place. Inter throughout, IBM Plex Mono for references. Status
+  chips are 6px tonal labels. Primary buttons are flat purple, without glow.
+- **Lists.** The filter toolbar and its table are one card: search plus the
+  two most-used filters, with the rest under "More filters (n)". The Search
+  button sits inside the field, so the toolbar stays one row. Tables scroll
+  sideways on a phone instead of breaking names word by word.
+- **Modules.** The sidebar groups follow how enterprise consent platforms
+  (OneTrust, Jio JCMS, Consentin, Privy, CookieYes) organise their consoles:
+  Overview, Consent management, Notices & purposes, Rights & incidents,
+  Workflows, Data inventory, HR privacy, Security & audit, Settings, You.
+  Each role's daily work stays first. The 17-item "Oversight" group is gone.
+  The groups are presentational only (`components/layout/nav.ts`); the
+  server still decides which destinations a role has.
+- **Compliance health** on the dashboard
+  (`features/dashboard/components/compliance-health.tsx`) shows the duties
+  that run on a clock or a gate as checks: rights requests on the clock,
+  requester identity, breach duties, incident triage, notice text approval,
+  grievance escalation, processor review. Each check is clear, coming due or
+  late, from the counts the dashboard API already returns. The headline is
+  "n of m clear", not an invented score, and each check links to its rows.
+  A role sees only the checks whose counts it receives.
+- **Sign-in.** The shared auth layout's blue brand panel is recoloured to the
+  purple in the console's CSS. The shared files are unchanged.
+
+New dependency: `@fontsource/ibm-plex-mono` (console only).
+
+## Third pass: the user's reference dashboards
+
+The user sent three consent-platform dashboards as references (ClearConsent,
+Datanomics, Vishwaas AI). What the console took from them, using only data it
+already receives:
+
+- **Figure cards.** Each dashboard figure is a card with a tinted icon, an
+  arrow when it links somewhere, the number, what it counts, and one line of
+  context coloured by whether it is good news
+  (`features/dashboard/components/kpi-row.tsx`). The 7-day sparkline is gone:
+  with every demo record created today, it was a flat line.
+- **Welcome line.** "Welcome back, {first name}" under the role's name.
+- **This year at a glance** (`dashboard-charts.tsx`): Analytics' own "What
+  people asked for" and "How people answered the notice" charts, with their
+  drill-downs, for roles whose Analytics has the management figures. The
+  section is hidden for other roles, and when the year has no request and no
+  consent decision yet. No trend line is drawn, because one day of data
+  makes none.
+- **Quick access** (`quick-access.tsx`): every module the role can open, one
+  card per module, from the same server-granted list as the sidebar. Shown
+  from tablet width up; on a phone the menu button opens the same list.
+- **Shell.** Sidebar module names are small capitals. The bar shows the
+  signed-in name and role beside the avatar; pressing them opens the account
+  menu. A destination page carries its module as a kicker over its title
+  ("RIGHTS & INCIDENTS" over "Rights requests").
+- **Consent position** has half the row, so its legend reads in full.
+
+## Fourth pass, 2026-12-24: the look of a named reference suite
+
+The user named Data Safeguard's privacy suite as the look to follow, end to
+end. Its console is not public: the public site, its product pages, its help
+manual and its press were read, and none of them showed a screen of it. This
+pass therefore follows the public visual language and module structure, with
+our own name, words, drawings and data. No logo, trademark, text or artwork of
+theirs is used. This pass replaces the purple look of the second pass.
+
+**The look** (`styles/console-theme.css`). Bright blue `#1a77f2` for icon discs
+and the map; `#176be0` wherever white words sit on it (4.98:1). Navy for the
+rail and the map. White cards with a blue lower edge on a pale blue ground.
+Lato, headings in two colours (`components/ui/two-tone.tsx`), pill tags, pale
+blue bands on table rows. A record's name is never cut in two colours.
+
+**The shell.** A navy rail with a round icon disc per destination and a blue
+pill on the current page; the help manual at its foot. Every destination opens
+with its disc, its module's tag and a two-colour title.
+
+**The platform map** (`features/dashboard/components/platform-map.tsx`). The
+modules a role runs, up to eight, on lines to one ring, each with today's
+figure. The ring has a segment per compliance duty, lit by its state. A line
+turns amber where that module needs somebody. The map reads the counts the
+dashboard already had. Officers and administrators no longer get the figure
+row, which said the same numbers twice; other roles keep it.
+
+**Compliance health.** A card per duty: disc, the figure in a well, the section
+of the Act, the state. The map's ring reads the same checks.
+
+**Sign-in.** The three sign-in screens use a console-only frame,
+`components/layout/console-auth.tsx`: the hub at the left, the form straight on
+the white at the right, with no card. The forms, their messages and their
+calls are unchanged. The portal keeps the shared `auth-layout.tsx`.
+The code is six boxes over one real input (`components/ui/sign-in-fields.tsx`),
+so paste, Backspace, phone autofill and screen readers still work. A refused
+code is replaced by typing over it. Passwords have a show/hide eye and say when
+Caps Lock is on. Each entry is one tall box with its disc and name inside it,
+and the form shows which of the two steps the person is on. The code
+step names the address the code went to, mostly starred out; it is known only
+after a sign-in by email (`features/auth/sent-to.ts`).
+
+**Checked** by screenshot as DPO, Legal, administrator, RCO and R&D user, in
+light and (for a sample of pages) dark, at 1440, 1100 and 390 wide. A sign-in
+with password and code was completed through the new screens. Type-check and
+lint pass. The unit and end-to-end suites were not run. DCO, DCO admin, HR PoC
+and management were not opened in this pass.
+
+## Fifth pass, 2026-12-24: the sidebar does not fold, and no top bar
+
+The user did not want the collapsing sidebar, asked for a narrower one, then
+asked for the top bar and its search to go. A 96px icon bar with an "All
+modules" panel was built and tried; the user preferred the earlier sidebar.
+
+- **Sidebar.** 216px (it was 256px), rows 34px (they were 36px). One width, and
+  every group open. The current page is scrolled into view. The "Have a
+  question?" box at its end is gone.
+- **No top bar and no search field.** Help, notifications and the account are
+  three round buttons in the page's top right corner (`CornerTools`), level
+  with the tag over the title; `PageHeader` puts a page's actions below them.
+  They scroll away with the page. Ctrl K still opens the command palette.
+- **Phone.** A slim bar stays, for the button that opens the sidebar.
+- **Gone:** "Collapse sidebar" / "Expand sidebar", and the folding groups. What
+  a browser had stored for them is ignored.
+- `#sidebar-nav`, `sidebarFor` and the account menu's name are unchanged, so no
+  test needed an edit. The suites were not run. The help manual and the
+  training text follow the new places.
+- **To update:** the UAT case in `docs/uat/source/build_ovs.py` that expects
+  sidebar groups to fold away and be remembered.
+
+## Sixth pass, 2026-12-24: the first version's data display, in the new frame
+
+The user kept the frame - sidebar, corner buttons, page headings, sign-in - and
+asked for the data inside the pages to look as it did in the first beta-launch
+version. Where this differs from the passes above, this is what stands.
+
+- **Restored from the branch as it was:** the lists (`resource-list.tsx`: every
+  filter in view as a round pill, white rows, small capital column heads), the
+  dashboard (four figures with their trend, needs attention beside the consent
+  ring, the queues, projects by stage, recent activity), the record header, the
+  audit filters, the name editor, and the pill tabs on Analytics and Notices.
+- **Gone:** the platform map, the duties cards, the year's charts, quick access
+  and "More filters". The page content is in Inter again; IBM Plex Mono is no
+  longer a dependency.
+- **`console-theme.css`** now sets its colours and Lato on the frame's own
+  elements only (`.console-rail`, `.console-bar`, `.corner-tools`,
+  `.console-auth`). Tables, cards, buttons and chips take the shared tokens.
+- **One step smaller.** From 1024px up, signed-in pages use a 15px root (it was
+  16px); small text comes down by less. The sidebar is 199px, its rows 31px.
+
+## Seventh pass, 2026-12-24: the finish on the page content
+
+The content, its order and its flow stay the first version's; only how it is
+drawn changed, in `src/styles/console-content.css` (scoped to the page, console
+only).
+
+- **One blue** in the sidebar and the pages, on a cool pale ground; dark mode
+  uses the sidebar's navy.
+- **Medium type:** 13px to read, 12px beside it, 11px for small labels, 14px
+  card titles, no letter tightening.
+- **Medium cards of one shape:** 14px corners, one light shadow. A figure's top
+  edge is straight. With an odd number of dashboard queues the first takes two
+  rows, so no hole is left.
+- **Lists** sit on a card with rows of about 58px; registers of nine columns or
+  more use closer columns, so Consents fits a laptop.
+- **Filters** share one height and are as wide as their value
+  (`field-sizing: content`; a browser without it shows the wider control).
+- Small layout edits: `kpi-row.tsx`, `attention-list.tsx`, `audit-filters.tsx`,
+  `figure-card.tsx`, the dashboard's grid class, a smaller title disc.
+
+## Eighth pass, 2026-12-24: tables and cards, a step smaller
+
+Same content, order and flow; every list, record and dashboard in the console.
+
+- **One data card per list:** filters on top, rows, then the count and page
+  buttons (`list-tools`, `list-active`, `list-card`, `list-foot` in
+  `resource-list.tsx`; pages that draw their own table join the same way).
+- **Rows of one height,** 46-51px (they were 59-78px), light striping, headings
+  as they are written instead of capitals. A row tinted for a reason keeps its
+  tint.
+- **Smaller:** figure cards about 115px (132px), card bands and padding, page
+  title and icon, side gutters, so more rows show on a laptop.
+- **One corner** (8px) for filters, fields and buttons on the page.
+- **Record facts** are ruled like the rows of a list, and dates stay on one line.
+- References use the page's own face with a barred zero, not a typewriter face.
+
+## Ninth pass, 2026-12-24: the user's table reference, end to end
+
+- **Width:** no maximum and a 19px gutter each side, so the page fills the space
+  beside the sidebar on a laptop and on a wide screen.
+- **Breadcrumb** on every page (home, module, list, record), level with the
+  corner tools; it replaces the module tag over the title.
+- **Order down the page:** title with its buttons at the right (import or export
+  first, create last), then a separate row with search at the left and filters
+  at the right, then the table. This replaces the joined card of the eighth pass.
+- **Table:** no box and no column rules, a tinted heading with an icon per
+  column (`data-display/column-head.tsx`), 42-44px rows, white status chips with
+  a coloured dot, View and Edit on the row (`data-display/row-actions.tsx`).
+- **Pager:** rows per page (10 to 100, kept in the URL as `rows`), first,
+  previous, numbered pages and next. The API is cursor-paginated, so only pages
+  already passed and the next one can be opened.
+- Users and Rights requests show the address in a column of its own.
+
+## Tenth pass, 2026-12-24: one row of tools, even columns, badges
+
+- **One row** over every list: search, filters, then the page's own buttons
+  (`data-display/filter-bar.tsx`, `layout/toolbar-slot.tsx`). What does not fit
+  is measured and goes behind "More filters", which counts a filter set there
+  and stays open on a reload. A page with no filter bar keeps its buttons beside
+  the title.
+- **Even columns:** a column's width follows what it holds (`columnWidth` in
+  `column-head.tsx`; `widths` on a `ResourceList` for the exceptions), so dates,
+  states and names measure the same on every list. One line to a cell, 45px
+  rows; a longer value ends in an ellipsis and shows whole under the pointer.
+- Second lines became columns: internal name (Projects), version (Notices),
+  project status and uploaded by (Approvals), location and project status
+  (Sites), exported by (Exports), code (Purposes), code and exchange (Sources).
+- **Badges** for what matters: tinted states with a lit dot, the row's own ID,
+  days left, rejected, unapproved and unaccounted counts.
+
+## Eleventh pass, 2026-12-24: the table, designed
+
+- **A white, square sheet with no box:** a 2px blue line under the headings, a
+  hairline under each row, and headings that stay in sight as the page scrolls.
+- **Never scrolls sideways.** A column is a share of the sheet, from `widths`,
+  measured from what each column holds plus an even part of what is left.
+  Below 66rem cells take a second line; below 46rem a row becomes a block with
+  each value beside its heading (`Th` leaves the headings on the table as
+  `--c1`, `--c2`...). Measured with real scrollbars showing: the page's own bar
+  takes 10px, which the earlier rem widths had not allowed for.
+- **Headings start where their values start;** their icon follows the words.
+- **Cells** (`data-display/cell-parts.tsx`): a tile for what the row is, a
+  person's circle, a bar for a count out of a total. Kinds and roles are told
+  apart by colour (`.tag`). Imports' rows are white: the badge says "Partial".
+
+## Twelfth pass, 2026-12-24: the table, from a clean base
+
+The user still found the table bad, so it was set beside the picture they had
+sent and drawn again, not adjusted. What was wrong: a borderless square sheet on
+a tinted page, and a box round nearly everything in a row.
+
+- `styles/console-table.css` replaces every earlier table rule. Its measures and
+  colours are the `--t-*` values at its top.
+- **One thing in a row has colour: its state.** IDs, kinds and roles are words; a
+  clock takes colour only as it runs down.
+- Lists stand on a white page with a pale grey heading band; 13px text, 44px
+  rows, one weight.
+- Four designs were put on the real pages behind a switch; the user chose
+  "Clean", and the switch and the other three are gone.
+
+## Thirteenth pass, 2026-12-24: columns edge to edge, one line at the top
+
+- **Columns:** a heading is words only and starts where its values start; the
+  last column ends on the right edge. `widths` on a list is what each column
+  needs, in rem. Spare room is shared evenly; missing room is taken from long
+  text alone (`LONG_TEXT` in `column-head.tsx`), so a reference, a date or a
+  state stays whole. In a window narrower than a laptop's, a date, a hash or a
+  person's name takes two short lines (`TWO_LINES`).
+- **Top of a section:** the trail on the line of the corner's buttons, and
+  under it the page's icon and name together. The description is gone from
+  sight and is still read out. Records and the dashboard keep theirs.
+- **One row under it:** search, the filters from the left, the page's buttons at
+  the right end. The search is a pill of one width like the filters; where it
+  waits to be sent, its button shows once there is a word. The audit trail's
+  form is now that same row.
+- **A page's buttons:** pills of one size on every page (136 by 34 pixels), each
+  with an icon of its own and two or three words. `ShortLabel` keeps the whole
+  wording as the name a screen reader says and the hint on hover. What starts a
+  record is "New ..." everywhere: project, account, processor, source. The help
+  manual and the training say the new words; the UAT scripts in `docs/uat` do
+  not yet.
+
+## Fourteenth pass, 2026-12-24: the words in the tables
+
+- **Face:** Geist inside a page (`@fontsource-variable/geist`, served from this
+  site), one half-pixel larger in a list. Inter's setting for even figures had
+  stretched every hyphen. Lato stays the frame's.
+- **What is read first is darkest:** a name, a reference and a project's title
+  are bold ink; a time, a section of the Act and an email under a name stand
+  back (`When`, `Nothing`, `.cell-aside`). Rights requests shows the contact
+  under the name, whole, in place of a column of its own.
+- **Badges:** pills with a clear tint, a fine line and a bright dot. "Received"
+  is indigo, not amber: a new request is not a warning.
+- **Widths** measured again in the new face.
+- **Two sizes of text** in a list, `--t-text` for what is read and `--t-small`
+  for what stands beside or over it; every badge is the small one. One bold
+  thing to a row, its name; an ID or a reference is medium.
+- **Under the name, not beside it** (`Stacked`): a source's code and a site's
+  location, so names and operators are read whole.
+- **The trail's words** (`features/audit/words.ts`): "OTP", not "Otp", and a
+  role by its name, "Data Collection Owner", not "Dco".
+
+## Open, in order
+
+1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`
+   must still pass, since no shared file changed).
+2. Analytics toolbar: one overflow menu for export and report actions.
+3. Truncated fact cells and table cells: a tooltip with the full value.
+4. Screenshot the pages marked "code only".
+5. Phone: the Audit trail search row, and the Consents filter pills taking one
+   line each.

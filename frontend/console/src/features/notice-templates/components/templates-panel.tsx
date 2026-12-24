@@ -9,13 +9,19 @@
  */
 "use client";
 
-import { FileStack, Plus } from "lucide-react";
+import { FilePlus2, FileStack } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import { FilterBar, FilterSelect, SearchBox } from "@/components/data-display/resource-list";
+import { When } from "@/components/data-display/cell-parts";
+import {
+  FilterBar,
+  FilterSelect,
+  SearchBox,
+} from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -25,14 +31,13 @@ import {
   Table,
   TableSkeleton,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import { TemplateForm } from "@/features/notice-templates/components/template-form";
 import { useNoticeTemplates } from "@/features/notice-templates/queries";
 import { useHrCategories } from "@/features/hr-categories";
 import { useAuth } from "@/providers";
-import { formatDateTime } from "@/lib/format";
 
 export function TemplateStatusBadge({ status }: { status: "active" | "retired" }) {
   return status === "active" ? (
@@ -64,8 +69,8 @@ export function NewTemplateButton({
   return (
     <>
       <Button variant={variant} size={size} onClick={() => setOpen(true)}>
-        <Plus className="size-4" />
-        New notice template
+        <FilePlus2 className="size-4" />
+        <ShortLabel short="New template">New notice template</ShortLabel>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
@@ -119,9 +124,10 @@ export function TemplatesPanel({ category: fixed }: { category?: string } = {}) 
         <Alert tone="info">
           <p className="text-sm">
             Write a notice here before the project exists. Give its ID to the study&apos;s
-            R&amp;D User: on their project they choose <strong>Use a notice template</strong>{" "}
-            and enter it, and the project gets its own draft notice to approve and publish. A
-            template is never shown to anybody until a project uses it.
+            R&amp;D User: on their project they choose{" "}
+            <strong>Use a notice template</strong> and enter it, and the project gets its
+            own draft notice to approve and publish. A template is never shown to anybody
+            until a project uses it.
           </p>
         </Alert>
       )}
@@ -184,10 +190,7 @@ export function TemplatesPanel({ category: fixed }: { category?: string } = {}) 
             {rows.map((t) => (
               <Tr key={t.template_uuid}>
                 <Td>
-                  <Link
-                    href={`/notices/templates/${t.template_uuid}`}
-                    className="font-medium text-text hover:text-accent-text hover:underline"
-                  >
+                  <Link href={`/notices/templates/${t.template_uuid}`} className="id-chip">
                     <Mono>{t.template_code}</Mono>
                   </Link>
                 </Td>
@@ -208,7 +211,7 @@ export function TemplatesPanel({ category: fixed }: { category?: string } = {}) 
                     : `${t.used_count} project${t.used_count === 1 ? "" : "s"}`}
                 </Td>
                 <Td className="whitespace-nowrap text-text-muted">
-                  {formatDateTime(t.updated_at)}
+                  <When at={t.updated_at} />
                 </Td>
               </Tr>
             ))}

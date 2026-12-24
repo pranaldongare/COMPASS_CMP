@@ -12,7 +12,9 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import { FilterBar, FilterSelect } from "@/components/data-display/resource-list";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Button,
@@ -23,12 +25,10 @@ import {
   Skeleton,
   Table,
   Td,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useConsents } from "@/features/consent/queries";
-import { formatDateTime } from "@/lib/format";
 import type { Uuid } from "@/types";
 
 const STATUS_OPTIONS = [
@@ -153,7 +153,7 @@ export function ProjectConsents({
                     <Td className="tabular text-text-muted">
                       {c.granted_count} of {c.granted_count + c.refused_count}
                     </Td>
-                    <Td className="whitespace-nowrap text-text-muted">{formatDateTime(c.affirmative_action_at)}</Td>
+                    <Td className="whitespace-nowrap text-text-muted"><When at={c.affirmative_action_at} /></Td>
                   </Tr>
                 ))}
               </tbody>

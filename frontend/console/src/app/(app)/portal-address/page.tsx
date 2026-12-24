@@ -138,7 +138,7 @@ export default function PortalAddressPage() {
         </Alert>
       )}
       {query.data && (
-        <div className="space-y-6">
+        <div className="max-w-2xl space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>In use now</CardTitle>

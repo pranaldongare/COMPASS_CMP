@@ -105,9 +105,9 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         items: [
           "Open the console. On the [[Sign in]] page type your work email or username in [[Email or username]] and your password in [[Password]], then click [[Sign in]].",
-          "The page changes to [[Verify it is you]]. A six-digit code is on its way to your registered email.",
-          "Type the code in [[6-digit code]] and click [[Verify and continue]]. The code works for five minutes; [[Send a new code]] sends another.",
-          "You land on your [[Dashboard]]. Your name and role are at the top right.",
+          "The page changes to [[OTP verification]] and says which email the code went to, with most of the address starred out.",
+          "Type the code in the six boxes and click [[Verify and continue]]. The code works for five minutes; [[Send a new code]] sends another.",
+          "You land on your [[Dashboard]]. Your initials are in the circle at the top right; click it to see your name and role.",
         ],
       },
       {
@@ -126,7 +126,7 @@ export const SECTIONS: HelpSection[] = [
           "Five wrong passwords lock the account for 30 minutes. The message never says which part was wrong.",
           "[[Forgotten your password?]] on the sign-in page sends a code to reset it. Setting a new password signs you out everywhere else.",
           "A session lasts at most eight hours, and ends after 30 minutes without activity. A warning appears before it ends.",
-          "[[Sign out]] is at the bottom of the sidebar.",
+          "[[Sign out]] is in the account menu: click your initials, at the top right.",
         ],
       },
     ],
@@ -134,15 +134,15 @@ export const SECTIONS: HelpSection[] = [
   {
     id: "finding-your-way",
     title: "Finding your way around",
-    summary: "The sidebar, search, the command palette and your notifications.",
+    summary: "The sidebar, the command palette and your notifications.",
     blocks: [
       {
         kind: "list",
         items: [
-          "The sidebar lists only the sections your role has, grouped under Overview, Governance, Consent, Registry, Data movement, Oversight and You. [[Collapse sidebar]] at its foot folds it to icons; your choice is remembered.",
-          "The breadcrumb beside the logo shows where you are, for example [[Oversight › Rights requests]]. Click the second part to go back to the list.",
-          "[[Jump to page…]] in the header - or ⌘K on a Mac, Ctrl+K elsewhere - opens the command palette. Type a few letters of a page and press Enter. It also offers your recent pages, the theme switch and [[Sign out]].",
-          "The bell opens [[Notifications]]: events on the records you can see, each linking to the page it is about.",
+          "The sidebar lists only the sections your role has: your daily work first, then the modules - Overview, Consent management, Notices & purposes, Rights & incidents, Workflows, Data inventory, HR privacy, Security & audit, Settings and You. On a phone, the menu button at the top left opens it.",
+          "On a record, the link above its title goes back to the list it came from, for example [[Rights requests]].",
+          "Press ⌘K on a Mac, or Ctrl+K elsewhere, to open the command palette. Type a few letters of a page and press Enter. It also offers your recent pages, the theme switch and [[Sign out]].",
+          "The bell at the top right opens [[Notifications]]: events on the records you can see, each linking to the page it is about.",
           "Lists search as you type. Each filter you set shows as a chip under the toolbar; its × removes just that filter.",
         ],
       },
@@ -202,7 +202,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "Add a personal email",
         items: [
-          "Open the account menu (your name, top right) and click [[My profile]]. The [[Contacts]] card shows your work email (it cannot be changed here).",
+          "Open the account menu (your initials, top right) and click [[My profile]]. The [[Contacts]] card shows your work email (it cannot be changed here).",
           "In the [[Personal email]] row click [[Add]], type the address and click [[Save and send a code]].",
           "Type the code sent to that address in [[Six-digit code]] and click [[Confirm]]. It can now sign you in to the portal as a person.",
         ],
@@ -250,7 +250,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "Register a processor",
         items: [
-          "Click [[Processors]] under Registry, then [[Register processor]].",
+          "Click [[Processors]] under Registry, then [[New processor]].",
           "Enter the [[Registered legal name]], [[Type]], [[Contract reference]], the two-letter [[Country]] (IN for India) and [[Security confirmed on]].",
           "Tick [[We collect this ourselves]] for an in-house team. Projects naming a third party go to the DCO Admin once approved; projects naming an in-house team come back to their author.",
           "Click [[Register processor]].",
@@ -285,7 +285,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "Click [[Data sources]] under Registry, then [[Register source]].",
+          "Click [[Data sources]] under Registry, then [[New source]].",
           "Enter [[Name]], [[Role]], [[Exchange mode]], [[Identifier scheme]], choose [[Operated by]] and tick what it is [[Authoritative for]]. A DCO or an RCO chooses only among the processors they collect for; with one, it is chosen for them. The platform gives the source its code, such as SRC-0004.",
           "Click [[Register source]]. Tick the filter [[Nobody accountable]] to find sources without an owner.",
           "Open the row's [[⋯]] menu, choose [[Assign]] and pick who is accountable: a DCO for a third party's source, an RCO for an in-house one.",
@@ -310,7 +310,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "Click [[Projects]], then [[Register a project]].",
+          "Click [[Projects]], then [[New project]].",
           "Enter the [[Project name]] (what a person would recognise it as), [[Description]], and optionally [[Internal name]] and [[Requesting team]].",
           "Under [[Who will collect]] tick every processor that will collect - a partner collecting for you and an in-house team can both be ticked. A note explains where the project will go once approved.",
           "Click [[Register project]]. It starts [[In Draft]].",
@@ -379,7 +379,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "Write a notice template (DPO)",
         items: [
-          "Click [[New notice template]] - on your dashboard, or at the top of [[Notices]]. Your templates are listed in the [[Templates]] tab there.",
+          "Click [[New template]] - on your dashboard, or at the top of [[Notices]]. Your templates are listed in the [[Templates]] tab there.",
           "Give it a [[Template name]], the DPO contact and the three links, and paste the text if you have it. Click [[Create template]].",
           "On its page, add its purposes and the text in each language. Nothing on a template needs approving - each language is approved on the project's notice made from it.",
           "Give its ID to the study's R&D User; [[Copy ID]] puts it on the clipboard. [[Retire]] stops it being used; notices already made from it are unaffected.",
@@ -519,7 +519,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "Click [[Imports]], then [[Import a manifest]]. [[Download the manifest template]] and fill it in; [[What the file must contain]] explains each column.",
+          "Click [[Imports]], then [[Import file]]. [[Download the manifest template]] and fill it in; [[What the file must contain]] explains each column.",
           "Choose the [[Data source]] and the [[Project]], choose your file and click [[Validate only]]: it checks the file and saves nothing. Problems are listed by row and column.",
           "When it says [[Manifest is valid]], click [[Import]].",
           "The batch page shows what was accepted and rejected. [[Collections]] and each collection's assets follow from it.",
@@ -544,7 +544,7 @@ export const SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "[[Rights requests]] lists every request with its clock. Filter by [[Status]], [[Kind]], [[Clock]] and [[Tickets]]. A request that arrived by email is logged with [[Log a request received by email]]. A request opens on where it stands - when it is due, its current step, who has it and the next move or what blocks it. [[Clock and path]] opens the full checkpoints and steps. Work through the path below; [[What happens next]], under [[Next step]] straight after classification, always says what may be done now and what blocks the rest. Documents the person sent with the request are listed under the request text as [[Documents from the requester]]; each download is on the trail.",
+        text: "[[Rights requests]] lists every request with its clock. Filter by [[Status]], [[Kind]], [[Clock]] and [[Tickets]]. A request that arrived by email is logged with [[Log request]]. A request opens on where it stands - when it is due, its current step, who has it and the next move or what blocks it. [[Clock and path]] opens the full checkpoints and steps. Work through the path below; [[What happens next]], under [[Next step]] straight after classification, always says what may be done now and what blocks the rest. Documents the person sent with the request are listed under the request text as [[Documents from the requester]]; each download is on the trail.",
       },
       {
         kind: "steps",
@@ -699,7 +699,7 @@ export const SECTIONS: HelpSection[] = [
           "The report arrives with an INC reference under [[Reported through the public link]], above the register. The DPO and Legal are both mailed, and both see it until one claims or dismisses it. No clock runs and no duty exists until then.",
           "The list shows fifty at a time, the oldest first, with [[Previous]] and [[Next]] when there are more.",
           "Click [[Open report]], then [[Claim for this office]]: it becomes an incident in your register under the same reference, and the other office no longer sees it. What they said about a cyber attack starts nothing; mark it yourself once you have read it. Or [[Dismiss]] it with a reason: the report is kept.",
-          "A dismissed report keeps the reporter's name and email until an erasure request from that address takes them off it. [[Dismissed reports]] then says when they were erased, and keeps the reference, the reason and who dismissed it.",
+          "A dismissed report keeps the reporter's name and email until an erasure request from that address takes them off it. [[Dismissed]] then says when they were erased, and keeps the reference, the reason and who dismissed it.",
           "Three figures head the page: [[New reports waiting]], [[New in your register]] - incidents logged or reassigned to your office in the last 24 hours that nobody has validated yet - and [[Breaches with a duty overdue]]. Click one to see only those; a new incident is in bold with a blue dot and a New mark until it is validated or a day has passed.",
           "A report that waits half an hour with neither office claiming or dismissing it is escalated: the addresses on the escalation list in [[Breach settings]] are mailed, once, and the report says so in the list.",
           "Once a report is claimed, the incident's [[Details]] show who reported it. Click [[Send acknowledgement]] to thank the reporter and tell them the office is dealing with it. Only that is sent: nothing of what the office found, decided or did.",
@@ -720,7 +720,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "From incident to close",
         items: [
-          "[[Log an incident]] - from your dashboard or [[Breaches]] - with the time it was [[First noticed]], not now. Under [[What is known so far]] answer what you can: [[Is it a cyber attack?]] (Yes starts the CERT-In duty at once), where it started, how it was found, the systems, how much, countries, kinds of data, whose data, our entities and third parties - all optional. [[Attach a file]] for the email that reported it, a screenshot or a chat; more can go on the [[Attachments]] tab later. It gets an INC reference. Nothing else is due yet.",
+          "[[Log incident]] - from your dashboard or [[Breaches]] - with the time it was [[First noticed]], not now. Under [[What is known so far]] answer what you can: [[Is it a cyber attack?]] (Yes starts the CERT-In duty at once), where it started, how it was found, the systems, how much, countries, kinds of data, whose data, our entities and third parties - all optional. [[Attach a file]] for the email that reported it, a screenshot or a chat; more can go on the [[Attachments]] tab later. It gets an INC reference. Nothing else is due yet.",
           "If it may be a reportable cyber incident, [[Mark reportable to CERT-In]]: six hours from first noticed. If that turns out to be a mistake, click [[Not reportable to CERT-In]] on its row, at any stage of validation, and say why: the duty is set aside and nobody is mailed. A report to CERT-In already recorded as sent stands. A later yes does not bring it back; mark it again if it is reportable. A report to CERT-In waiting for validation does not go to the board while it is set aside.",
           "Record the [[Validation]]: is it a personal data breach under s.2(u)? The first yes records it with a BR reference, starts the DPDP Board and principals duties, and gives you 30 minutes to tell the organisation's board. A later no sets them aside; the reasoning is kept. A yes after a no brings them back, and only these are done at once by what was done meanwhile: the organisation's board's duty, from the first of its reports to have run its course and reached somebody (one still sending is passed over), and the initial intimation and the 72-hour report, from the first recorded as sent. Nothing is sent again. The notice to the people affected is not done by the yes, even when every notice arrived: send it again on [[People & notices]]. A no leaves the CERT-In duty as it is.",
           "Click [[Notify Organization Board]]. A window opens with a report drafted from what the incident holds. Change what you need to. Under [[Who it goes to]] everyone on the board's list from [[Breach settings]] is ticked: untick anyone this report should not go to, or give a [[Mail ID]] and click [[Add for this report]]. A [[Mandatory]] address cannot be left out. The list itself does not change. Click [[Send to the board]]. The duty is done when the mail lands, once every address has had its try and at least one was reached. If none was, the duty stays outstanding: open the [[Reports]] tab, see which address failed under [[Address by address]] and click [[Try again]], which mails again every address this report went to and has not reached, and nobody who already has it. An address added or put right on the list since is reached by a new version.",
@@ -787,7 +787,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "list",
         items: [
           "[[Retention]] lists two kinds of review, apart from rights requests and breaches. [[Consent validity]]: consents for a purpose are about to run out. [[Data retention]]: consents ended - withdrawn, or run out - and the time their data may be kept, counted from the end, has passed.",
-          "The night finds them. [[Look again now]] does the night's work at once. A review counts its people; a legal hold keeps a person out, and a person who consents again leaves it.",
+          "The night finds them. [[Look again]] does the night's work at once. A review counts its people; a legal hold keeps a person out, and a person who consents again leaves it.",
           "Each one responsible is asked once, in [[Retention actions]]: the project's DCO Admin (the HR PoC for an HR activity, or the R&D User when the project collects in-house) and every processor holding the data - in the console when it has a login, otherwise by an emailed link with a code.",
           "On a validity review the owner says whether to invite the people to consent again - asked only while the project is active. [[Accept]] their yes and each person is sent the project's consent link.",
           "On a retention review each says what was done: [[Erased]], [[Anonymised]] with the reason it could not be erased, [[Kept]] with the reason and a date to look again, or [[Not held]]. [[Accept]] an answer, or [[Send back]] saying what is missing; [[Not needed]] sets an action aside. An answer may carry a [[Proof]] file: download it from the answer, with its SHA-256 shown.",
@@ -1010,7 +1010,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "Provision an account (Administrator)",
         items: [
-          "Click [[Users]], then [[Provision account]].",
+          "Click [[Users]], then [[New account]].",
           "Enter [[Full name]] and [[Email]], choose the [[Role]] and [[Person type]]. For a DCO or an RCO, add the processors they collect for under [[Collects for]] - third parties for a DCO, in-house teams for an RCO - and you may tick the [[Data sources]] they own.",
           "Click [[Create account]]. No password is set here: an email invites the person to choose one, and the account is [[Pending]] until they do.",
         ],
@@ -1037,7 +1037,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "Click [[Delegations]], then [[Delegate my work]].",
+          "Click [[Delegations]], then [[Delegate work]].",
           "Choose [[Who takes over]] - colleagues in your role are listed - set [[Until]] and say [[Why]].",
           "Click [[Delegate]]. Your colleague sees it under [[Work delegated to me]] and can act on your records until the end date.",
           "[[End now]] ends it early.",
@@ -1051,7 +1051,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         title: "Arranging cover for somebody away (Administrator)",
         items: [
-          "Click [[Delegations]], then [[Arrange cover for someone]].",
+          "Click [[Delegations]], then [[Arrange cover]].",
           "Choose [[Whose work]], then [[Who takes over]] - a colleague in their role - set [[Until]] and say [[Why]].",
           "Click [[Delegate]]. Both are emailed; the audit trail records that you arranged it.",
         ],
@@ -1087,7 +1087,7 @@ export const SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "The bell in the header opens [[Notifications]], which lists recent events on records your role can see - a notice published, a consent withdrawn, an export generated. Each links to the page it is about, and only where your role can open that page.",
+        text: "The bell at the top right opens [[Notifications]], which lists recent events on records your role can see - a notice published, a consent withdrawn, an export generated. Each links to the page it is about, and only where your role can open that page.",
       },
     ],
   },

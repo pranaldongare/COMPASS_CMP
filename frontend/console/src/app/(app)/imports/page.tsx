@@ -15,6 +15,7 @@ import { AlertTriangle, Upload } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -28,11 +29,11 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Alert, Button, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import { useImports } from "@/features/exchange";
 import { useEnums } from "@/features/meta";
 import { useAuth } from "@/providers";
 import type { ImportBatch } from "@/types";
-import { formatDateTime } from "@/lib/format";
 
 export default function ImportsPage() {
   const { me } = useAuth();
@@ -44,7 +45,7 @@ export default function ImportsPage() {
   const query = useImports({
     status: status || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const partial = (query.data?.items ?? []).filter((b) => b.status === "partial");
@@ -58,7 +59,7 @@ export default function ImportsPage() {
           me?.writes.includes("import") ? (
             <Button variant="primary" onClick={() => setImporting(true)}>
               <Upload className="size-4" />
-              Import a manifest
+              <ShortLabel short="Import file">Import a manifest</ShortLabel>
             </Button>
           ) : null
         }
@@ -67,10 +68,9 @@ export default function ImportsPage() {
       {partial.length > 0 && (
         <Alert tone="warning" title="Partially accepted batches" className="mb-4">
           <p>
-            {partial.length} batch(es) accepted some rows and rejected others. Open
-            each one to see which rows failed and why, then re-submit a corrected
-            manifest — the import is idempotent, so the accepted rows will not
-            duplicate.
+            {partial.length} batch(es) accepted some rows and rejected others. Open each one
+            to see which rows failed and why, then re-submit a corrected manifest — the
+            import is idempotent, so the accepted rows will not duplicate.
           </p>
         </Alert>
       )}
@@ -93,6 +93,14 @@ export default function ImportsPage() {
         stack={stack}
         caption="Import batches in scope"
         columns={["File", "Source", "Project", "Status", "Rows", "Received"]}
+        widths={{
+          File: 7.53,
+          Source: 8.33,
+          Project: 16.2,
+          Status: 6.87,
+          Rows: 10,
+          Received: 10.27,
+        }}
         keyOf={(b) => b.batch_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -101,7 +109,7 @@ export default function ImportsPage() {
             "Validate a manifest first; only submit it for real once the dry run comes back clean.",
         }}
         row={(b) => (
-          <Tr className={b.status === "partial" ? "bg-warning-subtle/40" : undefined}>
+          <Tr>
             <Td>
               <Link
                 href={`/imports/${b.batch_uuid}`}
@@ -131,14 +139,14 @@ export default function ImportsPage() {
             <Td className="tabular text-text-muted">
               {b.accepted_rows} of {b.declared_rows}
               {b.rejected_rows > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-xs text-danger-text">
+                <span className="flag is-late ml-2 inline-flex items-center gap-1">
                   <AlertTriangle className="size-3" aria-hidden="true" />
                   {b.rejected_rows} rejected
                 </span>
               )}
             </Td>
             <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(b.received_at)}
+              <When at={b.received_at} />
             </Td>
           </Tr>
         )}

@@ -14,6 +14,8 @@
 "use client";
 
 import { Card, CardBody, Skeleton } from "@/components/ui/primitives";
+import { statusLabel } from "@/components/ui/status";
+import { eventWords, spelled } from "@/features/audit/words";
 import { formatDate, humanise } from "@/lib/format";
 import type { AuditSummary, AuditVocabulary } from "@/types";
 
@@ -37,7 +39,7 @@ function Bars({
       ) : (
         // Fixed layout so a long event name is cut rather than pushing its
         // bar into the next column (2026-10-10).
-        <table className="w-full table-fixed text-sm">
+        <table className="w-full table-fixed text-xs">
           <caption className="sr-only">{title}</caption>
           <tbody>
             {rows.map((r) => (
@@ -132,7 +134,7 @@ export function AuditSummaryStrip({
     vocabulary?.event_groups.find((x) => x.value === g)?.label ?? humanise(g);
   const eventLabel = (e: string) => {
     const known = vocabulary?.event_types.find((x) => x.value === e);
-    return known ? `${known.group_label}: ${known.label}` : humanise(e.replace(/\./g, " "));
+    return known ? spelled(`${known.group_label}: ${known.label}`) : eventWords(e);
   };
   const top = summary.by_event[0];
 
@@ -168,14 +170,19 @@ export function AuditSummaryStrip({
           </div>
         </dl>
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {/* The events have the long names, so theirs is the wide column. */}
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-[1.2fr_1.45fr_1fr_0.85fr]">
           <Bars title="By area" rows={summary.by_group} labelOf={groupLabel} />
           <Bars
             title="Top events"
             rows={summary.by_event.slice(0, 8)}
             labelOf={(e) => eventLabel(e)}
           />
-          <Bars title="By actor role" rows={summary.by_actor_role} labelOf={humanise} />
+          <Bars
+            title="By actor role"
+            rows={summary.by_actor_role}
+            labelOf={(r) => humanise(statusLabel("role", r))}
+          />
           <Daily rows={summary.by_day} days={summary.days} />
         </div>
       </CardBody>

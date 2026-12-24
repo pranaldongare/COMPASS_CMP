@@ -33,6 +33,7 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import {
   claimIncidentReport,
   dismissIncidentReport,
@@ -348,7 +349,7 @@ export function DismissedReportsButton() {
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         <Archive className="size-4" />
-        Dismissed reports
+        <ShortLabel short="Dismissed">Dismissed reports</ShortLabel>
       </Button>
       {open && <DismissedDialog onClose={() => setOpen(false)} />}
     </>

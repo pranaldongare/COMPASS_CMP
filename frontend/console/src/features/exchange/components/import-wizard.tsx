@@ -35,7 +35,17 @@ import * as React from "react";
 
 import { FileInput, FormError } from "@/components/forms";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Mono, Select, Table, Td, Th, Tr } from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import {
+  Alert,
+  Button,
+  Field,
+  Mono,
+  Select,
+  Table,
+  Td,
+  Tr,
+} from "@/components/ui/primitives";
 import { downloadManifestTemplate } from "@/features/exchange/api";
 import { useSubmitImport, useValidateImport } from "@/features/exchange/mutations";
 import { useAllProjects } from "@/features/projects";

@@ -15,6 +15,7 @@ import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
 import {
@@ -36,7 +37,6 @@ import {
 import { useAllNotices } from "@/features/notices";
 import { useAuth } from "@/providers";
 import type { NoticeListRow } from "@/types";
-import { formatDateTime } from "@/lib/format";
 
 function NoticesPageView() {
   const { me } = useAuth();
@@ -68,9 +68,7 @@ function NoticesPageView() {
         <TabPanel value="notices">
           <ProjectNotices />
         </TabPanel>
-        <TabPanel value="templates">
-          {tab === "templates" && <TemplatesPanel />}
-        </TabPanel>
+        <TabPanel value="templates">{tab === "templates" && <TemplatesPanel />}</TabPanel>
       </Tabs>
     </>
   );
@@ -87,7 +85,7 @@ function ProjectNotices() {
     status: status || undefined,
     languages: languages || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   return (
@@ -119,7 +117,24 @@ function ProjectNotices() {
         query={query}
         stack={stack}
         caption="Notices across all projects in scope"
-        columns={["Notice", "Project", "Status", "Purposes", "Languages", "Published"]}
+        columns={[
+          "Notice",
+          "Version",
+          "Project",
+          "Status",
+          "Purposes",
+          "Languages",
+          "Published",
+        ]}
+        widths={{
+          Notice: 17.93,
+          Version: 4.13,
+          Project: 15.73,
+          Status: 7.67,
+          Purposes: 4.8,
+          Languages: 8.93,
+          Published: 9.8,
+        }}
         keyOf={(n) => n.notice_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -136,8 +151,8 @@ function ProjectNotices() {
               >
                 {n.notice_code}
               </Link>
-              <p className="mt-0.5 text-xs text-text-subtle">version {n.version}</p>
             </Td>
+            <Td className="tabular text-text-muted">{n.version}</Td>
             <Td>
               <Link
                 href={`/projects/${n.project_uuid}`}
@@ -153,14 +168,14 @@ function ProjectNotices() {
             <Td>
               <span className="tabular text-text-muted">{n.language_count}</span>
               {n.unapproved_languages > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-xs text-warning-text">
+                <span className="flag is-near ml-2 inline-flex items-center gap-1">
                   <AlertTriangle className="size-3" aria-hidden="true" />
                   {n.unapproved_languages} unapproved
                 </span>
               )}
             </Td>
             <Td className="whitespace-nowrap text-text-muted">
-              {n.published_at ? formatDateTime(n.published_at) : "—"}
+              <When at={n.published_at} />
             </Td>
           </Tr>
         )}

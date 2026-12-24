@@ -13,6 +13,7 @@ import { Ban, CalendarClock, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { Meter, When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -31,7 +32,6 @@ import { StatusBadge } from "@/components/ui/status";
 import { useAllLinks, useRevokeLink } from "@/features/consent";
 import { useEnums } from "@/features/meta";
 import type { LinkListRow } from "@/types";
-import { formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import {
   CopyLinkButton,
@@ -64,7 +64,7 @@ function LinksPageView() {
     project: project || undefined,
     expiring: expiring || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   async function onRevoke(uuid: string, label: string) {
@@ -156,6 +156,15 @@ function LinksPageView() {
         stack={stack}
         caption="Consent links across all projects in scope"
         columns={["Site", "Project", "Status", "Uses", "Registrations", "Expires", ""]}
+        widths={{
+          Site: 13.27,
+          Project: 15.73,
+          Status: 6.6,
+          Uses: 6.2,
+          Registrations: 6.33,
+          Expires: 9.07,
+          Actions: 10,
+        }}
         keyOf={(l) => l.link_uuid}
         empty={{
           illustration: <EmptyLink />,
@@ -181,10 +190,13 @@ function LinksPageView() {
             <Td className="tabular text-text-muted">
               {l.use_count}
               {l.max_uses !== null && ` / ${l.max_uses}`}
+              {l.max_uses !== null && (
+                <Meter value={l.use_count} total={l.max_uses} kind="usage" />
+              )}
             </Td>
             <Td className="tabular text-text-muted">{l.registrations}</Td>
             <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(l.expires_at)}
+              <When at={l.expires_at} />
             </Td>
             <Td>
               <div className="flex items-center justify-end gap-1">

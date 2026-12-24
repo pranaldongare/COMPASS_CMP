@@ -14,7 +14,8 @@ import { Download, FileSpreadsheet, FileUp, Upload } from "lucide-react";
 import * as React from "react";
 
 import { FormError } from "@/components/forms";
-import { Alert, Badge, Button, Table, Td, Th, Tr } from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import { Alert, Badge, Button, Table, Td, Tr } from "@/components/ui/primitives";
 import {
   applyRegistryImport,
   checkRegistryImport,

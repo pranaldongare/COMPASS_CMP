@@ -174,7 +174,7 @@ export function AttentionStrip({
           close to it
         </span>
       </h2>
-      <ul className="grid [grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))] gap-3">
+      <ul className="grid [grid-template-columns:repeat(auto-fill,minmax(20rem,1fr))] gap-3">
         {flagged.slice(0, 6).map((f) => {
           const red = f.status === "red";
           return (

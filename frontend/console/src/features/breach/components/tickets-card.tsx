@@ -35,6 +35,7 @@ import { ChangeDate } from "@/components/data-display/change-date";
 import { ReplyBox, Thread, UnreadBadge } from "@/components/data-display/thread";
 import { FileInput } from "@/components/forms";
 import { Dialog, DialogContent, DialogSaved } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -49,7 +50,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import {

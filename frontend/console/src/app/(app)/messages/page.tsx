@@ -56,7 +56,8 @@ const ABOUT: Record<string, string> = {
   Projects: "Approvals, collectors, sites and suspensions, to the staff who run a project.",
   Staff: "Changes to a staff member's own role, access and cover.",
   Security: "Notices to a person about their own account: password, sign-in, contacts.",
-  Oversight: "Alarms for administrators and officers: the audit trail, DataVault, settings.",
+  Oversight:
+    "Alarms for administrators and officers: the audit trail, DataVault, settings.",
 };
 
 const EDITABLE = [
@@ -111,7 +112,9 @@ function MessagesPageView() {
         if ((changed === "changed") !== isChanged) return false;
       }
       if (!term) return true;
-      return [m.title, m.description, m.key, m.group].some((s) => s.toLowerCase().includes(term));
+      return [m.title, m.description, m.key, m.group].some((s) =>
+        s.toLowerCase().includes(term),
+      );
     });
   }, [all, q, group, channel, changed, editable]);
 
@@ -141,7 +144,7 @@ function MessagesPageView() {
   return (
     <>
       <PageHeader
-        eyebrow="Oversight"
+        eyebrow="Settings"
         title="Message templates"
         description="The words of every email and SMS the platform sends. Change them here; the default is what goes out until you do, and is one click away if you change your mind."
       />
@@ -154,8 +157,8 @@ function MessagesPageView() {
         {readOnly > 0 && (
           <>
             {" "}
-            You can read every message; {all.length - readOnly} of them are yours to edit. The
-            others are kept by the administrator and the DPO.
+            You can read every message; {all.length - readOnly} of them are yours to edit.
+            The others are kept by the administrator and the DPO.
           </>
         )}
       </Alert>
@@ -172,7 +175,12 @@ function MessagesPageView() {
       ) : (
         <>
           <nav aria-label="Message categories" className="mb-4 flex flex-wrap gap-2">
-            <CategoryChip label="All" count={all.length} active={!group} onClick={() => setGroup("")} />
+            <CategoryChip
+              label="All"
+              count={all.length}
+              active={!group}
+              onClick={() => setGroup("")}
+            />
             {categories.map((c) => (
               <CategoryChip
                 key={c.name}
@@ -233,7 +241,11 @@ function MessagesPageView() {
             <Card>
               <CardBody className="text-sm text-text-muted">
                 No message matches these filters.{" "}
-                <button type="button" onClick={clear} className="text-accent-text hover:underline">
+                <button
+                  type="button"
+                  onClick={clear}
+                  className="text-accent-text hover:underline"
+                >
                   Show every message
                 </button>
               </CardBody>
@@ -244,7 +256,7 @@ function MessagesPageView() {
               <aside className="hidden lg:block">
                 <nav
                   aria-label="Messages on this page"
-                  className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-4 overflow-y-auto pr-1"
+                  className="sticky top-6 max-h-[calc(100vh-3rem)] space-y-4 overflow-y-auto pr-1"
                 >
                   {groups.map(({ group: g, items }) => (
                     <div key={g}>
@@ -280,9 +292,13 @@ function MessagesPageView() {
                     >
                       <MessageSquareText className="size-4" aria-hidden="true" />
                       {g}
-                      <span className="font-normal normal-case tabular">({items.length})</span>
+                      <span className="tabular font-normal normal-case">
+                        ({items.length})
+                      </span>
                     </h2>
-                    {ABOUT[g] && <p className="mt-1 mb-3 text-sm text-text-muted">{ABOUT[g]}</p>}
+                    {ABOUT[g] && (
+                      <p className="mt-1 mb-3 text-sm text-text-muted">{ABOUT[g]}</p>
+                    )}
                     <div className={cn("space-y-4", !ABOUT[g] && "mt-3")}>
                       {items.map((m) => (
                         <Card key={m.key} id={`message-${m.key}`} className="scroll-mt-20">

@@ -1,0 +1,683 @@
+/* ===========================================================================
+   Console content (2026-12-24)
+
+   The finish on what is inside a page. The content, its order and its
+   components are the platform's first version and stay so; this file only sets
+   how they are drawn: one blue with the frame, medium type, medium cards of
+   one shape, lists on a card with even rows, and filters of one height.
+
+   Console only, and scoped to `.console-sheet` (the page) - the shared
+   components it dresses are the portal's too. Unlayered, so it outranks
+   Tailwind's utilities; keep each rule to one job.
+   =========================================================================== */
+
+/* ================================================================= colour */
+
+/* On the root, not the page: dialogs, menus and toasts open outside it. */
+:root:not(.dark):has(.console-rail) {
+  --page-bg: #f5f8fc;
+  --bg: #f5f8fc;
+  --bg-subtle: #f3f7fc;
+  --bg-inset: #e9eff7;
+  --surface-hover: #f5f9ff;
+
+  --text: #131c2b;
+  --text-muted: #45536a;
+  --text-subtle: #5c6a80;
+
+  --border: #e1e8f1;
+  --border-strong: #c9d5e4;
+
+  --accent: #176be0;
+  --accent-hover: #135cc4;
+  --accent-active: #0f4fab;
+  --accent-subtle: #eaf3ff;
+  --accent-border: #bcd6fa;
+  --accent-text: #1560cf;
+  --focus: #1a77f2;
+
+  --card-head: #ffffff;
+  --row-line: #e9eef5;
+  --row-hover: #f3f8ff;
+
+  --shadow-xs: 0 1px 2px rgb(19 42 82 / 0.05);
+  --shadow-card: 0 1px 2px rgb(19 42 82 / 0.04), 0 8px 20px -14px rgb(19 42 82 / 0.2);
+  --shadow-raised: 0 2px 4px rgb(19 42 82 / 0.05), 0 14px 28px -14px rgb(19 42 82 / 0.28);
+}
+
+:root.dark:has(.console-rail) {
+  --page-bg: #07111f;
+  --bg: #07111f;
+  --bg-subtle: #12233c;
+  --bg-inset: #17304f;
+  --surface: #0c1a2e;
+  --surface-hover: #12233c;
+  --surface-raised: #102138;
+
+  --text: #eef4fc;
+  --text-muted: #c4d2e6;
+  --text-subtle: #93a7c4;
+
+  --border: #1b3050;
+  --border-strong: #2a456c;
+
+  --accent: #1f6fe0;
+  --accent-hover: #1a62cb;
+  --accent-active: #5ea6ff;
+  --accent-subtle: #102a50;
+  --accent-border: #21488a;
+  --accent-text: #6fb0ff;
+  --accent-contrast: #ffffff;
+  --focus: #5ea6ff;
+
+  --card-head: #0c1a2e;
+  --row-line: #182b48;
+  --row-hover: #12243f;
+}
+
+/* The blue icon tiles follow the blue. */
+.console-sheet .tile-blue {
+  background: linear-gradient(135deg, #176be0, #3f92f7);
+}
+:root:not(.dark) .console-sheet .nav-tint-0 {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+/* Dark has tints of its own, so a tile is not a white square on navy. */
+.dark .console-sheet .nav-tint-0 {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.dark .console-sheet .nav-tint-1 {
+  background: #28224d;
+  color: #b9aefb;
+}
+.dark .console-sheet .nav-tint-2 {
+  background: #0c3131;
+  color: #63d2c8;
+}
+.dark .console-sheet .nav-tint-3 {
+  background: #35240f;
+  color: #f2b461;
+}
+
+/* =================================================================== type */
+
+/* Medium: 13px to read, 12px beside it, 11px for the smallest labels, on the
+   15px root. */
+@media (min-width: 64rem) {
+  html:has(.console-rail) {
+    --text-2xs: 0.7333rem;
+    --text-xs: 0.8rem;
+    --text-sm: 0.8667rem;
+    --text-base: 0.9333rem;
+    --text-lg: 1.0667rem;
+  }
+}
+/* At these sizes tightening closes the gaps between words. */
+.console-sheet {
+  letter-spacing: 0;
+}
+.console-sheet .text-2xs.uppercase:not(th) {
+  letter-spacing: 0.05em;
+}
+/* The dashboard's own sizes, on the same three steps. */
+.console-sheet [class*="text-[0.8125rem]"] {
+  font-size: var(--text-sm);
+}
+.console-sheet [class*="text-[0.71875rem]"] {
+  font-size: 0.7667rem;
+}
+.console-sheet [class*="text-[0.6875rem]"] {
+  font-size: 0.7333rem;
+}
+/* A card's title, one size in every card. */
+.console-sheet h2.text-sm.font-semibold,
+.console-sheet h2.text-base.font-semibold {
+  font-size: 0.9333rem;
+  letter-spacing: -0.01em;
+}
+
+/* ================================================================== cards */
+
+.console-sheet {
+  --card-r: 0.75rem;
+  --ctl-r: 0.5rem;
+}
+/* Medium inside too: a title band of about 42px, 15px round the content. */
+.console-sheet .border-b.px-5.py-3\.5 {
+  padding: 0.6875rem 1rem;
+}
+.console-sheet .bg-surface > .p-5 {
+  padding: 1rem;
+}
+.console-sheet
+  :is(.rounded-lg, .rounded-xl, .rounded-2xl, [class*="rounded-[14px]"]).border.bg-surface {
+  border-radius: var(--card-r);
+}
+.console-sheet
+  :is(div, section, article).border.bg-surface:is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  box-shadow: var(--shadow-card);
+}
+/* A box inside a card is part of it: tighter corners, and it does not float. */
+.console-sheet
+  .border.bg-surface:is(.rounded-lg, .rounded-xl, .rounded-2xl)
+  :is(.rounded-lg, .rounded-xl).border {
+  border-radius: 0.625rem;
+  box-shadow: none;
+}
+
+/* A figure: its edge runs straight across the top instead of bending down
+   the corners, and the card is a medium one. */
+.console-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"]) {
+  border-radius: var(--card-r);
+  padding: 0.875rem 0.9375rem 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+.console-sheet
+  :is(
+    [class*="inset_0_3px_0_var(--accent)"],
+    [class*="inset_0_3px_0_var(--warning)"]
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+}
+.console-sheet [class*="inset_0_3px_0_var(--warning)"]::before {
+  background: var(--warning);
+}
+.console-sheet
+  a:is(
+    [class*="inset_0_3px_0_var(--accent)"],
+    [class*="inset_0_3px_0_var(--warning)"]
+  ):hover {
+  box-shadow: var(--shadow-raised);
+}
+.console-sheet [class*="text-[1.875rem]"] {
+  font-size: 1.5333rem;
+  margin-top: 0.5rem;
+}
+.console-sheet :is([class*="text-[1.75rem]"], [class*="text-[1.625rem]"]) {
+  font-size: 1.4667rem;
+}
+.console-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
+  .size-9 {
+  width: 1.8667rem;
+  height: 1.8667rem;
+  border-radius: 0.5rem;
+}
+.console-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
+  .min-h-5 {
+  margin-top: 0.375rem;
+}
+
+/* The ring, so the row it leads is not mostly empty. */
+.console-sheet [class*="size-[9.5rem]"] {
+  width: 8.25rem;
+  height: 8.25rem;
+}
+
+/* Its trend line, clear of the words beside it. */
+.console-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
+  > .absolute.w-24 {
+  bottom: 0.75rem;
+  width: 4.25rem;
+  height: 1.625rem;
+}
+
+/* The dashboard's cards two to a row: with an odd one, the first - the longest
+   list - takes both rows of its column, so no hole is left at the end. */
+@media (min-width: 64rem) {
+  .console-sheet .dash-queues > :first-child:nth-last-child(odd):not(:last-child) {
+    grid-row: span 2;
+  }
+  .console-sheet .dash-queues > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ================================================================= status */
+
+/* What matters in a row wears a badge: its state, its number, a clock, a fault.
+   A pill in the colour of its meaning: a clear tint, a fine line of the same
+   colour, a bright dot, and words dark enough to read (5:1 and over). A tag
+   without a dot - a kind, a role, a lawful basis - is the tint alone. The
+   colour is always beside its word. */
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 {
+  --tone: #8391a7;
+  --tint: #eef1f6;
+  --word: #45536a;
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--tint);
+  padding: 0.125rem 0.5625rem;
+  color: var(--word);
+  font-size: 0.7667rem;
+  font-weight: 500;
+  line-height: 1.2rem;
+}
+.console-sheet
+  :is(
+    .inline-flex.rounded-full.border.px-2.py-0\.5:has(> .size-1\.5),
+    .state > .inline-flex.rounded-full.border.px-2.py-0\.5
+  ) {
+  gap: 0.375rem;
+  border-color: color-mix(in srgb, var(--tone) 28%, transparent);
+  padding-inline: 0.5rem 0.625rem;
+}
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 > .size-1\.5,
+.console-sheet .state > .inline-flex.rounded-full.border.px-2.py-0\.5::before {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--tone);
+}
+.console-sheet .state > .inline-flex.rounded-full.border.px-2.py-0\.5::before {
+  content: "";
+}
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-success-text {
+  --tone: #14a35d;
+  --tint: #e2f8ec;
+  --word: #0a6a3a;
+}
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-warning-text {
+  --tone: #f0980c;
+  --tint: #fff2d9;
+  --word: #8a4b00;
+}
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-danger-text {
+  --tone: #e5384a;
+  --tint: #ffe8ea;
+  --word: #b01e2e;
+}
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-info-text {
+  --tone: #0ea2d8;
+  --tint: #def4fd;
+  --word: #075e84;
+}
+.console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-accent-text {
+  --tone: #6366f1;
+  --tint: #ebebff;
+  --word: #4338ca;
+}
+.dark .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 {
+  --tint: color-mix(in srgb, var(--tone) 20%, var(--surface));
+  --word: color-mix(in srgb, var(--tone) 45%, #ffffff);
+}
+.console-sheet
+  :is(.inline-flex, .inline-block, span).rounded-full[class*="text-[0.6875rem]"] {
+  border-radius: 999px;
+}
+
+/* A clock, and what is wrong with a row. */
+.console-sheet :is(.due-chip, .flag) {
+  --tone: #12924a;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 11%, var(--surface));
+  padding: 0.0625rem 0.4375rem;
+  color: color-mix(in srgb, var(--tone) 78%, var(--text));
+  font-size: 0.7333rem;
+  font-weight: 600;
+  line-height: 1.15rem;
+  white-space: nowrap;
+}
+.console-sheet .due-chip {
+  margin-left: 0.375rem;
+}
+.console-sheet :is(.due-chip, .flag).is-near {
+  --tone: #d17a00;
+}
+.console-sheet :is(.due-chip, .flag).is-late {
+  --tone: #d92d3a;
+}
+
+/* ================================================================== lists */
+
+/* The row over a list. The table itself is console-table.css. */
+/* One row over the table: search and the filters from the left, the page's
+   buttons at the right end. `filter-bar.tsx` puts what does not fit behind
+   "More filters". */
+.console-sheet .list-tools {
+  justify-content: flex-start;
+}
+.console-sheet .tool-actions {
+  margin-left: auto;
+}
+.console-sheet .tool-search {
+  flex: 1 1 15rem;
+  min-width: 15rem;
+  max-width: 19rem;
+}
+.console-sheet :is(.tool, .tool-actions) {
+  display: flex;
+  flex: none;
+}
+.console-sheet .tool[hidden] {
+  display: none;
+}
+.console-sheet .tool-actions:empty {
+  display: none;
+}
+.console-sheet .tool-actions > [data-testid="page-actions"] {
+  flex-wrap: nowrap;
+}
+.console-sheet .tool-break {
+  flex-basis: 100%;
+}
+@media (max-width: 39.99rem) {
+  .console-sheet .tool-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .console-sheet .tool-actions {
+    margin-left: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+/* Beside a button of the page's own, the filters take the row up to it. */
+@media (min-width: 40rem) {
+  .console-sheet .flex > .list-tools {
+    flex: 1 1 36rem;
+    margin-bottom: 0;
+  }
+}
+.console-sheet .list-active {
+  margin-bottom: 0.75rem;
+}
+/* The page's buttons in one order: export and import first, the one that makes
+   something new last, at the edge. */
+.console-sheet [data-testid="page-actions"] > .from-accent {
+  order: 9;
+}
+
+/* References and IDs in the page's own face, with figures of one width and a
+   barred zero, so 0 and O still differ. */
+.console-sheet .font-mono:not(pre, pre *, code, textarea) {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+/* The circles carry the colour of a list: white initials on a solid tone. Red
+   is for what is wrong, so nobody's initials wear it. */
+.console-sheet .inline-grid.rounded-full.font-semibold {
+  color: #ffffff;
+}
+.console-sheet .inline-grid.rounded-full.font-semibold.bg-accent-subtle {
+  background: linear-gradient(135deg, #4a94f8, #1c66d8);
+}
+.console-sheet .inline-grid.rounded-full.font-semibold.bg-success-subtle {
+  background: linear-gradient(135deg, #2fb580, #0d8658);
+}
+.console-sheet .inline-grid.rounded-full.font-semibold.bg-warning-subtle {
+  background: linear-gradient(135deg, #eda13a, #c26d0b);
+}
+.console-sheet .inline-grid.rounded-full.font-semibold.bg-info-subtle {
+  background: linear-gradient(135deg, #34b3cf, #0b7f9b);
+}
+.console-sheet .inline-grid.rounded-full.font-semibold.bg-danger-subtle {
+  background: linear-gradient(135deg, #9b85f2, #6549cf);
+}
+.console-sheet .inline-grid.rounded-full.font-semibold.bg-bg-inset {
+  background: linear-gradient(135deg, #7d8ca3, #546279);
+}
+
+/* A record's facts, ruled like the rows of a list. In a narrow side card the
+   terms take less, so a date stays on one line. */
+@media (min-width: 40rem) {
+  .console-sheet dl.gap-x-6.gap-y-3 {
+    grid-template-columns: minmax(min(9rem, 34%), auto) minmax(0, 1fr);
+    gap: 0;
+  }
+  .console-sheet dl.gap-x-6.gap-y-3 > :is(dt, dd) {
+    border-bottom: 1px solid var(--row-line);
+    padding-block: 0.4667rem;
+  }
+  .console-sheet dl.gap-x-6.gap-y-3 > dt {
+    padding-right: 1.25rem;
+  }
+  .console-sheet dl.gap-x-6.gap-y-3 > :is(dt, dd):first-of-type {
+    padding-top: 0;
+  }
+  .console-sheet dl.gap-x-6.gap-y-3 > :is(dt, dd):last-of-type {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* ================================================================ filters */
+
+/* One height, one corner, and a choice as wide as what it says. */
+.console-sheet .list-tools {
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.console-sheet .list-tools :is(.h-9, input.control) {
+  height: 2.2667rem;
+  border-radius: var(--ctl-r);
+  box-shadow: none;
+}
+.console-sheet .list-tools .tool-actions .h-9 {
+  height: 2.2667rem;
+}
+/* A filter is a chip, and so is the button that opens the rest. */
+.console-sheet .list-tools .tool :is(.h-9.rounded-full, label:has(> [type="checkbox"])) {
+  border-radius: 999px;
+}
+.console-sheet .more-filters {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.2667rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 0.6875rem;
+  color: var(--text-muted);
+  font-size: 0.8333rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.console-sheet .more-filters svg {
+  width: 0.9333rem;
+  height: 0.9333rem;
+  color: var(--accent);
+}
+.console-sheet .more-filters:is(:hover, [aria-expanded="true"], .is-set) {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.console-sheet .more-filters:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.console-sheet .more-count {
+  display: grid;
+  place-items: center;
+  min-width: 1.1333rem;
+  height: 1.1333rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.6667rem;
+}
+.console-sheet .list-tools input.control.h-10 {
+  height: 2.2667rem;
+  border-color: var(--border);
+  font-size: 0.8333rem;
+}
+/* The search is a pill like the filters, with a blue glass, the same on every
+   page; where it waits to be sent, its button shows once there is a word. */
+.console-sheet .list-tools [role="search"] {
+  position: relative;
+}
+.console-sheet .list-tools [role="search"] input.control {
+  border-radius: 999px;
+  padding-left: 2.1333rem;
+}
+.console-sheet .list-tools [role="search"] svg.left-3\.5 {
+  left: 0.75rem;
+  width: 0.9333rem;
+  height: 0.9333rem;
+  color: var(--accent);
+}
+.console-sheet
+  .list-tools
+  [role="search"]:has(> [type="submit"])
+  input.control:not(:placeholder-shown) {
+  padding-right: 6.25rem;
+}
+.console-sheet .list-tools [role="search"]:has(> [type="submit"]) .right-1\.5 {
+  right: 4.6rem;
+}
+.console-sheet
+  .list-tools
+  [role="search"]
+  > [type="submit"].inline-flex.rounded-full.font-medium {
+  position: absolute;
+  right: 0.25rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  box-shadow: none;
+  padding-inline: 0.75rem;
+  color: var(--accent-text);
+  font-size: 0.8rem;
+}
+.console-sheet
+  .list-tools
+  [role="search"]
+  > [type="submit"].inline-flex.rounded-full.font-medium:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+.console-sheet
+  .list-tools
+  [role="search"]:has(input:placeholder-shown)
+  > [type="submit"].inline-flex.rounded-full.font-medium {
+  display: none;
+}
+/* The search takes the room its place in the row has. */
+.console-sheet .list-tools [role="search"] > .w-64 {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.console-sheet .list-tools input.control {
+  text-overflow: ellipsis;
+}
+.console-sheet .list-tools input.control:focus {
+  border-color: var(--accent);
+}
+.console-sheet .list-tools .text-sm {
+  font-size: 0.8333rem;
+}
+.console-sheet .list-tools .text-xs {
+  font-size: 0.7667rem;
+}
+.console-sheet .list-tools label > .size-6 {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: none;
+  color: var(--accent);
+}
+.console-sheet .list-tools label.gap-2:has(> .size-6) {
+  gap: 0.25rem;
+}
+.console-sheet .list-tools select {
+  field-sizing: content;
+  max-width: 11rem;
+  font-weight: 600;
+}
+.console-sheet .list-tools .select-chevron {
+  padding-right: 1.75rem;
+  background-position: right 0.5rem center;
+}
+
+/* A field on a page is as tall as the filters' and the buttons'; in a dialog,
+   where it is filled in, it keeps its height. */
+.console-sheet :is(input, select).control.h-10 {
+  height: 2.2667rem;
+  border-radius: 0.5rem;
+  font-size: 0.8667rem;
+}
+
+/* ================================================================ buttons */
+
+/* A button is a pill, as the filters are; dialogs open outside the page and
+   follow it. */
+:is(.console-sheet, :root:has(.console-rail) [role="dialog"])
+  :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9, .size-9) {
+  border-radius: 999px;
+}
+.console-sheet [data-testid="page-actions"] > span.rounded-full {
+  height: 2.2667rem;
+  border-radius: 999px;
+}
+.console-sheet :is(a, button).inline-flex.rounded-full.font-medium.h-9 {
+  height: 2.2rem;
+  padding-inline: 0.875rem;
+}
+
+/* A page's own buttons, on every page: one size, as tall as the filters beside
+   them, with a short label. The main one is flat blue, the others white. */
+.console-frame
+  .console-sheet
+  [data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9),
+.console-frame
+  .console-sheet
+  .list-tools
+  ~ :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9) {
+  height: 2.2667rem;
+  min-width: 9.0667rem;
+  gap: 0.4375rem;
+  border-radius: 999px;
+  padding-inline: 0.8rem;
+  font-size: 0.8333rem;
+  font-weight: 600;
+  letter-spacing: -0.003em;
+}
+/* The icon of a white button is blue, as a filter's is. */
+.console-frame
+  .console-sheet
+  :is([data-testid="page-actions"] *, .list-tools ~ *):is(a, button).bg-surface
+  > svg {
+  color: var(--accent);
+}
+/* With no filters to stand beside, clear of the corner's buttons. */
+.console-frame .console-sheet .top-line [data-testid="page-actions"] {
+  margin-top: 0.5rem;
+}
+.console-frame .console-sheet .bg-linear-135.from-accent {
+  background: var(--accent);
+  box-shadow: 0 1px 2px rgb(15 79 171 / 0.3);
+}
+.console-frame .console-sheet .bg-linear-135.from-accent:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 2px 6px rgb(15 79 171 / 0.32);
+  filter: none;
+}
+
+/* ================================================================== empty */
+
+.console-sheet .grid-texture {
+  opacity: 0.28;
+}
+/* "Nothing here yet" stands where the list would: on the same card. */
+.console-sheet .px-6.py-14.text-center {
+  padding-block: 2.75rem;
+}
+.console-sheet .px-6.py-14.text-center:not(.bg-surface *) {
+  border-radius: 0.625rem;
+  background: var(--surface);
+}

@@ -16,13 +16,22 @@
  */
 "use client";
 
-import { Database, Link2, Plus, ShieldAlert, Sparkles, UserPlus } from "lucide-react";
+import {
+  Database,
+  FolderPlus,
+  Link2,
+  type LucideIcon,
+  ShieldAlert,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import { RecordBreachForm } from "@/features/breach/components/record-breach";
 import { ActivityWizard } from "@/features/hr-activities/components/activity-wizard";
 import { NewTemplateButton } from "@/features/notice-templates/components/templates-panel";
@@ -54,12 +63,12 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
   const action = actionFor(me);
   if (!action) return null;
 
-  const copy = {
-    incident: { label: "Log an incident", icon: ShieldAlert },
-    project: { label: "Register a project", icon: Plus },
-    account: { label: "Provision an account", icon: UserPlus },
-    link: { label: "New consent link", icon: Link2 },
-    source: { label: "Register a data source", icon: Database },
+  const copy: { label: string; short?: string; icon: LucideIcon } = {
+    incident: { label: "Log an incident", short: "Log incident", icon: ShieldAlert },
+    project: { label: "New project", icon: FolderPlus },
+    account: { label: "New account", icon: UserPlus },
+    link: { label: "New consent link", short: "New link", icon: Link2 },
+    source: { label: "New source", icon: Database },
     activity: { label: "New activity", icon: Sparkles },
   }[action];
   const Icon = copy.icon;
@@ -70,7 +79,7 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
       <Button variant="primary" asChild>
         <Link href={action === "link" ? "/links" : "/sources?new=1"}>
           <Icon className="size-4" />
-          {copy.label}
+          <ShortLabel short={copy.short ?? copy.label}>{copy.label}</ShortLabel>
         </Link>
       </Button>
     );
@@ -84,7 +93,7 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
       {me?.role === "dpo" && <NewTemplateButton variant="secondary" size="md" />}
       <Button variant="primary" onClick={() => setOpen(true)}>
         <Icon className="size-4" />
-        {copy.label}
+        <ShortLabel short={copy.short ?? copy.label}>{copy.label}</ShortLabel>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         {action === "incident" && (

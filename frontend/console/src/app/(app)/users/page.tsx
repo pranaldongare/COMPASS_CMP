@@ -12,7 +12,7 @@
  */
 "use client";
 
-import { Eye, Pencil, Plus } from "lucide-react";
+import { Eye, Pencil, UserPlus } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -25,11 +25,11 @@ import {
   SearchBox,
   useCursorStack,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { useAccountActions } from "@/features/users/components/account-actions";
 import { UserForm } from "@/features/users/components/forms";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { RowActions } from "@/components/ui/overlay";
 import { Alert, Button, Td, Tr, Skeleton, PersonCell } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
@@ -64,7 +64,7 @@ function UsersPageView() {
     q: q || undefined,
     person: person || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   // The DPO reads this register; only an administrator provisions.
@@ -78,8 +78,8 @@ function UsersPageView() {
         actions={
           isAdmin ? (
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="size-4" />
-              Provision account
+              <UserPlus className="size-4" />
+              New account
             </Button>
           ) : null
         }
@@ -139,7 +139,24 @@ function UsersPageView() {
         query={query}
         stack={stack}
         caption="Registered accounts"
-        columns={["Name", "Role", "Person type", "Status", "Registered", ""]}
+        columns={[
+          "Name",
+          "Email or mobile",
+          "Role",
+          "Person type",
+          "Status",
+          "Registered",
+          "",
+        ]}
+        widths={{
+          Name: 13.13,
+          "Email or mobile": 13.27,
+          Role: 10.47,
+          "Person type": 5.8,
+          Status: 7.93,
+          Registered: 6.53,
+          Actions: 12.53,
+        }}
         keyOf={(u) => u.uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -153,15 +170,22 @@ function UsersPageView() {
               <PersonCell
                 label={u.full_name}
                 name={
-                  <Link href={`/users/${u.uuid}`} className="font-medium text-text hover:text-accent-text hover:underline">
+                  <Link
+                    href={`/users/${u.uuid}`}
+                    className="font-medium text-text hover:text-accent-text hover:underline"
+                  >
                     {u.full_name}
                   </Link>
                 }
-                secondary={u.email ?? u.mobile}
               />
             </Td>
+            <Td className="whitespace-nowrap text-text-muted">
+              <span className="contact">{u.email ?? u.mobile ?? "—"}</span>
+            </Td>
             <Td>
-              <StatusBadge kind="role" value={u.role} dot={false} />
+              <span className={`tag is-${u.role}`}>
+                <StatusBadge kind="role" value={u.role} dot={false} />
+              </span>
             </Td>
             <Td className="text-text-muted">
               {u.person_type ? humanise(u.person_type) : "—"}
@@ -174,12 +198,14 @@ function UsersPageView() {
             </Td>
             {/* Everything a row can do, in one menu (2026-10-10); the guards
                 are `useAccountActions`', shared with the account's page. */}
-            <Td className="w-12 text-right">
+            <Td className="w-12 whitespace-nowrap">
               <RowActions
                 label={`Actions for ${u.full_name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/users/${u.uuid}` },
-                  ...(isAdmin ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(u) }] : []),
+                  ...(isAdmin
+                    ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(u) }]
+                    : []),
                   ...account.actionsFor(u),
                 ]}
               />

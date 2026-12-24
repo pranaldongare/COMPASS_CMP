@@ -185,7 +185,7 @@ export default function DashboardPage() {
           {(busy.length > 0 ||
             (data.breaches?.length ?? 0) > 0 ||
             (consentCard && stagesCard)) && (
-            <div className="grid items-stretch gap-4 lg:grid-cols-2">
+            <div className="dash-queues grid items-stretch gap-4 lg:grid-cols-2">
               <OpenBreaches breaches={data.breaches ?? []} />
               {busy.map((queue) => (
                 <QueueCard

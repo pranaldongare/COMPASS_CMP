@@ -47,7 +47,7 @@ export function ActiveFilters({
 
   return (
     <div
-      className="mb-4 flex flex-wrap items-center gap-2"
+      className="list-active mb-4 flex flex-wrap items-center gap-2"
       // Announced, because the list below has just changed underneath somebody
       // who may not have seen why.
       role="status"

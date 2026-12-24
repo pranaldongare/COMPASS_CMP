@@ -12,12 +12,11 @@
  */
 "use client";
 
-import {
-  Download,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { PersonName, When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -30,7 +29,7 @@ import { EmptyRecords } from "@/components/ui/graphics";
 import { Badge, Button, Mono, Td, Tr } from "@/components/ui/primitives";
 import { EXPORT_TYPES, downloadExport, useAllExports } from "@/features/exchange";
 import type { ExportListRow } from "@/types";
-import { formatDateTime, humanise, saveBlob, shortHash } from "@/lib/format";
+import { humanise, saveBlob, shortHash } from "@/lib/format";
 import { useToast } from "@/providers";
 
 /**
@@ -38,7 +37,10 @@ import { useToast } from "@/providers";
  * there. An export is a disclosure record: the two old kinds stopped being
  * generated, they did not stop having happened.
  */
-const TYPE_OPTIONS = Object.entries(EXPORT_TYPES).map(([value, t]) => ({ value, label: t.filter }));
+const TYPE_OPTIONS = Object.entries(EXPORT_TYPES).map(([value, t]) => ({
+  value,
+  label: t.filter,
+}));
 
 /** How each kind reads in the table. */
 const TYPE_LABEL = EXPORT_TYPES;
@@ -52,7 +54,7 @@ export default function ExportsPage() {
   const query = useAllExports({
     type: type || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   async function download(uuid: string) {
@@ -64,7 +66,10 @@ export default function ExportsPage() {
       // The staleness header is not decoration: a consented list is true at the
       // moment it was generated, and withdrawals since then are not in it.
       if (file.stalenessWarning && (file.ageDays ?? 0) > 0) {
-        toast.warning(`Downloaded — generated ${file.ageDays} day(s) ago`, file.stalenessWarning);
+        toast.warning(
+          `Downloaded — generated ${file.ageDays} day(s) ago`,
+          file.stalenessWarning,
+        );
       } else {
         toast.success("Downloaded", file.filename);
       }
@@ -110,7 +115,26 @@ export default function ExportsPage() {
         query={query}
         stack={stack}
         caption="Exports across all projects in scope"
-        columns={["Generated", "Project", "Site", "Type", "Subjects", "SHA-256", "Action"]}
+        columns={[
+          "Generated",
+          "Exported by",
+          "Project",
+          "Site",
+          "Type",
+          "Subjects",
+          "SHA-256",
+          "Action",
+        ]}
+        widths={{
+          Generated: 9.4,
+          "Exported by": 8.73,
+          Project: 15.73,
+          Site: 6.93,
+          Type: 7.93,
+          Subjects: 4.6,
+          "SHA-256": 10.13,
+          Action: 4.4,
+        }}
         keyOf={(e) => e.export_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -121,10 +145,10 @@ export default function ExportsPage() {
         row={(e) => (
           <Tr>
             <Td className="whitespace-nowrap">
-              {formatDateTime(e.exported_at)}
-              {e.exported_by_name && (
-                <p className="mt-0.5 text-xs text-text-subtle">by {e.exported_by_name}</p>
-              )}
+              <When at={e.exported_at} />
+            </Td>
+            <Td className="text-text-muted">
+              <PersonName name={e.exported_by_name} />
             </Td>
             <Td>
               <Link
@@ -139,10 +163,7 @@ export default function ExportsPage() {
                 own. The column stays for the per-site exports that predate it. */}
             <Td className="text-text-muted">{e.site_label ?? "Whole project"}</Td>
             <Td>
-              <Badge
-                tone={TYPE_LABEL[e.export_type]?.tone ?? "neutral"}
-                dot={false}
-              >
+              <Badge tone={TYPE_LABEL[e.export_type]?.tone ?? "neutral"} dot={false}>
                 {TYPE_LABEL[e.export_type]?.label ?? humanise(e.export_type)}
               </Badge>
             </Td>
@@ -159,6 +180,8 @@ export default function ExportsPage() {
               <Button
                 variant="secondary"
                 size="sm"
+                className="row-btn"
+                title="Download this export"
                 loading={busy === e.export_uuid}
                 onClick={() => download(e.export_uuid)}
               >

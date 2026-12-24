@@ -9,11 +9,12 @@
  */
 "use client";
 
-import { Plus } from "lucide-react";
+import { FolderPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { PersonName, When } from "@/components/data-display/cell-parts";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
 import { ActiveFilters } from "@/components/data-display/active-filters";
@@ -34,7 +35,6 @@ import { StatusBadge } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useProjects } from "@/features/projects";
 import type { Project } from "@/types";
-import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
 
 function ProjectsPageView() {
@@ -70,7 +70,7 @@ function ProjectsPageView() {
     from: from ? `${from}T00:00:00+05:30` : undefined,
     to: to ? `${to}T23:59:59.999+05:30` : undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   // Any filter change invalidates the whole stack; `useFilterParam` clears the
@@ -87,8 +87,8 @@ function ProjectsPageView() {
         actions={
           canCreate ? (
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="size-4" />
-              Register a project
+              <FolderPlus className="size-4" />
+              New project
             </Button>
           ) : null
         }
@@ -148,8 +148,25 @@ function ProjectsPageView() {
         query={projects}
         stack={stack}
         caption="Projects visible to you, most recently created first"
-        columns={["Project ID", "Project", "Status", "Data Collection Owner", "Created by", "Updated"]}
+        columns={[
+          "Project ID",
+          "Project",
+          "Internal name",
+          "Status",
+          "Data Collection Owner",
+          "Created by",
+          "Updated",
+        ]}
         keyOf={(project) => project.project_uuid}
+        widths={{
+          "Project ID": 5.2,
+          Project: 16.47,
+          "Internal name": 8.27,
+          Status: 10,
+          "Data Collection Owner": 9.8,
+          "Created by": 8.87,
+          Updated: 9.8,
+        }}
         empty={{
           illustration: <EmptyProjects />,
           title: status || query ? "No projects match those filters" : "No projects yet",
@@ -163,7 +180,11 @@ function ProjectsPageView() {
         row={(project) => (
           <Tr>
             <Td className="tabular whitespace-nowrap text-text-muted">
-              {project.project_no ?? "—"}
+              {project.project_no ? (
+                <span className="id-chip">{project.project_no}</span>
+              ) : (
+                "—"
+              )}
             </Td>
             <Td>
               <Link
@@ -172,19 +193,19 @@ function ProjectsPageView() {
               >
                 {project.project_name}
               </Link>
-              {project.internal_project_name && (
-                <p className="mt-0.5 text-xs text-text-subtle">
-                  {project.internal_project_name}
-                </p>
-              )}
             </Td>
+            <Td className="text-text-muted">{project.internal_project_name || "—"}</Td>
             <Td>
               <StatusBadge kind="project" value={project.project_status} />
             </Td>
-            <Td className="text-text-muted">{project.dco_name ?? "—"}</Td>
-            <Td className="text-text-muted">{project.created_by_name ?? "—"}</Td>
+            <Td className="text-text-muted">
+              <PersonName name={project.dco_name} />
+            </Td>
+            <Td className="text-text-muted">
+              <PersonName name={project.created_by_name} />
+            </Td>
             <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(project.updated_at)}
+              <When at={project.updated_at} />
             </Td>
           </Tr>
         )}

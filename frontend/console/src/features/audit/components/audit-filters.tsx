@@ -16,10 +16,16 @@
  */
 "use client";
 
-import { Search, X } from "lucide-react";
+import { UserRound } from "lucide-react";
 import * as React from "react";
 
-import { Button, Field, Input, Select } from "@/components/ui/primitives";
+import {
+  FilterBar,
+  FilterDate,
+  FilterSelect,
+  SearchBox,
+} from "@/components/data-display/resource-list";
+import { statusLabel } from "@/components/ui/status";
 import { useAuditLookup } from "@/features/audit/queries";
 import { humanise } from "@/lib/format";
 import type { AuditLookupHit, AuditVocabulary } from "@/types";
@@ -103,165 +109,63 @@ export function AuditFilters({
   );
 
   return (
-    <div className="mb-4 space-y-3 rounded-xl border border-border bg-surface p-3 shadow-[var(--shadow-sm)]">
-      <div className="flex flex-wrap items-end gap-3">
-        {/* Keyed on the value in force, so a chip that clears the search also
-            clears the box, without an effect writing state. */}
-        <SearchForm key={value.q} initial={value.q} onSubmit={(q) => onChange({ q })} />
-
-        <AboutPicker vocabulary={vocabulary} onPick={onChange} />
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label="Area">
-          {(p) => (
-            <Select
-              {...p}
-              className="w-48"
-              value={value.event_group}
-              onChange={(e) => onChange({ event_group: e.target.value, event_type: "" })}
-            >
-              <option value="">Every area</option>
-              {(vocabulary?.event_groups ?? []).map((g) => (
-                <option key={g.value} value={g.value}>
-                  {g.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label="Event">
-          {(p) => (
-            <Select
-              {...p}
-              className="w-60"
-              value={value.event_type}
-              onChange={(e) => {
-                const chosen = e.target.value;
-                const group = eventTypes.find((t) => t.value === chosen)?.group;
-                onChange({ event_type: chosen, event_group: group ?? value.event_group });
-              }}
-            >
-              <option value="">
-                Every event{value.event_group ? " in this area" : ""}
-              </option>
-              {eventTypes.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {value.event_group ? t.label : `${t.group_label}: ${t.label}`}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label="Record type">
-          {(p) => (
-            <Select
-              {...p}
-              className="w-48"
-              value={value.entity_type}
-              onChange={(e) =>
-                onChange({ entity_type: e.target.value, entity: "", label: "" })
-              }
-            >
-              <option value="">Every table</option>
-              {(vocabulary?.entity_types ?? []).map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label="Actor role">
-          {(p) => (
-            <Select
-              {...p}
-              className="w-40"
-              value={value.actor_role}
-              onChange={(e) => onChange({ actor_role: e.target.value })}
-            >
-              <option value="">Any role</option>
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {humanise(r)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label="From">
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={value.from}
-              max={value.to || todayLocal()}
-              onChange={(e) => onChange({ from: e.target.value })}
-            />
-          )}
-        </Field>
-        <Field label="To">
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              value={value.to}
-              min={value.from || undefined}
-              max={todayLocal()}
-              onChange={(e) => onChange({ to: e.target.value })}
-            />
-          )}
-        </Field>
-      </div>
-    </div>
-  );
-}
-
-function SearchForm({
-  initial,
-  onSubmit,
-}: {
-  initial: string;
-  onSubmit: (q: string) => void;
-}) {
-  const [term, setTerm] = React.useState(initial);
-  return (
-    <form
-      method="post"
-      className="flex flex-wrap items-end gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit(term.trim());
-      }}
-    >
-      <Field
-        label="Search"
-        hint="A reference, a purpose, a reason, a name: anything the trail recorded."
-      >
-        {(p) => (
-          <div className="relative w-72">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-text-subtle"
-              aria-hidden="true"
-            />
-            <Input
-              {...p}
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder="RR-2026-000042, Pune, withdrawal…"
-              className="pl-8"
-            />
-          </div>
-        )}
-      </Field>
-      <Button type="submit" variant="secondary">
-        Search
-      </Button>
-    </form>
+    <FilterBar>
+      <SearchBox
+        label="Search the trail"
+        placeholder="Reference, purpose, reason or name"
+        value={value.q}
+        onSubmit={(q) => onChange({ q })}
+        instant={false}
+      />
+      <FilterSelect
+        label="Area"
+        value={value.event_group}
+        onChange={(v) => onChange({ event_group: v, event_type: "" })}
+        options={vocabulary?.event_groups ?? []}
+        allLabel="Every area"
+      />
+      <FilterSelect
+        label="Event"
+        value={value.event_type}
+        onChange={(v) => {
+          const group = eventTypes.find((t) => t.value === v)?.group;
+          onChange({ event_type: v, event_group: group ?? value.event_group });
+        }}
+        options={eventTypes.map((t) => ({
+          value: t.value,
+          label: value.event_group ? t.label : `${t.group_label}: ${t.label}`,
+        }))}
+        allLabel={value.event_group ? "Every event in this area" : "Every event"}
+      />
+      <AboutPicker vocabulary={vocabulary} onPick={onChange} />
+      <FilterSelect
+        label="Record type"
+        value={value.entity_type}
+        onChange={(v) => onChange({ entity_type: v, entity: "", label: "" })}
+        options={vocabulary?.entity_types ?? []}
+        allLabel="Every table"
+      />
+      <FilterSelect
+        label="Actor role"
+        value={value.actor_role}
+        onChange={(v) => onChange({ actor_role: v })}
+        options={ROLES.map((r) => ({ value: r, label: statusLabel("role", r) }))}
+        allLabel="Any role"
+      />
+      <FilterDate
+        label="From"
+        value={value.from}
+        max={value.to || todayLocal()}
+        onChange={(v) => onChange({ from: v })}
+      />
+      <FilterDate
+        label="To"
+        value={value.to}
+        min={value.from || undefined}
+        max={todayLocal()}
+        onChange={(v) => onChange({ to: v })}
+      />
+    </FilterBar>
   );
 }
 
@@ -312,56 +216,61 @@ function AboutPicker({
 
   const aboutAPerson = effectiveKind === "data_subject" || effectiveKind === "staff";
 
+  const nameLabel = aboutAPerson ? "Name, email or mobile" : "Name";
+  const kindId = `${listId}-kind`;
+
   return (
-    <div className="flex flex-wrap items-end gap-2">
-      <Field label="About">
-        {(p) => (
-          <Select
-            {...p}
-            className="w-44"
-            value={effectiveKind}
-            onChange={(e) => setKind(e.target.value)}
-          >
-            {kinds.map((k) => (
-              <option key={k.kind} value={k.kind}>
-                {k.label}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <div className="relative">
+    <div className="about-pill relative inline-flex h-9 items-center rounded-full border border-border bg-surface pl-1.5">
+      <label
+        htmlFor={kindId}
+        className="flex shrink-0 cursor-pointer items-center gap-2 pr-1 text-xs font-medium whitespace-nowrap text-text-subtle"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-6 shrink-0 place-items-center rounded-full text-accent-text"
+        >
+          <UserRound className="size-3.5" />
+        </span>
+        About
+      </label>
+      <select
+        id={kindId}
+        value={effectiveKind}
+        onChange={(e) => setKind(e.target.value)}
+        className="select-chevron h-full cursor-pointer appearance-none bg-transparent pr-9 pl-1 text-sm font-semibold text-text outline-none"
+      >
+        {kinds.map((k) => (
+          <option key={k.kind} value={k.kind}>
+            {k.label}
+          </option>
+        ))}
+      </select>
+      <div className="h-full border-l border-border">
         {/* A person's name is sealed, and is searched through the hashed
             runs beside it: part of a name finds them, from three characters
             up. A contact has no runs - it is matched whole, through its own
             hash - so the label names both. */}
-        <Field label={aboutAPerson ? "Name, email or mobile" : "Name"}>
-          {(p) => (
-            <Input
-              {...p}
-              role="combobox"
-              aria-expanded={open}
-              aria-controls={listId}
-              aria-autocomplete="list"
-              className="w-64"
-              value={typed}
-              placeholder={
-                aboutAPerson ? "The whole address or number" : "Type a few letters"
-              }
-              onChange={(e) => {
-                setTyped(e.target.value);
-                setOpen(true);
-              }}
-              onFocus={() => setOpen(true)}
-              onBlur={() => setTimeout(() => setOpen(false), 150)}
-            />
-          )}
-        </Field>
+        <input
+          aria-label={nameLabel}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          className="h-full w-48 rounded-r-full bg-transparent px-3 text-sm outline-none placeholder:text-text-subtle"
+          value={typed}
+          placeholder={nameLabel}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+        />
         {open && debounced && (
           <ul
             id={listId}
             role="listbox"
-            className="absolute z-20 mt-1 max-h-72 w-96 overflow-auto rounded-lg border border-border bg-surface p-1 shadow-[var(--shadow-md)]"
+            className="absolute top-full left-0 z-20 mt-1 max-h-72 w-96 max-w-full overflow-auto rounded-lg border border-border bg-surface p-1 shadow-[var(--shadow-md)]"
           >
             {lookup.isLoading && (
               <li className="px-2 py-1.5 text-sm text-text-subtle">Looking…</li>
@@ -449,12 +358,10 @@ export function describeFilters(
   if (f.actor_role)
     chips.push({
       label: "Actor role",
-      value: humanise(f.actor_role),
+      value: statusLabel("role", f.actor_role),
       onClear: () => clear(["actor_role"]),
     });
   if (f.from) chips.push({ label: "From", value: f.from, onClear: () => clear(["from"]) });
   if (f.to) chips.push({ label: "To", value: f.to, onClear: () => clear(["to"]) });
   return chips;
 }
-
-export { X as ClearIcon };

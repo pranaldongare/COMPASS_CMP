@@ -26,6 +26,7 @@ import {
 
 import { StatTile } from "@/components/ui/charts";
 import { COUNT_LABELS, COUNT_LINKS } from "@/features/dashboard/components/config";
+import { cn } from "@/lib/format";
 
 interface Figure {
   key: string;
@@ -270,7 +271,11 @@ export function KpiRow({
   return (
     <section
       aria-label="At a glance"
-      className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className={cn(
+        "stagger grid gap-4 sm:grid-cols-2",
+        // As many columns as figures, so three never leave a hole.
+        figures.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+      )}
     >
       {figures.map((f, i) => {
         const Icon = f.icon;

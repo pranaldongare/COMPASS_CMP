@@ -42,6 +42,7 @@ import { ReplyBox, Thread, UnreadBadge } from "@/components/data-display/thread"
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter, useDialogPart } from "@/components/ui/dialog";
 import { Menu, MenuItem } from "@/components/ui/menu";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -57,7 +58,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { useAllProcessors, useRespondents } from "@/features/registry";

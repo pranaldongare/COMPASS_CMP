@@ -15,6 +15,7 @@ import { INTRO, ROLES, SECTIONS } from "@/features/help/content";
 import { helpReturn } from "@/components/layout/help-link";
 import { safeRedirectPath } from "@/lib/security";
 import { useSessionState } from "@/providers";
+import "@/styles/console-fonts";
 
 export default function HelpPage() {
   return (

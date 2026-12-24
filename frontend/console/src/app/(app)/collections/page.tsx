@@ -59,7 +59,7 @@ function CollectionsPageView() {
     from: from || undefined,
     to: to || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
   const set = (apply: () => void) => {
     apply();
@@ -118,6 +118,14 @@ function CollectionsPageView() {
         stack={stack}
         caption="Collections across all projects in scope"
         columns={["Reference", "Project", "Source", "Collected", "Declared", "Mapped"]}
+        widths={{
+          Reference: 10.67,
+          Project: 16.2,
+          Source: 12.93,
+          Collected: 7.07,
+          Declared: 5.2,
+          Mapped: 5.47,
+        }}
         keyOf={(c) => c.collection_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -128,10 +136,7 @@ function CollectionsPageView() {
         row={(c) => (
           <Tr className={c.unaccounted > 0 ? "bg-warning-subtle/40" : undefined}>
             <Td>
-              <Link
-                href={`/collections/${c.collection_uuid}`}
-                className="font-mono text-xs font-medium text-accent-text hover:underline"
-              >
+              <Link href={`/collections/${c.collection_uuid}`} className="id-chip">
                 {c.source_collection_ref}
               </Link>
               {c.site_label && (
@@ -154,7 +159,7 @@ function CollectionsPageView() {
             <Td>
               <span className="tabular text-text-muted">{c.mapped_asset_count}</span>
               {c.unaccounted > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-warning-text">
+                <span className="flag is-near ml-2 inline-flex items-center gap-1">
                   <AlertTriangle className="size-3" aria-hidden="true" />
                   {c.unaccounted} unaccounted
                 </span>

@@ -88,7 +88,10 @@ function AnalyticsPageView() {
   const catalogue = useCatalogue();
   return (
     <>
-      <PageHeader title="Analytics" />
+      <PageHeader
+        title="Analytics"
+        description="The figures the organisation reports on, against their targets: management, audit reports, data quality, the record of processing and scheduled reports."
+      />
       {catalogue.isLoading ? (
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-10 w-96 max-w-full" />
