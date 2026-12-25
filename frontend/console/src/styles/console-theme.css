@@ -755,25 +755,48 @@
   background: var(--surface);
 }
 .auth-ground {
-  background: linear-gradient(165deg, #f4fbf7 0%, #e6f6ec 55%, #d9f1e2 100%);
-}
-/* A grid of dots, clearest behind the picture and gone before the words. */
-.auth-ground::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgb(64 154 103 / 0.3) 1px, transparent 1.4px) 0 0 /
-    1.375rem 1.375rem;
-  mask-image: radial-gradient(58% 48% at 50% 64%, #000 25%, transparent 100%);
-}
-.auth-ground > * {
   position: relative;
-}
-.auth-ground > .absolute {
-  position: absolute;
+  isolation: isolate;
+  display: none;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 60%, rgb(255 255 255 / 0.75), transparent),
+    linear-gradient(180deg, #eef9f3 0%, #d9f1e4 58%, #c3e7d3 100%);
 }
 .dark .auth-ground {
-  background: linear-gradient(165deg, #1b4331 0%, #205039 55%, #275e45 100%);
+  background: linear-gradient(180deg, #1b4331 0%, #235640 55%, #2d6a4e 100%);
+}
+@media (min-width: 64rem) {
+  .auth-ground {
+    display: block;
+    /* The picture and the words are measured by the poster, not the window. */
+    container-type: size;
+  }
+}
+.auth-corner {
+  position: absolute;
+  top: 1.75rem;
+  left: 2.5rem;
+  display: flex;
+  height: 2.25rem;
+  align-items: center;
+}
+/* What the product is for: over the picture, and larger than the form's title. */
+.auth-words {
+  position: relative;
+  padding: calc(var(--words) + max(0px, var(--spare)) * 0.4) 1.5rem 0;
+  text-align: center;
+}
+.auth-words .auth-title {
+  font-size: clamp(1.625rem, 4.5cqw, 2.375rem);
+  line-height: 1.2;
+}
+.auth-lede {
+  margin-top: 0.5rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  text-wrap: balance;
 }
 /* The form's sheet lies over the panel's edge; on a phone, where the panel is
    gone, its ground comes in from the top. */
@@ -823,376 +846,157 @@
   letter-spacing: -0.015em;
 }
 
-/* The picture (components/layout/sign-in-scene.tsx). It is laid out on a sheet
-   40em by 25em whose em follows the width it is given, so cards, type and
-   drawing keep their places on any screen. */
-.scene-wrap {
-  position: relative;
-  width: min(100%, 42rem);
-  margin-top: 1rem;
+/* The picture (components/layout/sign-in-scene.tsx): the console, its belt and what
+   floats round them, each a picture of its own laid on one sheet by percentages. The
+   sheet is 28 units by 12.4, of which the middle 14.6 are the picture and the rest is
+   belt, so it runs off both ends of any poster. A unit is as large as the poster's
+   width allows, or the height under the words. */
+.auth-ground > * {
+  --words: 5.25rem;
+  --unit: min(100cqw / 14.6, (100cqh - var(--words) - 4.75rem) / 10.4);
+  --spare: (100cqh - var(--words) - 4.75rem - 10.4 * var(--unit));
 }
 .scene {
-  --sc-base-1: #ffffff;
-  --sc-base-2: #e3f4ea;
-  --sc-base-side: #bfe0cc;
-  --sc-mid-1: #d5f0df;
-  --sc-mid-2: #aedcc0;
-  --sc-mid-side: #8ccaa5;
-  --sc-top-1: #7fcb9f;
-  --sc-top-2: #4aa572;
-  --sc-top-side: #45996a;
-  --sc-rim: rgb(255 255 255 / 0.85);
-  --sc-etch: #d3ebdc;
-  --sc-etch-2: rgb(255 255 255 / 0.8);
-  --sc-shade: rgb(35 110 68 / 0.24);
-  --sc-glow: #7ccf9f;
-  --sc-wire: #9ed3b3;
-  --sc-haze: #e6f6ec;
-  --sc-face-1: #83d3a5;
-  --sc-face-2: #429e6a;
-  --sc-face-fold: rgb(35 110 68 / 0.12);
-  --sc-face-side: #3a8c62;
-  container-type: inline-size;
-  perspective: 150rem;
-  perspective-origin: 50% 60%;
-}
-.dark .scene {
-  --sc-base-1: #3a7d5a;
-  --sc-base-2: #2c6749;
-  --sc-base-side: #1f4f38;
-  --sc-mid-1: #5aa47c;
-  --sc-mid-2: #428a64;
-  --sc-mid-side: #2f6d4d;
-  --sc-top-1: #92d8b0;
-  --sc-top-2: #5cb584;
-  --sc-top-side: #428f66;
-  --sc-rim: rgb(255 255 255 / 0.28);
-  --sc-etch: rgb(255 255 255 / 0.12);
-  --sc-etch-2: rgb(255 255 255 / 0.3);
-  --sc-shade: rgb(10 42 27 / 0.45);
-  --sc-glow: #5cb584;
-  --sc-wire: #6fb890;
-  --sc-haze: #205039;
-}
-.scene-back {
   position: absolute;
-  top: -20%;
-  left: -25%;
-  width: 150%;
-  height: 140%;
+  bottom: calc(max(0px, var(--spare)) * 0.35);
+  left: calc(50% - 14 * var(--unit));
+  width: calc(28 * var(--unit));
+  aspect-ratio: 28 / 12.4;
+  /* Three papers pass in a lap. */
+  --lap: 13.5s;
+  animation: scene-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.scene-in {
-  position: relative;
-  height: 25em;
-  font-size: 2.5cqw;
-  text-align: left;
-  transform-style: preserve-3d;
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+.scene-part {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.scene-part[data-part="sun"] {
+  /* The rings are gone before they reach the words. */
+  mask-image: linear-gradient(180deg, transparent 12%, #000 42%);
+}
+.dark .scene-part[data-part="sun"] {
+  opacity: 0.2;
+}
+/* What floats leans a little after the pointer, the nearer the further. */
+.scene-part:is([data-floats], [data-part="sun"], [data-part="toast"]) {
+  translate: calc(var(--mx, 0) * var(--near) * 1px) calc(var(--my, 0) * var(--near) * 0.6px);
+  transition: translate 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scene-part[data-floats] {
+  animation: scene-float 6s ease-in-out calc(var(--i) * -2.1s) infinite alternate;
+  filter: drop-shadow(0 1.25rem 1rem rgb(20 80 52 / 0.2));
+}
+@keyframes scene-float {
+  from {
+    transform: translateY(3%) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(1.6deg);
+  }
 }
 
-/* The orbit: a circle round the shield, tipped as the plates are, so its near
-   side is low and its far side high. What rides on it is turned back to face
-   the reader. The cards stand over the ring, not on its line, or the near part
-   of the ring would be drawn across them. */
-.scene-in {
-  --orbit: 14.5em;
-  --tip: 29deg;
-  --lap: 40s;
-  --ring-y: 15.25em;
-}
-.scene-orbit {
-  position: absolute;
-  top: var(--ring-y);
-  left: 20em;
-  translate: -50% -50%;
-  transform: rotateX(calc(-1 * var(--tip))) rotateY(var(--at)) translateZ(var(--orbit))
-    rotateY(calc(-1 * var(--at))) rotateX(var(--tip));
-  animation: scene-orbit var(--lap) linear infinite;
-}
-@keyframes scene-orbit {
-  to {
-    transform: rotateX(calc(-1 * var(--tip))) rotateY(calc(var(--at) + 360deg))
-      translateZ(var(--orbit)) rotateY(calc(-1 * var(--at) - 360deg)) rotateX(var(--tip));
-  }
-}
-/* What is far is paler: a haze over the card, which stays solid, so nothing
-   behind it shows through. */
-.scene-card::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: var(--sc-haze);
-  opacity: 0;
-  animation: scene-far var(--lap) linear calc(var(--turn) * -1 * var(--lap)) infinite;
-}
-@keyframes scene-far {
-  25%,
-  75% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
-.scene-bead {
-  width: 1.0625em;
-  height: 1.0625em;
-  background: radial-gradient(
-    closest-side,
-    var(--accent) 38%,
-    var(--surface) 42% 60%,
-    rgb(64 154 103 / 0.22) 64% 94%,
-    transparent
-  );
-}
-.scene-ring {
-  position: absolute;
-  top: calc(var(--ring-y) - var(--orbit));
-  left: calc(20em - var(--orbit));
-  width: calc(2 * var(--orbit));
-  height: calc(2 * var(--orbit));
-  transform: rotateX(calc(90deg - var(--tip)));
-  pointer-events: none;
-}
-.scene-ring[data-half="back"] {
-  clip-path: inset(0 0 50% 0);
-}
-.scene-ring[data-half="front"] {
-  clip-path: inset(50% 0 0 0);
-}
-.scene-ring i {
+/* The belt: a move, a rest, three times over. The papers of each side are cut off
+   behind the screen; the cleats run the whole way. */
+.scene-side,
+.scene-go {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 45deg,
-    var(--accent) 0deg,
-    var(--sc-wire) 40deg,
-    transparent 90deg
-  );
-  mask-image: radial-gradient(
-    closest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 2.5px)
-  );
-  animation: scene-ring var(--lap) linear infinite;
 }
-@keyframes scene-ring {
+.scene-side[data-way="in"] {
+  clip-path: inset(-20% 49.5% -20% 0);
+}
+.scene-side[data-way="out"] {
+  clip-path: inset(-20% 0 -20% 50.5%);
+}
+.scene-go {
+  animation: scene-go var(--lap) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes scene-go {
+  0% {
+    transform: none;
+  }
+  15%,
+  33.333% {
+    transform: translate(10.1144%, 3.3108%);
+  }
+  48.333%,
+  66.667% {
+    transform: translate(20.2287%, 6.6216%);
+  }
+  81.667%,
   to {
-    transform: rotate(-360deg);
+    transform: translate(30.3431%, 9.9324%);
   }
 }
-.scene-ring-in {
-  --orbit: 10.75em;
-  border: 2px dashed var(--sc-wire);
-  border-radius: 50%;
+.scene-cleats {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 0.05;
 }
-/* It holds still to be read. */
-.scene:hover *,
-.scene-wrap[data-paused] .scene * {
+/* It says so when the consent has come out, and goes as the next paper moves. */
+.scene-part[data-part="toast"] {
+  filter: drop-shadow(0 1rem 0.875rem rgb(20 80 52 / 0.24));
+  transform-origin: 12% 60%;
+  animation: scene-toast var(--lap) ease-in-out infinite;
+}
+@keyframes scene-toast {
+  0%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  34%,
+  79% {
+    opacity: 0;
+    transform: translateY(12%) scale(0.86);
+  }
+  84%,
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.auth-ground[data-paused] :is(.scene-part, .scene-go) {
   animation-play-state: paused;
+  translate: none;
 }
 .scene-pause {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: 1.25rem;
+  bottom: 1.25rem;
   display: grid;
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   place-items: center;
-  border: 1px solid var(--accent-border);
   border-radius: 999px;
   background: var(--surface);
   color: var(--accent-text);
-  opacity: 0.7;
+  opacity: 0.8;
   transition: opacity 150ms ease;
 }
 .scene-pause:is(:hover, :focus-visible) {
   opacity: 1;
 }
 .scene-pause svg {
-  width: 0.8125rem;
-  height: 0.8125rem;
-}
-.scene-float {
-  animation: scene-float 6s ease-in-out infinite;
-}
-.scene-shine {
-  animation: scene-shine 7s ease-in-out infinite;
-}
-@keyframes scene-shine {
-  55% {
-    transform: none;
-  }
-  80%,
-  to {
-    transform: translateX(34px);
-  }
-}
-@keyframes scene-float {
-  50% {
-    transform: translateY(-6px);
-  }
-}
-/* Room for the card's shadow inside the thing that turns: a browser may cut
-   off what a turning layer draws outside itself. */
-.scene-seat {
-  padding: 2.5em;
-  translate: -50% calc(-100% + 1.875em);
-}
-.scene-card {
-  position: relative;
-  text-rendering: geometricPrecision;
-  width: 9.125em;
-  padding: 0.5em 0.5625em 0.5625em;
-  border: 1px solid var(--border);
-  border-radius: 0.625em;
-  background: var(--surface);
-  box-shadow:
-    0 1px 2px rgb(20 80 52 / 0.06),
-    0 0.875em 1.5em -0.75em rgb(20 80 52 / 0.32);
-}
-.scene-head {
-  display: flex;
-  align-items: center;
-  gap: 0.4375em;
-}
-.scene-tile {
-  display: grid;
-  flex: none;
-  width: 1.625em;
-  height: 1.625em;
-  place-items: center;
-  border-radius: 0.4375em;
-  background: var(--btn);
-  color: var(--btn-on);
-}
-.scene-tile svg {
-  width: 0.9375em;
-  height: 0.9375em;
-}
-.scene-head b,
-.scene-head small {
-  display: block;
-  white-space: nowrap;
-}
-.scene-head b {
-  font-size: 0.75em;
-  line-height: 1.25;
-}
-.scene-head small {
-  margin-top: 0;
-  color: var(--text-subtle);
-  font-size: 0.625em;
-  line-height: 1.25;
-}
-.scene-body {
-  margin-top: 0.4375em;
-  padding-top: 0.4375em;
-  border-top: 1px solid var(--border);
-}
-.scene-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4375em;
-  color: var(--text-muted);
-  font-size: 0.6563em;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-.scene-row > span:first-of-type {
-  flex: 1;
-}
-.scene-row + .scene-row {
-  margin-top: 0.4375em;
-}
-.scene-row > svg {
-  width: 1.25em;
-  height: 1.25em;
-}
-
-.scene-switch {
-  display: flex;
-  width: 2.25em;
-  height: 1.25em;
-  padding: 0.1875em;
-  border-radius: 1em;
-  background: var(--border-strong);
-}
-.scene-switch::before {
-  content: "";
-  width: 0.875em;
-  border-radius: 1em;
-  background: #ffffff;
-}
-.scene-switch[data-on] {
-  justify-content: flex-end;
-  background: var(--accent);
-}
-.scene-track {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-}
-.scene-track span {
-  position: relative;
-  color: var(--text-subtle);
-  font-size: 0.5938em;
-  line-height: 1.25;
-}
-.scene-track i {
-  display: block;
-  width: 0.875em;
-  height: 0.875em;
-  margin-bottom: 0.4em;
-  border: 0.1875em solid var(--border-strong);
-  border-radius: 1em;
-  background: var(--surface);
-}
-.scene-track [data-done] {
-  color: var(--text-muted);
-}
-.scene-track [data-done] i {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-.scene-track span:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 0.34em;
-  right: -0.55em;
-  left: 1.2em;
-  height: 0.1875em;
-  border-radius: 1em;
-  background: var(--border);
-}
-.scene-track span:first-child::after {
-  background: var(--accent);
-}
-.scene-meter {
-  display: block;
-  height: 0.375em;
-  border-radius: 1em;
-  background: var(--border);
-}
-.scene-meter i {
-  display: block;
-  width: 62%;
-  height: 100%;
-  border-radius: 1em;
-  background: linear-gradient(90deg, var(--sc-mid-2), var(--accent));
-}
-.scene-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.4em;
-  color: var(--text-subtle);
-  font-size: 0.6563em;
-  line-height: 1.25;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene * {
+  .scene,
+  .scene-go,
+  .scene-part[data-part] {
     animation: none;
+    translate: none;
   }
   .scene-pause {
     display: none;
@@ -1207,8 +1011,8 @@
     font-size: clamp(100%, calc(31.25% + 0.25vw + 0.95vh), 125%);
   }
 }
-/* Both sides start on this line, whatever each of them holds, and an error
-   under a field pushes down without moving the title. */
+/* The form starts on this line, whatever it holds, and an error under a field
+   pushes down without moving the title. */
 .console-auth {
   --auth-form: 27.5rem;
 }

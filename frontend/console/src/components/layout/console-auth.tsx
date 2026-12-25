@@ -3,10 +3,10 @@
  * (2026-12-24). Takes the same props as the shared `AuthLayout`, which the
  * portal keeps; this one is the staff console's alone.
  *
- * At the left, on the pale ground, what the product is for, in one sentence
- * and one picture (`SignInScene`). At the right the one job the visitor came
- * to do, straight on the white. Below `lg` the picture goes and the name heads
- * the form: a person on a phone should meet the form first.
+ * At the left a poster: what the product is for, in one sentence, over a picture
+ * of it at work (`SignInPoster`). At the right the one job the visitor came to do,
+ * straight on the white. Below `lg` the poster goes and the name heads the form: a
+ * person on a phone should meet the form first.
  */
 "use client";
 
@@ -21,7 +21,7 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
-import { SignInScene } from "@/components/layout/sign-in-scene";
+import { SignInPoster } from "@/components/layout/sign-in-scene";
 import { BrandMark } from "@/components/ui/graphics";
 import { TwoTone } from "@/components/ui/two-tone";
 import { config } from "@/lib/config";
@@ -54,26 +54,20 @@ export function ConsoleAuth({
       data-tall={tall || undefined}
       className="console-auth console-frame min-h-dvh lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
     >
-      {/* The two titles share a line, and so do the sentences under them. */}
-      <section className="auth-ground relative hidden overflow-hidden px-5 lg:block xl:px-8">
-        <div className="absolute top-7 left-10 flex h-9 items-center">
+      <SignInPoster>
+        <div className="auth-corner">
           <Lockup />
         </div>
-        <div className="auth-block flex flex-col items-center text-center">
-          <p className="auth-title">
-            {lead}
-            {tail && (
-              <>
-                , <span className="title-tail whitespace-nowrap">{tail}</span>
-              </>
-            )}
-          </p>
-          <p className="mt-1.5 text-[0.8125rem] leading-5 text-text-muted">
-            {config.pitch.lede}
-          </p>
-          <SignInScene />
-        </div>
-      </section>
+        <p className="auth-title">
+          {lead}
+          {tail && (
+            <>
+              , <span className="title-tail whitespace-nowrap">{tail}</span>
+            </>
+          )}
+        </p>
+        <p className="auth-lede">{config.pitch.lede}</p>
+      </SignInPoster>
 
       {/* One edge: everything starts at the form's left and ends at its right.
           The name (on a phone) and the help link share the line at the top. */}
