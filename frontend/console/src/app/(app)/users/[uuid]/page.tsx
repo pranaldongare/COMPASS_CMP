@@ -16,19 +16,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Building2,
-  CalendarDays,
-  Hash,
-  History as HistoryIcon,
-  IdCard,
-  LayoutGrid,
-  Pencil,
-  Tags,
-  UserRound,
-} from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CalendarDays, Hash, History as HistoryIcon, IdCard, LayoutGrid, Mail, Pencil, Phone, Tags, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -115,6 +103,7 @@ export default function UserDetailPage() {
       <PageHeader heading={false} title={u.full_name} breadcrumb={<BackLink />} />
       <RecordHeader
         icon={UserRound}
+        person={u.full_name}
         title={u.full_name}
         meta={
           <>
@@ -123,7 +112,6 @@ export default function UserDetailPage() {
             </span>
             <StatusBadge kind="user" value={u.status} />
             <StatusBadge kind="role" value={u.role} dot={false} />
-            {(u.email ?? u.mobile) && <span>{u.email ?? u.mobile}</span>}
           </>
         }
         actions={
@@ -155,19 +143,17 @@ export default function UserDetailPage() {
           </>
         }
         facts={[
-          { label: "Role", value: statusLabel("role", u.role), icon: BadgeCheck, tint: 0 },
+          { label: "Role", value: statusLabel("role", u.role), icon: BadgeCheck },
           {
             label: "Person type",
             value: u.person_type ? humanise(u.person_type) : "Not set",
             icon: IdCard,
-            tint: 1,
           },
           collects
             ? {
                 label: "Collects for",
                 value: `${processors.length} ${processors.length === 1 ? "processor" : "processors"}`,
                 icon: Building2,
-                tint: 2,
                 href: "#collects",
               }
             : runs
@@ -175,21 +161,20 @@ export default function UserDetailPage() {
                   label: "Categories",
                   value: `${categories.length} ${categories.length === 1 ? "category" : "categories"}`,
                   icon: Tags,
-                  tint: 2,
                   href: "#categories",
                 }
               : {
                   label: "Organisation id",
                   value: u.organization_id ?? "None",
                   icon: Hash,
-                  tint: 2,
                 },
           {
             label: "Registered",
             value: formatDate(u.created_at),
             icon: CalendarDays,
-            tint: 3,
           },
+          { label: "Email", value: u.email ?? "None", icon: Mail },
+          { label: "Mobile", value: u.mobile ?? "None", icon: Phone },
         ]}
       />
 
@@ -199,7 +184,7 @@ export default function UserDetailPage() {
         label="Account sections"
         layout="underline"
       >
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>

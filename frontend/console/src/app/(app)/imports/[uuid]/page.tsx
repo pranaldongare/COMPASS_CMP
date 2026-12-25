@@ -12,14 +12,7 @@
  */
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  CircleDashed,
-  ListOrdered,
-  Upload,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, CircleDashed, Database, ListOrdered, Upload } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -47,7 +40,7 @@ import {
 import { StatusBadge } from "@/components/ui/status";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { useImportBatch, useImportErrors } from "@/features/exchange";
-import { formatDateTime, shortHash } from "@/lib/format";
+import { formatDate, formatDateTime, shortHash } from "@/lib/format";
 
 export default function ImportDetailPage() {
   const { uuid } = useParams<{ uuid: string }>();
@@ -120,9 +113,6 @@ export default function ImportDetailPage() {
           <>
             <span className="text-2xs font-semibold text-accent-text">Import</span>
             <StatusBadge kind="batch" value={record.status} />
-            <span className="basis-full">
-              {record.source_name} · received {formatDateTime(record.received_at)}
-            </span>
           </>
         }
         actions={
@@ -132,11 +122,17 @@ export default function ImportDetailPage() {
             label={record.file_name}
           />
         }
+        lead={{
+          label: "Accepted",
+          share: record.declared_rows ? record.accepted_rows / record.declared_rows : 0,
+        }}
         facts={[
-          { label: "Declared", value: record.declared_rows, icon: ListOrdered, tint: 0 },
-          { label: "Accepted", value: record.accepted_rows, icon: CheckCircle2, tint: 2 },
-          { label: "Rejected", value: record.rejected_rows, icon: AlertTriangle, tint: 3 },
-          { label: "Not processed", value: unprocessed, icon: CircleDashed, tint: 1 },
+          { label: "Declared", value: record.declared_rows, icon: ListOrdered },
+          { label: "Accepted", value: record.accepted_rows, icon: CheckCircle2 },
+          { label: "Rejected", value: record.rejected_rows, icon: AlertTriangle },
+          { label: "Not processed", value: unprocessed, icon: CircleDashed },
+          { label: "Source", value: record.source_name, icon: Database },
+          { label: "Received", value: formatDate(record.received_at), icon: CalendarDays },
         ]}
       />
 

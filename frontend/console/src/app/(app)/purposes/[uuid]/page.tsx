@@ -12,19 +12,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Hash,
-  History as HistoryIcon,
-  Hourglass,
-  LayoutGrid,
-  Pencil,
-  Scale,
-  ScrollText,
-  Target,
-  XCircle,
-} from "lucide-react";
+import { ArrowLeft, CalendarClock, CalendarDays, CheckCircle2, Hash, History as HistoryIcon, Hourglass, LayoutGrid, Pencil, Scale, ScrollText, Target, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -61,7 +49,7 @@ import {
   useRetirePurpose,
 } from "@/features/registry";
 import { PurposeForm } from "@/features/registry/components/purpose-form";
-import { formatDateTime, formatDuration, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, formatDuration, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 
 const TABS = ["overview", "notices", "history"] as const;
@@ -175,32 +163,42 @@ export default function PurposeDetailPage() {
             ) : null}
           </>
         }
+        lead={{
+          label: usage.data?.total === 1 ? "Notice uses it" : "Notices use it",
+          value: usage.data?.total ?? "—",
+          href: "#notices",
+        }}
         facts={[
           {
-            label: "Used by notices",
-            value: usage.data ? `${usage.data.total} (${published} published)` : "—",
+            label: "Published notices",
+            value: usage.data ? published : "—",
             icon: ScrollText,
-            tint: 0,
             href: "#notices",
           },
-          { label: "Version", value: `v${record.version}`, icon: Hash, tint: 1 },
+          { label: "Version", value: `v${record.version}`, icon: Hash },
           {
             label: "Lawful basis",
             value: humanise(record.lawful_basis),
             icon: Scale,
-            tint: 2,
           },
           {
             label: "Retention",
             value: formatDuration(record.retention_period),
             icon: Hourglass,
-            tint: 3,
           },
+          {
+            label: "Consent lasts",
+            value: record.consent_validity_period
+              ? formatDuration(record.consent_validity_period)
+              : "Not set",
+            icon: CalendarClock,
+          },
+          { label: "Created", value: formatDate(record.created_at), icon: CalendarDays },
         ]}
       />
 
       <Tabs value={tab} onValueChange={setTab} label="Purpose sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>

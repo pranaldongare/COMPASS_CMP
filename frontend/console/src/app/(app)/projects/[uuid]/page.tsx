@@ -11,27 +11,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  Copy,
-  Download,
-  FileCheck,
-  FileStack,
-  History as HistoryIcon,
-  Info,
-  CalendarClock,
-  Link2,
-  MapPin,
-  ScrollText,
-  ShieldCheck,
-  Upload,
-  Database,
-  UserCog,
-  ArrowLeftRight,
-  FolderKanban,
-  LayoutGrid,
-  Settings2,
-} from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, CalendarClock, CalendarDays, Copy, Database, Download, FileCheck, FileStack, FolderKanban, History as HistoryIcon, Info, LayoutGrid, Link2, MapPin, ScrollText, Settings2, ShieldCheck, Upload, UserCog, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -361,46 +341,42 @@ export default function ProjectDetailPage() {
           <>
             <span className="text-2xs font-semibold text-accent-text">Project</span>
             <StatusBadge kind="project" value={p.project_status} />
-            <span>
-              {[p.internal_project_name, p.requesting_team].filter(Boolean).join(" · ")}
-            </span>
+            {p.internal_project_name && <span>{p.internal_project_name}</span>}
           </>
         }
         actions={projectActions}
+        lead={{
+          label: "Consents",
+          value: summary.data?.consents.total ?? "—",
+          href: canReadConsents ? "#consents" : undefined,
+        }}
         facts={[
-          {
-            label: "Consents",
-            value: summary.data?.consents.total ?? "—",
-            icon: FileCheck,
-            tint: 0,
-            href: canReadConsents ? "#consents" : undefined,
-          },
           {
             label: "Notices",
             value: summary.data?.counts.notices ?? "—",
             icon: ScrollText,
-            tint: 3,
             href: "#notices",
           },
           {
             label: "Active links",
             value: summary.data?.counts.active_links ?? "—",
             icon: Link2,
-            tint: 2,
             href: canReadLinks ? "#links" : undefined,
           },
           {
             label: "Sites",
             value: summary.data?.counts.sites ?? "—",
             icon: MapPin,
-            tint: 1,
             href: "#sites",
           },
+          { label: "Team", value: p.requesting_team || "—", icon: Users },
+          { label: "Created by", value: p.created_by_name || "—", icon: UserRound },
+          { label: "Created", value: formatDate(p.created_at), icon: CalendarDays },
         ]}
       />
 
       <Tabs value={tab} onValueChange={setTab} label="Project sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>

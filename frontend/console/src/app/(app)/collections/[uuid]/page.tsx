@@ -12,14 +12,7 @@
  */
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  FileWarning,
-  Layers,
-  ListOrdered,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarDays, Database, FileWarning, FolderKanban, Layers, ListOrdered } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -114,9 +107,6 @@ export default function CollectionDetailPage() {
                   ? "Reconciled"
                   : `${record.unaccounted} unaccounted`}
             </Badge>
-            <span className="basis-full">
-              {record.project_name} · collected {formatDate(record.collected_on)}
-            </span>
           </>
         }
         actions={
@@ -126,28 +116,31 @@ export default function CollectionDetailPage() {
             label={record.source_collection_ref}
           />
         }
+        lead={
+          declared
+            ? {
+                label: `${record.mapped_asset_count} of ${record.declared_asset_count} mapped`,
+                share: record.mapped_asset_count / record.declared_asset_count,
+              }
+            : {
+                label: record.mapped_asset_count === 1 ? "Asset mapped" : "Assets mapped",
+                value: record.mapped_asset_count,
+              }
+        }
         facts={[
           {
             label: "Declared",
-            value: declared ? record.declared_asset_count : "— · not stated by the source",
+            value: declared ? record.declared_asset_count : "Not stated",
             icon: ListOrdered,
-            tint: 0,
-          },
-          {
-            label: "Mapped",
-            value: record.mapped_asset_count,
-            icon: CheckCircle2,
-            tint: 2,
           },
           {
             label: "Unaccounted",
             value: !declared
-              ? "— · cannot be computed"
+              ? "—"
               : reconciled
                 ? `${record.unaccounted} · fully reconciled`
                 : `${record.unaccounted} · needs attention`,
             icon: AlertTriangle,
-            tint: 3,
           },
           {
             label: "Assets flagged",
@@ -157,7 +150,13 @@ export default function CollectionDetailPage() {
                 ? `${exceptions.data.flagged_asset_count} · no consent`
                 : 0,
             icon: FileWarning,
-            tint: 1,
+          },
+          { label: "Project", value: record.project_name, icon: FolderKanban },
+          { label: "Source", value: record.source_name, icon: Database },
+          {
+            label: "Collected",
+            value: formatDate(record.collected_on),
+            icon: CalendarDays,
           },
         ]}
       />

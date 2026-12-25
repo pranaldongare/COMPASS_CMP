@@ -9,17 +9,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  Building2,
-  FileStack,
-  Hash,
-  Pencil,
-  Plus,
-  Tags,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, Hash, Pencil, Plus, Tags, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -59,7 +49,7 @@ import {
 } from "@/features/notice-templates/components/templates-panel";
 import { useAllProcessors } from "@/features/registry";
 import { useStaff } from "@/features/users/queries";
-import { formatDateTime, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { CategoryProcessorRole, HrCategoryDetail, Uuid } from "@/types";
 
@@ -137,11 +127,15 @@ export default function HrCategoryPage() {
             ) : null}
           </>
         }
+        lead={{
+          label: c.template_count === 1 ? "Template" : "Templates",
+          value: c.template_count,
+        }}
         facts={[
-          { label: "Code", value: c.category_code, icon: Hash, tint: 0 },
-          { label: "Processors", value: c.processors.length, icon: Building2, tint: 1 },
-          { label: "HR PoCs", value: c.pocs.length, icon: Users, tint: 2 },
-          { label: "Templates", value: c.template_count, icon: FileStack, tint: 3 },
+          { label: "Code", value: c.category_code, icon: Hash },
+          { label: "Processors", value: c.processors.length, icon: Building2 },
+          { label: "HR PoCs", value: c.pocs.length, icon: Users },
+          { label: "Created", value: formatDate(c.created_at), icon: CalendarDays },
         ]}
       />
 

@@ -12,17 +12,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  Building2,
-  Database,
-  FileText,
-  Globe,
-  LayoutGrid,
-  Pencil,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, Database, FileText, Globe, LayoutGrid, Pencil, Shapes, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -102,9 +92,6 @@ export default function ProcessorDetailPage() {
           <>
             <span className="text-2xs font-semibold text-accent-text">Processor</span>
             <StatusBadge kind="record" value={p.status} />
-            <span>
-              {humanise(p.type)} · {p.is_in_house ? "in-house" : "a third party"}
-            </span>
           </>
         }
         actions={
@@ -139,25 +126,27 @@ export default function ProcessorDetailPage() {
             )}
           </>
         }
+        lead={{
+          label: sources.data?.total === 1 ? "Data source" : "Data sources",
+          value: sources.data?.total ?? "—",
+          href: "#sources",
+        }}
         facts={[
+          { label: "Type", value: humanise(p.type), icon: Shapes },
           {
-            label: "Data sources",
-            value: sources.data?.total ?? "—",
-            icon: Database,
-            tint: 0,
-            href: "#sources",
+            label: "Run by",
+            value: p.is_in_house ? "Us, in-house" : "A third party",
+            icon: Building2,
           },
           {
             label: "Country",
             value: p.location_country ?? "Not recorded",
             icon: Globe,
-            tint: 2,
           },
           {
             label: "Contract",
             value: p.contract_ref || "—",
             icon: FileText,
-            tint: 1,
           },
           {
             label: "Security confirmed",
@@ -165,8 +154,8 @@ export default function ProcessorDetailPage() {
               ? formatDate(p.security_confirmed_at)
               : "Not yet",
             icon: ShieldCheck,
-            tint: 3,
           },
+          { label: "Registered", value: formatDate(p.created_at), icon: CalendarDays },
         ]}
       />
 
@@ -176,7 +165,7 @@ export default function ProcessorDetailPage() {
         label="Processor sections"
         layout="underline"
       >
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>

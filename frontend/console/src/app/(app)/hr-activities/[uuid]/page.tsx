@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { ArrowLeft, FileText, Hash, Link2, Sparkles, Upload, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, Hash, Link2, Sparkles, Upload, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -47,7 +47,7 @@ import {
   useUpgradeHrActivity,
 } from "@/features/hr-activities";
 import { PurposePicker } from "@/features/hr-activities/components/activity-wizard";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { HrActivityDetail } from "@/types";
 
@@ -121,32 +121,29 @@ export default function HrActivityPage() {
             )}
           </>
         }
+        lead={{
+          label: a.consent_count === 1 ? "Consent" : "Consents",
+          value: a.consent_count,
+          href: "#consents",
+        }}
         facts={[
-          { label: "Category", value: a.category_code, icon: Hash, tint: 0 },
+          { label: "Category", value: a.category_code, icon: Hash },
           {
             label: "Template",
             value: `${a.template_code} v${a.template_version}`,
             icon: FileText,
-            tint: 1,
-          },
-          {
-            label: "Consents",
-            value: a.consent_count,
-            icon: Users,
-            tint: 2,
-            href: "#consents",
           },
           {
             label: "Link",
             value: a.link ? a.link.status : "none",
             icon: Link2,
-            tint: 3,
           },
+          { label: "Created", value: formatDate(a.created_at), icon: CalendarDays },
         ]}
       />
 
       <Tabs value={tab} onValueChange={setTab} label="Activity sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={Sparkles}>
             Overview
           </Tab>

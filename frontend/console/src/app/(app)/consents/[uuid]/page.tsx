@@ -18,15 +18,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  Database,
-  FileCheck,
-  LayoutGrid,
-  ListChecks,
-  MousePointerClick,
-  ScrollText,
-} from "lucide-react";
+import { ArrowLeft, Database, FileCheck, FolderKanban, Languages, LayoutGrid, MapPin, MousePointerClick, ScrollText } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -144,7 +136,6 @@ export default function ConsentDetailPage() {
           <>
             <span className="text-2xs font-semibold text-accent-text">Consent</span>
             <StatusBadge kind="consent" value={status} />
-            <span>{`${record.project_name} · ${record.site_label}`}</span>
             {/* A withdrawal may leave some purposes agreed, and the status then reads as
                 partial: said here, or nothing on the page would say what this record is. */}
             {record.is_withdrawal && status !== "withdrawn" && <span>Withdrawal</span>}
@@ -160,37 +151,36 @@ export default function ConsentDetailPage() {
             />
           </>
         }
+        lead={{
+          label: "Purposes agreed",
+          value: grants.data ? `${granted} of ${granted + refused}` : "—",
+          share: granted + refused > 0 ? granted / (granted + refused) : 0,
+        }}
         facts={[
-          {
-            label: "Purposes agreed",
-            value: grants.data ? `${granted} of ${granted + refused}` : "—",
-            icon: ListChecks,
-            tint: 0,
-          },
           {
             label: "Assets holding them",
             value: assets.data ? assets.data.length : "—",
             icon: Database,
-            tint: 2,
             href: "#assets",
           },
           {
             label: "Notice",
             value: `${record.notice_code} v${record.version}`,
             icon: ScrollText,
-            tint: 1,
           },
           {
             label: "Acted",
             value: formatDate(record.affirmative_action_at),
             icon: MousePointerClick,
-            tint: 3,
           },
+          { label: "Project", value: record.project_name, icon: FolderKanban },
+          { label: "Site", value: record.site_label, icon: MapPin },
+          { label: "Language", value: humanise(record.language_code), icon: Languages },
         ]}
       />
 
       <Tabs value={tab} onValueChange={setTab} label="Consent sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>

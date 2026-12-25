@@ -453,8 +453,7 @@ html:has(.console-frame) {
   width: 1.8667rem;
   height: 1.8667rem;
 }
-/* Every icon stands on a round disc, as the sidebar's do; a record's own is the
-   page icon's twin (`.title-disc`, console-theme.css). */
+/* Every icon stands on a round disc, as the sidebar's do. */
 .console-sheet
   :is(.nav-tile, .tile-blue, :is(.size-7, .size-8, .size-9, .size-10).place-items-center) {
   border-radius: 999px;
@@ -463,13 +462,6 @@ html:has(.console-frame) {
 .console-sheet .h-\[3\.125rem\].border-b > :is(.size-7, .bg-bg-inset) {
   background: var(--surface);
   color: var(--accent-text);
-}
-.console-sheet .tile-blue.size-13 {
-  width: 2.6667rem;
-  height: 2.6667rem;
-  margin: 0.2rem;
-  background: linear-gradient(145deg, var(--disc-from), var(--disc-to));
-  box-shadow: 0 0 0 0.2rem var(--rail-top);
 }
 .console-sheet
   :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
@@ -1194,14 +1186,106 @@ input[type="file"]::file-selector-button {
   }
 }
 
-/* =============================================================== training */
+/* ================================================ a record's head, training */
 
-/* The picture over a module's card: the sidebar's mint, its icon in the green. */
-.module-band {
+/* The picture of a kind: the sidebar's mint, its icon in the green. */
+.picture-band {
   background: linear-gradient(135deg, var(--rail-top), var(--rail-end));
   color: var(--btn);
 }
-.dark .module-band {
+.dark .picture-band {
   background: linear-gradient(135deg, var(--accent-subtle), var(--rail-end));
   color: var(--title-end);
+}
+
+/* The head of a record's page (record-header.tsx). The buttons end where the card
+   does, and the picture takes what is over them. */
+.record-head {
+  display: grid;
+  gap: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+.record-picture {
+  display: grid;
+  min-height: 6rem;
+  place-items: center;
+  border-radius: 1rem;
+}
+.record-name {
+  min-width: 0;
+}
+.record-head .page-title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.record-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (min-width: 48rem) {
+  .record-head {
+    grid-template: "picture name" auto "picture facts" 1fr "acts facts" auto / 16rem minmax(
+        0,
+        1fr
+      );
+    column-gap: 1.5rem;
+  }
+  .record-head:not(:has(.record-acts)) {
+    grid-template: "picture name" auto "picture facts" 1fr / 16rem minmax(0, 1fr);
+  }
+  .record-picture {
+    grid-area: picture;
+    min-height: 8rem;
+  }
+  .record-name {
+    grid-area: name;
+  }
+  .record-acts {
+    grid-area: acts;
+  }
+  .record-facts {
+    grid-area: facts;
+  }
+}
+/* The buttons share the picture's width, two to a row. */
+.record-acts > * {
+  flex: 1 1 7.25rem;
+}
+.record-acts > :not(a, button) {
+  display: flex;
+  gap: 0.5rem;
+}
+.record-acts > :not(a, button) > * {
+  flex: 1 1 0;
+}
+.console-frame
+  .console-sheet
+  .record-acts[data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9) {
+  min-width: 0;
+}
+.console-sheet .record-person.record-person {
+  width: 4.5rem;
+  height: 4.5rem;
+  background: var(--surface);
+  font-size: 1.5rem;
+}
+/* What opens the rows behind it says so under the pointer. */
+.record-go {
+  border-radius: 0.375rem;
+  text-underline-offset: 3px;
+}
+dd > .record-go,
+.record-go > :first-child {
+  color: var(--accent-text);
+}
+.record-go:hover {
+  text-decoration: underline;
+}
+.record-go:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }

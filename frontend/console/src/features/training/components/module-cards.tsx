@@ -94,7 +94,7 @@ function ModuleCard({
     >
       <span
         aria-hidden="true"
-        className="module-band relative grid h-24 shrink-0 place-items-center"
+        className="picture-band relative grid h-24 shrink-0 place-items-center"
       >
         {React.createElement(iconOf(mod.id), {
           className:

@@ -11,15 +11,7 @@
  */
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowLeftRight,
-  Building2,
-  Database,
-  ListChecks,
-  Pencil,
-  Tag,
-} from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Building2, CalendarDays, Database, ListChecks, Pencil, Tag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -44,7 +36,7 @@ import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { SourceForm } from "@/features/registry/components/forms";
 import { SourceOwner } from "@/features/registry/components/source-owner";
 import { useSource } from "@/features/registry";
-import { formatDateTime, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import {
   ReinstateRecord,
   SuspendRecord,
@@ -119,18 +111,16 @@ export default function SourceDetailPage() {
             label: "Processor",
             value: (s.processor_uuid && s.processor_name) || "First party",
             icon: Building2,
-            tint: 0,
             href:
               s.processor_uuid && s.processor_name
                 ? `/processors/${s.processor_uuid}`
                 : undefined,
           },
-          { label: "Role", value: humanise(s.source_role), icon: Tag, tint: 1 },
+          { label: "Role", value: humanise(s.source_role), icon: Tag },
           {
             label: "Exchange",
             value: humanise(s.exchange_mode),
             icon: ArrowLeftRight,
-            tint: 2,
           },
           {
             label: "Authoritative for",
@@ -138,8 +128,9 @@ export default function SourceDetailPage() {
               s.is_authoritative_for.length === 1 ? "identifier" : "identifiers"
             }`,
             icon: ListChecks,
-            tint: 3,
           },
+          { label: "Accountable", value: s.owner_name || "Nobody yet", icon: UserRound },
+          { label: "Registered", value: formatDate(s.created_at), icon: CalendarDays },
         ]}
       />
 

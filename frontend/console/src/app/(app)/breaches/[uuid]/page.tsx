@@ -22,18 +22,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  FileText,
-  History as HistoryIcon,
-  Inbox,
-  ListChecks,
-  Paperclip,
-  Scale,
-  ShieldAlert,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, CalendarClock, FileText, History as HistoryIcon, Inbox, ListChecks, Paperclip, Scale, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -76,7 +65,7 @@ import { NotifyBoardButton, ReportsCard } from "@/features/breach/components/rep
 import { TicketsCard } from "@/features/breach/components/tickets-card";
 import { AcknowledgeReporter, BreachOfficeCard } from "@/features/breach/components/office-card";
 import { useBreach } from "@/features/breach/queries";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { keys } from "@/lib/query";
 import { useAuth } from "@/providers";
 import type { Breach, BreachTicket } from "@/types";
@@ -180,33 +169,29 @@ export default function BreachPage() {
             <AuditTrailLink entityType="breach" uuid={b.breach_uuid} label={b.reference} />
           </>
         }
+        lead={{
+          label: late ? `Duties outstanding, ${late} late` : "Duties outstanding",
+          value: outstanding.length,
+          href: "#duties",
+        }}
         facts={[
-          {
-            label: "Duties outstanding",
-            value: late ? `${outstanding.length} · ${late} late` : outstanding.length,
-            icon: ListChecks,
-            tint: 3,
-            href: "#duties",
-          },
+          { label: "Detected", value: formatDate(b.detected_at), icon: CalendarClock },
           {
             label: "Validations",
             value: b.determinations.length,
             icon: ShieldCheck,
-            tint: 2,
             href: "#validation",
           },
           {
             label: "Open tickets",
             value: tickets.data ? openTickets.length : "—",
             icon: Inbox,
-            tint: 0,
             href: "#tickets",
           },
           {
             label: "Attachments",
             value: b.attachments.length,
             icon: Paperclip,
-            tint: 1,
             href: "#attachments",
           },
         ]}
@@ -232,7 +217,7 @@ export default function BreachPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab} label="Breach sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab
             value="duties"
             icon={ListChecks}

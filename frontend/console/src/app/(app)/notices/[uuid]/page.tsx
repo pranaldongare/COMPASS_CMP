@@ -16,24 +16,7 @@
  */
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Check,
-  CheckCircle2,
-  FileText,
-  Globe,
-  LayoutGrid,
-  ListChecks,
-  Lock,
-  MapPin,
-  Pencil,
-  Plus,
-  ScrollText,
-  SlidersHorizontal,
-  StickyNote,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, FileText, FolderKanban, Globe, LayoutGrid, ListChecks, Lock, MapPin, Pencil, Plus, ScrollText, SlidersHorizontal, StickyNote, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
@@ -237,13 +220,7 @@ export default function NoticeDetailPage() {
           <>
             <span className="text-2xs font-semibold text-accent-text">Notice</span>
             <StatusBadge kind="notice" value={n.status} />
-            <Link
-              href={`/projects/${n.project_uuid}`}
-              className="font-medium text-accent-text hover:underline"
-            >
-              {n.project_name}
-            </Link>
-            <span className="basis-full">
+            <span>
               {n.published_at
                 ? `Published ${formatDateTime(n.published_at)}. This text is frozen.`
                 : "Draft. Nothing here has been shown to a data subject yet."}
@@ -275,20 +252,18 @@ export default function NoticeDetailPage() {
             />
           </>
         }
+        lead={{
+          label: "Languages approved",
+          value: languages.data ? `${approvedCount} of ${languages.data.length}` : "—",
+          share: languages.data?.length ? approvedCount / languages.data.length : 0,
+          href: "#notice-languages",
+        }}
         facts={[
           {
             label: "Purposes",
             value: purposes.data?.length ?? "—",
             icon: ListChecks,
-            tint: 0,
             href: "#notice-purposes",
-          },
-          {
-            label: "Languages approved",
-            value: languages.data ? `${approvedCount} of ${languages.data.length}` : "—",
-            icon: Globe,
-            tint: 2,
-            href: "#notice-languages",
           },
           {
             // The checklist is the only thing that counts the project's
@@ -296,27 +271,30 @@ export default function NoticeDetailPage() {
             label: "Sites",
             value: checklist.data?.site_count ?? "—",
             icon: MapPin,
-            tint: 1,
           },
           isDraft
             ? {
                 label: "Blocking publication",
                 value: checklist.data?.blocking.length ?? "—",
                 icon: AlertTriangle,
-                tint: 3,
                 href: showChecklist ? "#overview" : undefined,
               }
             : {
                 label: "Published",
                 value: n.published_at ? formatDateTime(n.published_at) : "—",
                 icon: Lock,
-                tint: 3,
               },
+          {
+            label: "Project",
+            value: n.project_name,
+            icon: FolderKanban,
+            href: `/projects/${n.project_uuid}`,
+          },
         ]}
       />
 
       <Tabs value={tab} onValueChange={setTab} label="Notice sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>
