@@ -19,8 +19,9 @@ import * as React from "react";
 import { formatDateTime, formatRelative } from "@/lib/format";
 
 /** A name and its value in the open part. Nothing to show is said too, so the
- *  columns hold. */
-export type Detail = readonly [name: string, value: React.ReactNode];
+ *  columns hold. `wide` is for a sentence: it takes the whole width, and no line at
+ *  all where there is none. */
+export type Detail = readonly [name: string, value: React.ReactNode, wide?: "wide"];
 
 /** Room in rem: on a laptop, and on a wide screen. 0 is not shown there. */
 type Room = number | [laptop: number, wide: number];
@@ -33,11 +34,15 @@ export function RecordCard({
   openLabel = "Open",
   code,
   codeWidth = 0,
+  flags,
+  line,
+  lineWidth = 0,
   cols,
   end,
   endWidth = 0,
   details,
   note,
+  late,
   children,
 }: {
   icon: LucideIcon;
@@ -51,6 +56,11 @@ export function RecordCard({
   code?: React.ReactNode;
   /** The reference's own column, in rem: given wherever a list has one. */
   codeWidth?: number;
+  /** What else tells it apart, in a column of its own: first what sets this one
+   *  apart (`.flag`), then as much of the words as there is room for. */
+  flags?: React.ReactNode;
+  line?: React.ReactNode;
+  lineWidth?: Room;
   /** The most each fact may take, in order. */
   cols: Room[];
   /** The line's buttons, and the room they always have. */
@@ -59,13 +69,15 @@ export function RecordCard({
   details: Detail[];
   /** What the open part shows under the details, across it. */
   note?: React.ReactNode;
+  /** Its time has run out: marked down its side. */
+  late?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
-  const room = [codeWidth, ...cols];
+  const room = [codeWidth, lineWidth, ...cols];
   return (
-    <article className="rec" data-open={open || undefined}>
+    <article className="rec" data-late={late || undefined} data-open={open || undefined}>
       <div
         className="rec-row"
         style={
@@ -95,6 +107,12 @@ export function RecordCard({
           {codeWidth > 0 && (
             <div className="rec-line">
               <span className="rec-ref">{code}</span>
+              {lineWidth !== 0 && (
+                <span className="rec-more">
+                  {flags}
+                  {line && <span className="rec-text">{line}</span>}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -128,18 +146,16 @@ export function RecordCard({
       {open && (
         <div id={id} className="rec-panel">
           <dl className="rec-details">
-            {details.map(([name, value]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>
-                  {value === null || value === undefined || value === "" ? (
-                    <span className="rec-none">None</span>
-                  ) : (
-                    value
-                  )}
-                </dd>
-              </div>
-            ))}
+            {details.map(([name, value, wide]) => {
+              const empty = value === null || value === undefined || value === "";
+              if (empty && wide) return null;
+              return (
+                <div key={name} className={wide && "is-wide"}>
+                  <dt>{name}</dt>
+                  <dd>{empty ? <span className="rec-none">None</span> : value}</dd>
+                </div>
+              );
+            })}
           </dl>
           {note && <div className="rec-note">{note}</div>}
         </div>

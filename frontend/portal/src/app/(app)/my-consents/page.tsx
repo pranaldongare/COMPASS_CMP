@@ -26,7 +26,7 @@ import { EmptyConsent } from "@/components/ui/graphics";
 import { useMyConsents } from "@/features/my-consents";
 import { ConsentList } from "@/features/my-consents/components/consent-list";
 import { ConsentRecord } from "@/features/my-consents/components/consent-record";
-import { LoadFailed } from "@/features/my-consents/components/load-failed";
+import { LoadFailed } from "@/components/data-display/load-failed";
 import { SharingList } from "@/features/my-consents/components/sharing-list";
 import { HomeStrip } from "@/features/rights/components/home-strip";
 

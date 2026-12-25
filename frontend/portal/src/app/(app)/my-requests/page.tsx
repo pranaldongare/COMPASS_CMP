@@ -1,95 +1,50 @@
 /**
  * The data principal's requests - sections 11 to 14, from her side.
  *
- * A short list and the chosen request beside it (2026-10-30, mock-up B): the
- * list says what each is, where it stands and its one date; the request on
- * the right says the rest (`RequestDetail`). Opening one used to unfold it in
- * the list with the office's clock and flow diagram, pushing every other
- * request down the page. On a phone the list and the request are one screen
- * each, with a way back.
+ * Laid out as My consents and the staff console's registers are (2026-12-25): the
+ * list with its search and filters, and a page of its own behind each line
+ * (`?request=`). Which of them is open is in the address, so Back, a reload and a
+ * link from an update all find it; `?view=ready` lists the responses to download.
  *
- * Two things are one click away because the Act says they should be: making
- * a request, and disputing a response. A grievance is not an appeal against
- * the outcome alone - late, incomplete, or sent the wrong way all count.
+ * Two things are one click away because the Act says they should be: making a
+ * request, and disputing a response. A grievance is not an appeal against the
+ * outcome alone - late, incomplete, or sent the wrong way all count.
  *
- * A grievance and the request it disputes are both hers, so they are both on
- * this page: the grievance says what she disputed and opens it, and the
- * original says it was disputed and opens that. No second page to find.
+ * A grievance and the request it disputes are both hers, so each opens the other.
  */
 "use client";
 
-import { Download, Plus, ShieldQuestion } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
-import { Chosen, PickItem, PickLayout } from "@/components/data-display/pick-list";
+import { LoadFailed } from "@/components/data-display/load-failed";
+import { useReturnFocus } from "@/components/data-display/return-focus";
+import { useAddress } from "@/components/data-display/url-state";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
-import {
-  REQUEST_ICON,
-  REQUEST_TYPE_COPY,
-  RequestStatusBadge,
-} from "@/features/rights/components/copy";
+import { Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { MyRequestForm } from "@/features/rights/components/request-form";
-import { RequestDetail } from "@/features/rights/components/request-detail";
-import {
-  FILTER_FROM,
-  RequestFilter,
-  useRequestFilter,
-} from "@/features/rights/components/request-filter";
+import { RequestList } from "@/features/rights/components/request-list";
+import { RequestRecord } from "@/features/rights/components/request-record";
 import { useMyRequests } from "@/features/rights/queries";
 import { relate } from "@/features/rights/relate";
-import { cn, formatDate } from "@/lib/format";
-import type { MyRequest } from "@/types";
 
 export default function MyRequestsPage() {
-  const requests = useMyRequests();
-  // A link may name a request (`?request=`) or the responses ready to download
-  // (`?view=ready`) - "our response to RR-… is ready" used to open the top of
-  // this page at a different request (UX review). Read once, as where the page
-  // starts; after that the person is in charge.
-  const params = useSearchParams();
-  const router = useRouter();
-  // `?new=1` opens the form: the home page's "Make a request" lands here.
-  // Read once, like `?request=`; closing the form drops it from the address
-  // so a reload does not open it again.
-  const [asking, setAsking] = React.useState(params.get("new") === "1");
-  function stopAsking() {
-    setAsking(false);
-    if (params.get("new")) router.replace("/my-requests", { scroll: false });
-  }
-  // The request she chose. None chosen, a wide screen shows the first in the
-  // list beside it; a phone shows the list.
-  const [chosen, setChosen] = React.useState<string | null>(params.get("request"));
-  const all = requests.data ?? [];
-  const { byUuid, followers } = relate(all);
-  const filter = useRequestFilter(all, params.get("view") === "ready" ? "ready" : "all");
-  const filtering = all.length >= FILTER_FROM || filter.view !== "all";
-  const shown = filtering ? filter.shown : all;
-  // A link on this page to another request - a grievance's original, one in
-  // its history - changes only the address, and the page stays mounted.
-  // Follow the address when it names a different one, so the link opens it
-  // rather than doing nothing unless opened in a new tab (2026-12-07).
-  const linked = params.get("request");
-  const [followed, setFollowed] = React.useState(linked);
-  if (linked !== followed) {
-    setFollowed(linked);
-    if (linked) {
-      setChosen(linked);
-      if (!filter.isShown(linked)) filter.reset();
-    }
-  }
-  const current = (chosen ? byUuid.get(chosen) : undefined) ?? shown[0] ?? null;
+  const request = useSearchParams().get("request");
+  return request ? <RecordView uuid={request} /> : <ListView />;
+}
 
-  function choose(uuid: string) {
-    setChosen(uuid);
-    if (!filter.isShown(uuid)) filter.reset();
-    // The address names it, so a reload or a shared link opens the same one.
-    router.replace(`/my-requests?request=${uuid}`, { scroll: false });
-    // On a phone the request replaces the list: start it at its top.
-    if (window.matchMedia?.("(max-width: 1023px)").matches) window.scrollTo({ top: 0 });
+function ListView() {
+  const router = useRouter();
+  const address = useAddress("/my-requests");
+  // `?new=1` opens the form: the home page's "Make a request" lands here. Closing
+  // the form drops it from the address, so a reload does not open it again.
+  const asked = useSearchParams().get("new") === "1";
+  const [asking, setAsking] = React.useState(false);
+  function stop() {
+    setAsking(false);
+    if (asked) router.replace(address({ new: null }), { scroll: false });
   }
 
   return (
@@ -97,145 +52,88 @@ export default function MyRequestsPage() {
       <PageHeader
         title="My requests"
         description="Ask for access to everything we hold about you, ask for it to be erased, or raise a complaint. Every request runs on a published clock, and you can see where it is."
-        actions={
-          <Button variant="primary" onClick={() => setAsking(true)}>
-            <Plus className="size-4" />
-            Make a request
-          </Button>
-        }
       />
-
-      {requests.isLoading && <Skeleton className="h-40" />}
-      {requests.error && (
-        <Alert tone="danger" title="Could not load your requests">
-          {requests.error.userMessage()}
-        </Alert>
+      <RequestList onAsk={() => setAsking(true)} />
+      {(asking || asked) && (
+        <AskDialog
+          onClose={stop}
+          onSent={(uuid) => router.push(address({ new: null, request: uuid }))}
+        />
       )}
-      {requests.data && requests.data.length === 0 && (
+    </>
+  );
+}
+
+function AskDialog({
+  onClose,
+  onSent,
+}: {
+  onClose: () => void;
+  onSent: (uuid: string) => void;
+}) {
+  useReturnFocus();
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent
+        title="Make a request"
+        description="You are signed in, so this counts as verified and the clock starts now."
+      >
+        <MyRequestForm onDone={(created) => onSent(created.request_uuid)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RecordView({ uuid }: { uuid: string }) {
+  const router = useRouter();
+  const requests = useMyRequests();
+  // The list's filters stay in the address, so the way back finds them as set.
+  const address = useAddress("/my-requests");
+  const back = address({ request: null });
+  const { byUuid, followers } = relate(requests.data ?? []);
+  const record = byUuid.get(uuid);
+
+  return (
+    <>
+      <PageHeader
+        title={record?.reference ?? "Request"}
+        back={{ href: back, label: "All requests" }}
+        heading={false}
+      />
+      {record ? (
+        <RequestRecord
+          key={uuid}
+          request={record}
+          about={
+            record.linked_request_uuid
+              ? (byUuid.get(record.linked_request_uuid) ?? null)
+              : null
+          }
+          followedBy={followers.get(uuid) ?? []}
+          hrefOf={(other) => address({ request: other })}
+        />
+      ) : requests.isLoading || requests.isFetching ? (
+        <Skeleton className="h-56 rounded-2xl" />
+      ) : requests.error ? (
+        <LoadFailed
+          what="this request"
+          error={requests.error}
+          retry={() => requests.refetch()}
+        />
+      ) : (
         <Card>
           <EmptyState
             illustration={<EmptyRecords />}
-            title="No requests yet"
-            description="When you make one, its reference, its deadline and its progress appear here."
-          />
-        </Card>
-      )}
-
-      {filtering && (
-        <div className={cn(chosen && "hidden lg:block")}>
-          <RequestFilter filter={filter} />
-        </div>
-      )}
-
-      {filtering && shown.length === 0 && (
-        <Card>
-          <EmptyState
-            title="No requests match"
-            description="Try another word, or show all of them."
+            title="This request is not in your list"
+            description="The link may be for another account."
             action={
-              <Button variant="secondary" onClick={filter.reset}>
-                Show all requests
+              <Button variant="secondary" onClick={() => router.push(back)}>
+                All requests
               </Button>
             }
           />
         </Card>
       )}
-
-      {shown.length > 0 && current && (
-        <PickLayout
-          open={Boolean(chosen)}
-          list={
-            <ul aria-label="Your requests" className="pick-list">
-              {shown.map((r) => (
-                <li key={r.request_uuid} className="min-w-0">
-                  <RequestRow
-                    request={r}
-                    selected={r.request_uuid === current.request_uuid}
-                    onChoose={() => choose(r.request_uuid)}
-                  />
-                </li>
-              ))}
-            </ul>
-          }
-        >
-          <Chosen
-            id="request-detail"
-            open={Boolean(chosen)}
-            back="All requests"
-            onBack={() => setChosen(null)}
-          >
-            <RequestDetail
-              key={current.request_uuid}
-              request={current}
-              about={
-                current.linked_request_uuid
-                  ? (byUuid.get(current.linked_request_uuid) ?? null)
-                  : null
-              }
-              followedBy={followers.get(current.request_uuid) ?? []}
-              onJump={choose}
-            />
-          </Chosen>
-        </PickLayout>
-      )}
-
-      <Dialog open={asking} onOpenChange={(next) => !next && stopAsking()}>
-        <DialogContent
-          title="Make a request"
-          description="You are signed in, so this counts as verified and the clock starts now."
-        >
-          <MyRequestForm
-            onDone={(created) => {
-              stopAsking();
-              choose(created.request_uuid);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
     </>
-  );
-}
-
-/** One request in the list: what it is, where it stands, its one date, and
- *  what needs her - a code to confirm, an answer to download. */
-function RequestRow({
-  request: r,
-  selected,
-  onChoose,
-}: {
-  request: MyRequest;
-  selected: boolean;
-  onChoose: () => void;
-}) {
-  const closed = r.status === "closed";
-  const answered = r.responded_at ?? r.closed_at;
-  const waiting = r.verification_status === "pending" && !closed;
-  return (
-    <PickItem
-      icon={REQUEST_ICON[r.request_type]}
-      name={REQUEST_TYPE_COPY[r.request_type].label}
-      note={`${r.reference} · ${
-        closed && answered
-          ? `answered ${formatDate(answered)}`
-          : `answer by ${formatDate(r.due_at)}`
-      }`}
-      end={<RequestStatusBadge status={r.status} outcome={r.outcome} voice="self" />}
-      more={
-        r.download_available ? (
-          <>
-            <Download aria-hidden="true" />
-            Ready to download
-            {r.download_expires_at && ` until ${formatDate(r.download_expires_at)}`}
-          </>
-        ) : waiting ? (
-          <>
-            <ShieldQuestion aria-hidden="true" />
-            Confirm it was you
-          </>
-        ) : undefined
-      }
-      selected={selected}
-      onChoose={onChoose}
-    />
   );
 }

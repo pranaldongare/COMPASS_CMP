@@ -52,6 +52,7 @@
 }
 :root:has(.portal-frame)
   input.control:not([aria-invalid="true"])[autocomplete="name"]:not(.auth-form input),
+:root:has(.portal-frame) input.control.of-person:not([aria-invalid="true"]),
 :root:has(.portal-frame)
   input.control:not([aria-invalid="true"])[autocomplete="given-name"]:not(.auth-form input),
 :root:has(.portal-frame)
@@ -62,6 +63,7 @@
 }
 :root.dark:has(.portal-frame)
   input.control:not([aria-invalid="true"])[autocomplete="name"]:not(.auth-form input),
+:root.dark:has(.portal-frame) input.control.of-person:not([aria-invalid="true"]),
 :root.dark:has(.portal-frame)
   input.control:not([aria-invalid="true"])[autocomplete="given-name"]:not(.auth-form input),
 :root.dark:has(.portal-frame)
@@ -94,9 +96,18 @@
 }
 :root:has(.portal-frame)
   input.control[autocomplete="name"][aria-invalid="true"]:not(.auth-form input),
+:root:has(.portal-frame) input.control.of-person[aria-invalid="true"],
 :root:has(.portal-frame)
   input.control[autocomplete="given-name"][aria-invalid="true"]:not(.auth-form input),
 :root:has(.portal-frame)
   input.control[autocomplete="family-name"][aria-invalid="true"]:not(.auth-form input) {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='8' fill='%23d5f0df'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23146c3d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></g></svg>");
+}
+/* A name that is not her own, so not one the browser may fill in: `of-person` asks for
+   the picture without the autocomplete the shared rule goes by. */
+:root:has(.portal-frame) input.control.of-person {
+  background-repeat: no-repeat;
+  background-position: 6px center;
+  background-size: 28px 28px;
+  padding-left: 2.75rem;
 }

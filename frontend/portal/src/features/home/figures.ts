@@ -6,9 +6,9 @@
 import type { Layer, Month } from "@/components/charts";
 import { eventSentence } from "@/components/data-display/audit-detail";
 import { type UpdateKind, updateKind } from "@/features/notifications/kind";
+import { isOpen, type Taken, timeTaken } from "@/features/rights/pace";
 import type { AuditEntry, MyRequest } from "@/types";
 
-const DAY = 86_400_000;
 /** A year of months at most, and never so few that they are not a row. */
 const MOST_MONTHS = 12;
 const LEAST_MONTHS = 6;
@@ -77,47 +77,17 @@ export function activityByMonth(items: AuditEntry[], total: number, now: number)
 
 /* ------------------------------------------------------------ time taken */
 
-export type Pace = "met" | "running" | "late";
-
-export interface Clocked {
+export interface Clocked extends Taken {
   request: MyRequest;
-  /** Days from when it was received to its answer, or to today. */
-  days: number;
-  /** Days there are for it. */
-  allowed: number;
-  pace: Pace;
 }
-
-const between = (from: string, to: number) =>
-  Math.max(0, Math.round((to - new Date(from).getTime()) / DAY));
 
 /** Each request against its deadline: what is still running first and the
  *  nearest deadline of those, then the latest answered. */
-export function requestClocks(
-  requests: MyRequest[],
-  isOpen: (r: MyRequest) => boolean,
-  now: number,
-) {
+export function requestClocks(requests: MyRequest[], now: number): Clocked[] {
   return requests
-    .flatMap((request): Clocked[] => {
-      const open = isOpen(request);
-      const answered = request.responded_at ?? request.closed_at;
-      // Closed with no answer date: there is nothing to measure.
-      if (!open && !answered) return [];
-      const end = open ? now : new Date(answered!).getTime();
-      const allowed = between(request.received_at, new Date(request.due_at).getTime());
-      const late = open ? request.clock.overdue : end > new Date(request.due_at).getTime();
-      return [
-        {
-          request,
-          // While it runs, the server's own count of the days left is the one shown.
-          days: open
-            ? Math.max(0, allowed - request.clock.days_remaining)
-            : between(request.received_at, end),
-          allowed,
-          pace: late ? "late" : open ? "running" : "met",
-        },
-      ];
+    .flatMap((request) => {
+      const taken = timeTaken(request, now);
+      return taken ? [{ request, ...taken }] : [];
     })
     .sort((a, b) => {
       const running = Number(isOpen(b.request)) - Number(isOpen(a.request));

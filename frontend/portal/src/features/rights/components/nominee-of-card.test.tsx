@@ -1,14 +1,12 @@
 /**
- * The badge on a nomination names its state. Revoked and declined read
- * "Awaiting your acceptance", which asks the nominee to do something that is
+ * The badge on a nomination names its state. Revoked and declined once read
+ * as still waiting for her, which asks the nominee to do something that is
  * no longer possible.
  */
-import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 
 import { NomineeOfCard } from "@/features/rights/components/nominee-of-card";
 import { render, screen } from "@/test/render";
-import { API, server } from "@/test/server";
 import type { NominationStatus, NomineeOf } from "@/types";
 
 function nomination(status: NominationStatus): NomineeOf {
@@ -38,15 +36,17 @@ function nomination(status: NominationStatus): NomineeOf {
 describe("NomineeOfCard badge", () => {
   it.each([
     ["active", "In place"],
-    ["pending", "Awaiting your acceptance"],
+    ["pending", "Waiting for you"],
     ["revoked", "Revoked"],
     ["declined", "Declined"],
-  ] as const)("a %s nomination reads %s", async (status, label) => {
-    server.use(http.get(`${API}/me/nominee-of`, () => HttpResponse.json([nomination(status)])));
-    render(<NomineeOfCard />);
-    expect(await screen.findByText(label)).toBeInTheDocument();
+  ] as const)("a %s nomination reads %s", (status, label) => {
+    const n = nomination(status);
+    render(
+      <NomineeOfCard entry={{ side: "theirs", uuid: n.nomination_uuid, n }} href="#" />,
+    );
+    expect(screen.getByText(label)).toBeInTheDocument();
     if (status !== "pending") {
-      expect(screen.queryByText("Awaiting your acceptance")).not.toBeInTheDocument();
+      expect(screen.queryByText("Waiting for you")).not.toBeInTheDocument();
     }
   });
 });

@@ -27,7 +27,7 @@ import { RecordList } from "@/components/data-display/record-list";
 import { useFilters } from "@/components/data-display/url-state";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Button, Card, EmptyState } from "@/components/ui/primitives";
-import { LoadFailed } from "@/features/my-consents/components/load-failed";
+import { LoadFailed } from "@/components/data-display/load-failed";
 import { useMyConsents, useMyDisclosures } from "@/features/my-consents/queries";
 import { humanise } from "@/lib/format";
 import type { Disclosure } from "@/types";

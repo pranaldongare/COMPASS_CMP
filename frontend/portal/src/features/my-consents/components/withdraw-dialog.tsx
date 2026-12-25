@@ -4,8 +4,7 @@
  */
 "use client";
 
-import * as React from "react";
-
+import { useReturnFocus } from "@/components/data-display/return-focus";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { useWithdraw } from "@/features/my-consents/mutations";
 import { ApiError } from "@/lib/errors";
@@ -29,16 +28,7 @@ export function WithdrawDialog({
   const withdraw = useWithdraw(consent.consent_uuid);
   const one = Boolean(purpose) || consent.granted_count === 1;
 
-  // Back to the button that asked, once this is answered.
-  const [opener] = React.useState(() => document.activeElement);
-  React.useEffect(
-    () => () => {
-      window.setTimeout(() => {
-        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-      });
-    },
-    [opener],
-  );
+  useReturnFocus();
 
   async function send() {
     try {

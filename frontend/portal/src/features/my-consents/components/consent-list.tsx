@@ -30,7 +30,7 @@ import { useAddress, useFilters } from "@/components/data-display/url-state";
 import { EmptyConsent } from "@/components/ui/graphics";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge, statusLabel } from "@/components/ui/status";
-import { LoadFailed } from "@/features/my-consents/components/load-failed";
+import { LoadFailed } from "@/components/data-display/load-failed";
 import { WithdrawDialog } from "@/features/my-consents/components/withdraw-dialog";
 import {
   useMyConsentGrants,

@@ -18,6 +18,8 @@ export interface RecordFact {
   icon: React.ComponentType<{ className?: string }>;
   /** Where the rows behind the figure are, when there is somewhere. */
   href?: string;
+  /** To be read in whole - an address, a number: it wraps, and has a phone's width. */
+  whole?: boolean;
 }
 
 /** The figure a reader comes for: "89 days left", "0 of 1 Languages approved". */
@@ -116,11 +118,11 @@ function Lead({ label, value, share, href }: RecordLead) {
   );
 }
 
-function FactItem({ label, value, icon, href }: RecordFact) {
-  // Cut to one line; the whole value under the pointer.
-  const whole = typeof value === "string" ? value : undefined;
+function FactItem({ label, value, icon, href, whole }: RecordFact) {
+  // Cut to one line, unless asked not to be; the whole value under the pointer.
+  const title = typeof value === "string" ? value : undefined;
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className={cn("flex min-w-0 items-center gap-3", whole && "max-sm:col-span-full")}>
       <span
         aria-hidden="true"
         className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"
@@ -129,7 +131,13 @@ function FactItem({ label, value, icon, href }: RecordFact) {
       </span>
       <div className="min-w-0">
         <dt className="text-xs text-text-muted">{label}</dt>
-        <dd className="tabular truncate text-sm font-semibold text-text" title={whole}>
+        <dd
+          className={cn(
+            "tabular text-sm font-semibold text-text",
+            whole ? "wrap-anywhere" : "truncate",
+          )}
+          title={title}
+        >
           {href ? (
             <Going href={href} className="record-go">
               {value}

@@ -57,13 +57,12 @@ import { useMyConsents } from "@/features/my-consents";
 import { useNotifications } from "@/features/notifications";
 import { updateIcon } from "@/features/notifications/kind";
 import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
+import { isOpen } from "@/features/rights/pace";
 import { useMyRequests, useNominationsNamingMe } from "@/features/rights/queries";
 import { cn, formatDateTime, formatRelative } from "@/lib/format";
 import { useAuth } from "@/providers";
 import type { MyConsent, MyRequest } from "@/types";
 
-/** The statuses a request is still open in, as on My requests. */
-const OPEN = new Set(["received", "in_progress", "awaiting_holders", "collating"]);
 /** How many rows each list shows before "See all". */
 const ROWS = 5;
 /** A download window closing within this many days is "due soon". */
@@ -87,7 +86,6 @@ const BADGE = {
   withdrawn: "withdrawn",
 } as const;
 
-const isOpen = (r: MyRequest) => OPEN.has(r.status);
 const dayMonth = (iso: string) => DAY_MONTH.format(new Date(iso));
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
@@ -122,7 +120,7 @@ export default function HomePage() {
     () => activityByMonth(updates.data?.items ?? [], updates.data?.total ?? 0, now),
     [updates.data, now],
   );
-  const clocks = requestClocks(allRequests, isOpen, now);
+  const clocks = requestClocks(allRequests, now);
   const answered = clocks.filter((c) => !isOpen(c.request));
   const usual =
     answered.length > 0

@@ -27,7 +27,7 @@ import { Alert, Badge, Button, Card, Mono, Skeleton } from "@/components/ui/prim
 import { StatusBadge } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import { downloadMyConsentRecord } from "@/features/my-consents/api";
-import { LoadFailed } from "@/features/my-consents/components/load-failed";
+import { LoadFailed } from "@/components/data-display/load-failed";
 import { WithdrawDialog } from "@/features/my-consents/components/withdraw-dialog";
 import {
   useMyConsentGrants,

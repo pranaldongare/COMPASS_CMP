@@ -7,8 +7,9 @@ import { Check, Clock, type LucideIcon, X } from "lucide-react";
 import Link from "next/link";
 
 import { NoData, PRESS } from "@/components/charts";
-import type { Clocked, Pace } from "@/features/home/figures";
+import type { Clocked } from "@/features/home/figures";
 import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
+import type { Pace } from "@/features/rights/pace";
 import { cn } from "@/lib/format";
 
 const SIGN: Record<Pace, { icon: LucideIcon; says: string; look: string }> = {

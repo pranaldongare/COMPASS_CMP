@@ -31,7 +31,7 @@ const TYPE_WORDS: Record<MyRequest["request_type"], string> = {
   grievance: "grievance s.13",
 };
 
-function matches(request: MyRequest, query: string): boolean {
+export function matches(request: MyRequest, query: string): boolean {
   const haystack = [
     request.reference,
     request.request_text,
