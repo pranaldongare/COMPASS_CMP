@@ -138,12 +138,6 @@ export function VersionsPanel({
 
   return (
     <div className="space-y-5">
-      <p className="max-w-3xl text-sm text-text-muted">
-        A version is the legal text you approve once. Every activity made from it inherits that
-        approval and is composed from it: the chosen purposes fill {"{{purposes}}"} and the HR
-        PoC&apos;s description fills {"{{description}}"}. An approved version never changes; a
-        change is the next version.
-      </p>
       {rows.length === 0 ? (
         <EmptyState
           title="No version yet"
@@ -592,10 +586,6 @@ function VersionPurposes({
     <Card>
       <CardHeader>
         <CardTitle>Purposes an activity may choose</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          A mandatory purpose is always on the activity&apos;s notice; the others the HR PoC
-          chooses. Every one must be active before the version is approved.
-        </p>
       </CardHeader>
       <CardBody>
         {list.length === 0 && <p className="text-sm text-text-muted">None yet.</p>}
@@ -773,10 +763,6 @@ function VersionText({
     <Card>
       <CardHeader>
         <CardTitle>Locked text</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          The legal text, exactly as served, with {"{{purposes}}"} and {"{{description}}"} once
-          each. English is required.
-        </p>
       </CardHeader>
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -874,10 +860,6 @@ function VersionPreview({
     <Card>
       <CardHeader>
         <CardTitle>Preview</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          What an activity made from this version would serve, with every purpose on its list
-          and the description below (or a sample).
-        </p>
       </CardHeader>
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-end gap-2">

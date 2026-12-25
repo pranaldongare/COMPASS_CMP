@@ -20,6 +20,7 @@ import {
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -90,13 +91,6 @@ function UsersPageView() {
         }
       />
 
-      {!isAdmin && (
-        <Alert tone="info" className="mb-4">
-          You can read the register. Provisioning, role changes and deactivation are
-          restricted to administrators.
-        </Alert>
-      )}
-
       {person && (
         <Alert tone="info" className="mb-4">
           <span className="flex flex-wrap items-center justify-between gap-2">
@@ -158,7 +152,23 @@ function UsersPageView() {
             title={u.full_name}
             href={`/users/${u.uuid}`}
             line={u.email ?? u.mobile}
-            cols={[14, 9, 10, 7]}
+            lineWidth={[13, 15]}
+            cols={[[13, 17], 6.5, 9.75]}
+            endWidth={4.2}
+            details={[
+              ["Email", u.email],
+              ["Mobile", u.mobile],
+              ["Username", u.username],
+              ["Role", statusLabel("role", u.role)],
+              ["Person type", u.person_type && humanise(u.person_type)],
+              ["Organisation ID", u.organization_id],
+              ["Office", u.office_name],
+              ["Person number", u.person_no],
+              ["Registered", <When key="r" at={u.created_at} />],
+              ["Last changed", <When key="c" at={u.updated_at} />],
+            ]}
+            openLabel="Open account"
+
             end={
               // Everything a row can do, in one menu (2026-10-10); the guards
               // are `useAccountActions`', shared with the account's page.
@@ -178,6 +188,7 @@ function UsersPageView() {
             <Fact
               icon={IdCard}
               label={u.person_type ? humanise(u.person_type) : "No person type"}
+              both="wide"
             >
               {statusLabel("role", u.role)}
             </Fact>

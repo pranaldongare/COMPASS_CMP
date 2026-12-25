@@ -165,11 +165,6 @@ export function NoticeForm({
         ) : (
           <div className="rounded-lg border border-border bg-bg-subtle px-3 py-2.5">
             <p className="text-sm text-text">The notice code is generated for you</p>
-            <p className="mt-0.5 text-xs text-text-muted">
-              From the project name and the year, checked for uniqueness across the
-              platform. You cannot see other projects&rsquo; codes, so choosing one by hand
-              is guesswork.
-            </p>
             <button
               type="button"
               onClick={() => setOwnCode(true)}
@@ -314,12 +309,6 @@ export function NoticeForm({
                 />
               )}
             </Field>
-
-            <p className="text-xs text-text-subtle">
-              Saved text is hashed on publication, and that hash travels with every consent
-              given against it. Editing after publication is not possible — a correction is
-              a new version.
-            </p>
           </>
         )}
 

@@ -19,7 +19,6 @@ import {
   History as HistoryIcon,
   Hourglass,
   LayoutGrid,
-  Lock,
   Pencil,
   Scale,
   ScrollText,
@@ -199,20 +198,6 @@ export default function PurposeDetailPage() {
           },
         ]}
       />
-
-      {/* Above the tabs: it explains the notices tab and the missing retire. */}
-      {retirable === false && (
-        <Alert tone="info" className="mb-5">
-          <p className="flex items-start gap-2 leading-relaxed">
-            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>
-              This purpose is attached to a published notice, so it cannot be retired.
-              People have already consented against these words; retiring it would leave
-              their consent pointing at nothing.
-            </span>
-          </p>
-        </Alert>
-      )}
 
       <Tabs value={tab} onValueChange={setTab} label="Purpose sections" layout="underline">
         <TabList>

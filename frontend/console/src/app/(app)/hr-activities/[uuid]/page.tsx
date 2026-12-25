@@ -245,9 +245,6 @@ function LinkCard({ activity: a }: { activity: HrActivityDetail }) {
     <Card>
       <CardHeader>
         <CardTitle>The link</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          One open link for the activity. Anyone with it can open the consent form.
-        </p>
       </CardHeader>
       <CardBody className="space-y-3">
         {!link ? (

@@ -220,11 +220,7 @@ export function NoticesCard({ breach }: { breach: Breach }) {
           <Megaphone className="mr-2 inline size-4" aria-hidden="true" />
           Notice to the affected people
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Rule 7(1): concise, clear and plain, without delay, to each person&apos;s account and their registered email or mobile;
-          to someone with no account, by email and SMS. Nothing is sent until you approve and send it. The words go to
-          everyone listed: name nobody.
-        </p>
+        <p className="mt-1 text-xs text-text-muted">The words go to everyone listed: name nobody.</p>
       </CardHeader>
       <CardBody className="space-y-4">
         {data && (

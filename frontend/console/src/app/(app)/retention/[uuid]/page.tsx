@@ -335,10 +335,6 @@ function Certificate({ review }: { review: RetentionReviewDetail }) {
         <CardTitle>Certificate</CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
-        <p className="text-sm text-text-muted">
-          Which consents, what each one asked answered, who accepted it and who closed the
-          review. Consents by number; each download is on the audit trail.
-        </p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => get("pdf")} disabled={busy !== null}>
             <Download className="size-4" aria-hidden="true" />

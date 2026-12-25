@@ -546,6 +546,14 @@ html:has(.console-frame) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* Where they do not fit on one line they take a second: never a scroll sideways. */
+@media (max-width: 48rem) {
+  .console-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) {
+    flex-wrap: wrap;
+    overflow: visible;
+    border-radius: 1.25rem;
+  }
+}
 
 /* A switch of two or three, on a chart: the same shape, quieter. */
 .console-sheet [role="group"].bg-bg-inset,
@@ -599,7 +607,10 @@ html:has(.console-frame) {
   background: var(--dot);
   box-shadow: inset 0 0 0 1.5px var(--ring);
 }
-.console-sheet .state > .inline-flex.rounded-full.border.px-2.py-0\.5::before {
+/* Only where the badge has not drawn its own. */
+.console-sheet
+  .state
+  > .inline-flex.rounded-full.border.px-2.py-0\.5:not(:has(> .size-1\.5))::before {
   content: "";
 }
 .console-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-success-text {

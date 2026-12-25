@@ -102,10 +102,7 @@ export function LoggedFields({
   return (
     <fieldset className="space-y-3 rounded-md border border-border p-3">
       <legend className="px-1 text-sm font-medium">What is known so far</legend>
-      <p className="text-xs text-text-muted">
-        All optional - answer what you can now. These are kept as logged; what is learned later
-        goes in the assessment.
-      </p>
+      <p className="text-xs text-text-muted">All optional. Answer what you can now.</p>
 
       <div className="space-y-1.5">
         <p id="cyber-attack-label" className="text-sm font-medium">

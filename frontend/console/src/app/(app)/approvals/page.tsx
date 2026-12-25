@@ -18,6 +18,7 @@ import {
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -28,7 +29,7 @@ import {
 } from "@/components/data-display/resource-list";
 import { EmptyQueue } from "@/components/ui/graphics";
 import { Button, Mono } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { downloadApprovalProof, useAllApprovals } from "@/features/projects";
 import { ProjectFilter } from "@/features/projects/components";
 import type { ApprovalListRow } from "@/types";
@@ -122,14 +123,28 @@ function ApprovalsPageView() {
             title={a.project_name}
             href={`/projects/${a.project_uuid}`}
             code={a.reference_no}
+            codeWidth={7.5}
             line={humanise(a.approval_type)}
-            cols={[14.5, 9.5, 8.5, 8.5, 5.5]}
+            lineWidth={[6, 9]}
+            cols={[[9, 19], [0, 8], 8.75, 9.75]}
+            endWidth={5.75}
+            details={[
+              ["Type", humanise(a.approval_type)],
+              ["Reference", a.reference_no],
+              ["Approved on", <When key="a" at={a.approved_on} dateOnly />],
+              ["Project status", statusLabel("project", a.project_status)],
+              ["Uploaded by", a.uploaded_by_name],
+              ["Uploaded", <When key="u" at={a.uploaded_at} />],
+              ["Proof SHA-256", <Mono key="h">{a.proof_file_hash}</Mono>, "wide"],
+            ]}
+            openLabel="Open project"
+
             end={
               <Button
                 variant="secondary"
                 size="sm"
                 className="row-btn"
-                title="Download the proof"
+                title={`Download the proof, SHA-256 ${shortHash(a.proof_file_hash)}`}
                 loading={busy === a.approval_uuid}
                 onClick={() =>
                   downloadProof(a.approval_uuid, a.reference_no, a.proof_file_hash)
@@ -143,14 +158,15 @@ function ApprovalsPageView() {
             <PersonFact
               name={a.uploaded_by_name}
               label={`Uploaded ${formatDateTime(a.uploaded_at)}`}
+              both="wide"
             />
+            <Fact label="Proof SHA-256" wide>
+              <Mono>{shortHash(a.proof_file_hash)}</Mono>
+            </Fact>
             <StateFact label="Project status">
               <StatusBadge kind="project" value={a.project_status} />
             </StateFact>
             <WhenFact at={a.approved_on} label="Approved" dateOnly />
-            <Fact label="Proof SHA-256">
-              <Mono>{shortHash(a.proof_file_hash)}</Mono>
-            </Fact>
           </RecordCard>
         )}
       />

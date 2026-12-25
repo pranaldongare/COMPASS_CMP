@@ -52,6 +52,7 @@ import {
   PersonFact,
   RecordCard,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { ActiveFilters } from "@/components/data-display/active-filters";
 import {
@@ -132,7 +133,23 @@ function EntryCard({
       // no mapped sentence the fallback *is* the title, and printing it
       // twice reads as a rendering bug.
       line={distinctSentence(e) ?? known?.group_label}
-      cols={[13, 20, 10]}
+      lineWidth={[15.5, 26]}
+      cols={[
+        [10, 18],
+        [17, 24],
+        [9, 11],
+      ]}
+      details={[
+        ["What happened", distinctSentence(e), "wide"],
+        ["Area", known?.group_label],
+        ["Done by", e.actor_name ?? "The platform"],
+        ["Their role", e.actor_role && statusLabel("role", e.actor_role)],
+        ["When", <When key="w" at={e.occurred_at} />],
+        ["Record", <EntityRef key="e" entry={e} />],
+        ["About", e.subject_name ?? "Nobody"],
+        ["Reason", e.reason],
+      ]}
+      openLabel="Open entry"
     >
       {/* Actor and subject are frequently different people: when a DCO
           runs an export the actor is the DCO and the subject is nobody. */}
@@ -140,6 +157,7 @@ function EntryCard({
         <PersonFact
           name={e.actor_name}
           label={e.actor_role ? statusLabel("role", e.actor_role) : "By"}
+          both={e.actor_role ? "wide" : false}
         />
       ) : (
         <Fact icon={Cog} label="Done by the platform">
@@ -154,6 +172,7 @@ function EntryCard({
               ? "Their own record"
               : `About ${e.subject_name}`
         }
+        both="wide"
       >
         <EntityRef entry={e} />
       </Fact>
@@ -166,7 +185,7 @@ function AuditPage() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const stack = useCursorStack(50);
+  const stack = useCursorStack();
   const toast = useToast();
 
   // The URL is the state. Read once at mount; written on every change, with

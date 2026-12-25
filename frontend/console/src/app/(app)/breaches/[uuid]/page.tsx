@@ -390,12 +390,6 @@ function HistoryCard({ breach: b, tickets }: { breach: Breach; tickets: BreachTi
       <CardHeader className="flex items-center justify-between">
         <div>
           <CardTitle>History</CardTitle>
-          <p className="mt-0.5 text-xs text-text-muted">
-            Append-only. Every close and reopening, who made it, and why. Everything else
-            done on the breach is in its audit trail: the validation, each report and what
-            became of its mail, the notices, and every ticket - assigned, answered, or its
-            date changed.
-          </p>
         </div>
         <HistoryIcon className="size-4 text-text-subtle" aria-hidden="true" />
       </CardHeader>

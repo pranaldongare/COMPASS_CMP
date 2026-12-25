@@ -94,14 +94,6 @@ export function PublicReportsCard({ request: r }: { request: RightsRequestDetail
     <Card>
       <CardHeader>
         <CardTitle>Reports from the public link</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Reports sent through the public link that an office did not take up, found by
-          email once identity was verified: the address a request with no account gave, or
-          an account&apos;s address once a code sent to it has come back, as at sign-up or
-          sign-in. A code from the rights form, one read back to an officer, or one that
-          accepted a nomination on an account already there, does not count. Both offices
-          can read them under Dismissed reports.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {/* Not looked for, and why: with no address to look by, the reports

@@ -113,9 +113,6 @@ export function ReportsPanel({
           <CardHeader className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle>Schedules</CardTitle>
-              <p className="mt-0.5 text-xs text-text-muted">
-                A report made on a cadence and mailed to the roles chosen.
-              </p>
             </div>
             {canWrite && !scheduling && (
               <Button size="sm" onClick={() => setScheduling(true)}>

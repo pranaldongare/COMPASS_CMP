@@ -575,9 +575,6 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
     >
       <div>
         <h3 className="text-sm font-semibold">Your answer to the Privacy Office</h3>
-        <p className="mt-0.5 text-xs text-text-muted">
-          This is what answers the ticket. The office reviews it, then accepts it or sends it back.
-        </p>
       </div>
       {t.sent_back_at && t.sent_back_reason && (
         <Alert tone="warning" title="Sent back to you">

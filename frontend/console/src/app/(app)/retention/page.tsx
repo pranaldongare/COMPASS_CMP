@@ -21,12 +21,13 @@ import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
 import {
+  counted,
   CountFact,
   Fact,
   RecordCard,
-  RecordList,
   RecordWait,
   StateFact,
+  When,
 } from "@/components/data-display/record-card";
 import {
   Alert,
@@ -45,7 +46,9 @@ import {
   FilterBar,
   FilterSelect,
   FilterToggle,
+  RecordList,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
@@ -134,6 +137,7 @@ function Register() {
   const client = useQueryClient();
   // In the address (2026-11-30): a figure on Analytics opens the register
   // narrowed to its kind and status, and a narrowed list is a link to send.
+  const stack = useCursorStack();
   const [kind, setKind] = useFilterParam("kind");
   const [status, setStatus] = useFilterParam("status");
   const [q, setQ] = useFilterParam("q");
@@ -231,6 +235,7 @@ function Register() {
       ) : (
         <RecordList
           items={rows}
+          stack={stack}
           label="Retention reviews"
           keyOf={(r) => r.review_uuid}
           row={(r) => <ReviewCard review={r} />}
@@ -252,22 +257,36 @@ function ReviewCard({ review: r }: { review: RetentionReview }) {
         )
       }
       code={r.reference}
+      codeWidth={7}
       line={`${r.purpose_name} · ${r.purpose_code}`}
-      cols={[7.5, 7, 7.5, 7.75, 7.5]}
+      lineWidth={[0, 18]}
+      nameWidth={20}
+      cols={[7.5, [5, 9], 7.5, 7, [7.5, 13]]}
+      details={[
+        ["Purpose", `${r.purpose_name} (${r.purpose_code})`],
+        ["Kind", KIND_LABEL[r.kind]],
+        ["Status", STATUS_LABEL[r.status]],
+        ["People told before erasure", r.notify_before_erasure ? "Yes" : "No"],
+        ["First due", <When key="f" at={r.first_due_at} dateOnly />],
+        ["Last due", <When key="l" at={r.last_due_at} dateOnly />],
+        ["People", r.people],
+        ["On hold", r.held],
+        [
+          "Answers settled",
+          r.actions === 0
+            ? "Nobody asked yet"
+            : `${r.actions - r.actions_open - r.actions_to_review} of ${r.actions}`,
+        ],
+        ["Answers to review", r.actions_to_review],
+      ]}
+      openLabel="Open review"
     >
       <Fact label="Kind">{KIND_LABEL[r.kind]}</Fact>
-      <StateFact>
-        <Badge tone={STATUS_TONE[r.status]} dot>
-          {STATUS_LABEL[r.status]}
-        </Badge>
-      </StateFact>
       <Fact
-        label={
-          (r.people === 1 ? "person" : "people") +
-          (r.held > 0 ? ` · ${r.held} on hold` : "")
-        }
+        label={r.held > 0 ? `${r.held} on hold` : "None on hold"}
+        both={r.held > 0 && "wide"}
       >
-        {r.people}
+        {counted(r.people, "person", "people")}
       </Fact>
       {r.actions === 0 ? (
         <Fact label="Answers">Nobody asked yet</Fact>
@@ -275,10 +294,18 @@ function ReviewCard({ review: r }: { review: RetentionReview }) {
         <CountFact
           value={r.actions - r.actions_open - r.actions_to_review}
           total={r.actions}
-          label="settled"
+          one="settled"
+          many="settled"
         />
       )}
+      <StateFact>
+        <Badge tone={STATUS_TONE[r.status]} dot>
+          {STATUS_LABEL[r.status]}
+        </Badge>
+      </StateFact>
       <Fact
+        lead="Due"
+        both={r.last_due_at !== r.first_due_at && "wide"}
         label={
           r.last_due_at && r.last_due_at !== r.first_due_at
             ? `to ${formatDate(r.last_due_at)}`
@@ -406,9 +433,6 @@ function Settings() {
     <Card className="max-w-2xl">
       <CardHeader>
         <CardTitle>Reminders, notice and deadlines</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          The same for both offices. Every change is on the audit trail.
-        </p>
       </CardHeader>
       <CardBody>
         {found.isLoading ? (

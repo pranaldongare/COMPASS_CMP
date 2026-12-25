@@ -85,15 +85,10 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
           </>
         )}
         {mayMove && !moving && (
-          <>
-            <p className="text-sm text-text-muted">
-              If this {what} belongs to the other office, reassign it. It goes exactly as it stands.
-            </p>
-            <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-              <ArrowRightLeft className="size-4" aria-hidden="true" />
-              Reassign to the {officeTitle(other)}
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
+            <ArrowRightLeft className="size-4" aria-hidden="true" />
+            Reassign to the {officeTitle(other)}
+          </Button>
         )}
         {moving && (
           <div className="space-y-2">
@@ -176,9 +171,6 @@ export function AcknowledgeReporter({ breach: b }: { breach: Breach }) {
           {sent ? "Send acknowledgement again" : "Send acknowledgement"}
         </Button>
       )}
-      <p className="text-xs text-text-subtle">
-        Only an acknowledgement goes to the reporter. The breach&apos;s actions and reports are not sent to them.
-      </p>
       {asking.dialog}
     </div>
   );

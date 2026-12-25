@@ -12,12 +12,14 @@ import { FolderKanban } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { humanise } from "@/lib/format";
 import {
   CountFact,
   Fact,
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { ConsentRecordsById, DownloadConsentRecords } from "@/features/consent/components";
@@ -32,7 +34,7 @@ import {
 } from "@/components/data-display/resource-list";
 import { EmptyConsent } from "@/components/ui/graphics";
 import { Button } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useAllConsents } from "@/features/consent";
 import { useSites } from "@/features/projects";
 import { ProjectFilter } from "@/features/projects/components";
@@ -187,20 +189,46 @@ function ConsentsPageView() {
             title={c.subject_name}
             href={`/consents/${c.consent_uuid}`}
             code={`Consent ${c.consent_no}`}
-            line={`Person ${c.person_no}${c.subject_email ? ` · ${c.subject_email}` : ""}`}
-            cols={[18, 8.5, 7.5, 9.5]}
+            codeWidth={5.25}
+            line={c.subject_email ?? `Person ${c.person_no}`}
+            lineWidth={[10.75, 13]}
+            cols={[[16, 26], 6.4, 6.5, [9.4, 12.5]]}
+            details={[
+              ["Email", c.subject_email],
+              ["Mobile", c.subject_mobile],
+              ["Person number", c.person_no],
+              ["Status", statusLabel("consent", c.consent_status)],
+              [
+                "Project",
+                <Link key="p" href={`/projects/${c.project_uuid}`}>
+                  {c.project_name}
+                </Link>,
+              ],
+              ["Project number", c.project_no],
+              ["Collection site", c.site_label],
+              ["How it was given", humanise(c.action_type)],
+              ["Purposes agreed", c.granted_count],
+              ["Purposes refused", c.refused_count],
+              ["Notice shown", <When key="s" at={c.served_at} />],
+              ["Recorded", <When key="r" at={c.affirmative_action_at} />],
+            ]}
+            openLabel="Open consent"
           >
-            <Fact icon={FolderKanban} label={`Project ${c.project_no} · ${c.site_label}`}>
+            <Fact
+              icon={FolderKanban}
+              label={`Project ${c.project_no} · ${c.site_label}`}
+              both="wide"
+            >
               <Link href={`/projects/${c.project_uuid}`}>{c.project_name}</Link>
             </Fact>
-            <StateFact>
-              <StatusBadge kind="consent" value={c.consent_status} />
-            </StateFact>
             <CountFact
               value={c.granted_count}
               total={c.granted_count + c.refused_count}
-              label="purposes"
+              one="purpose"
             />
+            <StateFact>
+              <StatusBadge kind="consent" value={c.consent_status} />
+            </StateFact>
             <WhenFact at={c.affirmative_action_at} label="Recorded" />
           </RecordCard>
         )}

@@ -264,11 +264,7 @@ function AssignDialog({ breach, onClose }: { breach: Breach; onClose: () => void
           </fieldset>
           {byEmail ? (
             <>
-              <p className="text-xs text-text-muted">
-                The person receives a login limited to this breach: they set a password from the email, sign in with a
-                one-time code, and see only their ticket. Access ends when the ticket is withdrawn or the breach is
-                closed. If the address already has a console account, the ticket goes to that account.
-              </p>
+              <p className="text-xs text-text-muted">They get a login for this breach only.</p>
               <Field label="Name" hint="Required when the address has no account.">
                 {(p) => (
                   <Input
@@ -625,11 +621,6 @@ export function TicketsCard({ breach }: { breach: Breach }) {
             <ClipboardList className="mr-2 inline size-4" aria-hidden="true" />
             Tickets
           </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Assign work to the people who must act: staff, or a colleague on the organisation&apos;s email domains, who
-            receives a login for this breach only. An assignee sees the breach reference, the instruction and the
-            messages. Only this office closes a ticket, and the breach closes only when none is open.
-          </p>
         </div>
         {open && recorded && (
           <Button variant="secondary" size="sm" onClick={() => setAssigning(true)}>

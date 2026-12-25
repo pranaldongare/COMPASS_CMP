@@ -42,11 +42,24 @@ export function BreachStatusBadge({ status }: { status: BreachStatus }) {
   );
 }
 
-export function OutcomeBadge({ outcome }: { outcome: BreachOutcome }) {
+/** The same answer where a line has no room for the sentence. */
+const OUTCOME_SHORT: Record<BreachOutcome, string> = {
+  pending: "Validating",
+  yes: "Data breach",
+  no: "Not a data breach",
+};
+
+export function OutcomeBadge({
+  outcome,
+  short = false,
+}: {
+  outcome: BreachOutcome;
+  short?: boolean;
+}) {
   const tone = outcome === "yes" ? "danger" : outcome === "no" ? "success" : "info";
   return (
     <Badge tone={tone} dot>
-      {OUTCOME_COPY[outcome]}
+      {(short ? OUTCOME_SHORT : OUTCOME_COPY)[outcome]}
     </Badge>
   );
 }

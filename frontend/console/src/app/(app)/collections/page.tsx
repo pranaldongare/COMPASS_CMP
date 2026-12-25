@@ -14,7 +14,13 @@
 import { AlertTriangle, Database, Layers } from "lucide-react";
 import * as React from "react";
 
-import { Fact, RecordCard, WhenFact } from "@/components/data-display/record-card";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -26,7 +32,6 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert } from "@/components/ui/primitives";
 import { useAllCollections } from "@/features/exchange";
 import { ProjectFilter } from "@/features/projects/components/project-filter";
 import type { CollectionListRow } from "@/types";
@@ -65,24 +70,12 @@ function CollectionsPageView() {
     stack.reset();
   };
 
-  const withGaps = (query.data?.items ?? []).filter((c) => c.unaccounted > 0);
-
   return (
     <>
       <PageHeader
         title="Collections"
         description="What was actually collected, per source. The declared count comes from the manifest; the mapped count is what the platform can account for."
       />
-
-      {withGaps.length > 0 && (
-        <Alert tone="warning" title="Unaccounted assets on this page" className="mb-4">
-          <p>
-            {withGaps.length} collection(s) declare more assets than the platform has mapped
-            to a subject. Those assets are held without a recorded lawful basis until the
-            gap is reconciled.
-          </p>
-        </Alert>
-      )}
 
       <FilterBar>
         <SearchBox
@@ -137,20 +130,33 @@ function CollectionsPageView() {
               )
             }
             code={c.source_collection_ref}
-            line={c.site_label}
-            cols={[18, 11, 10]}
+            codeWidth={8.5}
+            nameWidth={22}
+            cols={[[14.5, 28], 9.5, 9.5]}
+            details={[
+              ["Project", c.project_name],
+              ["Site", c.site_label],
+              ["Source", `${c.source_name} (${c.source_code})`],
+              ["Collected on", <When key="c" at={c.collected_on} dateOnly />],
+              ["Assets declared", c.declared_asset_count],
+              ["Assets mapped", c.mapped_asset_count],
+              ["Assets unaccounted for", c.unaccounted],
+              ["Recorded", <When key="r" at={c.created_at} />],
+              ["Agent reference", c.agent_ref],
+            ]}
+            openLabel="Open collection"
           >
-            <Fact icon={Database} label="Source">
+            <Fact
+              icon={Database}
+              label={c.site_label ? `at ${c.site_label}` : "Source"}
+              both={c.site_label ? "wide" : false}
+            >
               {c.source_name}
             </Fact>
-            <Fact
-              label={
-                c.declared_asset_count > 0
-                  ? `of ${c.declared_asset_count} declared`
-                  : "None declared"
-              }
-            >
-              {c.mapped_asset_count} mapped
+            <Fact label={c.declared_asset_count > 0 ? "Assets declared" : "None declared"}>
+              {c.declared_asset_count > 0
+                ? `${c.mapped_asset_count} of ${counted(c.declared_asset_count, "asset")} mapped`
+                : `${counted(c.mapped_asset_count, "asset")} mapped`}
             </Fact>
             <WhenFact at={c.collected_on} label="Collected" dateOnly />
           </RecordCard>

@@ -70,10 +70,6 @@ function PublicLink({ link }: { link: string }) {
     <Card>
       <CardHeader>
         <CardTitle>The public link</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Anyone can report a breach here, with no account, once they have confirmed their email address. Put it wherever
-          people will look for it: the intranet, a notice, a staff handbook.
-        </p>
       </CardHeader>
       <CardBody className="flex flex-wrap items-center gap-2">
         {/* A read-only field, so the link can be selected in one click and
@@ -122,10 +118,7 @@ function WhoIsTold({ settings }: { settings: BreachSettings }) {
     <Card>
       <CardHeader>
         <CardTitle>Who is told when a report arrives</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Every active account in these roles is mailed that a report has arrived. The mail does not say what was
-          reported. Only the DPO and the Legal PoC can read a report and act on it, so they are always told.
-        </p>
+        <p className="mt-1 text-xs text-text-muted">The DPO and the Legal PoC are always told.</p>
       </CardHeader>
       <CardBody className="grid gap-2 sm:grid-cols-2">
         {settings.roles.map((r) => {
@@ -235,12 +228,6 @@ function BoardList({ settings }: { settings: BreachSettings }) {
     <Card>
       <CardHeader>
         <CardTitle>The organisation&apos;s board</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Every report to the organisation&apos;s board goes to these addresses, and so does the word that a report for
-          the DPDP Board or CERT-In has been finalised. Whoever finalises a report may leave an address out of that one
-          report, or add another for it alone. A mandatory address goes with every report and cannot be left out or
-          removed until it is made optional. Every change to this list is mailed to the DPO and the Legal PoC.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {settings.board_recipients.length === 0 ? (
@@ -371,10 +358,7 @@ function EscalationList({ settings }: { settings: BreachSettings }) {
       <CardHeader>
         <CardTitle>Escalation to management</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          When an incident reported through the public link has waited {minutes} minutes and neither the DPO nor Legal
-          has claimed or dismissed it, these addresses are mailed, once per report. The mail gives the reference and how
-          long it has waited, and nothing of what was reported. This list is separate from the organisation&apos;s
-          board.
+          Mailed when a public report has waited {minutes} minutes with nobody claiming it.
         </p>
       </CardHeader>
       <CardBody className="space-y-4">

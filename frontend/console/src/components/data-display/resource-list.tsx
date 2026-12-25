@@ -6,6 +6,7 @@
  * does not; one shows a spinner, one blanks the table. This holds the parts that
  * must behave identically:
  *
+ * - **The page.** 25 rows until the reader chooses, and one foot (pager.tsx).
  * - **The cursor stack.** The API is cursor-paginated, so "page 3" does not
  *   exist. Keeping the stack of cursors is what gives users a Back button
  *   without inventing an offset the API would not honour.
@@ -22,8 +23,6 @@ import {
   Building2,
   CalendarDays,
   ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
   CircleDot,
   FolderKanban,
   Search,
@@ -37,6 +36,13 @@ import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { Th } from "@/components/data-display/column-head";
+import {
+  PAGE_ROWS,
+  Pager,
+  type PageStack,
+  ROW_CHOICES,
+  usePaged,
+} from "@/components/data-display/pager";
 import { RecordWait } from "@/components/data-display/record-card";
 import {
   Alert,
@@ -69,7 +75,6 @@ const CURSOR = "cursor";
 const PREVIOUS = "prev";
 /** How many rows a page holds, when the reader has chosen. */
 const ROWS = "rows";
-const ROW_CHOICES = [10, 15, 25, 50, 100];
 
 function writeUrl(change: (params: URLSearchParams) => void): void {
   const url = new URL(window.location.href);
@@ -84,20 +89,7 @@ function useRerender(): () => void {
 }
 
 /** Cursor stack, plus the reset that filter changes must trigger. In the URL. */
-export function useCursorStack(defaultRows = 25): {
-  cursor: string | undefined;
-  canGoBack: boolean;
-  /** 1 for the first page: how many pages back the cursor stack goes, plus one. */
-  page: number;
-  next: (cursor: string | null) => void;
-  back: () => void;
-  /** To a page already passed through: a cursor list knows the way back only. */
-  goTo: (page: number) => void;
-  reset: () => void;
-  /** Rows to a page: what the query asks for. */
-  limit: number;
-  setLimit: (rows: number) => void;
-} {
+export function useCursorStack(): PageStack {
   const params = useSearchParams();
   const rerender = useRerender();
   const cursor = params.get(CURSOR) ?? undefined;
@@ -117,10 +109,10 @@ export function useCursorStack(defaultRows = 25): {
   };
 
   return {
-    limit: ROW_CHOICES.includes(asked) ? asked : defaultRows,
+    limit: ROW_CHOICES.includes(asked) ? asked : PAGE_ROWS,
     setLimit: (rows) => {
       writeUrl((p) => {
-        if (rows === defaultRows) p.delete(ROWS);
+        if (rows === PAGE_ROWS) p.delete(ROWS);
         else p.set(ROWS, String(rows));
         resetPage(p);
       });
@@ -569,14 +561,14 @@ export function ResourceList<T>({
     illustration?: React.ReactNode;
     action?: React.ReactNode;
   };
-  stack: ReturnType<typeof useCursorStack>;
+  stack: PageStack;
   keyOf: (item: T) => string;
   /** Column widths in rem, by heading, where the usual one does not suit. */
   widths?: Record<string, number>;
 }) {
   const items = query.data?.items ?? [];
   const rowKeys = items.map(keyOf);
-  const [bodyRef, rememberRow] = useReturnToRow(rowKeys);
+  const [bodyRef, rememberRow] = useReturnToRow(asList ? [] : rowKeys);
 
   if (query.error) {
     const error = query.error;
@@ -647,16 +639,7 @@ export function ResourceList<T>({
   if (asList) {
     return (
       <div>
-        <ul
-          ref={bodyRef}
-          aria-label={caption}
-          className="record-list"
-          onClickCapture={(event) => rememberRow(event, rowKeys)}
-        >
-          {items.map((item) => (
-            <li key={keyOf(item)}>{row(item)}</li>
-          ))}
-        </ul>
+        <CardList items={items} label={caption} keyOf={keyOf} row={row} />
         {pager}
       </div>
     );
@@ -689,116 +672,54 @@ export function ResourceList<T>({
   );
 }
 
-/**
- * A list's foot: how many rows to a page, which rows these are, and the pages.
- *
- * The list is cursor-paginated, so only the pages already passed through and
- * the next one can be opened; those are the numbers shown.
- */
-function Pager({
+/** A whole list of cards that arrives at once, a page of it at a time. */
+export function RecordList<T>({
+  items,
+  label,
+  keyOf,
+  row,
   stack,
-  shown,
-  total,
-  hasNext,
-  onNext,
-  refreshing,
 }: {
-  stack: ReturnType<typeof useCursorStack>;
-  shown: number;
-  total: number | null;
-  hasNext: boolean;
-  onNext: () => void;
-  refreshing: boolean;
+  items: T[];
+  label: string;
+  keyOf: (item: T) => string;
+  row: (item: T) => React.ReactNode;
+  stack: PageStack;
 }) {
-  const id = React.useId();
-  const { page, limit } = stack;
-  const first = (page - 1) * limit + 1;
-  // The first page, then the ones around this one.
-  const pages = [1, page - 1, page, ...(hasNext ? [page + 1] : [])].filter(
-    (n, i, all) => n >= 1 && all.indexOf(n) === i,
-  );
-  const choices = ROW_CHOICES.includes(limit) ? ROW_CHOICES : [limit, ...ROW_CHOICES];
+  const { shown, foot } = usePaged(items, stack);
   return (
-    <div className="list-foot flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
-        <label htmlFor={id}>Rows per page</label>
-        <select
-          id={id}
-          value={limit}
-          onChange={(e) => stack.setLimit(Number(e.target.value))}
-          className="rows-choice select-chevron cursor-pointer appearance-none"
-        >
-          {choices.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-        <span className="tabular">
-          {first}–{first + shown - 1}
-          {total != null && <> of {total}</>} rows
-        </span>
-        {refreshing && (
-          <span className="inline-flex items-center gap-1.5 text-accent-text">
-            <span
-              className="size-1.5 animate-pulse rounded-full bg-accent"
-              aria-hidden="true"
-            />
-            refreshing
-          </span>
-        )}
-      </div>
-      <nav aria-label="Pages" className="flex items-center gap-1">
-        <button
-          type="button"
-          className="page-btn page-step"
-          aria-label="First page"
-          disabled={!stack.canGoBack}
-          onClick={stack.reset}
-        >
-          <ChevronsLeft aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="page-btn page-step"
-          aria-label="Previous page"
-          disabled={!stack.canGoBack}
-          onClick={stack.back}
-        >
-          <ChevronLeft aria-hidden="true" />
-        </button>
-        {pages.map((n, i) => (
-          <React.Fragment key={n}>
-            {i > 0 && n - pages[i - 1] > 1 && (
-              <span aria-hidden="true" className="px-1 text-xs text-text-subtle">
-                …
-              </span>
-            )}
-            <button
-              type="button"
-              className="page-btn tabular"
-              aria-label={`Page ${n}`}
-              aria-current={n === page ? "page" : undefined}
-              onClick={() => {
-                if (n > page) onNext();
-                else if (n < page) stack.goTo(n);
-              }}
-            >
-              {n}
-            </button>
-          </React.Fragment>
-        ))}
-        <button
-          type="button"
-          className="page-btn page-step"
-          aria-label="Next page"
-          disabled={!hasNext}
-          onClick={onNext}
-        >
-          <ChevronRight aria-hidden="true" />
-        </button>
-      </nav>
+    <div>
+      <CardList items={shown} label={label} keyOf={keyOf} row={row} />
+      {foot}
     </div>
+  );
+}
+
+/** The cards themselves; coming back to them lands on the one that was opened. */
+function CardList<T>({
+  items,
+  label,
+  keyOf,
+  row,
+}: {
+  items: T[];
+  label: string;
+  keyOf: (item: T) => string;
+  row: (item: T) => React.ReactNode;
+}) {
+  const keys = items.map(keyOf);
+  const [listRef, remember] = useReturnToRow(keys);
+  return (
+    <ul
+      ref={listRef}
+      aria-label={label}
+      className="record-list"
+      onClickCapture={(event) => remember(event, keys)}
+    >
+      {items.map((item) => (
+        <li key={keyOf(item)}>{row(item)}</li>
+      ))}
+    </ul>
   );
 }
 

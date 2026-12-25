@@ -21,7 +21,6 @@ import { Lock, RotateCcw, ShieldAlert, Unlock, Wand2 } from "lucide-react";
 import * as React from "react";
 
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -114,10 +113,6 @@ export function ScopeCard({ request: r }: { request: RightsRequestDetail }) {
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle>5–6 · Scope determined; inside the one-year floor?</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            What can go, what must stay, and the legal basis for each. Rule 6 and Rule 8(3) bind
-            even against the requester&apos;s own request.
-          </p>
           {r.consent_uuid && <ConfinedNote project={r.consent_project} />}
         </div>
         {canWork && (
@@ -140,13 +135,6 @@ export function ScopeCard({ request: r }: { request: RightsRequestDetail }) {
         )}
       </CardHeader>
       <CardBody className="space-y-4">
-        <Alert tone="info">
-          <p className="text-sm">
-            Consent artefacts are never erased. They are the evidence that past processing was
-            lawful - s.6(4) depends on them surviving. Erasure changes what is held, not what was
-            agreed.
-          </p>
-        </Alert>
         {r.items.length === 0 ? (
           <p className="text-sm text-text-muted">
             {canWork ? "No scope yet. Derive it from the records the requester appears in." : "Nothing in scope."}

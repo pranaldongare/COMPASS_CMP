@@ -279,10 +279,6 @@ function Processors({
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div>
           <CardTitle>Processors</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Who holds data collected under this category, and who answers for each on a
-            request or a withdrawal. With nobody named, the activity&apos;s HR PoC answers.
-          </p>
         </div>
         {canWrite && !editing && (
           <Button variant="secondary" size="sm" onClick={start}>
@@ -430,10 +426,6 @@ function Pocs({ category: c }: { category: HrCategoryDetail }) {
     <Card>
       <CardHeader>
         <CardTitle>HR PoCs</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Who may run this category&apos;s activities. The administrator assigns them on
-          each HR PoC&apos;s account page.
-        </p>
       </CardHeader>
       <CardBody>
         {c.pocs.length === 0 ? (

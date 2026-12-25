@@ -142,9 +142,8 @@ export default function ImportDetailPage() {
 
       {record.status === "partial" && (
         <Alert tone="warning" title="This batch landed partially" className="mb-5">
-          {record.accepted_rows} of {record.declared_rows} rows were accepted. The rest are
-          listed below with the reason each was refused. Fix them and re-send the file — the
-          import is idempotent, so the rows already accepted will not duplicate.
+          {record.accepted_rows} of {record.declared_rows} rows were accepted. Fix the
+          refused rows below and send the file again; accepted rows are not added twice.
         </Alert>
       )}
 
@@ -155,11 +154,7 @@ export default function ImportDetailPage() {
               <CardTitle>Outcome</CardTitle>
             </CardHeader>
             <CardBody>
-              <StackedBar
-                segments={outcome}
-                total={record.declared_rows}
-                caption="Every declared row, counted once at its outcome."
-              />
+              <StackedBar segments={outcome} total={record.declared_rows} />
             </CardBody>
           </Card>
 
@@ -260,11 +255,6 @@ export default function ImportDetailPage() {
                   {formatDateTime(record.received_at)}
                 </DescriptionItem>
               </DescriptionList>
-
-              <p className="rounded-lg bg-bg-subtle p-3 text-xs leading-relaxed text-text-muted">
-                Imports upsert on (source, source reference), so re-sending this file
-                accepts nothing new and reports zero rather than duplicating a collection.
-              </p>
             </CardBody>
           </Card>
         </div>

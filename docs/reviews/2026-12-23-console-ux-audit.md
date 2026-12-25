@@ -749,6 +749,64 @@ This replaces the colours of the thirty-first pass.
 - Unit and browser tests that look for table rows on these pages (breaches,
   consents, audit) need the new markup. They were not run.
 
+## Thirty-sixth pass, 2026-12-24: corners tried, the round look kept
+
+- Square corners, a small curve, and one 6px corner on everything were each
+  tried across the console. The choice was the round look as it stood: pills for
+  buttons, badges, filters and tabs, circles for icons and initials, and a soft .75rem
+  corner on a card. Nothing of the trials is left in the code.
+- A status on a list card showed two dots where the badge draws its own. One now.
+
+## Thirty-seventh pass, 2026-12-25: one line that opens in place
+
+- Every register is one line to a record: name, reference, facts in columns that
+  line up, state, buttons. A short word stands before a value that is unclear
+  alone ("Updated 23 Dec 2026", "Due", "Kept", "By").
+- Pressing the line, or its arrow, opens it in place on the whole record: names
+  and values in four columns that are the same on every card, three on a tablet,
+  two on a phone, and a button to the record's page. The name still opens the
+  page. More than one can be open, to compare.
+- What no longer fits the line - times, sections, sites, hashes, a breach's other
+  duties - is in the open part, with more than the list showed before. On a wide
+  screen the line shows some of it too.
+- Nothing scrolls sideways: the name keeps its room, the longest fact gives way
+  first, and a record's tabs take a second line on a phone.
+- Done in RecordCard and styles/console-list.css, so all twenty lists follow. The
+  rights requests now use the same card.
+
+## Thirty-eighth pass, 2026-12-25: every item in its own column
+
+- The small dashes beside a status, and the small bars beside a count, are gone:
+  the badge and the words ("1 of 2 purposes") say the same.
+- What stood loose after a name - an email, a place, a version, a flag - has a
+  column of its own, so nothing starts at a different place from line to line.
+- One order everywhere: name, reference, what else tells it apart, facts, status,
+  date, buttons. Before, the status stood in a different place on each list.
+- Room that is left goes evenly between the columns; more facts on the line start
+  at a really wide screen only, so names are not cut at 1536.
+- An empty value in the open part reads "None" or "Not yet" instead of a dash.
+
+## Thirty-ninth pass, 2026-12-25: 25 rows everywhere, and Notices is one list
+
+- Every list shows 25 rows to a page until the reader chooses otherwise. The
+  audit trail and the reports from the public link showed 50.
+- One foot for all of them (components/data-display/pager.tsx): rows per page,
+  which rows these are, the pages. Breaches, retention, HR activities, HR
+  categories, templates and notifications had none and showed everything at once;
+  a project's consents, the audit reports and the public link's reports each had
+  their own.
+- Notices has no tabs: it is the list of project notices. The templates keep their
+  own page, /notices/templates, opened by a button beside "New template" and with
+  a way back. The old address, /notices?tab=templates, goes there.
+
+## Fortieth pass, 2026-12-25: the way into a record, at the right end
+
+- Every row ends with an open icon (a box with an arrow out of it), after the
+  arrow that unfolds it. It replaces the green "Open ..." button that was seen
+  only once a row was unfolded. Its words are under the pointer and read out:
+  "Open notice: Retail Footfall Pilot". The name still opens the record too.
+- The space between the columns is a little less, so no name lost its room to it.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

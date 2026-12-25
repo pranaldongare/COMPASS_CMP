@@ -182,8 +182,7 @@ export function TransitionControls({
       <CardHeader>
         <CardTitle>{heading}</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Currently {statusLabel("project", data?.current ?? currentStatus)}. These are the
-          moves your role can make from here.
+          Currently {statusLabel("project", data?.current ?? currentStatus)}
         </p>
       </CardHeader>
 

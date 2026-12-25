@@ -208,10 +208,6 @@ export function RequestDataVaultCard({
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle>DataVault</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            What DataVault holds of this person: each asset with its consent, project, MID
-            and data path.
-          </p>
         </div>
         {d.may_check && (
           <Button

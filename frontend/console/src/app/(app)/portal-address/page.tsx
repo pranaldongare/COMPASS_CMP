@@ -142,12 +142,6 @@ export default function PortalAddressPage() {
           <Card>
             <CardHeader>
               <CardTitle>In use now</CardTitle>
-              <p className="mt-1 text-xs text-text-muted">
-                Consent links copied in the console, the public link for reporting a breach, and
-                the links in mail to data principals all start with this. A change takes effect
-                within a few seconds, with nothing restarted. Links already handed out keep the
-                address they were copied with.
-              </p>
             </CardHeader>
             <CardBody className="space-y-2 text-sm">
               <p>

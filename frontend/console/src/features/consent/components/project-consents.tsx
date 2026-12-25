@@ -13,11 +13,11 @@ import Link from "next/link";
 import * as React from "react";
 
 import { When } from "@/components/data-display/cell-parts";
+import { Pager, useLocalStack } from "@/components/data-display/pager";
 import { FilterBar, FilterSelect } from "@/components/data-display/resource-list";
 import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
-  Button,
   Card,
   CardBody,
   CardHeader,
@@ -38,8 +38,6 @@ const STATUS_OPTIONS = [
   { value: "withdrawn", label: "Withdrawn" },
 ];
 
-const PAGE = 25;
-
 /**
  * The status filter is the page's, so a figure in "At a glance" can open the
  * card already narrowed to what it counted.
@@ -56,22 +54,12 @@ export function ProjectConsents({
   onStatus: (status: string) => void;
 }) {
   const [site, setSite] = React.useState("");
-  // The cursors of the pages before this one; the last is this page's. They
-  // belong to one set of filters: any change starts again at the first page.
-  const filters = `${status}|${site}`;
-  const [paging, setPaging] = React.useState<{ filters: string; cursors: (string | undefined)[] }>({
-    filters,
-    cursors: [undefined],
-  });
-  const cursors = paging.filters === filters ? paging.cursors : [undefined];
-  const setCursors = (next: (list: (string | undefined)[]) => (string | undefined)[]) =>
-    setPaging({ filters, cursors: next(cursors) });
-  const cursor = cursors[cursors.length - 1];
+  const stack = useLocalStack(`${status}|${site}`);
   const query = useConsents(projectUuid, {
     status: status || undefined,
     site: site || undefined,
-    cursor,
-    limit: PAGE,
+    cursor: stack.cursor,
+    limit: stack.limit,
   });
   const rows = query.data?.items ?? [];
 
@@ -80,7 +68,7 @@ export function ProjectConsents({
       <CardHeader className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle>Consents</CardTitle>
         <span className="flex items-center gap-3">
-          <span className="rounded-full bg-bg-inset px-2.5 py-0.5 text-xs font-medium tabular text-text-muted">
+          <span className="tabular rounded-full bg-bg-inset px-2.5 py-0.5 text-xs font-medium text-text-muted">
             {query.data?.total ?? 0}
           </span>
           <Link
@@ -138,14 +126,23 @@ export function ProjectConsents({
               <tbody>
                 {rows.map((c) => (
                   <Tr key={c.consent_uuid}>
-                    <Td className="tabular whitespace-nowrap text-text-muted">{c.consent_no}</Td>
+                    <Td className="tabular whitespace-nowrap text-text-muted">
+                      {c.consent_no}
+                    </Td>
                     <Td>
-                      <Link href={`/consents/${c.consent_uuid}`} className="font-medium text-text hover:text-accent-text hover:underline">
+                      <Link
+                        href={`/consents/${c.consent_uuid}`}
+                        className="font-medium text-text hover:text-accent-text hover:underline"
+                      >
                         {c.subject_name}
                       </Link>
-                      <p className="mt-0.5 text-xs text-text-subtle">{c.subject_email ?? c.subject_mobile}</p>
+                      <p className="mt-0.5 text-xs text-text-subtle">
+                        {c.subject_email ?? c.subject_mobile}
+                      </p>
                     </Td>
-                    <Td className="tabular whitespace-nowrap text-text-muted">{c.person_no}</Td>
+                    <Td className="tabular whitespace-nowrap text-text-muted">
+                      {c.person_no}
+                    </Td>
                     <Td className="text-text-muted">{c.site_label}</Td>
                     <Td>
                       <StatusBadge kind="consent" value={c.consent_status} />
@@ -153,30 +150,20 @@ export function ProjectConsents({
                     <Td className="tabular text-text-muted">
                       {c.granted_count} of {c.granted_count + c.refused_count}
                     </Td>
-                    <Td className="whitespace-nowrap text-text-muted"><When at={c.affirmative_action_at} /></Td>
+                    <Td className="whitespace-nowrap text-text-muted">
+                      <When at={c.affirmative_action_at} />
+                    </Td>
                   </Tr>
                 ))}
               </tbody>
             </Table>
-            <div className="flex items-center justify-between gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={cursors.length === 1}
-                onClick={() => setCursors((list) => list.slice(0, -1))}
-              >
-                Previous
-              </Button>
-              <span className="text-xs text-text-muted">Page {cursors.length}</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!query.data?.next_cursor}
-                onClick={() => setCursors((list) => [...list, query.data?.next_cursor ?? undefined])}
-              >
-                Next
-              </Button>
-            </div>
+            <Pager
+              stack={stack}
+              shown={rows.length}
+              total={query.data?.total ?? null}
+              hasNext={Boolean(query.data?.next_cursor)}
+              onNext={() => stack.next(query.data?.next_cursor ?? null)}
+            />
           </>
         )}
       </CardBody>

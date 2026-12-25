@@ -311,10 +311,6 @@ function AddTyped({ breach, onBack, onDone }: { breach: Breach; onBack: () => vo
     <div className="space-y-4">
       <div>
         <p className="text-sm font-medium">Add by mail ID or mobile number</p>
-        <p className="mt-0.5 text-xs text-text-muted">
-          Each mail ID and each mobile number is one person. Someone on the platform is matched and listed as
-          themselves; anyone else is kept as a contact of this breach and told by email or SMS.
-        </p>
       </div>
       <Field
         label="Mail IDs"
@@ -762,10 +758,6 @@ export function AffectedCard({ breach }: { breach: Breach }) {
           <Users className="mr-2 inline size-4" aria-hidden="true" />
           Affected people
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Rule 7(1): every affected Data Principal, to the best of current knowledge. Nobody listed is removed, and
-          anyone added later is told when the notice is next sent.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

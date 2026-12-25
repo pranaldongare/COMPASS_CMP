@@ -127,7 +127,7 @@ export default function NoticeTemplatePage() {
         heading={false}
         breadcrumb={
           <Link
-            href={t.office_code === "rnd" ? "/notices?tab=templates" : "/notices/templates"}
+            href="/notices/templates"
             className="inline-flex items-center gap-1 hover:underline"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -141,9 +141,7 @@ export default function NoticeTemplatePage() {
         title={t.title}
         meta={
           <>
-            <span className="text-2xs font-semibold text-accent-text">
-              Notice template
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Notice template</span>
             <TemplateStatusBadge status={t.status} />
             <Mono className="font-semibold text-text">{t.template_code}</Mono>
             <CopyIdButton template={t} />
@@ -151,7 +149,11 @@ export default function NoticeTemplatePage() {
         }
         actions={
           <>
-            <AuditTrailLink entityType="notice_template" uuid={t.template_uuid} label={t.title} />
+            <AuditTrailLink
+              entityType="notice_template"
+              uuid={t.template_uuid}
+              label={t.title}
+            />
             <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
               <Pencil className="size-4" />
               Edit details
@@ -163,7 +165,12 @@ export default function NoticeTemplatePage() {
           versioned
             ? [
                 { label: "Template ID", value: t.template_code, icon: Hash, tint: 0 },
-                { label: "Category", value: t.category_code ?? "—", icon: ListChecks, tint: 1 },
+                {
+                  label: "Category",
+                  value: t.category_code ?? "—",
+                  icon: ListChecks,
+                  tint: 1,
+                },
                 {
                   label: "Versions",
                   value: t.version_count ?? 0,
@@ -199,7 +206,12 @@ export default function NoticeTemplatePage() {
         }
       />
 
-      <Tabs value={shown} onValueChange={setTab} label="Template sections" layout="underline">
+      <Tabs
+        value={shown}
+        onValueChange={setTab}
+        label="Template sections"
+        layout="underline"
+      >
         <TabList>
           <Tab value="details" icon={ScrollText}>
             Details
@@ -221,23 +233,6 @@ export default function NoticeTemplatePage() {
         </TabList>
 
         <TabPanel value="details" className="space-y-5">
-          {/* What the ID card said, now that the ID sits on the summary card. */}
-          <div className="space-y-1 text-sm text-text-muted">
-            <p>
-              {versioned
-                ? "A notice written before any activity exists. Never shown to anybody until an activity uses it."
-                : "A notice written before any project exists. Never shown to anybody until a project uses it."}
-            </p>
-            <p className="max-w-3xl">
-              {t.office_code !== "rnd"
-                ? t.status === "active"
-                  ? `For the ${t.category_name ?? "category"}'s activities: an HR PoC uses it when they start one.`
-                  : "Retired: no new activity can use it. Bring it back to use it again."
-                : t.status === "active"
-                  ? "Give its ID to the study's R&D User. On their project they choose Use a notice template and enter it; the project gets its own draft notice from it, to approve and publish."
-                  : "Retired: it can no longer be used. Notices already made from it are unaffected. Bring it back to use it again."}
-            </p>
-          </div>
           <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
             <Details template={t} />
             {versioned ? (
@@ -395,10 +390,6 @@ function Purposes({ template: t }: { template: NoticeTemplateDetail }) {
     <Card>
       <CardHeader>
         <CardTitle>Purposes · {t.purposes.length}</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          From the purpose register. A draft purpose can be put here; a notice made from the
-          template cannot be published until the purpose is activated.
-        </p>
       </CardHeader>
       <CardBody className="space-y-3">
         {t.purposes.length === 0 ? (
@@ -504,10 +495,6 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
           <CardTitle>
             Text · {t.languages.length} language{t.languages.length === 1 ? "" : "s"}
           </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            What a data principal will read once a project uses it. Each language is
-            approved on the project&apos;s notice, not here.
-          </p>
         </div>
         <Button
           variant="secondary"
@@ -665,10 +652,6 @@ function UsedBy({ template: t }: { template: NoticeTemplateDetail }) {
     <Card>
       <CardHeader>
         <CardTitle>Used by · {t.notices.length}</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Project notices made from this template. Each is the project&apos;s own copy,
-          approved and published there.
-        </p>
       </CardHeader>
       <CardBody>
         {t.notices.length === 0 ? (

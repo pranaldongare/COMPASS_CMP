@@ -114,8 +114,8 @@ export const SECTIONS: NavSection[] = [
         icon: ScrollText,
         keywords: "privacy notice",
       },
-      // The Legal office's templates (0052). The DPO reaches theirs from the
-      // Notices tab; the Legal PoC has no Notices section of their own yet.
+      // The Legal office's templates (0052). The DPO reaches theirs from
+      // Notices; the Legal PoC has no Notices section of their own yet.
       {
         key: "templates",
         href: "/notices/templates",

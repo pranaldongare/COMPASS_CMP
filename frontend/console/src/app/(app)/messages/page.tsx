@@ -149,20 +149,6 @@ function MessagesPageView() {
         description="The words of every email and SMS the platform sends. Change them here; the default is what goes out until you do, and is one click away if you change your mind."
       />
 
-      <Alert tone="info" className="mb-6">
-        Placeholders such as <code className="font-mono">{"{code}"}</code> are filled in
-        when a message is sent. Each message lists the ones it provides; a save that names
-        any other is refused. Email and SMS are edited separately, because a phone screen is
-        not an inbox.
-        {readOnly > 0 && (
-          <>
-            {" "}
-            You can read every message; {all.length - readOnly} of them are yours to edit.
-            The others are kept by the administrator and the DPO.
-          </>
-        )}
-      </Alert>
-
       {messages.isLoading ? (
         <div className="space-y-4">
           <Skeleton className="h-40" />

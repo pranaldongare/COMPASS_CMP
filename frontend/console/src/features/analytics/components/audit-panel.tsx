@@ -5,11 +5,11 @@
  */
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 
 import Link from "next/link";
 
+import { Pager, useLocalStack } from "@/components/data-display/pager";
 import {
   FilterBar,
   FilterSelect,
@@ -19,7 +19,6 @@ import {
 import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
-  Button,
   Card,
   CardBody,
   CardHeader,
@@ -41,8 +40,6 @@ import { roleTitle } from "@/features/analytics/format";
 import { useAuditReport } from "@/features/analytics/queries";
 import { formatDateTime, humanise } from "@/lib/format";
 import type { AuditReportSummary, Catalogue } from "@/types";
-
-const PAGE = 25;
 
 /** Who did it: every staff role, and the system's own work has none. */
 const ROLES = [
@@ -80,30 +77,14 @@ export function AuditPanel({
   // Cursor paging: the cursors of the pages before this one, kept for one
   // question - choosing another starts again at the newest.
   const question = `${key}|${JSON.stringify(period)}|${event}|${role}|${q}`;
-  const [paging, setPaging] = React.useState<{
-    of: string;
-    stack: string[];
-    cursor?: string;
-  }>({
-    of: question,
-    stack: [],
-  });
-  const here =
-    paging.of === question
-      ? paging
-      : { of: question, stack: [] as string[], cursor: undefined };
-  const { stack, cursor } = here;
-  const setStack = (next: string[]) =>
-    setPaging((p) => ({ ...(p.of === question ? p : here), stack: next }));
-  const setCursor = (next: string | undefined) =>
-    setPaging((p) => ({ ...(p.of === question ? p : here), cursor: next }));
+  const stack = useLocalStack(question);
 
   const query = useAuditReport(
     key,
     {
       ...(period ?? { period: "last_30_days" }),
-      cursor,
-      limit: PAGE,
+      cursor: stack.cursor,
+      limit: stack.limit,
       event: event || undefined,
       role: role || undefined,
       q: q || undefined,
@@ -273,35 +254,15 @@ export function AuditPanel({
                 </tbody>
               </Table>
             )}
-            <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-sm">
-              <span className="text-text-muted">Page {stack.length + 1}</span>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  disabled={stack.length === 0}
-                  onClick={() => {
-                    const before = [...stack];
-                    const prev = before.pop();
-                    setStack(before);
-                    setCursor(prev || undefined);
-                  }}
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                  Newer
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={!data.next_cursor}
-                  onClick={() => {
-                    setStack([...stack, cursor ?? ""]);
-                    setCursor(data.next_cursor ?? undefined);
-                  }}
-                >
-                  Older
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
+            {data.items.length > 0 && (
+              <Pager
+                stack={stack}
+                shown={data.items.length}
+                total={data.total}
+                hasNext={Boolean(data.next_cursor)}
+                onNext={() => stack.next(data.next_cursor)}
+              />
+            )}
           </Card>
         </>
       ) : null}

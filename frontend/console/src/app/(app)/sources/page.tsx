@@ -26,6 +26,7 @@ import {
   PersonFact,
   RecordCard,
   StateFact,
+  When,
 } from "@/components/data-display/record-card";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
@@ -43,10 +44,9 @@ import { SourceForm } from "@/features/registry/components/forms";
 import { AssignSourceOwnerDialog } from "@/features/registry/components/source-owner";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
-import { Tooltip } from "@/components/ui/overlay";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Alert, Button } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
 import {
@@ -296,8 +296,24 @@ export default function SourcesPage() {
             title={s.name}
             href={`/sources/${s.source_uuid}`}
             code={s.source_code}
+            codeWidth={7}
             line={`${humanise(s.source_role)} · ${humanise(s.exchange_mode)}`}
-            cols={[18, 9.75, 7.75, 5.5, 6.25]}
+            lineWidth={[0, 14]}
+            nameWidth={12}
+            cols={[[17.5, 18], [9, 11], [8.25, 11], 5.75]}
+            endWidth={4.2}
+            details={[
+              ["Processor", s.processor_name ?? "First party"],
+              ["Accountable", s.owner_name ?? "Nobody yet"],
+              ["Their role", s.owner_role && statusLabel("role", s.owner_role)],
+              ["Authoritative for", s.is_authoritative_for.map(humanise).join(", ")],
+              ["Source role", humanise(s.source_role)],
+              ["Exchange", humanise(s.exchange_mode)],
+              ["Identifier scheme", s.id_scheme],
+              ["Registered", <When key="r" at={s.created_at} />],
+            ]}
+            openLabel="Open source"
+
             end={
               <RowActions
                 onCard
@@ -364,17 +380,12 @@ export default function SourcesPage() {
               {s.is_authoritative_for.length === 0 ? (
                 <span className="rec-none">Nothing</span>
               ) : (
-                <Tooltip content={s.is_authoritative_for.map(humanise).join(", ")}>
-                  <span className="rec-over">
-                    {humanise(s.is_authoritative_for[0])}
-                    {s.is_authoritative_for.length > 1 && (
-                      <span className="rec-unit">
-                        {" "}
-                        +{s.is_authoritative_for.length - 1}
-                      </span>
-                    )}
-                  </span>
-                </Tooltip>
+                <>
+                  {humanise(s.is_authoritative_for[0])}
+                  {s.is_authoritative_for.length > 1 && (
+                    <span className="rec-unit"> +{s.is_authoritative_for.length - 1}</span>
+                  )}
+                </>
               )}
             </Fact>
             <StateFact>

@@ -78,14 +78,6 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
 
   return (
     <div className="space-y-4">
-      <Alert tone="info">
-        <p className="text-sm">
-          {processor.is_in_house
-            ? "In-house: a respondent is a CMP account. A ticket addressed to them is in their console the moment it is issued, and they return it there."
-            : "Third party: usually a name and an address there, mailed and tracked by hand on the request. Where one of our own people represents this processor, name their account instead and the ticket goes to their console."}
-        </p>
-      </Alert>
-
       {respondents.isLoading && <Skeleton className="h-16" />}
       {respondents.error && <Alert tone="danger">{respondents.error.userMessage()}</Alert>}
       {respondents.data && respondents.data.length === 0 && (

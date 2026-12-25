@@ -18,6 +18,7 @@ import {
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
@@ -35,10 +36,10 @@ import { EmptyProjects } from "@/components/ui/graphics";
 import { Button } from "@/components/ui/primitives";
 import { ProjectForm } from "@/features/projects/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel as labelOf } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useProjects } from "@/features/projects";
-import { PROJECT_STATUSES, type Project } from "@/types";
+import type { Project } from "@/types";
 import { useAuth } from "@/providers";
 
 function ProjectsPageView() {
@@ -170,15 +171,35 @@ function ProjectsPageView() {
             title={project.project_name}
             href={withFrom(`/projects/${project.project_uuid}`, here)}
             code={project.project_no ? `ID ${project.project_no}` : null}
+            codeWidth={3.5}
             line={project.internal_project_name}
-            cols={[11.5, 11.5, 9.5, 9.5]}
+            lineWidth={[6.5, 8]}
+            cols={[10, 10, 8.75, [9, 11.5]]}
+            details={[
+              ["What it is", project.description, "wide"],
+              ["Internal name", project.internal_project_name],
+              ["Requesting team", project.requesting_team],
+              ["Collection owner", project.dco_name],
+              ["Created by", project.created_by_name],
+              ["Project ID", project.project_no],
+              ["Status", labelOf("project", project.project_status)],
+              ["Created", <When key="c" at={project.created_at} />],
+              ["Last changed", <When key="u" at={project.updated_at} />],
+            ]}
+            openLabel="Open project"
           >
-            <PersonFact name={project.dco_name} label="Collection owner" />
-            <PersonFact name={project.created_by_name} label="Created by" none="Unknown" />
-            <StateFact
-              step={(PROJECT_STATUSES as readonly string[]).indexOf(project.project_status)}
-              steps={PROJECT_STATUSES.length}
-            >
+            <PersonFact
+              name={project.dco_name}
+              label="Collection owner"
+              none="No owner yet"
+            />
+            <PersonFact
+              name={project.created_by_name}
+              label="Created it"
+              lead="By"
+              none="Unknown"
+            />
+            <StateFact>
               <StatusBadge kind="project" value={project.project_status} />
             </StateFact>
             <WhenFact at={project.updated_at} label="Updated" />

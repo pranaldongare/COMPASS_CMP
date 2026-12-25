@@ -55,9 +55,7 @@ export function ProcessorPicker({
       <p className="mt-0.5 mb-2 text-xs text-text-muted">
         {inHouse
           ? "The in-house teams this R&D Collection Owner collects for."
-          : "The third parties this Data Collection Owner collects for."}{" "}
-        They see these processors&apos; data sources and no others, and add new ones only under
-        them.
+          : "The third parties this Data Collection Owner collects for."}
       </p>
 
       {value.length > 0 && (

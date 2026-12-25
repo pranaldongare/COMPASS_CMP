@@ -21,6 +21,7 @@ import {
   Fact,
   RecordCard,
   StateFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -134,7 +135,32 @@ function PurposesPageView() {
             title={p.name}
             href={`/purposes/${p.purpose_uuid}`}
             code={p.purpose_code}
-            cols={canWrite ? [16.5, 10, 7, 5, 6.5] : [16.5, 10, 7, 5]}
+            codeWidth={8.5}
+            cols={[[9, 17], [7.5, 14], 6, 6]}
+            endWidth={canWrite ? 4.2 : 0}
+            details={[
+              ["What it is for", p.description, "wide"],
+              ["Data used", p.data_categories.map(humanise).join(", ")],
+              [
+                "Lawful basis",
+                p.lawful_basis === "consent_s6"
+                  ? "Consent s.6"
+                  : `Legitimate use s.7${p.s7_clause ? `, ${humanise(p.s7_clause)}` : ""}`,
+              ],
+              ["Kept for", formatDuration(p.retention_period)],
+              [
+                "Consent stays valid",
+                p.consent_validity_period
+                  ? formatDuration(p.consent_validity_period)
+                  : "Until withdrawn",
+              ],
+              ["May leave India", p.cross_border_permitted ? "Yes" : "No"],
+              ["May cover children", p.permitted_for_minors ? "Yes" : "No"],
+              ["Version", p.version],
+              ["Last changed", <When key="u" at={p.updated_at} />],
+            ]}
+            openLabel="Open purpose"
+
             end={
               // Editing is permitted only while the purpose is a draft: once it
               // is active a notice may already reference it.
@@ -186,14 +212,19 @@ function PurposesPageView() {
             }
           >
             {/* Rule 3(b)(i): itemised, never a vague category. */}
-            <ChipsFact items={p.data_categories.map(humanise)} />
-            <Fact label={p.s7_clause ? humanise(p.s7_clause) : "Lawful basis"}>
+            <ChipsFact items={p.data_categories.map(humanise)} show={1} />
+            <Fact
+              label={p.s7_clause ? humanise(p.s7_clause) : "Lawful basis"}
+              both={p.s7_clause ? "wide" : false}
+            >
               {p.lawful_basis === "consent_s6" ? "Consent s.6" : "Legitimate use s.7"}
+            </Fact>
+            <Fact label="Kept for" lead="Kept">
+              {formatDuration(p.retention_period)}
             </Fact>
             <StateFact>
               <StatusBadge kind="purpose" value={p.status} />
             </StateFact>
-            <Fact label="Kept for">{formatDuration(p.retention_period)}</Fact>
           </RecordCard>
         )}
       />

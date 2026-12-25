@@ -78,11 +78,6 @@ export function RestrictedCountries() {
           <Globe2 className="mr-2 inline size-4" aria-hidden="true" />
           Restricted countries (s.16)
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Countries the Government has notified that personal data may not be transferred
-          to. An export is refused if any row would go to a processor there. Record each
-          with the notification that lists it.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {list.data && list.data.length > 0 ? (

@@ -22,7 +22,6 @@ import {
   ArrowLeft,
   Database,
   FileCheck,
-  Info,
   LayoutGrid,
   ListChecks,
   MousePointerClick,
@@ -146,6 +145,9 @@ export default function ConsentDetailPage() {
             <span className="text-2xs font-semibold text-accent-text">Consent</span>
             <StatusBadge kind="consent" value={status} />
             <span>{`${record.project_name} · ${record.site_label}`}</span>
+            {/* A withdrawal may leave some purposes agreed, and the status then reads as
+                partial: said here, or nothing on the page would say what this record is. */}
+            {record.is_withdrawal && status !== "withdrawn" && <span>Withdrawal</span>}
           </>
         }
         actions={
@@ -187,14 +189,6 @@ export default function ConsentDetailPage() {
         ]}
       />
 
-      {/* Above the tabs: a withdrawal changes how every tab reads. */}
-      {record.is_withdrawal && (
-        <Alert tone="warning" title="This record is a withdrawal" className="mb-5">
-          It supersedes an earlier consent rather than replacing it. The earlier record
-          still exists and is still evidence of what was agreed at the time.
-        </Alert>
-      )}
-
       <Tabs value={tab} onValueChange={setTab} label="Consent sections" layout="underline">
         <TabList>
           <Tab value="overview" icon={LayoutGrid}>
@@ -211,10 +205,6 @@ export default function ConsentDetailPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Purposes</CardTitle>
-                  <p className="mt-1 text-sm text-text-muted">
-                    Consent is given purpose by purpose. Each line is a separate decision
-                    the person made.
-                  </p>
                 </CardHeader>
                 <CardBody>
                   {grants.isLoading ? (
@@ -279,15 +269,6 @@ export default function ConsentDetailPage() {
                       {humanise(record.action_type)}
                     </DescriptionItem>
                   </DescriptionList>
-
-                  <p className="flex items-start gap-2 rounded-lg bg-bg-subtle p-3 text-xs leading-relaxed text-text-muted">
-                    <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                    <span>
-                      The gap between <strong>served</strong> and <strong>acted</strong> is
-                      what evidences s.5(1) — that the notice was given before consent was
-                      asked for. Both timestamps come from the server.
-                    </span>
-                  </p>
                 </CardBody>
               </Card>
 
@@ -341,10 +322,6 @@ export default function ConsentDetailPage() {
           <Card id="assets" className="scroll-mt-20">
             <CardHeader>
               <CardTitle>Assets containing this person</CardTitle>
-              <p className="mt-1 text-sm text-text-muted">
-                The reverse lookup an erasure request depends on: which collected assets the
-                person appears in.
-              </p>
             </CardHeader>
             {assets.isLoading ? (
               <CardBody>

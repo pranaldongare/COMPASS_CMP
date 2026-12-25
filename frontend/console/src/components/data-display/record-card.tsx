@@ -1,123 +1,271 @@
 /**
- * One record in a list, as a card (2026-12-24): who or what it is, its facts in
- * columns that line up from card to card, what can be done, and the whole card
- * opens it. Styles and widths: styles/console-list.css.
+ * One record in a list that folds (2026-12-25). Closed, it is one line: who or
+ * what it is, its reference, its facts in columns that line up from card to
+ * card, and what can be done. Pressed anywhere, it opens in place and shows the
+ * whole record as names and values (`details`), so a list is read and compared
+ * without leaving it. The record's own page is behind its name, and behind the
+ * open icon at the right end. Styles: styles/console-list.css.
  *
- * A card has no headings over it, so a fact names itself: the value, and under
- * it, in small, what the value is.
+ * Every line keeps one order, and every item in it a column of its own: the
+ * name, the reference, what else tells it apart, its facts, its status, its
+ * date, its buttons.
+ *
+ * The line has no headings over it, so a value that is not plain by itself has a
+ * short word before it (`lead`). What a fact is in full (`label`) is always read
+ * out; on the line it is seen only where it is more than a caption (`both`).
  */
-import { ChevronRight, type LucideIcon, UserRound } from "lucide-react";
+"use client";
+
+import { ChevronDown, ExternalLink, type LucideIcon, UserRound } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
 import { Avatar } from "@/components/ui/primitives";
 import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
 
+/** A name and its value in the open part. Nothing to show is said too, so the
+ *  columns hold. `wide` is for a sentence: it takes the whole width, and
+ *  no line at all where there is none. */
+export type Detail = readonly [name: string, value: React.ReactNode, wide?: "wide"];
+
+/** Room in rem: on a laptop, and on a wide screen. 0 is not shown there. */
+type Room = number | [laptop: number, wide: number];
+
 export function RecordCard({
   icon: Icon,
   person,
   title,
+  nameWidth = person === undefined ? 14.25 : 8.5,
   href,
   onOpen,
+  openLabel = "Open",
   flags,
   code,
+  codeWidth = 0,
   line,
+  lineWidth = 0,
   cols,
   end,
+  endWidth = 0,
+  details,
   note,
   late,
   children,
 }: {
-  /** What leads the card: a person's circle, or the picture of its kind. */
+  /** What leads the line: a person's circle, or the picture of its kind. */
   icon?: LucideIcon;
   person?: string | null;
   title: string;
-  /** Where the card opens. Neither this nor `onOpen`: it only reads. */
+  /** The room its name keeps, in rem; more on a wide screen. */
+  nameWidth?: number;
+  /** The record's own page, or what opens it here. Neither: it only reads. */
   href?: string;
   onOpen?: () => void;
-  /** What sets this one apart, beside its name (`.flag`). */
+  /** What its open icon says: "Open notice". */
+  openLabel?: string;
+  /** What sets this one apart (`.flag`): first in the line's column, or beside
+   *  the name in a list without one. */
   flags?: React.ReactNode;
-  /** The record's own reference, and what else tells it apart. */
   code?: React.ReactNode;
+  /** The reference's own column, in rem: given wherever a list has one. */
+  codeWidth?: number;
+  /** What else tells it apart, in a column of its own. */
   line?: React.ReactNode;
-  /** The most each fact may take, in rem, in order - and `end` last, if given. */
-  cols: number[];
-  /** The card's buttons. */
+  lineWidth?: Room;
+  /** The most each fact may take, in order. */
+  cols: Room[];
+  /** The line's buttons, and the room they always have. */
   end?: React.ReactNode;
-  /** What must be read in full: across the card, under everything. */
+  endWidth?: number;
+  details: Detail[];
+  /** What the open part shows under the details, across it. */
   note?: React.ReactNode;
   late?: boolean;
   children: React.ReactNode;
 }) {
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  const room = [codeWidth, lineWidth, ...cols];
+  const lined = at(lineWidth, 0) > 0;
   return (
-    <article
-      className="rec"
-      data-late={late || undefined}
-      data-reads={href || onOpen ? undefined : ""}
-      style={
-        {
-          "--who": "13rem",
-          "--cols": cols.map((width) => `minmax(0, ${width}rem)`).join(" "),
-        } as React.CSSProperties
-      }
-    >
-      {Icon ? (
-        <span aria-hidden="true" className="rec-disc">
-          <Icon />
-        </span>
-      ) : (
-        <Avatar name={person || "?"} />
-      )}
-      <div className="rec-who">
-        <div className="rec-lead">
-          {href ? (
-            <Link href={href} className="rec-link">
-              {title}
-            </Link>
-          ) : onOpen ? (
-            <button type="button" onClick={onOpen} className="rec-link">
-              {title}
-            </button>
-          ) : (
-            <span className="rec-link">{title}</span>
-          )}
-          {flags}
-        </div>
-        {(code || line) && (
-          <p className="rec-line">
-            {code && <span className="rec-ref">{code}</span>}
-            {line}
-          </p>
+    <article className="rec" data-late={late || undefined} data-open={open || undefined}>
+      <div
+        className="rec-row"
+        style={
+          {
+            "--code": `${codeWidth}rem`,
+            "--end": `${endWidth}rem`,
+            "--cols": columns(nameWidth, room, endWidth, 0),
+            "--cols-wide": columns(nameWidth, room, endWidth, 1),
+          } as React.CSSProperties
+        }
+      >
+        {Icon ? (
+          <span aria-hidden="true" className="rec-disc">
+            <Icon />
+          </span>
+        ) : (
+          <Avatar name={person || "?"} />
         )}
+        <div className="rec-who">
+          <div className="rec-lead">
+            {href ? (
+              <Link href={href} className="rec-link">
+                {title}
+              </Link>
+            ) : onOpen ? (
+              <button type="button" onClick={onOpen} className="rec-link">
+                {title}
+              </button>
+            ) : (
+              <span className="rec-link">{title}</span>
+            )}
+            {!lined && flags}
+          </div>
+          {(codeWidth > 0 || lineWidth !== 0) && (
+            <div className="rec-line">
+              {codeWidth > 0 && <span className="rec-ref">{code}</span>}
+              {lineWidth !== 0 && (
+                <span className="rec-more" data-wide={!lined || undefined}>
+                  {lined && flags}
+                  {line && <span className="rec-text">{line}</span>}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="rec-facts">{children}</div>
+        {endWidth > 0 && <div className="rec-end">{end}</div>}
+        <div className="rec-tail">
+          {/* Stretched over the whole line in CSS; a link or a button on the
+              line stands above it. */}
+          <button
+            type="button"
+            className="rec-toggle"
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            aria-label={`Details of ${title}`}
+            onClick={() => setOpen(!open)}
+          >
+            <ChevronDown aria-hidden="true" />
+          </button>
+          {href ? (
+            <Link
+              href={href}
+              className="rec-open"
+              title={openLabel}
+              aria-label={`${openLabel}: ${title}`}
+            >
+              <ExternalLink aria-hidden="true" />
+            </Link>
+          ) : (
+            onOpen && (
+              <button
+                type="button"
+                onClick={onOpen}
+                className="rec-open"
+                title={openLabel}
+                aria-label={`${openLabel}: ${title}`}
+              >
+                <ExternalLink aria-hidden="true" />
+              </button>
+            )
+          )}
+        </div>
       </div>
-      <div className="rec-facts">{children}</div>
-      {end && <div className="rec-end">{end}</div>}
-      {(href || onOpen) && <ChevronRight aria-hidden="true" className="rec-go" />}
-      {note && <div className="rec-note">{note}</div>}
+      {open && (
+        <div id={id} className="rec-panel">
+          <dl className="rec-details">
+            {details.map(([name, value, wide]) => {
+              const empty = value === null || value === undefined || value === "";
+              if (empty && wide) return null;
+              return (
+                <div key={name} className={wide && "is-wide"}>
+                  <dt>{name}</dt>
+                  <dd>{empty ? <span className="rec-none">None</span> : value}</dd>
+                </div>
+              );
+            })}
+          </dl>
+          {note && <div className="rec-note">{note}</div>}
+        </div>
+      )}
     </article>
   );
 }
 
-/** One fact: the value, and in small what it is. The card's leading fact also
- *  carries a picture of its kind, or the circle of the `person` it names. */
+function at(width: Room, screen: 0 | 1): number {
+  return typeof width === "number" ? width : width[screen];
+}
+
+/** The tracks of one line. The name stands in one with the mark before it, and it
+ *  and the buttons never give way; room that is left goes between them all
+ *  (console-list.css). */
+function columns(name: number, room: Room[], end: number, screen: 0 | 1): string {
+  const named = (rem: number) => `calc(var(--mark) + var(--gap) + ${rem}rem)`;
+  return [
+    screen === 0 ? named(name) : `minmax(${named(name)}, ${named(name + 8)})`,
+    ...room
+      .map((width) => at(width, screen))
+      .filter((width) => width > 0)
+      .map((width) => `minmax(0, ${width}rem)`),
+    ...(end > 0 ? [`${end}rem`] : []),
+    "var(--tail)",
+  ].join(" ");
+}
+
+/** A moment in the open part: when, and how long ago. */
+export function When({
+  at,
+  dateOnly = false,
+}: {
+  at: string | null | undefined;
+  dateOnly?: boolean;
+}) {
+  if (!at) return <span className="rec-none">Not yet</span>;
+  return (
+    <span className="tabular">
+      {dateOnly ? formatDate(at) : formatDateTime(at)}{" "}
+      <span className="rec-unit">{formatRelative(at)}</span>
+    </span>
+  );
+}
+
+/** One fact on the line. The leading one also carries a picture of its kind, or
+ *  the circle of the `person` it names. */
 export function Fact({
   children,
   label,
+  lead,
+  both = false,
+  wide = false,
   icon: Icon,
   person,
 }: {
   children: React.ReactNode;
   label: React.ReactNode;
+  /** The word before the value, where the value alone does not say what it is. */
+  lead?: string;
+  /** The label tells something too: it is seen beside the value, always or only
+   *  on a wide screen. */
+  both?: boolean | "wide";
+  /** Only where there is room for it: on a wide screen. */
+  wide?: boolean;
   icon?: LucideIcon;
   person?: string | null;
 }) {
   const words = (
-    <>
+    <div className="rec-fact" data-both={both || undefined} data-wide={wide || undefined}>
+      {lead && (
+        <span aria-hidden="true" className="rec-word">
+          {lead}
+        </span>
+      )}
       <p className="rec-main">{children}</p>
       <p className="rec-line">{label}</p>
-    </>
+    </div>
   );
-  if (!Icon && !person) return <div className="min-w-0">{words}</div>;
+  if (!Icon && !person) return words;
   return (
     <div className="rec-kind">
       {person ? (
@@ -127,7 +275,7 @@ export function Fact({
           {Icon && <Icon />}
         </span>
       )}
-      <div className="min-w-0">{words}</div>
+      {words}
     </div>
   );
 }
@@ -136,21 +284,32 @@ export function Fact({
 export function PersonFact({
   name,
   label,
+  lead,
+  both,
   none = "Not assigned",
 }: {
   name: string | null | undefined;
   label: React.ReactNode;
+  lead?: string;
+  both?: boolean | "wide";
   none?: string;
 }) {
   return (
-    <Fact person={name} icon={UserRound} label={label}>
+    <Fact
+      person={name}
+      icon={UserRound}
+      label={label}
+      lead={name ? lead : undefined}
+      both={both}
+    >
       {name ?? <span className="rec-none">{none}</span>}
     </Fact>
   );
 }
 
-/** A moment: the day and time it has on record, and under it what happened and
- *  how long ago. A date of its own (`dateOnly`) has no time to tell. */
+/** A moment: what happened, and the day and time it has on record - the time
+ *  where there is room, or where nothing says what happened. A date of its own
+ *  (`dateOnly`) has no time to tell. */
 export function WhenFact({
   at,
   label,
@@ -163,14 +322,21 @@ export function WhenFact({
 }) {
   if (!at)
     return (
-      <p className="rec-main rec-none">{label ? `Not ${label.toLowerCase()} yet` : "—"}</p>
+      <p className="rec-main rec-none">
+        Not {label ? `${label.toLowerCase()} yet` : "yet"}
+      </p>
     );
   const [day, time] = formatDateTime(at).split(", ");
   return (
-    <Fact label={label ? `${label} ${formatRelative(at)}` : formatRelative(at)}>
+    <Fact
+      lead={label}
+      label={label ? `${label} ${formatRelative(at)}` : formatRelative(at)}
+    >
       <span className="tabular">
         {dateOnly ? formatDate(at) : day}
-        {!dateOnly && time && <span className="rec-unit">, {time}</span>}
+        {!dateOnly && time && (
+          <span className={label ? "rec-unit rec-time" : "rec-unit"}>, {time}</span>
+        )}
       </span>
     </Fact>
   );
@@ -211,81 +377,39 @@ export function ChipsFact({
   );
 }
 
-/** A count out of a total, with a bar as long as its share. */
+/** A count out of a total, in words: "1 of 2 purposes". */
 export function CountFact({
   value,
   total,
-  label,
+  one,
+  many = `${one}s`,
 }: {
   value: number;
   total: number;
-  label: string;
+  one: string;
+  many?: string;
 }) {
-  const share = total > 0 ? Math.min(1, value / total) : 0;
   return (
-    <div className="min-w-0">
-      <p className="rec-main tabular">
-        {value} of {total} <span className="rec-unit">{label}</span>
-      </p>
-      <span aria-hidden="true" className="rec-bar">
-        {share > 0 && <span style={{ width: `max(${share * 100}%, 4px)` }} />}
-      </span>
-    </div>
+    <p className="rec-main tabular">
+      {value} of {total} <span className="rec-unit">{total === 1 ? one : many}</span>
+    </p>
   );
 }
 
-/** Where the record stands: its badge, and how far along that is when the
- *  states follow one another. */
+/** Where the record stands. */
 export function StateFact({
   children,
   label,
-  step,
-  steps,
 }: {
   children: React.ReactNode;
   /** Whose state it is, where that is not the record's own. */
   label?: string;
-  /** This state's place among `steps`, from 0. */
-  step?: number;
-  steps?: number;
 }) {
   return (
     <div className="rec-state">
       <div className="state">{children}</div>
       {label && <p className="rec-line">{label}</p>}
-      {steps !== undefined && step !== undefined && step >= 0 && (
-        <span
-          aria-hidden="true"
-          className="rec-steps"
-          style={{ "--steps": steps } as React.CSSProperties}
-        >
-          {Array.from({ length: steps }, (_, i) => (
-            <span key={i} data-done={i <= step || undefined} />
-          ))}
-        </span>
-      )}
     </div>
-  );
-}
-
-/** A whole list of cards that arrives at once; a paged one is `ResourceList`. */
-export function RecordList<T>({
-  items,
-  label,
-  keyOf,
-  row,
-}: {
-  items: T[];
-  label: string;
-  keyOf: (item: T) => string;
-  row: (item: T) => React.ReactNode;
-}) {
-  return (
-    <ul aria-label={label} className="record-list">
-      {items.map((item) => (
-        <li key={keyOf(item)}>{row(item)}</li>
-      ))}
-    </ul>
   );
 }
 

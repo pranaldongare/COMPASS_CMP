@@ -85,9 +85,8 @@ export function SiteForm({
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              This project&apos;s notice is already published. Adding a site adds a
-              recipient that the published text does not name, which is a material change
-              requiring a new notice version before collection starts there.
+              This project&apos;s notice is already published. A new site needs a new notice
+              version before collection starts there.
             </span>
           </p>
         </Alert>

@@ -80,9 +80,6 @@ export function NoticeText({
             <LanguagesIcon className="size-4" aria-hidden="true" />
             Notice text
           </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Exactly what a data principal reads, and exactly what is hashed at publication.
-          </p>
         </div>
 
         {canEdit && showing && (

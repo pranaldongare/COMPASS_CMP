@@ -17,6 +17,7 @@ import {
   Fact,
   RecordCard,
   StateFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -27,7 +28,6 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert } from "@/components/ui/primitives";
 import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useAllSites } from "@/features/projects";
@@ -54,12 +54,6 @@ export default function SitesPage() {
         title="Collection sites"
         description="Where collection happens, and who operates it. Active sites become the recipient list printed in the notice."
       />
-
-      <Alert tone="info" className="mb-4">
-        Adding a site to a project whose notice is already published is a material change:
-        it adds a recipient the published text does not name, so it requires a new notice
-        version before collection starts there.
-      </Alert>
 
       <FilterBar>
         <ProjectFilter
@@ -100,23 +94,36 @@ export default function SitesPage() {
             title={s.site_label}
             href={`/projects/${s.project_uuid}#sites`}
             line={s.location}
-            cols={[16.5, 15.5, 6.5, 8.5]}
+            lineWidth={[9.9, 14]}
+            nameWidth={11}
+            cols={[[15.9, 24], [16.9, 17.5], [5, 13], 5.6]}
+            details={[
+              ["Location", s.location],
+              ["Operated by", s.processor_name ?? "Our own team"],
+              ["Status", statusLabel("record", s.status)],
+              ["Active links", s.active_links],
+              ["Project", s.project_name],
+              ["Project status", statusLabel("project", s.project_status)],
+              ["Added", <When key="a" at={s.created_at} />],
+            ]}
+            openLabel="Open project"
           >
             <Fact
               icon={FolderKanban}
               label={`Project · ${statusLabel("project", s.project_status)}`}
+              both="wide"
             >
               {s.project_name}
             </Fact>
-            <Fact label="Operated by">
+            <Fact label="Operated by" lead="By">
               {s.processor_name ?? <span className="rec-none">Our own team</span>}
+            </Fact>
+            <Fact label={`Added ${formatDate(s.created_at)}`} both="wide">
+              {counted(s.active_links, "active link")}
             </Fact>
             <StateFact>
               <StatusBadge kind="record" value={s.status} />
             </StateFact>
-            <Fact label={`Added ${formatDate(s.created_at)}`}>
-              {counted(s.active_links, "active link")}
-            </Fact>
           </RecordCard>
         )}
       />

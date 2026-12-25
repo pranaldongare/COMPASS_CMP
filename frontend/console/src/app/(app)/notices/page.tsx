@@ -6,12 +6,14 @@
  * has approved one - and an unapproved rendition is the single most common
  * reason a notice cannot be published.
  *
- * The DPO has a second tab here (2026-10-07): notice templates, written before
- * any project exists and attached to one by their ID.
+ * One list (2026-12-25): the templates, which are written before any project
+ * exists, are a page of their own, and the DPO's button here opens it.
  */
 "use client";
 
-import { AlertTriangle, FileText, Languages } from "lucide-react";
+import { AlertTriangle, FileStack, FileText, Languages } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import {
@@ -20,6 +22,7 @@ import {
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
@@ -31,57 +34,24 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
-import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
-import {
-  NewTemplateButton,
-  TemplatesPanel,
-} from "@/features/notice-templates/components/templates-panel";
+import { Button } from "@/components/ui/primitives";
+import { NewTemplateButton } from "@/features/notice-templates/components/templates-panel";
 import { useAllNotices } from "@/features/notices";
 import { useAuth } from "@/providers";
 import type { NoticeListRow } from "@/types";
 
-/** What a notice goes through; one replaced by a newer version is past them. */
-const NOTICE_STEPS: NoticeListRow["status"][] = ["draft", "approved", "published"];
-
 function NoticesPageView() {
-  const { me } = useAuth();
-  const isDpo = me?.role === "dpo";
-  const [tab, setTab] = useFilterParam("tab", "notices");
-  const description =
-    "The text a data subject actually reads. Publication freezes it and its hash; a correction after that is a new version, never an edit.";
+  const isDpo = useAuth().me?.role === "dpo";
+  const router = useRouter();
+  // The address the templates had when they were a tab here.
+  const asked = useSearchParams().get("tab");
+  const moved = isDpo && asked === "templates";
+  React.useEffect(() => {
+    if (moved) router.replace("/notices/templates");
+  }, [moved, router]);
 
-  if (!isDpo) {
-    return (
-      <>
-        <PageHeader title="Notices" description={description} />
-        <ProjectNotices />
-      </>
-    );
-  }
-  return (
-    <>
-      <PageHeader
-        title="Notices"
-        description={description}
-        actions={<NewTemplateButton />}
-      />
-      <Tabs value={tab} onValueChange={setTab} label="Notices">
-        <TabList>
-          <Tab value="notices">Project notices</Tab>
-          <Tab value="templates">Templates</Tab>
-        </TabList>
-        <TabPanel value="notices">
-          <ProjectNotices />
-        </TabPanel>
-        <TabPanel value="templates">{tab === "templates" && <TemplatesPanel />}</TabPanel>
-      </Tabs>
-    </>
-  );
-}
-
-function ProjectNotices() {
   const stack = useCursorStack();
   const here = useHere();
   const [status, setStatus] = useFilterParam("status");
@@ -97,6 +67,23 @@ function ProjectNotices() {
 
   return (
     <>
+      <PageHeader
+        title="Notices"
+        description="The text a data subject actually reads. Publication freezes it and its hash; a correction after that is a new version, never an edit."
+        actions={
+          isDpo && (
+            <>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/notices/templates">
+                  <FileStack className="size-4" />
+                  Templates
+                </Link>
+              </Button>
+              <NewTemplateButton />
+            </>
+          )
+        }
+      />
       <FilterBar>
         <FilterSelect
           label="Status"
@@ -145,13 +132,31 @@ function ProjectNotices() {
               )
             }
             code={n.notice_code}
+            codeWidth={14.5}
             line={`Version ${n.version}`}
-            cols={[16, 13, 10]}
+            lineWidth={[7, 11.5]}
+            cols={[12, 6, [9.5, 12]]}
+            details={[
+              ["Notice code", n.notice_code],
+              ["Version", n.version],
+              ["Purposes", n.purpose_count],
+              [
+                "Languages",
+                n.unapproved_languages > 0
+                  ? `${n.language_count}, ${n.unapproved_languages} not approved`
+                  : n.language_count,
+              ],
+              ["Status", statusLabel("notice", n.status)],
+              ["Created", <When key="c" at={n.created_at} />],
+              ["Last changed", <When key="u" at={n.updated_at} />],
+              ["Published", <When key="p" at={n.published_at} />],
+            ]}
+            openLabel="Open notice"
           >
-            <Fact icon={Languages} label={counted(n.language_count, "language")}>
+            <Fact icon={Languages} label={counted(n.language_count, "language")} both>
               {counted(n.purpose_count, "purpose")}
             </Fact>
-            <StateFact step={NOTICE_STEPS.indexOf(n.status)} steps={NOTICE_STEPS.length}>
+            <StateFact>
               <StatusBadge kind="notice" value={n.status} />
             </StateFact>
             <WhenFact at={n.published_at} label="Published" />

@@ -427,29 +427,9 @@ export default function EmployeeCheckPage() {
         description="Whether somebody signing in on the organisation's domains is an active employee, asked of VerifyEmail."
       />
       <div className="max-w-2xl space-y-6">
-        <Alert tone="info" title="What the answer does">
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            <li>
-              <strong>Console:</strong> staff on the organisation&apos;s domains are checked
-              when they sign in. An inactive employee is refused, and so is everyone on
-              those domains while VerifyEmail cannot be reached. The administrator is never
-              checked.
-            </li>
-            <li>
-              <strong>Portal:</strong> a person is checked after signing in, and is never
-              refused - a former employee keeps their rights over their consents. Links made
-              for employees refuse somebody found not active.
-            </li>
-          </ul>
-        </Alert>
         <Card>
           <CardHeader>
             <CardTitle>VerifyEmail</CardTitle>
-            <p className="mt-1 text-xs text-text-muted">
-              The platform sends the email address and nothing else. Every answer, and every
-              change made here, is on the audit trail; the address asked about, the key and
-              the address of VerifyEmail never are.
-            </p>
           </CardHeader>
           <CardBody>
             {found.isLoading ? (
@@ -468,10 +448,6 @@ export default function EmployeeCheckPage() {
             <Card>
               <CardHeader>
                 <CardTitle>The organisation&apos;s email domains</CardTitle>
-                <p className="mt-1 text-xs text-text-muted">
-                  Who is checked, and who counts as inside the organisation for breach and
-                  rights tickets.
-                </p>
               </CardHeader>
               <CardBody>
                 <Domains saved={found.data} />
@@ -480,10 +456,6 @@ export default function EmployeeCheckPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Check an address</CardTitle>
-                <p className="mt-1 text-xs text-text-muted">
-                  Asks VerifyEmail now, to see the connection works. Nothing is recorded
-                  against any account.
-                </p>
               </CardHeader>
               <CardBody>
                 <TryAddress enabled={found.data.enabled} />

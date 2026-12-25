@@ -153,10 +153,6 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
       <Card>
         <CardHeader>
           <CardTitle>6 · Is it upheld?</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Was the original handling wrong, incomplete, or late? Either way: reasoned, in
-            writing, with the Board route. Disagreement is not refusal.
-          </p>
         </CardHeader>
         <CardBody className="space-y-3">
           <Field label="Decision">
@@ -230,8 +226,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
       <CardHeader>
         <CardTitle>{r.request_type === "erasure" ? "10 · Respond and close" : "9–10 · Collate, review, release"}</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Third-party data removed. The DPO signs off - nothing releases automatically.
-          {r.request_type === "access" && " An access response is a file the requester downloads from their own account."}
+          Remove other people&apos;s data before you send.
         </p>
       </CardHeader>
       <CardBody className="space-y-3">

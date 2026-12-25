@@ -237,10 +237,6 @@ export function HoldersCard({ request: r }: { request: RightsRequestDetail }) {
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
           <CardTitle>{r.request_type === "erasure" ? "7–9 · Holders and tickets" : "6–8 · Holders and tickets"}</CardTitle>
-          <p className="text-xs text-text-muted">
-            Who holds this person&apos;s data, what each was asked, and their answers. An answer counts
-            once you accept it.
-          </p>
           {r.consent_uuid && <ConfinedNote project={r.consent_project} />}
           <Stepper holders={r.holders} />
         </div>
@@ -513,10 +509,6 @@ function SendTickets({ request: r, count }: { request: RightsRequestDetail; coun
       </p>
       {open ? (
         <div className="mt-2 space-y-3">
-          <p className="text-xs text-text-muted">
-            Each ticket asks what its holder&apos;s instruction says - the standard words unless you
-            changed them. Open a holder to read or change theirs before sending.
-          </p>
           <Field
             label="Answer by"
             hint={`Halfway to the response date (${formatDate(r.clock.halfway_at)}) unless you choose a day - early on purpose, so a late answer can still be chased in time.`}

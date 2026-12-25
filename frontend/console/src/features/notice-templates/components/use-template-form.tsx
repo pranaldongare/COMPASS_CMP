@@ -149,13 +149,6 @@ export function UseTemplateForm({
         </div>
       )}
 
-      {t && t.status === "active" && (
-        <p className="text-xs text-text-muted">
-          This project gets its own draft notice: the wording, the purposes and every language
-          are copied, under the project&apos;s own notice code. Nothing is approved yet, and a
-          later change to the template does not reach it.
-        </p>
-      )}
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

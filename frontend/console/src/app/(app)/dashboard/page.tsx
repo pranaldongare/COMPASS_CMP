@@ -112,10 +112,6 @@ export default function DashboardPage() {
       />
       <CardBody className="flex flex-1 flex-col justify-center gap-3 px-[18px]">
         <BarList items={lifecycle} emptyLabel="No projects registered yet." />
-        <p className="text-xs text-text-subtle">
-          A project moves one way through these stages; only an approved one may collect
-          consent.
-        </p>
       </CardBody>
     </Card>
   );

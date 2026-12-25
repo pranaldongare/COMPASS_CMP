@@ -351,9 +351,6 @@ export default function NoticeDetailPage() {
                       )}
                       Publication checklist
                     </CardTitle>
-                    <p className="mt-1 text-xs text-text-muted">
-                      Everything Rule 3 requires, and everything still missing.
-                    </p>
                   </CardHeader>
 
                   <CardBody className="space-y-4">
@@ -500,9 +497,6 @@ export default function NoticeDetailPage() {
                       >
                         {n.board_complaint_url}
                       </a>
-                      <p className="mt-0.5 text-xs text-text-subtle">
-                        The Data Protection Board portal — not the internal grievance form.
-                      </p>
                     </DescriptionItem>
                     <DescriptionItem term="DPO contact">{n.dpo_contact}</DescriptionItem>
                     <DescriptionItem term="Applies to">
@@ -560,18 +554,6 @@ export default function NoticeDetailPage() {
                   </CardBody>
                 </Card>
               )}
-
-              {!isDraft && (
-                <Alert tone="info">
-                  <p className="flex items-start gap-2">
-                    <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      This notice is {n.status}. Its text and hashes are immutable — the
-                      database refuses an edit. To change anything, publish a new version.
-                    </span>
-                  </p>
-                </Alert>
-              )}
             </div>
           </div>
         </TabPanel>
@@ -595,9 +577,6 @@ export default function NoticeDetailPage() {
             <CardHeader className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <CardTitle>Purposes</CardTitle>
-                <p className="mt-1 text-xs text-text-muted">
-                  Rule 3(b): what each purpose enables, itemised, with its retention.
-                </p>
               </div>
               {isDpo && isDraft && (
                 <Button
@@ -728,14 +707,6 @@ export default function NoticeDetailPage() {
                 <Globe className="size-4" aria-hidden="true" />
                 Legal approval, per language
               </CardTitle>
-              <p className="mt-1 text-xs text-text-muted">
-                The register of sign-off — read the text itself on the{" "}
-                <a href="#text" className="text-accent-text underline underline-offset-2">
-                  Text tab
-                </a>
-                . Approval is per language, not once per notice: a DPO who reads English and
-                approves eight renditions has approved one.
-              </p>
               {isDpo && isDraft && (
                 <Button
                   variant="secondary"

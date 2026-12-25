@@ -210,13 +210,6 @@ export function ProjectForm({
                 {form.formState.errors.processor_uuids.message}
               </p>
             )}
-
-            <RoutingNote
-              inHouse={chosen.some((u) => byUuid(processors, u)?.is_in_house)}
-              thirdParty={chosen.some(
-                (u) => byUuid(processors, u)?.is_in_house === false,
-              )}
-            />
           </fieldset>
         )}
       </div>
@@ -230,34 +223,5 @@ export function ProjectForm({
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-function byUuid<T extends { processor_uuid: string }>(
-  items: T[] | undefined,
-  uuid: string,
-) {
-  return items?.find((i) => i.processor_uuid === uuid);
-}
-
-/**
- * What happens after approval, said before the choice is made.
- *
- * The routing consequence is invisible otherwise: the same form produces a
- * project that lands in somebody else's queue or comes back to the author, and
- * which one depends on a checkbox whose label does not say so.
- */
-function RoutingNote({ inHouse, thirdParty }: { inHouse: boolean; thirdParty: boolean }) {
-  if (!inHouse && !thirdParty) return null;
-  return (
-    <Alert tone="info" className="mt-3">
-      Once the DPO approves this,{" "}
-      {thirdParty &&
-        "the DCO Admin assigns the data sources for the third-party collection"}
-      {thirdParty && inHouse && ", and "}
-      {inHouse &&
-        "it comes back to you to name the data sources and an R&D Collection Owner"}
-      .
-    </Alert>
   );
 }

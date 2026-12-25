@@ -439,7 +439,6 @@ export default function RequestDetailPage() {
                   somebody opens it. */}
                 <CollapsibleCard
                   title="Clock and path"
-                  description="Every checkpoint this request runs to, and every step it takes - with where it can end early."
                   icon={Clock}
                   defaultOpen={false}
                   storageKey="request.overview"

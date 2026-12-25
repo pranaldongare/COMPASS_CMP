@@ -320,11 +320,6 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
           </div>
         )}
 
-        <p className="mt-6 text-xs leading-relaxed text-text-subtle">
-          This entry is append-only and part of a hash chain. Nobody — including the Privacy
-          Office — can edit or delete it; the database refuses the statement.
-        </p>
-
         <div className="mt-5 flex justify-end gap-2">
           {entry.entity_href && (
             <Button variant="secondary" asChild>

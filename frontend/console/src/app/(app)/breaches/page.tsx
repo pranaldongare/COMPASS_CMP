@@ -38,17 +38,19 @@ import {
   FilterBar,
   FilterDate,
   FilterSelect,
+  RecordList,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import {
   counted,
   Fact,
   RecordCard,
-  RecordList,
   RecordWait,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { StatTile } from "@/components/ui/charts";
@@ -58,6 +60,7 @@ import { Alert, Button, EmptyState } from "@/components/ui/primitives";
 import { ShortLabel } from "@/components/ui/short-label";
 import {
   BreachStatusBadge,
+  OUTCOME_COPY,
   OutcomeBadge,
   clockText,
   locationText,
@@ -69,7 +72,6 @@ import {
 import { listIncidentReports } from "@/features/breach/api";
 import { RecordBreachForm } from "@/features/breach/components/record-breach";
 import { useBreaches } from "@/features/breach/queries";
-import { formatDateTime, formatRelative } from "@/lib/format";
 import { keys } from "@/lib/query";
 import type { BreachStatus, BreachSummary } from "@/types";
 
@@ -93,6 +95,10 @@ const outstanding = (b: BreachSummary) =>
   b.obligations.filter((d) => d.state === "outstanding");
 const isLate = (b: BreachSummary) =>
   outstanding(b).some((d) => d.clock.overdue || d.clock.past_target);
+/** What comes first among a breach's duties: below zero is late, and one with no
+ *  time of its own ("without delay") comes before any that still has some. */
+const urgency = ({ clock }: BreachSummary["obligations"][number]): number =>
+  clock.overdue || clock.past_target ? -1 : (clock.seconds_remaining ?? 0);
 /** Seconds to the soonest outstanding due time; a late one is negative. */
 const soonest = (b: BreachSummary): number | null => {
   const left = outstanding(b)
@@ -119,6 +125,7 @@ function matches(b: BreachSummary, term: string): boolean {
 }
 
 function BreachesPageView() {
+  const stack = useCursorStack();
   const [status, setStatus] = useFilterParam("status", "open");
   const [q, setQ] = useFilterParam("q");
   const [validation, setValidation] = useFilterParam("validation");
@@ -194,10 +201,9 @@ function BreachesPageView() {
     setTo("");
   }
 
-  // The first page of the waiting reports, the query the card below runs: the
-  // oldest first, so those escalated are on it.
+  // The waiting reports, the oldest first, so those escalated are among these.
   const waiting = useQuery({
-    queryKey: keys.breach.intakePage(0),
+    queryKey: [...keys.breach.intakePage(0), 50],
     queryFn: () => listIncidentReports({ limit: 50, offset: 0 }),
     refetchInterval: 60_000,
   });
@@ -383,6 +389,7 @@ function BreachesPageView() {
           )}
           <RecordList
             items={rows}
+            stack={stack}
             label="Incidents and breaches, with every outstanding duty"
             keyOf={(b) => b.breach_uuid}
             row={(b) => (
@@ -458,17 +465,8 @@ function BreachCard({
   // "Processor: Name" reads as the name, and then what kind of place it is.
   const location = locationText(b.location);
   const named = /^(.+?): (.+)$/.exec(location);
-  // A recorded breach is quoted by its BR; the INC it was logged as stays
-  // findable beside it.
-  const history = [
-    b.breach_reference &&
-      b.incident_reference !== b.breach_reference &&
-      `Logged as ${b.incident_reference}`,
-    unread &&
-      b.transferred_at &&
-      `Reassigned to your office ${formatRelative(b.transferred_at)}`,
-    `Last activity ${formatRelative(b.last_activity_at)}`,
-  ].filter(Boolean);
+  // One line has room for one duty: what is late, or falls due soonest.
+  const [next, ...rest] = [...due].sort((x, y) => urgency(x) - urgency(y));
   return (
     <RecordCard
       icon={ShieldAlert}
@@ -484,7 +482,33 @@ function BreachCard({
       }
       code={b.reference}
       line={named ? `${named[2]} · ${named[1]}` : location}
-      cols={[6.5, 12.75, 8, 9]}
+      codeWidth={6.25}
+      lineWidth={[0, 16]}
+      nameWidth={17}
+      cols={[[15, 18], [0, 7.5], 8.75, 5.5, [9, 12]]}
+      details={[
+        ["Place", named ? `${named[2]} (${named[1]})` : location],
+        ["Validation", OUTCOME_COPY[b.determination]],
+        ["Noticed", <When key="n" at={b.detected_at} />],
+        ["Recorded", <When key="r" at={b.recorded_at} />],
+        ["Logged as", b.incident_reference],
+        ["Breach reference", b.breach_reference],
+        [
+          "Tickets",
+          b.tickets_open === 0 ? (
+            "None open"
+          ) : (
+            <Link key="t" href={`/breaches/${b.breach_uuid}#tickets`}>
+              {counted(b.tickets_open, "open ticket")}
+              {b.tickets_overdue > 0 && `, ${b.tickets_overdue} past their date`}
+            </Link>
+          ),
+        ],
+        ["Last activity", <When key="l" at={b.last_activity_at} />],
+        ["Reassigned to your office", <When key="m" at={b.transferred_at} />],
+      ]}
+      openLabel="Open incident"
+
       note={
         <div className="rec-duties">
           {due.length === 0 ? (
@@ -504,17 +528,25 @@ function BreachCard({
               ))}
             </ul>
           )}
-          <p title={formatDateTime(b.last_activity_at)}>{history.join(" · ")}</p>
         </div>
       }
     >
-      <StateFact>
-        <BreachStatusBadge status={b.status} />
-      </StateFact>
-      <StateFact label="Validation">
-        <OutcomeBadge outcome={b.determination} />
-      </StateFact>
+      <div className="rec-next" data-late={(next && urgency(next) < 0) || undefined}>
+        {next ? (
+          <>
+            <AlarmClock aria-hidden="true" />
+            <span>
+              <b>{clockText(next.state, next.clock)}</b>{" "}
+              <span className="rec-unit">{next.label}</span>
+            </span>
+            {rest.length > 0 && <span className="rec-unit">+{rest.length}</span>}
+          </>
+        ) : (
+          <span className="rec-none">No outstanding duty</span>
+        )}
+      </div>
       <Fact
+        wide
         label={
           b.tickets_overdue > 0
             ? `${b.tickets_overdue} past their date`
@@ -531,6 +563,12 @@ function BreachCard({
           </Link>
         )}
       </Fact>
+      <StateFact label="Validation">
+        <OutcomeBadge outcome={b.determination} short />
+      </StateFact>
+      <StateFact>
+        <BreachStatusBadge status={b.status} />
+      </StateFact>
       <WhenFact at={b.detected_at} label="Noticed" />
     </RecordCard>
   );

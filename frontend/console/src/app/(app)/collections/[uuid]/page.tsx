@@ -164,19 +164,14 @@ export default function CollectionDetailPage() {
 
       {!declared ? (
         <Alert tone="info" title="This collection carries no declaration" className="mb-5">
-          The manifest did not state how many assets this collection contains, so there is
-          nothing to reconcile {record.mapped_asset_count} mapped assets against. Ask the
-          source to include a{" "}
-          <code className="font-mono text-xs">declared_asset_count</code> column — without
-          it, an asset that never arrived is indistinguishable from one that was never
-          promised.
+          The manifest did not say how many assets there should be. Ask the source to add a{" "}
+          <code className="font-mono text-xs">declared_asset_count</code> column.
         </Alert>
       ) : !reconciled ? (
         <Alert tone="warning" title="This collection does not reconcile" className="mb-5">
-          {record.declared_asset_count} assets were declared and {record.mapped_asset_count}{" "}
-          are mapped. The <strong>{record.unaccounted}</strong> in between were collected
-          but have nothing recording who is in them — which is not a state they may stay in.
-          Ask the source for the missing manifest rows.
+          <strong>{record.unaccounted}</strong> of {record.declared_asset_count} declared
+          assets have nothing recording who is in them. Ask the source for the missing
+          manifest rows.
         </Alert>
       ) : null}
 
@@ -202,13 +197,8 @@ export default function CollectionDetailPage() {
                 // A ratio needs a denominator. Drawing a meter against zero would
                 // invent a limit the source never gave.
                 <p className="text-sm leading-relaxed text-text-muted">
-                  There is no declared count to reconcile against, so this collection can
-                  only be reported as{" "}
-                  <strong className="text-text">
-                    {record.mapped_asset_count} assets mapped
-                  </strong>
-                  . Whether that is all of them is not something this system can currently
-                  tell you.
+                  <strong className="text-text">{record.mapped_asset_count}</strong> mapped,
+                  with no declared count to compare against.
                 </p>
               )}
             </CardBody>

@@ -109,10 +109,6 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
       <Card>
         <CardHeader>
           <CardTitle>Targets</CardTitle>
-          <p className="mt-0.5 text-xs text-text-muted">
-            A figure is On target at its target, Watch between the target and the amber
-            line, and Off target beyond it. Leave the amber line empty to have none.
-          </p>
           <div className="mt-3">
             <FilterBar>
               <SearchBox
@@ -378,9 +374,7 @@ function ThresholdCard({
       </CardHeader>
       <CardBody>
         <p className="mb-4 max-w-2xl text-sm text-text-muted">
-          A count of fewer people than this is withheld, everywhere a figure is shown or a
-          report is made: it reads &ldquo;&lt; {value}&rdquo;, so nobody can be picked out
-          of a small number. 1 withholds nothing.
+          Smaller counts are shown as &ldquo;&lt; {value}&rdquo;.
           {updatedBy && (
             <>
               {" "}

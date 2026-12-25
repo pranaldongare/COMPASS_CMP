@@ -87,8 +87,7 @@ export function NoticePurposesForm({ noticeUuid }: { noticeUuid: string }) {
       <ul className="mb-4 divide-y divide-border rounded-md border border-border">
         {(attached.data ?? []).length === 0 && (
           <li className="px-3 py-4 text-center text-sm text-text-muted">
-            No purposes attached. A notice with none asks a data subject to agree to nothing
-            in particular.
+            No purposes attached.
           </li>
         )}
         {(attached.data ?? []).map((p) => (
@@ -137,13 +136,7 @@ export function NoticePurposesForm({ noticeUuid }: { noticeUuid: string }) {
             checked={mandatory}
             onChange={(e) => setMandatory(e.target.checked)}
           />
-          <span>
-            Cannot be refused
-            <span className="mt-0.5 block text-xs text-text-subtle">
-              This should be rare and should make you uncomfortable. If a purpose cannot be
-              refused, ask whether it belongs in this notice at all.
-            </span>
-          </span>
+          <span>Cannot be refused</span>
         </label>
       </div>
 

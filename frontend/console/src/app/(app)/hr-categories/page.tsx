@@ -12,19 +12,21 @@ import { Tags, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { useLocalStack } from "@/components/data-display/pager";
 import {
   counted,
   Fact,
   RecordCard,
-  RecordList,
   RecordWait,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
   FilterSelect,
+  RecordList,
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -43,6 +45,7 @@ export default function HrCategoriesPage() {
   const [creating, setCreating] = React.useState(false);
   const [status, setStatus] = React.useState("active");
   const [q, setQ] = React.useState("");
+  const stack = useLocalStack(`${status}|${q}`);
   const categories = useHrCategories({ status: status || undefined, q: q || undefined });
   const rows = categories.data ?? [];
 
@@ -100,6 +103,7 @@ export default function HrCategoriesPage() {
         ) : (
           <RecordList
             items={rows}
+            stack={stack}
             label="HR categories"
             keyOf={(c) => c.category_uuid}
             row={(c) => (
@@ -108,9 +112,24 @@ export default function HrCategoriesPage() {
                 title={c.name}
                 href={`/hr-categories/${c.category_uuid}`}
                 code={c.category_code}
-                cols={[12, 9, 8, 9.5]}
+                codeWidth={7}
+                cols={[14, 6.5, 6.5, [9, 11.5]]}
+                details={[
+                  ["What it covers", c.description, "wide"],
+                  ["Code", c.category_code],
+                  ["HR PoCs", c.poc_count],
+                  ["Processors", c.processor_count],
+                  ["Templates for new activities", c.template_count],
+                  ["Created", <When key="c" at={c.created_at} />],
+                  ["Last changed", <When key="u" at={c.updated_at} />],
+                ]}
+                openLabel="Open category"
               >
-                <Fact icon={UsersRound} label={counted(c.processor_count, "processor")}>
+                <Fact
+                  icon={UsersRound}
+                  label={counted(c.processor_count, "processor")}
+                  both
+                >
                   {counted(c.poc_count, "HR PoC")}
                 </Fact>
                 <Fact label="For new activities">

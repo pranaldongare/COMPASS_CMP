@@ -8,24 +8,26 @@
 import { FileStack, Sparkles } from "lucide-react";
 import * as React from "react";
 
+import { useLocalStack } from "@/components/data-display/pager";
 import {
   counted,
   Fact,
   RecordCard,
-  RecordList,
   RecordWait,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
   FilterSelect,
+  RecordList,
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alert, Button, EmptyState } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useHrCategories } from "@/features/hr-categories";
 import { useHrActivities } from "@/features/hr-activities";
 import { ActivityWizard } from "@/features/hr-activities/components/activity-wizard";
@@ -38,6 +40,7 @@ export default function HrActivitiesPage() {
   const [status, setStatus] = React.useState("approved");
   const [category, setCategory] = React.useState("");
   const [q, setQ] = React.useState("");
+  const stack = useLocalStack(`${status}|${category}|${q}`);
   const categories = useHrCategories();
   const activities = useHrActivities({
     status: status || undefined,
@@ -110,6 +113,7 @@ export default function HrActivitiesPage() {
         ) : (
           <RecordList
             items={rows}
+            stack={stack}
             label="HR activities"
             keyOf={(a) => a.activity_uuid}
             row={(a) => (
@@ -118,15 +122,35 @@ export default function HrActivitiesPage() {
                 title={a.name}
                 href={`/hr-activities/${a.activity_uuid}`}
                 code={a.category_code}
-                cols={[15, 9, 8, 9.5]}
+                codeWidth={7}
+                cols={[[11, 17], 6.5, 8.75, [9, 11.5]]}
+                details={[
+                  ["What it is", a.description, "wide"],
+                  ["Category", a.category_name],
+                  ["Template", `${a.template_title} (${a.template_code})`],
+                  ["Template version", a.template_version],
+                  [
+                    "Notice",
+                    a.notice_code && `${a.notice_code}, version ${a.notice_version}`,
+                  ],
+                  ["Consents recorded", a.consent_count],
+                  ["Link", a.link_status && statusLabel("link", a.link_status)],
+                  ["Created by", a.created_by_name],
+                  ["Created", <When key="c" at={a.created_at} />],
+                ]}
+                openLabel="Open activity"
               >
-                <Fact icon={FileStack} label={`Template · version ${a.template_version}`}>
+                <Fact
+                  icon={FileStack}
+                  label={`Template · version ${a.template_version}`}
+                  both="wide"
+                >
                   {a.template_code}
                 </Fact>
+                <Fact label="Recorded">{counted(a.consent_count, "consent")}</Fact>
                 <StateFact>
                   <StatusBadge kind="project" value={a.status} />
                 </StateFact>
-                <Fact label="Recorded">{counted(a.consent_count, "consent")}</Fact>
                 <WhenFact at={a.created_at} label="Created" />
               </RecordCard>
             )}

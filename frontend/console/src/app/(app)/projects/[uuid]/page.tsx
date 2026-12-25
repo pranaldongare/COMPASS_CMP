@@ -681,20 +681,6 @@ export default function ProjectDetailPage() {
         </TabPanel>
 
         <TabPanel value="consent" className="space-y-6">
-          {/* Said where a site is added, which is the moment it matters. */}
-          {p.project_status === "approved" && canAddSite && (
-            <Alert tone="info">
-              <p className="flex items-start gap-2">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
-                  Adding a site now is a material change: it adds a recipient to a published
-                  notice, so it requires a new notice version before collection starts
-                  there.
-                </span>
-              </p>
-            </Alert>
-          )}
-
           {/* `#sites`: where a dashboard row about a site lands. */}
           <Card id="sites" className="scroll-mt-20">
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
@@ -924,9 +910,6 @@ export default function ProjectDetailPage() {
             <CardHeader className="flex items-center justify-between">
               <div>
                 <CardTitle>History</CardTitle>
-                <p className="mt-0.5 text-xs text-text-muted">
-                  Append-only. Every transition, who made it, and why.
-                </p>
               </div>
               <HistoryIcon className="size-4 text-text-subtle" aria-hidden="true" />
             </CardHeader>

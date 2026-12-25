@@ -29,7 +29,6 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
 import {
-  Alert,
   Button,
   Card,
   CardBody,
@@ -99,21 +98,17 @@ export default function CoverPage() {
         }
       />
 
-      {!canArrange && (
-        <Alert tone="info" className="mb-4">
-          Delegation applies to roles whose access is defined by assignment — a DPO or a
-          Data Collection Owner. Your projects are the ones you created, and authorship is
-          not something somebody else can stand in for.
-        </Alert>
-      )}
-
       <div className="space-y-6">
         <Section
           title="My delegations"
           icon={<HandHelping className="size-4" aria-hidden="true" />}
           query={mine}
           empty="You have not delegated your work to anybody"
-          emptyHint="Delegate before you go, and it will end on the date you set."
+          emptyHint={
+            canArrange
+              ? "Delegate before you go, and it will end on the date you set."
+              : "Only a DPO or a Data Collection Owner can delegate their work."
+          }
           perspective="delegate"
         />
 

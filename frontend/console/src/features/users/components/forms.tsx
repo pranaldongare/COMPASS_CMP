@@ -143,15 +143,6 @@ export function UserForm({ user, onDone }: { user?: User; onDone: () => void }) 
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      {!user && (
-        <Alert tone="info" className="mb-4">
-          No password is set here. The account starts with an unusable one, and an email
-          invites its owner to choose their own — so no live credential is ever sent. The
-          account stays pending until they do, and you can send the invitation again from
-          the register.
-        </Alert>
-      )}
-
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
@@ -255,8 +246,7 @@ export function UserForm({ user, onDone }: { user?: User; onDone: () => void }) 
           <fieldset>
             <legend className="text-sm font-medium">Data sources</legend>
             <p className="mt-0.5 mb-2 text-xs text-text-muted">
-              What this person will be accountable for. Projects collecting from any of
-              these will appear in their list. Optional — sources can be attached later.
+              Optional. Sources can be attached later.
             </p>
 
             {!eligible.length ? (

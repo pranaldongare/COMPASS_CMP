@@ -1292,12 +1292,7 @@ export function ReportsCard({ breach }: { breach: Breach }) {
       <CardHeader>
         <CardTitle>Reports</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Draft each report here. Finalising it mails the organisation&apos;s board: everyone on its list unless you
-          leave them out, and anyone you add for that report alone. The board&apos;s own report completes its duty when
-          that mail lands; if every address fails the duty stays outstanding, and Try again sends it again to those it
-          went to. A report to CERT-In finalised before the incident is validated waits, and goes to the board at the
-          first Yes. The platform does not send anything to the DPDP Board or CERT-In: send it yourself, then record it
-          with the proof of internal approval and the mail you sent. That is what completes those duties.
+          The platform does not send reports to the DPDP Board or CERT-In. Send those yourself, then record them here.
         </p>
       </CardHeader>
       {breach.status !== "open" && (

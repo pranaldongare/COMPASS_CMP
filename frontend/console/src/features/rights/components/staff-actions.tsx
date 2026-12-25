@@ -158,9 +158,6 @@ export function VerificationCard({ request: r }: { request: RightsRequestDetail 
     <Card>
       <CardHeader>
         <CardTitle>3 · Identity verified?</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          session · code to a stored channel · manual, with reason recorded
-        </p>
       </CardHeader>
       <CardBody className="space-y-3">
         {r.verification_status === "verified" && (
@@ -366,9 +363,6 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
               ? "Linked, and about whom?"
               : `A valid ${REQUEST_TYPE_COPY[r.request_type].label.toLowerCase()} request?`}
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          The DPO can reclassify anything that arrived as free text. The clock does not restart.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {r.classified_at ? (
@@ -673,7 +667,7 @@ export function RequestTransitions({ request: r }: { request: RightsRequestDetai
       <CardHeader>
         <CardTitle>What happens next</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Currently {STATUS_COPY[r.status].label.toLowerCase()}. Rendered from the server&apos;s answer.
+          Currently {STATUS_COPY[r.status].label.toLowerCase()}
         </p>
       </CardHeader>
       <CardBody className="space-y-3">

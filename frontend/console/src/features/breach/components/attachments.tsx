@@ -83,8 +83,7 @@ export function AttachmentRows({
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-medium">Attachments</legend>
       <p className="text-xs text-text-muted">
-        Optional: the email that reported it, a screenshot, a chat or a log - kept with the incident as evidence. PDF,
-        images, text, saved emails (.eml, .msg) or Word; 25 MB each.
+        Optional. PDF, images, text, saved emails (.eml, .msg) or Word; 25 MB each.
       </p>
       {rows.map((r, i) => (
         <div key={r.key} className="grid items-end gap-2 sm:grid-cols-[1fr_9rem_auto]">
@@ -180,10 +179,6 @@ export function AttachmentsCard({ breach }: { breach: Breach }) {
             <Paperclip className="mr-2 inline size-4" aria-hidden="true" />
             Attachments
           </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            The email that reported it, proofs, chats, logs - kept as evidence. A file is never replaced or removed;
-            every download is recorded on the audit trail.
-          </p>
         </div>
         {open && !adding && (
           <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>

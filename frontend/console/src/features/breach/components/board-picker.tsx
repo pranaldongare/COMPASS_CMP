@@ -215,11 +215,7 @@ export function BoardPicker({
           incident is never validated as a personal data breach, the board is not sent it.
         </Alert>
       )}
-      <p className="text-xs text-text-muted">
-        Everyone on the organisation&apos;s board list is ticked. Untick anyone this report
-        should not go to, or add an address for this report alone. The list itself stays as
-        it is, under Breach settings.
-      </p>
+      <p className="text-xs text-text-muted">Untick anyone this report should not go to.</p>
       {board.length > 0 && (
         <ul className="space-y-1.5">
           {board.map((e) => (

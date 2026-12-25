@@ -281,24 +281,18 @@ export default function UserDetailPage() {
                       : ""}
                   </p>
                 ) : (
-                  <>
-                    <ul className="flex flex-wrap gap-1.5">
-                      {u.processors.map((p) => (
-                        <li key={p.processor_uuid}>
-                          <Link
-                            href={`/processors/${p.processor_uuid}`}
-                            className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-sm text-accent-text hover:bg-surface-hover"
-                          >
-                            {p.legal_name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-3 text-xs text-text-muted">
-                      They see these processors&apos; data sources and no others, and add
-                      new ones only under them.
-                    </p>
-                  </>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {u.processors.map((p) => (
+                      <li key={p.processor_uuid}>
+                        <Link
+                          href={`/processors/${p.processor_uuid}`}
+                          className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-sm text-accent-text hover:bg-surface-hover"
+                        >
+                          {p.legal_name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </CardBody>
             </Card>

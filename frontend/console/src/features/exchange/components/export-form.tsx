@@ -129,48 +129,29 @@ export function ExportForm({
         )}
 
         {kind === "dct_consented_list" ? (
-          <>
-            <Alert tone="warning">
-              <p className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
-                  This CSV contains personal data — the name of every person whose consent is in force,
-                  with the last two digits of their mobile — and it goes onto collection laptops. Generating
-                  it writes one disclosure row each, and it cannot be undone. Delete it from the laptops once
-                  the collection is exported and accepted.
-                </span>
-              </p>
-            </Alert>
-            <Alert tone="info">
-              One row per person, in the Data Collection Tool&rsquo;s own format. Only people whose latest
-              consent is fully in force are on it: anyone who withdrew, refused a purpose or whose consent has
-              lapsed is left off, and a child or anyone whose age is not known is marked so the tool will not
-              let them be tagged. No email, mobile number, link or notice is in it. It says until when it may be
-              used (a week by default), and the tool tags nothing captured after that.
-            </Alert>
-          </>
+          <Alert tone="warning">
+            <p className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                This CSV contains personal data — the name of every person whose consent is in force,
+                with the last two digits of their mobile — and it goes onto collection laptops. Generating
+                it writes one disclosure row each, and it cannot be undone. Delete it from the laptops once
+                the collection is exported and accepted.
+              </span>
+            </p>
+          </Alert>
         ) : (
-          <>
-            <Alert tone="warning">
-              <p className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
-                  This CSV contains personal data — name, email and mobile number for every
-                  person who consented. Generating it writes one disclosure row each. That
-                  record is what makes &ldquo;who was my data shared with?&rdquo; answerable,
-                  and it cannot be undone. If you only need another copy,{" "}
-                  <strong>download the existing export</strong> instead.
-                </span>
-              </p>
-            </Alert>
-
-            <Alert tone="info">
-              One row per consent, carrying the project, the notice version and the site
-              alongside the person — so an agent can tell whom each consent is against
-              without a second file. People who have withdrawn are included and marked, because
-              that is the row you most need to act on.
-            </Alert>
-          </>
+          <Alert tone="warning">
+            <p className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                This CSV contains personal data — name, email and mobile number for every
+                person who consented. Anyone who has withdrawn is in it, marked. Generating it
+                writes one disclosure row each, and it cannot be undone. If you only need
+                another copy, <strong>download the existing export</strong> instead.
+              </span>
+            </p>
+          </Alert>
         )}
       </div>
 

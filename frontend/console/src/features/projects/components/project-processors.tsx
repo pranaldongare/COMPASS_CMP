@@ -299,7 +299,6 @@ function RequestDialog({
     alreadyNamed.filter((p) => p.status !== "rejected").map((p) => p.processor_uuid),
   );
   const available = (processors ?? []).filter((p) => !settled.has(p.processor_uuid));
-  const chosen = available.find((p) => p.processor_uuid === selected);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -351,17 +350,6 @@ function RequestDialog({
 
           {!available.length && (
             <Alert tone="info">Every active processor is already on this project.</Alert>
-          )}
-
-          {/* Where the work lands once it is agreed, said before asking. */}
-          {chosen && needsApproval && (
-            <Alert tone="info">
-              If the DPO agrees, this goes to{" "}
-              {chosen.is_in_house
-                ? "you, to name the data sources and an R&D Collection Owner"
-                : "the DCO Admin, to have its data sources assigned"}
-              .
-            </Alert>
           )}
 
           <DialogFooter>

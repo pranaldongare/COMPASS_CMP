@@ -2,7 +2,8 @@
  * What a row can do (2026-12-24, the user's reference): the two actions people
  * reach for - View and Edit - as small buttons on the row, and the ⋯ menu with
  * everything beside them when there is more than those. A card (`onCard`) opens
- * by itself, so there View stays in the menu.
+ * by itself, so there View stays in the menu, and its line is kept short: the
+ * picture alone on a laptop, with its word on hover.
  */
 import Link from "next/link";
 import * as React from "react";
@@ -43,7 +44,7 @@ export function RowActions({
           <Link
             key={action.label}
             href={action.href}
-            className={compact ? "row-btn is-compact" : "row-btn"}
+            className={compact || onCard ? "row-btn is-compact" : "row-btn"}
             title={action.label}
           >
             {body}
@@ -53,7 +54,7 @@ export function RowActions({
             key={action.label}
             type="button"
             onClick={action.onSelect}
-            className={compact ? "row-btn is-compact" : "row-btn"}
+            className={compact || onCard ? "row-btn is-compact" : "row-btn"}
             title={action.label}
           >
             {body}

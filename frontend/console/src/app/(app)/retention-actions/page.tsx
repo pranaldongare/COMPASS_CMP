@@ -8,10 +8,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { PAGE_ROWS, usePaged } from "@/components/data-display/pager";
 import {
   FilterBar,
   FilterSelect,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
@@ -171,11 +173,12 @@ function RetentionActionsPageView() {
     if (kind && a.review_kind !== kind) return false;
     return !q || a.reference.toLowerCase().includes(q.toLowerCase());
   });
-  const first = list.find(todo);
+  const { shown, foot } = usePaged(list, useCursorStack());
+  const first = shown.find(todo);
   const current =
-    (picked && list.some((a) => a.action_uuid === picked) ? picked : null) ??
+    (picked && shown.some((a) => a.action_uuid === picked) ? picked : null) ??
     first?.action_uuid ??
-    list[0]?.action_uuid ??
+    shown[0]?.action_uuid ??
     null;
   return (
     <>
@@ -231,7 +234,7 @@ function RetentionActionsPageView() {
               <p className="text-sm text-text-muted">Nothing here matches.</p>
             )}
             <ul className="space-y-2" aria-label="Your retention actions">
-              {list.map((a) => (
+              {shown.map((a) => (
                 <li key={a.action_uuid}>
                   <button
                     type="button"
@@ -257,6 +260,7 @@ function RetentionActionsPageView() {
                 </li>
               ))}
             </ul>
+            {list.length > PAGE_ROWS && foot}
           </div>
           {current && <Opened key={current} uuid={current} />}
         </div>

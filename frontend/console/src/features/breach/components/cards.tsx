@@ -197,13 +197,11 @@ export function DutiesCard({ breach }: { breach: Breach }) {
     <Card>
       <CardHeader>
         <CardTitle>Duties</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Each runs on its own clock, in parallel. The organisation&apos;s board has 30 minutes from a validation of
-          yes; CERT-In runs from when it was first noticed; every DPDP duty from when the organisation became aware.
-          {breach.without_delay_target_hours === null
-            ? " No internal target is set for “without delay”: the time elapsed is shown and nothing is flagged."
-            : ` The internal target for “without delay” is ${breach.without_delay_target_hours} hours.`}
-        </p>
+        {breach.without_delay_target_hours !== null && (
+          <p className="mt-1 text-xs text-text-muted">
+            Internal target for “without delay”: {breach.without_delay_target_hours} hours
+          </p>
+        )}
       </CardHeader>
       <CardBody className="space-y-4">
         {breach.obligations.length === 0 ? (
@@ -390,16 +388,7 @@ export function DeterminationCard({ breach }: { breach: Breach }) {
     <Card>
       <CardHeader>
         <CardTitle>Validation - is it a personal data breach under s.2(u)?</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          A person&apos;s judgement, recorded with its reasoning. The platform never infers it - not from encryption,
-          not from anything. The first yes records the incident as a personal data breach, starts the DPDP duties and
-          gives 30 minutes to tell the organisation&apos;s board; a later no sets them aside and keeps the breach
-          reference, and a yes after it brings them back. That yes finds done only the duty to tell the
-          organisation&apos;s board, if a report to it has run its course and reached somebody meanwhile (one still
-          sending is passed over), and the initial intimation and the 72-hour report to the DPDP Board, if one was
-          recorded as sent meanwhile. The notice to the people affected is not done by it: send it again from People
-          &amp; notices. A no leaves the CERT-In duty as it is. Every validation is kept; the latest stands.
-        </p>
+        <p className="mt-1 text-xs text-text-muted">The first yes starts the DPDP duties, with 30 minutes to tell the organisation&apos;s board.</p>
       </CardHeader>
       <CardBody className="space-y-4">
         {breach.determinations.length > 0 ? (
@@ -570,11 +559,12 @@ export function AssessmentCard({ breach }: { breach: Breach }) {
     <Card>
       <CardHeader>
         <CardTitle>Assessment</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          What is known, for the notices and the Board&apos;s report. Updated as knowledge grows: every version is kept
-          and the latest is current.
-          {latest && ` Version ${latest.revision} of ${breach.assessment_revisions}, ${formatDateTime(latest.revised_at)} by ${latest.revised_by_name ?? "unknown"}.`}
-        </p>
+        {latest && (
+          <p className="mt-1 text-xs text-text-muted">
+            Version {latest.revision} of {breach.assessment_revisions}, {formatDateTime(latest.revised_at)} by{" "}
+            {latest.revised_by_name ?? "unknown"}
+          </p>
+        )}
       </CardHeader>
       <CardBody className="space-y-4">
         {!editing && latest && (

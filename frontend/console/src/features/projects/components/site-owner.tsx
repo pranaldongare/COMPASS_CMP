@@ -218,11 +218,7 @@ function AssignSiteOwnerBody({
           )}
 
           {changing && !site.is_primary && (
-            <Alert tone="info">
-              The project stays with its current owner. This site is not the one it follows,
-              so the new source&rsquo;s owner will be able to see the project and act on
-              this site only.
-            </Alert>
+            <Alert tone="info">The project stays with its current owner.</Alert>
           )}
 
           <div className="flex justify-end gap-2">

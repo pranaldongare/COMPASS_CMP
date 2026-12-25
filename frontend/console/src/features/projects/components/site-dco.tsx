@@ -138,10 +138,7 @@ function AssignSiteDcoBody({
                       </>
                     ) : (
                       <>Nobody owns {site.source_code ?? "this data source"} yet.</>
-                    )}{" "}
-                    Assigning somebody here changes this site on this project only — the data
-                    source keeps its owner, and every other project collecting from it is
-                    untouched.
+                    )}
                   </span>
                 </p>
               </Alert>
@@ -179,9 +176,7 @@ function AssignSiteDcoBody({
 
               {changing && !site.is_primary && (
                 <Alert tone="info">
-                  The project stays with its current owner. This site is not the one it
-                  follows, so whoever you assign will be able to see the project and work this
-                  site only.
+                  The project stays with its current owner.
                 </Alert>
               )}
             </>

@@ -19,6 +19,7 @@ import {
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -31,8 +32,8 @@ import {
 import { ImportWizard } from "@/features/exchange/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Button } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { ShortLabel } from "@/components/ui/short-label";
 import { useImports } from "@/features/exchange";
 import { useEnums } from "@/features/meta";
@@ -52,8 +53,6 @@ export default function ImportsPage() {
     limit: stack.limit,
   });
 
-  const partial = (query.data?.items ?? []).filter((b) => b.status === "partial");
-
   return (
     <>
       <PageHeader
@@ -68,16 +67,6 @@ export default function ImportsPage() {
           ) : null
         }
       />
-
-      {partial.length > 0 && (
-        <Alert tone="warning" title="Partially accepted batches" className="mb-4">
-          <p>
-            {partial.length} batch(es) accepted some rows and rejected others. Open each one
-            to see which rows failed and why, then re-submit a corrected manifest — the
-            import is idempotent, so the accepted rows will not duplicate.
-          </p>
-        </Alert>
-      )}
 
       <FilterBar>
         <FilterSelect
@@ -117,17 +106,31 @@ export default function ImportsPage() {
               )
             }
             code={b.source_code}
+            codeWidth={7.5}
             line={b.project_name && b.file_name}
-            cols={[12, 13, 10]}
+            lineWidth={12}
+            cols={[9, 6.5, [9.25, 12]]}
+            details={[
+              ["File", b.file_name],
+              ["Source", b.source_code],
+              ["Project", b.project_name],
+              ["Received", <When key="r" at={b.received_at} />],
+              ["Rows in the file", b.declared_rows],
+              ["Rows accepted", b.accepted_rows],
+              ["Rows rejected", b.rejected_rows],
+              ["Status", statusLabel("batch", b.status)],
+            ]}
+            openLabel="Open import"
           >
-            <StateFact>
-              <StatusBadge kind="batch" value={b.status} />
-            </StateFact>
             <CountFact
               value={b.accepted_rows}
               total={b.declared_rows}
-              label="rows accepted"
+              one="row accepted"
+              many="rows accepted"
             />
+            <StateFact>
+              <StatusBadge kind="batch" value={b.status} />
+            </StateFact>
             <WhenFact at={b.received_at} label="Received" />
           </RecordCard>
         )}

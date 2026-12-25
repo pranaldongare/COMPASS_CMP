@@ -187,10 +187,6 @@ function ConnectionForm({ saved }: { saved: DataVaultConnection }) {
       </Field>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">How IDs are sent</legend>
-        <p className="text-xs text-text-muted">
-          For the person, the consent and the project, in every call. Each asset goes back
-          with the consent DataVault gave for it, whichever is chosen.
-        </p>
         <div className="flex items-start gap-2 text-sm">
           <input
             id="datavault-ids-numeric"
@@ -294,10 +290,6 @@ function ConsentChangeQueue({ saved }: { saved: DataVaultConnection }) {
     <Card>
       <CardHeader>
         <CardTitle>Consent changes</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Each is tried until DataVault answers. Every one is on the audit trail, against
-          the consent, the person and the project.
-        </p>
       </CardHeader>
       <CardBody className="space-y-2 text-sm">
         <p>
@@ -338,11 +330,6 @@ export default function DataVaultConnectionPage() {
         <Card>
           <CardHeader>
             <CardTitle>Connection</CardTitle>
-            <p className="mt-1 text-xs text-text-muted">
-              On a check the platform sends the request and the person, named as chosen
-              below, and nothing else. Every call, and every change made here, is on the
-              audit trail; the addresses and the key never are.
-            </p>
           </CardHeader>
           <CardBody>
             {found.isLoading ? (

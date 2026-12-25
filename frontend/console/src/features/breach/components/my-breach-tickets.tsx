@@ -273,9 +273,6 @@ function AnswerForm({
     >
       <div>
         <h3 className="text-sm font-semibold">Your answer to the Privacy Office</h3>
-        <p className="mt-0.5 text-xs text-text-muted">
-          This is what answers the ticket. The office reviews it, then closes the ticket or sends it back.
-        </p>
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
       <fieldset className="space-y-1.5">

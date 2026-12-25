@@ -164,8 +164,7 @@ function Rule3OverrideBody({
               Rule 3(b)(i) — the personal data collected
             </legend>
             <p className="mt-0.5 mb-2 text-xs text-text-muted">
-              A checklist over the purpose&rsquo;s own list, because the rule is &ldquo;a
-              subset of that&rdquo;. Uncheck what this collection does not take.
+              Untick what this collection does not take.
             </p>
 
             <div className="grid gap-1.5 sm:grid-cols-2">

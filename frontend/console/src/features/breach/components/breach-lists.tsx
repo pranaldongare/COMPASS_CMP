@@ -161,8 +161,7 @@ export function UploadList({
       <div>
         <p className="text-sm font-medium">Upload an Excel list</p>
         <p className="mt-0.5 text-xs text-text-muted">
-          For people the records cannot show, such as anyone not on the platform. Download the
-          template, fill in one row per person, and check the file before adding it.
+          Download the template, fill in one row per person, then check the file.
         </p>
       </div>
 

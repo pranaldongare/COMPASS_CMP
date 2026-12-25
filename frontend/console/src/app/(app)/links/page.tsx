@@ -19,6 +19,7 @@ import {
   RecordCard,
   StateFact,
   WhenFact,
+  When,
 } from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -33,8 +34,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { RowActions } from "@/components/ui/overlay";
 import { EmptyLink } from "@/components/ui/graphics";
-import { Alert } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useAllLinks, useRevokeLink } from "@/features/consent";
 import { useEnums } from "@/features/meta";
 import type { LinkListRow } from "@/types";
@@ -105,25 +105,6 @@ function LinksPageView() {
         description="One per site. A link only exists for a project in approved, and revoking it stops collection immediately."
       />
 
-      {/* The most common question on this screen is "what *is* the link" — and
-          the honest answer is that we cannot tell you, because we never kept it.
-          Saying so, next to the way to get a new one, beats letting somebody
-          hunt for a reveal button that cannot exist. */}
-      <Alert tone="info" title="The link is a credential" className="mb-4">
-        <p className="leading-relaxed">
-          The token is encrypted with a key that lives outside the database, so a leaked
-          backup on its own is still not a set of working links — but the console can show
-          you the URL again, which is what <strong>Copy link</strong> does. Anyone holding
-          it can open the consent form for that site, so treat it as a credential rather
-          than a reference.
-        </p>
-        <p className="mt-2 leading-relaxed">
-          Links issued before this cannot be recovered: their tokens were never kept. Those
-          offer <strong>Replace</strong> instead, which revokes the old one and issues a URL
-          you can copy.
-        </p>
-      </Alert>
-
       <FilterBar>
         <ProjectFilter
           value={project}
@@ -176,7 +157,34 @@ function LinksPageView() {
             title={l.site_label}
             href={`/projects/${l.project_uuid}#links`}
             line={l.project_name}
-            cols={[8, 9.5, 7, 9.5, 10]}
+            lineWidth={[13.5, 16]}
+            nameWidth={11}
+            cols={[[6.25, 8], 6.25, 6, [9.25, 11.75]]}
+            endWidth={9.25}
+            details={[
+              ["Site", l.site_label],
+              ["Project", l.project_name],
+              ["Notice", `${l.notice_code}, version ${l.version}`],
+              ["Status", statusLabel("link", l.status)],
+              [
+                "Used",
+                l.max_uses === null
+                  ? `${l.use_count}, no limit`
+                  : `${l.use_count} of ${l.max_uses}`,
+              ],
+              ["People registered", l.registrations],
+              ["Created", <When key="c" at={l.created_at} />],
+              [
+                l.status === "revoked"
+                  ? "Revoked"
+                  : l.status === "expired"
+                    ? "Expired"
+                    : "Expires",
+                <When key="e" at={l.status === "revoked" ? l.revoked_at : l.expires_at} />,
+              ],
+            ]}
+            openLabel="Open project"
+
             end={
               <>
                 {/* Copy first: it is what people come here to do, and it works
@@ -239,15 +247,17 @@ function LinksPageView() {
               </>
             }
           >
+            {l.max_uses !== null ? (
+              <CountFact value={l.use_count} total={l.max_uses} one="use" />
+            ) : (
+              <Fact label="No limit" both="wide">
+                {counted(l.use_count, "use")}
+              </Fact>
+            )}
+            <Fact label="People">{l.registrations} registered</Fact>
             <StateFact>
               <StatusBadge kind="link" value={l.status} />
             </StateFact>
-            {l.max_uses !== null ? (
-              <CountFact value={l.use_count} total={l.max_uses} label="uses" />
-            ) : (
-              <Fact label="No limit">{counted(l.use_count, "use")}</Fact>
-            )}
-            <Fact label="Registered">{counted(l.registrations, "person", "people")}</Fact>
             <WhenFact
               at={l.expires_at}
               label={l.status === "expired" ? "Expired" : "Expires"}

@@ -92,7 +92,7 @@ export default function AccountPage() {
                 sessions={sessions.data}
                 loading={sessions.isLoading}
                 onChanged={() => sessions.refetch()}
-                warning="End anything you do not recognise. A session you cannot account for is the earliest sign that a password has leaked."
+                warning="End any session you do not recognise."
               />
             </TabPanel>
             <TabPanel value="password">
@@ -157,10 +157,6 @@ function ContactsCard({ me }: { me: Me }) {
           <Mail className="size-4" aria-hidden="true" />
           Contacts
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          How we reach you, and how you sign in to the data principal&apos;s portal. A
-          contact you add works only once a code sent to it has come back.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {me.email && (
@@ -476,8 +472,7 @@ function PasswordCard() {
       <CardHeader>
         <CardTitle>Change your password</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Changing it signs out every other session. A password change is usually a response
-          to suspicion, and leaving other sessions alive would defeat it.
+          Changing it signs out every other session.
         </p>
       </CardHeader>
       <CardBody>

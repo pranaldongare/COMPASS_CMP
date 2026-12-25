@@ -22,7 +22,13 @@ import {
 } from "lucide-react";
 import * as React from "react";
 
-import { Fact, RecordCard, StateFact } from "@/components/data-display/record-card";
+import {
+  Fact,
+  RecordCard,
+  StateFact,
+  When,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -41,7 +47,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
 import { EmptyRecords } from "@/components/ui/graphics";
 import { Button } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
 import {
@@ -50,7 +56,7 @@ import {
   useReinstateProcessor,
 } from "@/features/registry";
 import type { Processor } from "@/types";
-import { formatDate, humanise } from "@/lib/format";
+import { humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 
 /** "IN" is India; a code nobody has a name for stays as it is. */
@@ -200,7 +206,29 @@ export default function ProcessorsPage() {
             title={p.legal_name}
             href={`/processors/${p.processor_uuid}`}
             line={humanise(p.type)}
-            cols={[8, 14, 9, 6, 6.5]}
+            lineWidth={4.5}
+            nameWidth={15.5}
+            cols={[7.5, [12, 17], 5.75, 13.25]}
+            endWidth={4.2}
+            details={[
+              ["Type", humanise(p.type)],
+              ["Run by", p.is_in_house ? "Our own team" : "Another organisation"],
+              [
+                "Country",
+                p.location_country
+                  ? countryName(p.location_country)
+                  : "Not recorded: exports to it are refused until it is",
+              ],
+              ["Status", statusLabel("record", p.status)],
+              ["Contract", p.contract_ref],
+              [
+                "Security confirmed",
+                <When key="s" at={p.security_confirmed_at} dateOnly />,
+              ],
+              ["Registered", <When key="r" at={p.created_at} />],
+            ]}
+            openLabel="Open processor"
+
             end={
               <RowActions
                 onCard
@@ -244,19 +272,16 @@ export default function ProcessorsPage() {
               {p.location_country ? (
                 countryName(p.location_country)
               ) : (
-                <span
-                  className="rec-over rec-none"
-                  title="An export to this processor is refused until its country is recorded"
-                >
-                  Not recorded
-                </span>
+                <span className="rec-none">Not recorded</span>
               )}
             </Fact>
-            <Fact label="Contract">{p.contract_ref}</Fact>
-            <Fact label="Security confirmed">{formatDate(p.security_confirmed_at)}</Fact>
+            <Fact label="Contract" lead="Contract">
+              {p.contract_ref}
+            </Fact>
             <StateFact>
               <StatusBadge kind="record" value={p.status} />
             </StateFact>
+            <WhenFact at={p.security_confirmed_at} label="Security confirmed" dateOnly />
           </RecordCard>
         )}
       />
