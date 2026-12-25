@@ -492,17 +492,6 @@ html:has(.console-frame) {
   height: 1.625rem;
 }
 
-/* The dashboard's cards two to a row: with an odd one, the first - the longest
-   list - takes both rows of its column, so no hole is left at the end. */
-@media (min-width: 64rem) {
-  .console-sheet .dash-queues > :first-child:nth-last-child(odd):not(:last-child) {
-    grid-row: span 2;
-  }
-  .console-sheet .dash-queues > :only-child {
-    grid-column: 1 / -1;
-  }
-}
-
 /* A card's title band, in every card: the faintest green, inside the corners. */
 .console-sheet .bg-surface > .h-\[3\.125rem\].border-b:first-child {
   border-radius: calc(var(--card-r) - 1px) calc(var(--card-r) - 1px) 0 0;

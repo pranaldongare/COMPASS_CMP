@@ -5,11 +5,13 @@
  */
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 
 import { number } from "@/components/charts/panel";
 import { Sparkline } from "@/components/ui/charts";
+import { cn } from "@/lib/format";
 
 export interface Metric<T extends string> {
   key: T;
@@ -17,6 +19,8 @@ export interface Metric<T extends string> {
   count: number;
   /** After the number: "+" where there may be more. */
   more?: string;
+  /** Said in place of the number, where it is withheld: "< 5". */
+  text?: string;
   hint: string;
   icon: LucideIcon;
   /** Oldest first. */
@@ -65,7 +69,7 @@ export function MetricTiles<T extends string>({
             key={m.key}
             type="button"
             aria-pressed={m.key === value}
-            aria-label={`${m.name}: ${number(m.count)}${m.more ?? ""}, ${m.hint}`}
+            aria-label={`${m.name}: ${m.text ?? `${number(m.count)}${m.more ?? ""}`}, ${m.hint}`}
             onClick={() => onChange(m.key)}
             className="chart-in group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 text-left shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none motion-reduce:hover:translate-y-0 max-sm:px-3.5"
             style={{ "--place": i } as React.CSSProperties}
@@ -82,7 +86,7 @@ export function MetricTiles<T extends string>({
               </span>
             </span>
             <span className="tabular mt-3 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
-              <Running value={m.count} />
+              {m.text ?? <Running value={m.count} />}
               {m.more}
             </span>
             <span className="mt-2 block text-xs text-text-muted">{m.hint}</span>
@@ -98,5 +102,94 @@ export function MetricTiles<T extends string>({
         );
       })}
     </div>
+  );
+}
+
+/** A figure on a card of the same look that draws nothing: it opens the page the
+ *  number is counted from, or only says it. */
+export function FactTile({
+  name,
+  value,
+  hint,
+  alarm = false,
+  icon: Icon,
+  trend = [],
+  href,
+  order,
+}: {
+  name: string;
+  value: string;
+  hint?: string | null;
+  /** The hint says something is late or waiting. */
+  alarm?: boolean;
+  icon: LucideIcon;
+  /** Oldest first. */
+  trend?: number[];
+  href?: string;
+  order: number;
+}) {
+  const body = (
+    <>
+      <span className="flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"
+        >
+          <Icon className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1 text-[0.8125rem] leading-tight font-medium text-text-muted">
+          {name}
+        </span>
+        {href && (
+          <ArrowUpRight
+            className="size-4 shrink-0 self-start text-text-subtle transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text"
+            aria-hidden="true"
+          />
+        )}
+      </span>
+      <span className="tabular mt-3 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
+        {value}
+      </span>
+      {hint && (
+        <span
+          className={cn(
+            "mt-2 flex items-center gap-1 text-xs",
+            alarm ? "font-semibold text-accent-text" : "text-text-muted",
+          )}
+        >
+          {alarm && <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />}
+          {hint}
+        </span>
+      )}
+      {trend.length > 1 && (
+        <Sparkline
+          values={trend}
+          color="var(--viz-one)"
+          className="absolute right-4 bottom-4 h-10 w-24 opacity-55 transition-opacity group-hover:opacity-100 max-xl:w-16 max-sm:hidden"
+          label={name}
+        />
+      )}
+    </>
+  );
+  const box =
+    "chart-in relative block overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 shadow-[var(--shadow-xs)] max-sm:px-3.5";
+  const place = { "--place": order } as React.CSSProperties;
+  if (!href)
+    return (
+      <div className={box} style={place}>
+        {body}
+      </div>
+    );
+  return (
+    <Link
+      href={href}
+      className={cn(
+        box,
+        "group transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none motion-reduce:hover:translate-y-0",
+      )}
+      style={place}
+    >
+      {body}
+    </Link>
   );
 }

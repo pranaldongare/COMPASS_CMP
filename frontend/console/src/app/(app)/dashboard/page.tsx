@@ -1,50 +1,40 @@
 /**
- * The dashboard.
+ * The dashboard: where a day's work starts.
  *
- * One endpoint, role-aware. The response shape differs by role but the call does
- * not, so there is one loading path here rather than five components each
- * fetching something different.
- *
- * The work queues matter more than the counts. A DPO opening this page needs to
- * know what is waiting for *her*, not how many projects exist — so the queues
- * sit above the fold and the figures support them.
- *
- * On the charts: a count that a chart already explains is not repeated as a
- * tile. The project lifecycle is a magnitude comparison across named stages, so
- * it is a one-hue bar list; the consent position is part-to-whole, so it is a
- * ring with a direct-labelled legend (2026-10-10, the role-dashboard design).
- *
- * The layout is the approved role-dashboard design: a greeting banner with the
- * date and the role's start, four figures, then Needs attention beside the
- * position on a 12-column grid, the queues two to a row, and recent activity.
+ * One endpoint, role-aware: the shape differs by role, the call does not, so
+ * there is one loading path. First four figures, then everything that waits for
+ * this person in one list, most urgent first, beside when it is due and what is
+ * asked for: a mark pressed there leaves only its own in the list. Under them,
+ * how things stand, each mark opening its register. Nothing is said twice, and
+ * a chart this role's counts cannot fill is not drawn.
  */
 "use client";
 
-import { OpenBreaches } from "@/features/breach/components/dashboard-breaches";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { ChartRows, type Draw } from "@/components/charts";
 import { PageHeader } from "@/components/layout/app-shell";
-import { FileCheck, FolderKanban } from "lucide-react";
-
-import { BarList, Donut } from "@/components/ui/charts";
-import { PanelHeader } from "@/components/ui/panel";
-import { Alert, Card, CardBody } from "@/components/ui/primitives";
-
+import { Alert } from "@/components/ui/primitives";
 import { useDashboard } from "@/features/dashboard";
 import {
-  AttentionList,
-  COUNT_LABELS,
-  ClearQueues,
+  AllClear,
+  asksChart,
+  askName,
   DashboardSkeleton,
-  LIFECYCLE,
-  QueueCard,
-  RecentCard,
-  consentComposition,
+  dueChart,
+  KpiRow,
+  MoreFigures,
+  newChart,
+  QuickAction,
+  RecentPanel,
+  useStanding,
+  WorkPanel,
 } from "@/features/dashboard/components";
-import { KpiRow } from "@/features/dashboard/components/kpi-row";
-import { QuickAction } from "@/features/dashboard/components/quick-action";
+import { byUrgency, spanOf, spans, workOf } from "@/features/dashboard/work";
+import { canSee } from "@/lib/permissions";
 import { useAuth } from "@/providers";
+import type { DashboardData } from "@/types";
 
 export default function DashboardPage() {
   const { me } = useAuth();
@@ -66,63 +56,13 @@ export default function DashboardPage() {
   }, [elsewhere, router]);
   const { data, isLoading, error } = useDashboard();
 
-  const counts = data?.counts ?? {};
-  const lifecycle = LIFECYCLE.filter((k) => k in counts).map((k) => ({
-    key: k,
-    label: COUNT_LABELS[k],
-    value: counts[k],
-    href: `/projects?status=${k}`,
-  }));
-  const composition = consentComposition(counts);
-  const queues = data?.queues ?? [];
-  const busy = queues.filter((q) => q.items.length > 0);
-  const clear = queues.filter((q) => q.items.length === 0).map((q) => q.name);
-  // Sign-ins are the administrator's business; for everyone else they bury
-  // the events that mean something. Five is a glance, the trail is the rest.
-  const recent = (data?.recent ?? [])
-    .filter((e) => me?.role === "admin" || !e.event_type.startsWith("auth."))
-    .slice(0, 5);
-
-  // The position card beside Needs attention: the consent ring where the role
-  // has one, the project stages otherwise. A DPO has both; the stages then
-  // join the queues below rather than stacking a second card here.
-  const consentCard = composition && (
-    <Card className="flex h-full flex-col overflow-hidden rounded-2xl">
-      <PanelHeader
-        icon={FileCheck}
-        tint={2}
-        title="Consent position"
-        link={
-          me?.nav.includes("consents") ? { href: "/consents", label: "Open" } : undefined
-        }
-      />
-      <CardBody className="flex flex-1 items-center px-[22px] py-[18px]">
-        <div className="w-full">
-          <Donut segments={composition.segments} centreLabel="records" />
-        </div>
-      </CardBody>
-    </Card>
-  );
-  const stagesCard = lifecycle.length > 0 && (
-    <Card className="flex h-full flex-col overflow-hidden rounded-2xl">
-      <PanelHeader
-        icon={FolderKanban}
-        title="Projects by stage"
-        link={{ href: "/projects", label: "Open" }}
-      />
-      <CardBody className="flex flex-1 flex-col justify-center gap-3 px-[18px]">
-        <BarList items={lifecycle} emptyLabel="No projects registered yet." />
-      </CardBody>
-    </Card>
-  );
-  const position = consentCard || stagesCard;
   return (
     <>
       <PageHeader title="Dashboard" />
 
       {/* Under the page's name, as the filters are on a list: the greeting at
           the left, the buttons at the right end. */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         {me && <p className="greeting">Good day, {me.full_name.split(" ")[0]}</p>}
         <div
           className="flex max-w-full flex-wrap items-center gap-2 sm:ml-auto"
@@ -137,58 +77,120 @@ export default function DashboardPage() {
           {error.userMessage()}
         </Alert>
       )}
-
       {isLoading && <DashboardSkeleton />}
+      {data && <Day data={data} />}
+    </>
+  );
+}
 
-      {data && (
-        <div className="space-y-4">
-          <KpiRow role={me?.role} counts={counts} trends={data.trends} />
+function Day({ data }: { data: DashboardData }) {
+  const { me } = useAuth();
+  // Days left are counted from when the page was opened, not from each render.
+  const [now] = React.useState(() => Date.now());
+  const [kind, setKind] = React.useState<string | null>(null);
+  const [span, setSpan] = React.useState<string | null>(null);
+  const [asks, setAsks] = React.useState<string | null>(null);
 
-          {/* Needs attention beside the position: seven and five of twelve,
-              the two cards one height. */}
-          <div className="grid items-stretch gap-4 lg:grid-cols-12">
-            <div className={position ? "lg:col-span-7" : "lg:col-span-12"}>
-              <AttentionList rows={data.attention ?? []} />
-            </div>
-            {position && (
-              <div className="lg:col-span-5" aria-label="The position">
-                {position}
-              </div>
-            )}
-          </div>
+  const kinds = React.useMemo(() => workOf(data, now), [data, now]);
+  const every = kinds.flatMap((k) => k.tasks).sort(byUrgency);
+  const tasks = every.filter(
+    (t) =>
+      (kind === null || t.kind === kind) &&
+      (span === null || spanOf(t) === span) &&
+      (asks === null || t.asks === asks),
+  );
 
-          {/* The queues, two to a row, each card the height of its pair. */}
-          {(busy.length > 0 ||
-            (data.breaches?.length ?? 0) > 0 ||
-            (consentCard && stagesCard)) && (
-            <div className="dash-queues grid items-stretch gap-4 lg:grid-cols-2">
-              <OpenBreaches breaches={data.breaches ?? []} />
-              {busy.map((queue) => (
-                <QueueCard
-                  key={queue.name}
-                  name={queue.name}
-                  items={queue.items}
-                  slug={queue.slug}
-                  href={queue.href}
-                  capped={queue.capped}
-                />
-              ))}
-              {consentCard && stagesCard}
+  // A mark is looked for in all the work, so what it leaves is never none.
+  const due = dueChart(every, span, (next) => {
+    setSpan(next);
+    setKind(null);
+    setAsks(null);
+  });
+  const asked = asksChart(every, asks, (next) => {
+    setAsks(next);
+    setKind(null);
+    setSpan(null);
+  });
+  const words = [
+    span && spans(every).find((s) => s.key === span)?.name,
+    asks && askName(asks),
+  ].filter((w): w is string => Boolean(w));
+
+  const { consents, stage, accounts, refused } = useStanding(data);
+  const fresh = newChart(data.trends ?? {}, now);
+  const present = (draws: (Draw | null)[]) => draws.filter((d) => d !== null);
+  const beside = present([due, asked]);
+  const standing = present([stage, consents, accounts, fresh, refused]);
+  // A list without dates or requests has another chart beside it, unless it is a
+  // few lines: then it takes the row, and the charts have the next.
+  if (every.length > 3 && beside.length === 0) beside.push(...standing.splice(0, 1));
+
+  // Sign-ins are the administrator's business; for everyone else they bury the
+  // events that mean something.
+  const recent = data.recent.filter(
+    (e) => me?.role === "admin" || !e.event_type.startsWith("auth."),
+  );
+  const activity: Draw | null =
+    recent.length === 0
+      ? null
+      : (at) => (
+          <RecentPanel
+            key="recent"
+            items={recent}
+            // Only for a role with an audit page: another would land on a 403.
+            all={canSee(me, "audit") ? "/audit" : undefined}
+            at={at}
+          />
+        );
+  // The list is wide, so where the charts leave one over it stands beside it.
+  const last = activity && standing.length % 2 === 1 ? standing.pop()! : null;
+  const rows: (Draw | null)[][] =
+    standing.length > 3 ? [standing.slice(0, 2), standing.slice(2)] : [standing];
+
+  return (
+    <div className="space-y-3">
+      <KpiRow role={me?.role} counts={data.counts} trends={data.trends} />
+
+      {every.length === 0 ? (
+        <AllClear checked={data.queues.map((q) => q.name)} />
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-12">
+          <WorkPanel
+            kinds={kinds}
+            kind={kind}
+            onKind={(next) => {
+              setKind(next);
+              setSpan(null);
+              setAsks(null);
+            }}
+            tasks={tasks}
+            asked={words}
+            onClear={() => {
+              setSpan(null);
+              setAsks(null);
+            }}
+            at={{
+              className: beside.length > 0 ? "lg:col-span-7" : "lg:col-span-12",
+              order: 4,
+            }}
+          />
+          {beside.length > 0 && (
+            <div className="flex min-w-0 flex-col gap-3 lg:col-span-5">
+              {beside.map((draw, i) => draw({ className: "flex-1", order: 5 + i }))}
             </div>
           )}
-          <ClearQueues names={clear} />
-
-          {/* Rendered even when empty: the panel's empty state says activity
-              will appear here, which is more use to somebody on their first day
-              than an absent section they never learn exists. */}
-          <RecentCard
-            items={recent}
-            // Only the roles with an audit page get the link. A DCO following
-            // one would land on a 403.
-            seeAllHref={me?.nav.includes("audit") ? "/audit" : undefined}
-          />
         </div>
       )}
-    </>
+
+      {(standing.length > 0 || activity) && (
+        <ChartRows rows={[...rows, [activity, last]]} />
+      )}
+      <MoreFigures
+        role={me?.role}
+        counts={data.counts}
+        said={new Set(every.map((t) => t.kind))}
+        at={{ className: "", order: 10 }}
+      />
+    </div>
   );
 }

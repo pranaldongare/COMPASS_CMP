@@ -910,11 +910,53 @@ This replaces the colours of the thirty-first pass.
 - The working out is in `features/audit/measures.ts`, the drawing in
   `components/charts`. The chart cards have no band: the title stands on white.
 
+## Forty-seventh pass, 2026-12-25: Analytics as dashboards
+
+- Every circle in a list row is the pale one, icon or initials, in every theme.
+- Each tab of figures is a dashboard in the look of the audit trail's: four
+  figures that switch the large chart, then a chart for each question. Management:
+  targets, consents and withdrawal rate by project, requests, projects, what is
+  open. Analytics: answers, projects to decisions, link to consent, time per step.
+- A drag on the large chart opens those days, a button goes back, and a pressed
+  day or part opens its register with the same filters.
+- "Every figure" keeps each figure of the catalogue, by topic, with its target.
+- A figure's own page: value, period before and target as cards, its course by
+  day, week or month (`RateLine` for a share or a time), and its parts. The
+  "About this figure" box and the tables beside the charts are gone.
+- Audit reports and Record of processing have charts over folding records.
+- Reports, schedules and targets are folding records; their forms are dialogs.
+- One query cannot give parts over time, so the large chart has parts only where
+  the catalogue has a figure for each of them.
+- `features/analytics/components/boards` has the dashboards, `measures.ts` the
+  working out. New in `components/charts`: `Bullets`, `Dumbbells`, `Funnel`,
+  `RateLine`, `FactTile`. The audit trail page and the API are as they were.
+
+## Forty-eighth pass, 2026-12-25: the dashboard, where the work starts
+
+- The four figures are on the light cards Analytics and the audit trail have: no
+  green line on top, no solid icon. Each opens its register.
+- Everything that waits is one list, "Your work": the queues, the open breaches
+  and the counts that need attention, each thing once, late first. A project to
+  approve used to come up three times.
+- When it is due and what people ask for are charts beside it; a mark pressed
+  there leaves only its own in the list, as a kind of work does.
+- Under them: projects by stage, consent records, what is new in 7 days, and for
+  the administrator the accounts by role and who was refused. A mark opens its
+  register. A chart with nothing to draw is left out.
+- With nothing waiting, one line says so, with what was looked at. The empty
+  boxes and the "Clear: ..." line are gone.
+- Counts that were sent and never shown are in "More figures".
+- `features/dashboard/work.ts` makes the list. `ChartRows` and `FigureLink` moved
+  from Analytics into `components/charts`, used by both.
+- `e2e/breaches.spec.ts` and `breach-workflow.spec.ts` look at breaches on the
+  dashboard: they are now rows of "Your work".
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`
    must still pass, since no shared file changed).
-2. Analytics toolbar: one overflow menu for export and report actions.
+2. `analytics/page.test.tsx` and `figure/[key]/page.test.tsx` still look for the
+   old cards and tables: bring them to the new pages.
 3. Truncated fact cells and table cells: a tooltip with the full value.
 4. Screenshot the pages marked "code only".
 5. Phone: the Audit trail search row, and the Consents filter pills taking one

@@ -1,88 +1,120 @@
 /**
- * The ready-made audit reports: one question of the trail, for a period.
- * The shape of the answer first - how many, by event, by who - then the rows
- * a page at a time, newest first. An officer reads their own office's.
+ * The ready-made audit reports: one question of the trail, for a period. The
+ * shape of the answer first - when, what and by whom - then its entries a page at
+ * a time, newest first. An officer reads their own office's.
+ *
+ * The charts are always of the whole report; an event or a role pressed in one
+ * narrows the entries under them, and stays lit.
  */
 "use client";
 
+import { ChartColumn, ChartSpline, Cog, ScrollText, UsersRound } from "lucide-react";
 import * as React from "react";
 
-import Link from "next/link";
-
+import {
+  ChartPanel,
+  ColumnChart,
+  number,
+  percent,
+  RingChart,
+  StackedArea,
+} from "@/components/charts";
 import { Pager, useLocalStack } from "@/components/data-display/pager";
 import {
-  FilterBar,
+  Fact,
+  PersonFact,
+  RecordCard,
+  RecordWait,
+  When,
+  WhenFact,
+} from "@/components/data-display/record-card";
+import {
   FilterSelect,
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  Skeleton,
-  Table,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
-import { useAuditVocabulary } from "@/features/audit";
-import { BreakdownBars } from "@/features/analytics/components/charts";
+import { Alert, Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { type Draw, Rows, slotAt } from "@/features/analytics/components/boards/board";
 import { MakeReport } from "@/features/analytics/components/make-report";
 import {
-  periodParams,
   type AnalyticsFilters,
+  AnalyticsToolbar,
+  DEFAULT_PERIOD,
+  periodParams,
+  type useAnalyticsFilters,
 } from "@/features/analytics/components/toolbar";
 import { roleTitle } from "@/features/analytics/format";
+import { moments, stretch } from "@/features/analytics/measures";
 import { useAuditReport } from "@/features/analytics/queries";
-import { formatDateTime, humanise } from "@/lib/format";
-import type { AuditReportSummary, Catalogue } from "@/types";
+import { useAuditVocabulary } from "@/features/audit";
+import { kindIcon } from "@/features/audit/icons";
+import { eventWords, spelled } from "@/features/audit/words";
+import { humanise } from "@/lib/format";
+import type {
+  AuditReport,
+  AuditReportRow,
+  AuditReportSummary,
+  Catalogue,
+  Figures,
+} from "@/types";
 
-/** Who did it: every staff role, and the system's own work has none. */
-const ROLES = [
-  "dpo",
-  "legal",
-  "admin",
-  "rnd_user",
-  "dco_admin",
-  "dco",
-  "rco",
-  "hr_user",
-  "management",
-  "breach_holder",
-  "data_subject",
-];
+const EVENTS = 6;
+
+/** The report's days, as the lines of a figure are. */
+function byDay(report: AuditReport, shape: AuditReportSummary): Figures {
+  return {
+    period: report.period,
+    previous: null,
+    office: null,
+    dim: null,
+    grain: "day",
+    threshold: 1,
+    metrics: [
+      {
+        series: (shape.by_day ?? []).map((d) => ({
+          bucket: d.day,
+          value: d.count,
+          suppressed: false,
+        })),
+      } as Figures["metrics"][number],
+    ],
+  };
+}
 
 export function AuditPanel({
   catalogue,
   filters,
+  set,
   onMade,
 }: {
   catalogue: Catalogue;
   filters: AnalyticsFilters;
+  set: ReturnType<typeof useAnalyticsFilters>[1];
   onMade: () => void;
 }) {
   const reports = catalogue.audit_reports;
-  // The report and what narrows it, in the address (2026-11-30): a link
-  // opens the same entries, and a bar clicked below narrows to its event or role.
+  // The report and what narrows it, in the address: a link opens the same entries.
   const [keyParam, setKey] = useFilterParam("report", reports[0]?.key ?? "");
   const key = reports.some((r) => r.key === keyParam) ? keyParam : (reports[0]?.key ?? "");
   const [event, setEvent] = useFilterParam("audit_event");
   const [role, setRole] = useFilterParam("audit_role");
   const [q, setQ] = useFilterParam("audit_q");
+  const [lit, setLit] = React.useState<string | null>(null);
   const period = periodParams(filters);
+  const asked = period ?? { period: DEFAULT_PERIOD };
   // Cursor paging: the cursors of the pages before this one, kept for one
   // question - choosing another starts again at the newest.
-  const question = `${key}|${JSON.stringify(period)}|${event}|${role}|${q}`;
-  const stack = useLocalStack(question);
+  const stack = useLocalStack(`${key}|${JSON.stringify(period)}|${event}|${role}|${q}`);
 
+  const whole = useAuditReport(
+    key,
+    { ...asked, q: q || undefined, limit: 1 },
+    period !== null,
+  );
   const query = useAuditReport(
     key,
     {
-      ...(period ?? { period: "last_30_days" }),
+      ...asked,
       cursor: stack.cursor,
       limit: stack.limit,
       event: event || undefined,
@@ -92,22 +124,116 @@ export function AuditPanel({
     period !== null,
   );
   const vocabulary = useAuditVocabulary();
-  const eventLabel = (e: string) => {
-    const known = vocabulary.data?.event_types.find((x) => x.value === e);
-    return known ? `${known.group_label}: ${known.label}` : humanise(e.replace(/\./g, " "));
+  const known = (type: string) =>
+    vocabulary.data?.event_types.find((x) => x.value === type);
+  const eventName = (type: string) => {
+    const label = known(type)?.label;
+    return label ? spelled(label) : eventWords(type);
   };
 
   if (reports.length === 0) return null;
   const info = reports.find((r) => r.key === key) ?? reports[0];
-  const data = query.data;
-  const summary = (data?.summary ?? {}) as AuditReportSummary;
+  const shape = (whole.data?.summary ?? {}) as AuditReportSummary;
+  const total = shape.total ?? 0;
+  const days = whole.data && byDay(whole.data, shape);
+  const over = days ? moments(days) : [];
+  const count = new Map((shape.by_day ?? []).map((d) => [d.day, d.count]));
+  const values = over.map((m) => count.get(m.key) ?? 0);
+  const peak = Math.max(0, ...values);
+  const busiest = shape.by_event?.[0];
+  const leader = shape.by_actor_role?.[0];
+
+  const when: Draw = (at) => (
+    <ChartPanel
+      key="when"
+      icon={ChartSpline}
+      title="Entries over time"
+      answer={{
+        value: number(peak),
+        words: `at the peak, ${over[values.indexOf(peak)]?.short}`,
+      }}
+      {...at}
+    >
+      <StackedArea
+        moments={over}
+        name="Entries by day"
+        empty="Too few days to draw."
+        layers={[{ key: "entries", name: "Entries", slot: 3, values }]}
+        onRange={(from, to) => {
+          const { start, end } = stretch(from, to, days!);
+          set.setPeriod("custom");
+          set.setStart(start);
+          set.setEnd(end);
+        }}
+      />
+    </ChartPanel>
+  );
+  const what: Draw | null = !busiest
+    ? null
+    : (at) => (
+        <ChartPanel
+          key="what"
+          icon={ChartColumn}
+          title="What happened"
+          answer={{ value: percent(busiest.count, total), words: eventName(busiest.key) }}
+          {...at}
+        >
+          <ColumnChart
+            columns={(shape.by_event ?? [])
+              .filter((r, i) => i < EVENTS || r.key === event)
+              .map((r) => ({
+                ...r,
+                name: eventName(r.key),
+                of: known(r.key)?.group_label,
+                picked: event === r.key,
+                onPick: () => setEvent(event === r.key ? "" : r.key),
+              }))}
+            total={total}
+            empty="No entries."
+          />
+        </ChartPanel>
+      );
+  const who: Draw | null = !leader
+    ? null
+    : (at) => (
+        <ChartPanel
+          key="who"
+          icon={UsersRound}
+          title="Who did it"
+          answer={{
+            value: percent(leader.count, total),
+            words: `by ${roleTitle(leader.key)}`,
+          }}
+          {...at}
+        >
+          <RingChart
+            rows={(shape.by_actor_role ?? []).map((r, i) => ({
+              ...r,
+              name: roleTitle(r.key),
+              slot: slotAt(i),
+              picked: role === r.key,
+              onPick: () => setRole(role === r.key ? "" : r.key),
+            }))}
+            centre="entries"
+            empty="No entries."
+            lit={lit}
+            onLit={setLit}
+          />
+        </ChartPanel>
+      );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <FilterBar>
+    <>
+      <AnalyticsToolbar
+        catalogue={catalogue}
+        filters={filters}
+        set={set}
+        showCompare={false}
+        showOffice={false}
+        more={[
           <FilterSelect
-            label="Audit report"
+            key="report"
+            label="Report"
             value={key}
             onChange={(v) => {
               if (!v) return;
@@ -116,156 +242,129 @@ export function AuditPanel({
             }}
             options={reports.map((r) => ({ value: r.key, label: r.title }))}
             allLabel={null}
-          />
-          <FilterSelect
-            label="Event"
-            value={event}
-            onChange={setEvent}
-            options={(query.data?.events ?? []).map((e) => ({
-              value: e,
-              label: eventLabel(e),
-            }))}
-            allLabel="Every event"
-          />
-          <FilterSelect
-            label="Role"
-            value={role}
-            onChange={setRole}
-            options={ROLES.map((r) => ({ value: r, label: roleTitle(r) }))}
-            allLabel="Anyone"
-          />
+          />,
           <SearchBox
+            key="search"
             label="Search"
             value={q}
             instant={false}
             placeholder="A reference, a name, a reason"
             onSubmit={setQ}
-          />
-        </FilterBar>
-        {period && (
-          <MakeReport
-            catalogue={catalogue}
-            kind="audit"
-            params={{ ...period, audit: info.key }}
-            onMade={onMade}
-          />
-        )}
-      </div>
-      <p className="text-sm text-text-muted">{info.description}</p>
-
-      {period === null ? null : query.isLoading ? (
-        <Skeleton className="h-60" />
-      ) : query.isError ? (
+          />,
+          (event || role) && (
+            <span key="all">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setEvent("");
+                  setRole("");
+                }}
+              >
+                Every entry
+              </Button>
+            </span>
+          ),
+        ]}
+        action={
+          period && (
+            <MakeReport
+              catalogue={catalogue}
+              kind="audit"
+              params={{ ...period, audit: info.key }}
+              onMade={onMade}
+            />
+          )
+        }
+      />
+      <p className="sr-only">{info.description}</p>
+      {period === null ? null : query.isError || whole.isError ? (
         <Alert tone="danger" title="Could not read this audit report">
-          {query.error.userMessage()}
+          {(query.error ?? whole.error)!.userMessage()}
         </Alert>
-      ) : data ? (
-        <>
-          <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)]">
-            <Card>
-              <CardBody>
-                <p className="text-[0.8125rem] font-medium text-text-muted">Entries</p>
-                <p className="tabular mt-1.5 text-[1.75rem] leading-none font-semibold">
-                  {data.total.toLocaleString("en-IN")}
-                </p>
-                <p className="mt-2 text-xs text-text-subtle">{data.period.label}</p>
-              </CardBody>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">By event</CardTitle>
-              </CardHeader>
-              <CardBody>
-                <BreakdownBars
-                  label="Entries by event"
-                  items={(summary.by_event ?? []).map((r) => ({
-                    key: r.key,
-                    label: eventLabel(r.key),
-                    value: r.count,
-                    text: r.count.toLocaleString("en-IN"),
-                    selected: event === r.key,
-                    onSelect: () => setEvent(event === r.key ? "" : r.key),
-                  }))}
-                />
-              </CardBody>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">By role</CardTitle>
-              </CardHeader>
-              <CardBody>
-                <BreakdownBars
-                  label="Entries by the role of who did it"
-                  items={(summary.by_actor_role ?? []).map((r) => ({
-                    key: r.key,
-                    label: roleTitle(r.key),
-                    value: r.count,
-                    text: r.count.toLocaleString("en-IN"),
-                    selected: role === r.key,
-                    onSelect: () => setRole(role === r.key ? "" : r.key),
-                  }))}
-                />
-              </CardBody>
-            </Card>
+      ) : !query.data || !whole.data ? (
+        <div className="space-y-3">
+          <Skeleton className="h-80 rounded-2xl" />
+          <RecordWait />
+        </div>
+      ) : total === 0 ? (
+        <Card className="rounded-2xl">
+          <EmptyState
+            icon={<ScrollText />}
+            title={`Nothing in ${whole.data.period.label}`}
+          />
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          <Rows rows={[[when, what, who]]} />
+          <div className="record-list" aria-label={info.title}>
+            {query.data.items.map((row) => (
+              <EntryCard
+                key={row.log_uuid}
+                row={row}
+                title={eventName(row.event_type)}
+                area={known(row.event_type)?.group_label}
+              />
+            ))}
           </div>
+          <Pager
+            stack={stack}
+            shown={query.data.items.length}
+            total={query.data.total}
+            hasNext={Boolean(query.data.next_cursor)}
+            onNext={() => stack.next(query.data!.next_cursor)}
+          />
+        </div>
+      )}
+    </>
+  );
+}
 
-          <Card>
-            {data.items.length === 0 ? (
-              <EmptyState
-                title="Nothing in this period"
-                description="No entry of this report's events was recorded in the period."
-              />
-            ) : (
-              <Table aria-label={`${info.title}, ${data.period.label}`}>
-                <thead>
-                  <tr>
-                    <Th>When</Th>
-                    <Th>Event</Th>
-                    <Th>By</Th>
-                    <Th>Role</Th>
-                    <Th>About</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((row) => (
-                    <Tr key={row.log_uuid}>
-                      <Td className="whitespace-nowrap">
-                        {formatDateTime(row.occurred_at)}
-                      </Td>
-                      <Td>{eventLabel(row.event_type)}</Td>
-                      <Td>{row.actor_name ?? (row.actor_uuid ? "—" : "System")}</Td>
-                      <Td>{roleTitle(row.actor_role)}</Td>
-                      <Td>
-                        {row.entity_href ? (
-                          <Link
-                            href={row.entity_href}
-                            className="text-accent-text hover:underline"
-                          >
-                            {row.entity_label ?? row.entity_noun ?? "Open"}
-                          </Link>
-                        ) : (
-                          (row.subject_name ??
-                          row.entity_label ??
-                          (row.entity_type ? humanise(row.entity_type) : "—"))
-                        )}
-                      </Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </Table>
-            )}
-            {data.items.length > 0 && (
-              <Pager
-                stack={stack}
-                shown={data.items.length}
-                total={data.total}
-                hasNext={Boolean(data.next_cursor)}
-                onNext={() => stack.next(data.next_cursor)}
-              />
-            )}
-          </Card>
-        </>
-      ) : null}
-    </div>
+/** One entry of the report; it opens the record it is about. */
+function EntryCard({
+  row: r,
+  title,
+  area,
+}: {
+  row: AuditReportRow;
+  title: string;
+  area: string | undefined;
+}) {
+  const about =
+    r.entity_label ??
+    r.subject_name ??
+    r.entity_noun ??
+    (r.entity_type ? humanise(r.entity_type) : null);
+  return (
+    <RecordCard
+      icon={kindIcon(r.event_type)}
+      title={title}
+      href={r.entity_href ?? undefined}
+      openLabel="Open the record"
+      line={area}
+      lineWidth={[10, 16]}
+      cols={[
+        [12, 18],
+        [17, 24],
+        [9, 11],
+      ]}
+      details={[
+        ["Area", area],
+        ["Done by", r.actor_name ?? "The platform"],
+        ["Their role", r.actor_role && roleTitle(r.actor_role)],
+        ["When", <When key="w" at={r.occurred_at} />],
+        ["Record", r.entity_label ?? r.entity_noun],
+        ["About", r.subject_name ?? "Nobody"],
+      ]}
+    >
+      {r.actor_name ? (
+        <PersonFact name={r.actor_name} label={roleTitle(r.actor_role)} />
+      ) : (
+        <Fact icon={Cog} label="Done by the platform">
+          System
+        </Fact>
+      )}
+      <Fact label="The record">{about ?? <span className="rec-none">No record</span>}</Fact>
+      <WhenFact at={r.occurred_at} />
+    </RecordCard>
   );
 }
