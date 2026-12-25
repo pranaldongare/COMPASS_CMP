@@ -236,8 +236,11 @@ export function MyRequestForm({
 /** From the notice link, with no account. Neutral whatever happens. */
 export function PublicRequestForm({
   onDone,
+  other,
 }: {
   onDone: (receipt: PublicRequestReceipt) => void;
+  /** The other way on, at the far end of the button's line. */
+  other?: React.ReactNode;
 }) {
   const [pending, setPending] = React.useState(false);
   const form = useApiForm<PublicRequestValues, PublicRequestFormValues>(publicRequestSchema, {
@@ -272,18 +275,20 @@ export function PublicRequestForm({
       </Field>
       <TypeBlurb type={type} />
 
-      <Field
-        label="The email or mobile you registered with"
-        hint="We send a verification code to the contact we already hold for you - never to a new one typed here."
-        required
-        error={form.formState.errors.contact?.message}
-      >
-        {(p) => <Input {...p} autoComplete="email" {...form.register("contact")} />}
-      </Field>
+      <div className="ask-pair">
+        <Field
+          label="The email or mobile you registered with"
+          hint="We send a verification code to the contact we already hold for you - never to a new one typed here."
+          required
+          error={form.formState.errors.contact?.message}
+        >
+          {(p) => <Input {...p} autoComplete="email" {...form.register("contact")} />}
+        </Field>
 
-      <Field label="Your name" error={form.formState.errors.name?.message}>
-        {(p) => <Input {...p} autoComplete="name" {...form.register("name")} />}
-      </Field>
+        <Field label="Your name" error={form.formState.errors.name?.message}>
+          {(p) => <Input {...p} autoComplete="name" {...form.register("name")} />}
+        </Field>
+      </div>
 
       <Field
         label="Your request"
@@ -294,9 +299,12 @@ export function PublicRequestForm({
         {(p) => <Textarea {...p} rows={5} maxLength={20_000} {...form.register("request_text")} />}
       </Field>
 
-      <Button type="submit" variant="primary" loading={pending}>
-        Send the request
-      </Button>
+      <div className="ask-foot">
+        <Button type="submit" variant="primary" loading={pending}>
+          Send the request
+        </Button>
+        {other}
+      </div>
     </form>
   );
 }

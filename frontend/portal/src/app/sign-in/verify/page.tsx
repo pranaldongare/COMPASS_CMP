@@ -7,7 +7,6 @@
  */
 "use client";
 
-import { KeyRound } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -17,7 +16,7 @@ import { config } from "@/lib/config";
 export default function VerifyForwardPage() {
   return (
     <PortalAuth
-      icon={KeyRound}
+      art="key"
       title="Verify it is you"
       subtitle="Staff sign in on the console. Taking you there."
     >

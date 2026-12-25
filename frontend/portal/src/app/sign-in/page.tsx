@@ -20,16 +20,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronRight,
-  Mail,
-  MailCheck,
-  Smartphone,
-  UserPlus,
-  UserRound,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -38,6 +29,7 @@ import { z } from "zod";
 
 import { PortalAuth } from "@/components/layout/portal-auth";
 import { ReportIncidentLink } from "@/components/layout/report-incident-link";
+import { SignArt } from "@/components/layout/sign-art";
 import { AuthPageGate } from "@/components/security";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button } from "@/components/ui/primitives";
@@ -61,8 +53,7 @@ export default function SignInPage() {
   const [sentTo, setSentTo] = React.useState<string | null>(null);
   return (
     <PortalAuth
-      tall={!sentTo}
-      icon={sentTo ? MailCheck : UserRound}
+      art={sentTo ? "mail" : "key"}
       title={sentTo ? "Enter your code" : `Sign in to ${config.productName}`}
       subtitle={
         sentTo ? (
@@ -77,32 +68,34 @@ export default function SignInPage() {
       footer={
         !sentTo && (
           <>
-            <p className="auth-or">New here?</p>
-            <div className="grid gap-2">
+            <p className="auth-or">or</p>
+            <div className="auth-doors">
               <Link href="/sign-up" className="auth-door">
-                <span className="auth-door-tile">
-                  <UserPlus aria-hidden="true" />
-                </span>
-                <span className="flex-1">
+                <SignArt of="person" />
+                <span>
                   <b>Create an account</b> All you need is your mobile number
                 </span>
-                <ChevronRight aria-hidden="true" />
+                <ArrowUpRight aria-hidden="true" />
               </Link>
               <ReportIncidentLink />
             </div>
-            <ul className="auth-links">
-              <li>
-                <Link href="/rights">Your rights and how to exercise them</Link>
-              </li>
-              <li>
-                Nominated by someone?{" "}
-                <Link href="/rights/nominee">Act on their behalf here</Link>
-              </li>
-              <li>
-                Staff? <a href={config.staffPortalUrl}>Sign in to the console</a>
-              </li>
-            </ul>
           </>
+        )
+      }
+      foot={
+        sentTo ? undefined : (
+          <ul className="auth-links">
+            <li>
+              <Link href="/rights">Your rights and how to exercise them</Link>
+            </li>
+            <li>
+              Staff? <a href={config.staffPortalUrl}>Sign in to the console</a>
+            </li>
+            <li>
+              Nominated by someone?{" "}
+              <Link href="/rights/nominee">Act on their behalf here</Link>
+            </li>
+          </ul>
         )
       }
     >

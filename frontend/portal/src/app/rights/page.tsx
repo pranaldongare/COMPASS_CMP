@@ -125,21 +125,23 @@ export default function RightsPage() {
                     </button>
                   </>
                 ) : (
-                  <>
-                    <PublicRequestForm onDone={setReceipt} />
-                    <button
-                      type="button"
-                      className="text-link"
-                      onClick={() => setVerifyOnly(true)}
-                    >
-                      Already have a reference and a code? Verify it here.
-                    </button>
-                  </>
+                  <PublicRequestForm
+                    onDone={setReceipt}
+                    other={
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => setVerifyOnly(true)}
+                      >
+                        Already have a reference and a code? Verify it here.
+                      </button>
+                    }
+                  />
                 )}
               </div>
             </section>
 
-            <div className="grid gap-3">
+            <div className="side-fill">
               <Door
                 href="/sign-in"
                 icon={KeyRound}

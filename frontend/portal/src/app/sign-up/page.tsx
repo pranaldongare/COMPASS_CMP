@@ -17,15 +17,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ArrowRight,
-  Mail,
-  MailCheck,
-  RotateCw,
-  Smartphone,
-  UserPlus,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, Mail, RotateCw, Smartphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -159,8 +151,8 @@ function SignUpFlow() {
 
   return (
     <PortalAuth
-      tall
-      icon={UserPlus}
+      foot={null}
+      art="person"
       title="Create your account"
       subtitle="For people whose data is being collected."
       footer={
@@ -177,9 +169,9 @@ function SignUpFlow() {
         {unregistered && !taken && (
           <Alert tone="warning" title="No account exists for that contact">
             <p>
-              We have no account for <strong>{arrivedWith}</strong>. Register below to create
-              one{arrivedByEmail ? "; you will need a mobile number too" : ""}. If you
-              registered with another contact,{" "}
+              We have no account for <strong>{arrivedWith}</strong>. Register below to
+              create one{arrivedByEmail ? "; you will need a mobile number too" : ""}. If
+              you registered with another contact,{" "}
               <Link
                 href="/sign-in"
                 className="font-medium text-accent-text underline underline-offset-2"
@@ -217,40 +209,42 @@ function SignUpFlow() {
           {(p) => <EntryInput {...p} {...form.register("full_name")} autoComplete="name" />}
         </EntryField>
 
-        <EntryField
-          label="Mobile number"
-          icon={Smartphone}
-          hint="Your sign-in codes come here. We will send one now to confirm it."
-          error={form.formState.errors.mobile?.message}
-        >
-          {(p) => (
-            <EntryInput
-              {...p}
-              {...form.register("mobile")}
-              type="tel"
-              autoComplete="tel"
-              placeholder="+91 ..."
-            />
-          )}
-        </EntryField>
+        <div className="entry-pair">
+          <EntryField
+            label="Mobile number"
+            icon={Smartphone}
+            hint="Your sign-in codes come here. We will send one now to confirm it."
+            error={form.formState.errors.mobile?.message}
+          >
+            {(p) => (
+              <EntryInput
+                {...p}
+                {...form.register("mobile")}
+                type="tel"
+                autoComplete="tel"
+                placeholder="+91 ..."
+              />
+            )}
+          </EntryField>
 
-        <EntryField
-          label="Email address"
-          icon={Mail}
-          hint="Optional. If you give one, we will confirm it too, and you can sign in with either."
-          error={form.formState.errors.email?.message}
-          required={false}
-        >
-          {(p) => (
-            <EntryInput
-              {...p}
-              {...form.register("email")}
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.org"
-            />
-          )}
-        </EntryField>
+          <EntryField
+            label="Email address"
+            icon={Mail}
+            hint="Optional. If you give one, we will confirm it too, and you can sign in with either."
+            error={form.formState.errors.email?.message}
+            required={false}
+          >
+            {(p) => (
+              <EntryInput
+                {...p}
+                {...form.register("email")}
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.org"
+              />
+            )}
+          </EntryField>
+        </div>
 
         <AdultConfirmation
           error={form.formState.errors.adult_confirmed?.message}
@@ -380,8 +374,8 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
 
   return (
     <PortalAuth
-      tall
-      icon={MailCheck}
+      foot={null}
+      art="mail"
       title="Confirm your contacts"
       subtitle={
         email
@@ -406,33 +400,37 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
       <form method="post" onSubmit={submit} noValidate className="space-y-4">
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <CodeField
-          label="Code sent to your mobile"
-          hint={mobile}
-          value={mobileCode}
-          onChange={setMobileCode}
-          autoFocus
-        />
+        {/* One beside the other when both were asked for; the words of the second are
+            too long for that when it was not. */}
+        <div className={email ? "entry-pair" : "space-y-3"}>
+          <CodeField
+            label="Code sent to your mobile"
+            hint={mobile}
+            value={mobileCode}
+            onChange={setMobileCode}
+            autoFocus
+          />
 
-        {/* With a mobile alone, still a box for an email's code: a sign-up
+          {/* With a mobile alone, still a box for an email's code: a sign-up
             started before with an email has sent a code there too, and may
             need it to finish. Shown to everybody alike, since the page cannot
             know. It replaces a way back to the details, which could not
             change where the codes go. */}
-        <CodeField
-          label={
-            email
-              ? "Code sent to your email"
-              : "Code sent to your email, if you gave one before"
-          }
-          hint={
-            email ??
-            "Only if you started signing up before and gave an email then: a code has gone there too. Otherwise leave this empty."
-          }
-          required={Boolean(email)}
-          value={emailCode}
-          onChange={setEmailCode}
-        />
+          <CodeField
+            label={
+              email
+                ? "Code sent to your email"
+                : "Code sent to your email, if you gave one before"
+            }
+            hint={
+              email ??
+              "Only if you started signing up before and gave an email then: a code has gone there too. Otherwise leave this empty."
+            }
+            required={Boolean(email)}
+            value={emailCode}
+            onChange={setEmailCode}
+          />
+        </div>
 
         {/* Said to everybody alike: the server's one refusal cannot say that a
             code was cancelled, or which one. */}

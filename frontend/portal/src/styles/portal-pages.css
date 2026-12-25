@@ -682,17 +682,55 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* On the sign-in page the white slides over to the one chosen, and the two names say
+   enough by themselves: the question is left to a screen reader. */
+.portal-auth .medium-legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.portal-auth .auth-form .medium {
+  position: relative;
+  gap: 0;
+  padding: 0.3125rem;
+}
+.portal-auth .auth-form .medium::before {
+  content: "";
+  position: absolute;
+  inset: 0.3125rem auto 0.3125rem 0.3125rem;
+  width: calc(50% - 0.3125rem);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px -4px rgb(20 80 52 / 0.3);
+  transition: transform 260ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.portal-auth .auth-form .medium:has([value="email"]:checked)::before {
+  transform: translateX(100%);
+}
+.portal-auth .auth-form .medium > label {
+  height: 2.75rem;
+  font-size: 0.9375rem;
+}
+.portal-auth .auth-form .medium > label:has(:checked) {
+  background: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-auth .auth-form .medium::before {
+    transition: none;
+  }
+}
 
 /* The other places somebody at this page may have been looking for. */
 .auth-links {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem 1.25rem;
   text-align: center;
 }
 .auth-links a {
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 700;
 }
 .auth-links a:hover {
   text-decoration: underline;
@@ -766,7 +804,10 @@
   padding-inline: 1rem;
 }
 .public-in.is-wide {
-  max-width: 72rem;
+  max-width: 88rem;
+}
+.is-wide .public-lede {
+  max-width: none;
 }
 .portal-bar.public-bar {
   position: sticky;
@@ -846,6 +887,35 @@
   color: var(--text-muted);
   font-size: var(--f-text);
   line-height: 1.55;
+}
+
+/* Two short entries side by side, and the button with the other way on at the far end
+   of its line. */
+.ask-pair {
+  display: grid;
+  gap: 1rem;
+}
+.ask-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+@media (min-width: 48rem) {
+  .ask-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The side column ends where the form beside it does. */
+.side-fill {
+  display: grid;
+  align-self: stretch;
+  gap: 0.75rem;
+}
+.side-fill > .pick {
+  align-content: start;
 }
 
 /* What is done at the left, what goes with it at the right. */
