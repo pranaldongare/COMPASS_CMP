@@ -64,7 +64,8 @@ export const EMPTY_FILTERS: AuditFilterState = {
 
 export const FILTER_KEYS = Object.keys(EMPTY_FILTERS) as (keyof AuditFilterState)[];
 
-const ROLES = [
+/** The roles an actor can be asked for by. */
+export const AUDIT_ROLES = [
   "dpo",
   "admin",
   "legal",
@@ -90,8 +91,9 @@ export function toApiParams(f: AuditFilterState): Record<string, string> {
   if (f.actor) out.actor = f.actor;
   if (f.entity_type) out.entity_type = f.entity_type;
   if (f.entity && f.entity_type) out.entity = f.entity;
-  if (f.from) out.from = `${f.from}T00:00:00Z`;
-  if (f.to) out.to = `${f.to}T23:59:59Z`;
+  // A day is India's day, as it is in the counts by day, not Greenwich's.
+  if (f.from) out.from = `${f.from}T00:00:00+05:30`;
+  if (f.to) out.to = `${f.to}T23:59:59+05:30`;
   return out;
 }
 
@@ -149,7 +151,7 @@ export function AuditFilters({
         label="Actor role"
         value={value.actor_role}
         onChange={(v) => onChange({ actor_role: v })}
-        options={ROLES.map((r) => ({ value: r, label: statusLabel("role", r) }))}
+        options={AUDIT_ROLES.map((r) => ({ value: r, label: statusLabel("role", r) }))}
         allLabel="Any role"
       />
       <FilterDate

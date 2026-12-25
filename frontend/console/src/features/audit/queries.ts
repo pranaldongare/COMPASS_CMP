@@ -6,7 +6,6 @@
 import { useQuery } from "@tanstack/react-query";
 
 import {
-  getAuditSummary,
   getAuditVocabulary,
   listAudit,
   lookupAudit,
@@ -17,7 +16,6 @@ import { keys } from "@/lib/query";
 import type {
   AuditEntry,
   AuditLookupHit,
-  AuditSummary,
   AuditVerification,
   AuditVocabulary,
   Page,
@@ -27,13 +25,6 @@ export function useAudit(filters: Record<string, unknown> = {}) {
   return useQuery<Page<AuditEntry>, ApiError>({
     queryKey: keys.audit.list(filters),
     queryFn: () => listAudit(filters),
-  });
-}
-
-export function useAuditSummary(filters: Record<string, unknown> = {}) {
-  return useQuery<AuditSummary, ApiError>({
-    queryKey: keys.audit.summary(filters),
-    queryFn: () => getAuditSummary(filters),
   });
 }
 

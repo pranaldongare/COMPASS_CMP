@@ -807,6 +807,109 @@ This replaces the colours of the thirty-first pass.
   "Open notice: Retail Footfall Pilot". The name still opens the record too.
 - The space between the columns is a little less, so no name lost its room to it.
 
+## Forty-first pass, 2026-12-25: no explanations on the pages
+
+- The boxes and grey lines that only explained how the platform works are gone
+  from every page and form: sites, links, templates, messages, users, imports,
+  collections, the settings pages, and the project, notice, purpose, consent,
+  request and breach records.
+- What stays is what is true of this record now (errors, empty lists, "sent
+  back", "nobody is on the list"), the hint under a field, and the warning just
+  before something that cannot be undone. Most of those are now one short line.
+- Three lines were kept on purpose, shorter: a new site on a published notice
+  needs a new notice version (in the Add site form); the platform does not send
+  reports to the DPDP Board or CERT-In; an export has people who withdrew in it.
+- Tests that look for removed words need the new ones: `record-actions.test.tsx`
+  ("cannot be retired") and `e2e/links.spec.ts` ("the link is a credential").
+- Not seen on screen: the breach record's cards. The demo data has no breach.
+
+## Forty-second pass, 2026-12-25: the audit summary, a card for each count
+
+- The one large sheet of bars over the audit trail is now four figures (entries,
+  days covered, most common event, areas covered) and a small card for every
+  area, event and actor role: a picture, a count, a name.
+- Pressing a card filters the trail to it; pressing it again takes that off. A
+  group folds under its name and stays folded in this browser.
+- The entries-per-day chart is the small line in the Entries figure. It drew only
+  the days that had entries, so three days filled the width of thirty; the line
+  has every day.
+- If the counts cannot be read the page says so. It showed a grey box for ever.
+- The trail's pictures are in `features/audit/icons.ts`, shared by list and cards.
+
+## Forty-third pass, 2026-12-25: the audit trail in two tabs
+
+- Dashboard (the counts) and Entries (the list), as words along a thin rule with
+  a bar under the open one (`tabs-line`, console-content.css). The filters and
+  the two buttons stand above both tabs and act on both.
+- Pressing a count on the dashboard now opens Entries with only those rows.
+- The page opens on the dashboard; a link that asks about one record opens on
+  its entries. The tab is in the address, so it can be reloaded or shared.
+- Tests that open /audit and look for rows need `?tab=entries` first
+  (`e2e/audit.spec.ts`).
+
+## Forty-fourth pass, 2026-12-25: the audit dashboard with charts
+
+- One set of charts for the console, `components/charts`: a line over its area by
+  day, a ring of four parts at most, columns, a half dial, and a small ring round
+  a picture. Hover, arrow keys and a hidden table read them.
+- Audit, Dashboard tab, in the order a reviewer reads: four figures; To review
+  (the ready-made audit reports, counted over 30 days); Activity by day, for all
+  entries or one of the three busiest areas, beside Who did it; Top events beside
+  Busiest area; every area with a ring for its share; the latest entries.
+- To review counts the whole trail, so it is hidden while a filter is on. A card
+  opens its report in Analytics.
+- A day, a role, an event or an area opens its entries; a latest entry opens
+  itself.
+- The date filters now mean India's day, as the counts by day do. They meant
+  Greenwich's, so a day's rows and its count differed by up to 5½ hours.
+- The numbers come from endpoints that existed: `/audit/summary`, `/audit` and
+  `/analytics/audit-reports`.
+- Ring colours are `--part-1` to `--part-4` (console-content.css, and by theme in
+  console-tints.css): neighbours differ by 15 or more in every theme, measured.
+- The same charts were tried on /dashboard and Analytics and taken back the same
+  day: only the audit page was asked for.
+
+## Forty-fifth pass, 2026-12-25: the audit dashboard as analytics
+
+- No lists or tables on the Dashboard tab: the latest entries, the To review
+  cards and the card for every area are gone. The Entries tab has the rows.
+- Nine charts, each for one question: Activity (stacked areas by role), Who did
+  it (ring), Where it happened (treemap), Worth a look (radial bars from the
+  audit reports), When it happens (weekday by hour), Sign-ins that went through
+  (half dial), Who works on what (bubbles, role by area), Most active people
+  (lollipops), What happened most (columns).
+- A press filters the whole dashboard in place; a second press takes it off. A
+  day opens into its hours, an area into its events. A chart left with nothing
+  to compare is dropped and the rest close up.
+- With a From date set, the count is compared with the same number of days before.
+  Period buttons and a "View entries" button were tried and taken off at the
+  user's word: the date filters and the Entries tab already do both.
+- One query, `features/audit/picture.ts`, asks the endpoints that existed, so all
+  the charts change together. Hours and people are read from the latest 1,000
+  entries; a chart says so when that is not all of them.
+- This replaces the layout of the forty-fourth pass; its chart kit is extended.
+
+## Forty-sixth pass, 2026-12-25: the audit dashboard as one instrument
+
+- The four figures are buttons: entries, people, sign-ins or records, each drawn
+  over time in the large chart, by role or by area, as areas or columns.
+- A drag across that chart (or Shift with the arrow keys) opens those days; three
+  days or fewer are drawn by the hour; "All days" goes back.
+- What the pointer is on is lit in every chart that has it: a role in the ring,
+  the large chart, the flow and the people; an area in the blocks and the flow.
+- Each chart says its answer under its title: "38% by DPO", "91% before 8 am or
+  after 8 pm".
+- Who works on what is a flow from roles to areas (inside an area, to its events)
+  in place of the bubbles, which read as a table. Small ends are one "N more", so
+  each side adds up to what the page counts.
+- Where it happened has names on its blocks, slivers in one "N more", and a view
+  without sign-ins, which are over half of the trail.
+- When it happens has the hours of all days over the week; a weekday that is one
+  date can be opened. Who did it lists six roles and the rest on a press.
+- People and records are counted once each, however many days they come up on.
+- The working out is in `features/audit/measures.ts`, the drawing in
+  `components/charts`. The chart cards have no band: the title stands on white.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

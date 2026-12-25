@@ -118,6 +118,20 @@
   --disc-from: #56b481;
   --disc-to: #378759;
   --bar-from: #98d9b2;
+  /* Four parts of one ring in one colour, strong and pale by turns, so any two
+     side by side are told apart by every eye (measured in all the themes). */
+  --part-1: #3a8f5f;
+  --part-2: #ade8c6;
+  --part-3: #5cb585;
+  --part-4: #dff7e9;
+  /* How much, in five steps of the one green; nought is only a mark. */
+  --heat-0: color-mix(in oklab, var(--viz-track) 45%, var(--surface));
+  --heat-1: color-mix(in oklab, var(--viz-one) 24%, var(--surface));
+  --heat-2: color-mix(in oklab, var(--viz-one) 44%, var(--surface));
+  --heat-3: color-mix(in oklab, var(--viz-one) 68%, var(--surface));
+  --heat-4: var(--viz-one);
+  --heat-5: var(--part-1);
+  --tile-deep: var(--part-1);
   --shade: rgb(20 80 52 / 0.42);
   --state: #409a67;
   --state-near: #79c59a;
@@ -204,6 +218,13 @@
   --row-alt: #204935;
 
   --viz-one: #6dc899;
+  --part-ink: var(--viz-1);
+  --part-1: color-mix(in oklab, var(--part-ink) 20%, #ffffff);
+  --part-2: color-mix(in oklab, var(--part-ink) 74%, var(--surface));
+  --part-3: color-mix(in oklab, var(--part-ink) 72%, #ffffff);
+  --part-4: color-mix(in oklab, var(--part-ink) 36%, var(--surface));
+  /* So large a thing would glare in the ring's near-white. */
+  --tile-deep: var(--viz-one);
   --viz-track: #2c5e46;
   --viz-grid: #32664b;
 
@@ -553,6 +574,48 @@ html:has(.console-frame) {
     overflow: visible;
     border-radius: 1.25rem;
   }
+}
+
+/* The page in halves, not a record in parts (`tabs-line`): words along a thin
+   rule, and a bar as wide as the word under the open one. */
+.console-sheet [role="tablist"].tabs-line.border-b {
+  flex-wrap: nowrap;
+  gap: 1.75rem;
+  width: 100%;
+  margin-bottom: 1.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+.console-sheet [role="tablist"].tabs-line.border-b > [role="tab"],
+.console-sheet
+  [role="tablist"].tabs-line.border-b
+  > [role="tab"]:not([aria-selected="true"], :disabled):hover {
+  border-radius: 0;
+  background: none;
+  padding: 0.25rem 0 0.7rem;
+  font-size: var(--f-head);
+  font-weight: 600;
+}
+.console-sheet [role="tablist"].tabs-line.border-b > [role="tab"][aria-selected="true"] {
+  background: none;
+  color: var(--accent-text);
+}
+.console-sheet [role="tablist"].tabs-line.border-b > [role="tab"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.2333rem;
+  border-radius: 999px 999px 0 0;
+  background: transparent;
+  content: "";
+  transition: background-color 0.15s;
+}
+.console-sheet
+  [role="tablist"].tabs-line.border-b
+  > [role="tab"][aria-selected="true"]::after {
+  background: var(--accent);
 }
 
 /* A switch of two or three, on a chart: the same shape, quieter. */
@@ -1109,4 +1172,48 @@ input[type="file"]::file-selector-button {
   border-radius: var(--card-r);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
+}
+
+/* ================================================================= charts
+   A chart's card comes in just after the one before it, a line is drawn from its
+   first day, a column grows from its foot. base.css stills them all for someone
+   who asked for less motion. */
+@keyframes chart-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes chart-wipe {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+@keyframes chart-rise {
+  from {
+    scale: 1 0;
+  }
+}
+.chart-in {
+  animation: chart-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--place, 0) * 45ms);
+}
+/* On a card of its own white, the icon's disc is the pale green. */
+.console-sheet .chart-in h2 > svg:first-child {
+  background: var(--accent-subtle);
+}
+.chart-wipe {
+  animation: chart-wipe 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.chart-rise {
+  animation: chart-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-in {
+    animation-delay: 0s;
+  }
 }

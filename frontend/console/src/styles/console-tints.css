@@ -334,6 +334,10 @@
   --cat-4: color-mix(in oklab, var(--c-mate) 55%, var(--c-ink));
   --cat-5: color-mix(in oklab, var(--c-quiet) 54%, var(--c-card));
   --viz-one: var(--c-brand);
+  --part-1: var(--c-brand);
+  --part-2: color-mix(in oklab, var(--c-brand) 40%, var(--c-card));
+  --part-3: color-mix(in oklab, var(--c-brand) 76%, var(--c-card));
+  --part-4: color-mix(in oklab, var(--c-brand) 15%, var(--c-card));
   --viz-track: var(--c-line);
   --row-line: color-mix(in oklab, var(--c-line) 72%, var(--c-card));
   --row-hover: color-mix(in oklab, var(--c-tint) 60%, var(--c-card));
@@ -395,6 +399,7 @@
   --cat-4: color-mix(in oklab, var(--c-mate) 65%, var(--c-card));
   --cat-5: color-mix(in oklab, var(--c-quiet) 92%, var(--c-card));
   --viz-one: var(--c-lift);
+  --part-ink: var(--c-lift);
   --viz-track: var(--c-line);
   --row-line: color-mix(in oklab, var(--c-line) 80%, var(--c-card));
   --row-hover: var(--c-tint);
