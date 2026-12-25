@@ -75,6 +75,25 @@ export function activityByMonth(items: AuditEntry[], total: number, now: number)
   };
 }
 
+/** How many of something there were at the end of each of these months, the last of
+ *  them being now: what had begun by then and had not ended. */
+export function standingByMonth(
+  spans: { from: string; to?: string | null }[],
+  months: Month[],
+  now: number,
+): number[] {
+  return months.map((m, i) => {
+    const next = Number(m.key) + 1;
+    const end =
+      i === months.length - 1
+        ? now
+        : new Date(Math.floor(next / 12), next % 12, 1).getTime();
+    return spans.filter(
+      (s) => Date.parse(s.from) <= end && !(s.to && Date.parse(s.to) <= end),
+    ).length;
+  });
+}
+
 /* ------------------------------------------------------------ time taken */
 
 export interface Clocked extends Taken {

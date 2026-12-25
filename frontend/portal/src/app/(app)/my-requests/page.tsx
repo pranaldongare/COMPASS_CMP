@@ -38,7 +38,7 @@ export default function MyRequestsPage() {
 function ListView() {
   const router = useRouter();
   const address = useAddress("/my-requests");
-  // `?new=1` opens the form: the home page's "Make a request" lands here. Closing
+  // `?new=1` opens the form, for a link that means to. Closing
   // the form drops it from the address, so a reload does not open it again.
   const asked = useSearchParams().get("new") === "1";
   const [asking, setAsking] = React.useState(false);

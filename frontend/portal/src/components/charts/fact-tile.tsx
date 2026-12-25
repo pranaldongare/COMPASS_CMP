@@ -1,11 +1,13 @@
 /**
  * A figure on a card: its icon in a round disc, its name, the number and one line
- * about it. Pressed, it opens the page the number is counted from.
+ * about it, with the way it came there drawn small in the corner. Pressed, it opens
+ * the page the number is counted from.
  */
 import { AlertTriangle, ArrowUpRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { MiniTrend } from "@/components/charts/mini";
 import { cn } from "@/lib/format";
 
 export function FactTile({
@@ -13,7 +15,7 @@ export function FactTile({
   value,
   hint,
   alarm = false,
-  picture,
+  trend,
   icon: Icon,
   href,
   order,
@@ -23,15 +25,15 @@ export function FactTile({
   hint?: string | null;
   /** The hint says something is late or waiting. */
   alarm?: boolean;
-  /** The number drawn small, at the right of it: a share, or its last months. */
-  picture?: React.ReactNode;
+  /** The number month by month, the newest last. */
+  trend?: number[];
   icon: LucideIcon;
   href?: string;
   order: number;
 }) {
   const body = (
     <>
-      <span className="flex items-center gap-2.5">
+      <span className="flex items-center gap-2.5 max-sm:min-h-9">
         <span
           aria-hidden="true"
           className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"
@@ -43,34 +45,30 @@ export function FactTile({
         </span>
         {href && (
           <ArrowUpRight
-            className="size-4 shrink-0 self-start text-text-subtle transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text"
+            className="size-4 shrink-0 text-accent-text opacity-0 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
             aria-hidden="true"
           />
         )}
       </span>
-      <span className="mt-3 flex items-end justify-between gap-3">
-        <span className="min-w-0">
-          <span className="tabular block text-[1.875rem] leading-none font-bold tracking-tight text-text">
-            {value}
-          </span>
-          {hint && (
-            <span
-              className={cn(
-                "mt-2 flex items-center gap-1 text-xs",
-                alarm ? "font-semibold text-accent-text" : "text-text-muted",
-              )}
-            >
-              {alarm && <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />}
-              {hint}
-            </span>
-          )}
-        </span>
-        {picture && (
-          <span className="shrink-0 max-sm:hidden" aria-hidden="true">
-            {picture}
-          </span>
-        )}
+      <span className="tabular mt-2.5 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
+        {value}
       </span>
+      {hint && (
+        <span
+          className={cn(
+            "relative z-1 mt-2 flex items-center gap-1 text-xs",
+            alarm ? "font-semibold text-accent-text" : "text-text-muted",
+          )}
+        >
+          {alarm && <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />}
+          {hint}
+        </span>
+      )}
+      {trend && trend.length > 1 && (
+        <span className="absolute right-3 bottom-3 w-[44%] max-w-32 max-sm:hidden">
+          <MiniTrend values={trend} />
+        </span>
+      )}
     </>
   );
   const box =

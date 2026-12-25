@@ -4,15 +4,14 @@
  *
  * What these hold: the figures read her consents the way My consents does
  * (anything still granted is active; a withdrawal with nothing left is
- * withdrawn), open requests give the soonest due date, "Needs attention" lists
- * only what the data says - a late request, a response to download, a
- * nomination naming her - and a quiet day says so in one line.
+ * withdrawn), open requests give the soonest due date, and a late request or a
+ * response to download is said where it is listed.
  */
 import { HttpResponse, http } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
 import HomePage from "@/app/(app)/home/page";
-import { makeClock, makeMe, makeMyRequest } from "@/test/fixtures";
+import { makeClock, makeMyRequest } from "@/test/fixtures";
 import { render, screen, within } from "@/test/render";
 import { API, server } from "@/test/server";
 import type { AuditEntry, MyConsent } from "@/types";
@@ -21,9 +20,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/home",
-}));
-vi.mock("@/providers", () => ({
-  useAuth: () => ({ me: makeMe({ role: "data_subject", full_name: "Anjali Verma" }) }),
 }));
 
 function consent(overrides: Partial<MyConsent>): MyConsent {
@@ -86,11 +82,10 @@ const UPDATE = {
   entity_label: "Fingerprint QA",
 } as unknown as AuditEntry;
 
-function serve({ requests = [OPEN], updates = [UPDATE], naming = [] as unknown[] } = {}) {
+function serve({ requests = [OPEN], updates = [UPDATE] } = {}) {
   server.use(
     http.get(`${API}/me/consents`, () => HttpResponse.json(CONSENTS)),
     http.get(`${API}/me/requests`, () => HttpResponse.json(requests)),
-    http.get(`${API}/me/nominee-of`, () => HttpResponse.json(naming)),
     http.get(`${API}/notifications`, () =>
       HttpResponse.json({ items: updates, total: updates.length }),
     ),
@@ -98,15 +93,11 @@ function serve({ requests = [OPEN], updates = [UPDATE], naming = [] as unknown[]
 }
 
 describe("Home", () => {
-  it("greets her by first name and offers to make a request", async () => {
+  it("opens on her figures, with no greeting", async () => {
     serve();
     render(<HomePage />);
     expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
-    expect(screen.getByText("Good day, Anjali")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /make a request/i })).toHaveAttribute(
-      "href",
-      "/my-requests?new=1",
-    );
+    expect(screen.queryByText(/good day/i)).not.toBeInTheDocument();
   });
 
   it("counts her figures from her own records", async () => {
@@ -145,13 +136,7 @@ describe("Home", () => {
     expect(req).toHaveTextContent("Due 08 Jan");
   });
 
-  it("says a quiet day is quiet", async () => {
-    serve();
-    render(<HomePage />);
-    expect(await screen.findByText("Nothing needs you right now.")).toBeInTheDocument();
-  });
-
-  it("raises a late request, a response to download and a nomination naming her", async () => {
+  it("raises a late request and a response to download", async () => {
     const ready = makeMyRequest({
       request_uuid: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       status: "closed",
@@ -159,26 +144,12 @@ describe("Home", () => {
       download_available: true,
       download_expires_at: new Date(Date.now() + 2 * 86_400_000).toISOString(),
     });
-    serve({
-      requests: [OPEN, LATE, ready],
-      naming: [
-        {
-          nomination_uuid: "c",
-          principal_name: "Ravi",
-          status: "pending",
-          contact: "r***@x",
-        },
-      ],
-    });
+    serve({ requests: [OPEN, LATE, ready] });
     render(<HomePage />);
-    const box = screen.getByRole("region", { name: "Needs attention" });
-    const late = await within(box).findByRole("link", { name: /past its deadline/i });
+    const box = screen.getByRole("region", { name: "My requests" });
+    const late = await within(box).findByRole("link", { name: /overdue 10 d/i });
     expect(late).toHaveAttribute("href", `/my-requests?request=${LATE.request_uuid}`);
-    expect(late).toHaveTextContent("Late");
     const download = within(box).getByRole("link", { name: /ready to download/i });
-    expect(download).toHaveTextContent("Due soon");
-    expect(
-      await within(box).findByRole("link", { name: /named you to act for them/i }),
-    ).toHaveAttribute("href", "/my-nominations");
+    expect(download).toHaveAttribute("href", `/my-requests?request=${ready.request_uuid}`);
   });
 });

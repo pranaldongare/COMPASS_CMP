@@ -23,22 +23,22 @@ export function Allowed({
             color: "var(--viz-one)",
           },
         ]}
-        className="max-w-44"
+        className="max-w-56"
       />
-      <p className="mt-2 text-xs text-text-muted">
+      <p className="mt-3 text-[0.8125rem] text-text-muted">
         <span className="tabular font-semibold text-text">
           {number(granted)} of {number(asked)}
         </span>{" "}
         {asked === 1 ? "purpose" : "purposes"} allowed
       </p>
-      <dl className="mt-4 flex w-full divide-x divide-border border-t border-border/60 pt-3">
+      <dl className="mt-6 flex w-full divide-x divide-border border-t border-border/60 pt-4">
         {states.map((s) => (
           <div
             key={s.key}
             className="flex min-w-0 flex-1 flex-col-reverse px-1 text-center"
           >
             <dt className="truncate text-xs text-text-muted">{s.name}</dt>
-            <dd className="tabular text-base leading-tight font-bold text-text">
+            <dd className="tabular text-lg leading-tight font-bold text-text">
               {number(s.count)}
             </dd>
           </div>

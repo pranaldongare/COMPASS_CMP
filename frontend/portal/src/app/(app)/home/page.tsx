@@ -3,48 +3,34 @@
  *
  * The portal used to open on My consents, with a strip of what was waiting
  * above them. This is that strip grown into a page of its own (the role
- * dashboards, 2026-10-11), drawn as the staff console's is (2026-12-25): four
- * figures; what needs her, and how much she allows, beside her year by month; the
- * latest of each list; how long her requests took; and what happened lately. Every
- * number and row is counted from the same reads the pages behind them make - her
- * consents, her requests, her updates (features/home/figures.ts) - and opens the
- * records it counts. Nothing is invented: the updates feed has no read state, so
- * nothing is "unread".
+ * dashboards, 2026-10-11), drawn as the staff console's is (2026-12-25): four figures
+ * and how each came there; how much she allows, beside her year by month; the latest
+ * of each list; how long her requests took; and what happened lately. Every number and
+ * row is counted from the same reads the pages behind them make - her consents, her
+ * requests, her updates (features/home/figures.ts) - and opens the records it counts.
+ * Nothing is invented: the updates feed has no read state, so nothing is "unread".
  */
 "use client";
 
 import {
-  AlertTriangle,
   Bell,
   CalendarDays,
   ChevronRight,
-  CircleCheck,
-  Download,
   FileText,
   FileX2,
   History,
   type LucideIcon,
-  Plus,
   Scale,
   ShieldCheck,
   Timer,
-  UserRoundCheck,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import {
-  ChartPanel,
-  FactTile,
-  MiniColumns,
-  MiniRing,
-  MonthColumns,
-  number,
-  PRESS,
-} from "@/components/charts";
+import { ChartPanel, FactTile, MonthColumns, number, PRESS } from "@/components/charts";
 import { distinctSentence } from "@/components/data-display/audit-detail";
 import { PageHeader } from "@/components/layout/app-shell";
-import { Button, Skeleton } from "@/components/ui/primitives";
+import { Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import {
   activityByMonth,
@@ -52,20 +38,20 @@ import {
   happenings,
   RequestClocks,
   requestClocks,
+  standingByMonth,
 } from "@/features/home";
 import { useMyConsents } from "@/features/my-consents";
 import { useNotifications } from "@/features/notifications";
 import { updateHref, updateIcon, updateName } from "@/features/notifications/kind";
 import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
 import { isOpen } from "@/features/rights/pace";
-import { useMyRequests, useNominationsNamingMe } from "@/features/rights/queries";
+import { useMyRequests } from "@/features/rights/queries";
 import { cn, formatDateTime, formatRelative } from "@/lib/format";
-import { useAuth } from "@/providers";
 import type { MyConsent, MyRequest } from "@/types";
 
 /** How many rows each list shows before "See all". */
 const ROWS = 5;
-/** A download window closing within this many days is "due soon". */
+/** A request due within this many days is near. */
 const SOON_DAYS = 7;
 
 const DAY_MONTH = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" });
@@ -90,15 +76,12 @@ const dayMonth = (iso: string) => DAY_MONTH.format(new Date(iso));
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 export default function HomePage() {
-  const { me } = useAuth();
   const consents = useMyConsents();
   const requests = useMyRequests();
   const updates = useNotifications();
-  const naming = useNominationsNamingMe();
   // Read once, so what is "due soon" does not change while the page is open.
   const [now] = React.useState(() => Date.now());
 
-  const firstName = me?.full_name.trim().split(/\s+/)[0] ?? "";
   const allConsents = consents.data ?? [];
   const allRequests = requests.data ?? [];
 
@@ -120,6 +103,20 @@ export default function HomePage() {
     () => activityByMonth(updates.data?.items ?? [], updates.data?.total ?? 0, now),
     [updates.data, now],
   );
+  // Each figure at the end of every month the activity is drawn for. A consent counts
+  // from the day of the choice that stands now.
+  const by = (spans: { from: string; to?: string | null }[]) =>
+    standingByMonth(spans, activity.months, now);
+  const standing = {
+    active: by(active.map((c) => ({ from: c.affirmative_action_at }))),
+    withdrawn: by(withdrawn.map((c) => ({ from: c.affirmative_action_at }))),
+    open: by(
+      allRequests.map((r) => ({
+        from: r.received_at,
+        to: isOpen(r) ? null : (r.closed_at ?? r.responded_at ?? r.received_at),
+      })),
+    ),
+  };
   const clocks = requestClocks(allRequests, now);
   const answered = clocks.filter((c) => !isOpen(c.request));
   const usual =
@@ -127,84 +124,26 @@ export default function HomePage() {
       ? Math.round(answered.reduce((n, c) => n + c.days, 0) / answered.length)
       : null;
 
-  /* ---------------------------------------------------- needs attention */
-
-  const ready = allRequests.filter((r) => r.download_available);
-  const readySoonest = ready
-    .map((r) => r.download_expires_at)
-    .filter((d): d is string => Boolean(d))
-    .sort()[0];
-  const readyCloses =
-    readySoonest !== undefined &&
-    new Date(readySoonest).getTime() - now < SOON_DAYS * 86_400_000;
-  const asked = (naming.data ?? []).filter((n) => n.status === "pending");
-  const attention: AttentionRow[] = [];
-  if (overdue.length > 0) {
-    attention.push({
-      key: "overdue",
-      count: overdue.length,
-      label:
-        overdue.length === 1
-          ? "A request is past its deadline"
-          : "Requests are past their deadline",
-      note:
-        overdue.length === 1
-          ? `${overdue[0].reference} · ${Math.abs(overdue[0].clock.days_remaining)} days over`
-          : undefined,
-      severity: "late",
-      icon: AlertTriangle,
-      href:
-        overdue.length === 1
-          ? `/my-requests?request=${overdue[0]!.request_uuid}`
-          : "/my-requests",
-    });
-  }
-  if (ready.length > 0) {
-    attention.push({
-      key: "ready",
-      count: ready.length,
-      label:
-        ready.length === 1
-          ? "A response is ready to download"
-          : "Responses are ready to download",
-      note: ready.length === 1 ? ready[0].reference : undefined,
-      severity: readyCloses ? "soon" : "todo",
-      icon: Download,
-      href:
-        ready.length === 1
-          ? `/my-requests?request=${ready[0]!.request_uuid}`
-          : "/my-requests?view=ready",
-    });
-  }
-  if (asked.length > 0) {
-    attention.push({
-      key: "naming",
-      count: asked.length,
-      label:
-        asked.length === 1
-          ? "Someone has named you to act for them"
-          : "People have named you to act for them",
-      severity: "todo",
-      icon: UserRoundCheck,
-      href: "/my-nominations",
-    });
-  }
-
   /* -------------------------------------------------------------- lists */
 
   const recentConsents = [...allConsents]
     .sort((a, b) => b.affirmative_action_at.localeCompare(a.affirmative_action_at))
     .slice(0, ROWS);
-  // Open ones first, soonest due; then the closed, newest first.
+  // Open ones first, soonest due; then the closed, one she can still download before
+  // the rest, newest first.
   const shownRequests = [
     ...open,
     ...allRequests
       .filter((r) => !isOpen(r))
-      .sort((a, b) => b.received_at.localeCompare(a.received_at)),
+      .sort(
+        (a, b) =>
+          Number(b.download_available) - Number(a.download_available) ||
+          b.received_at.localeCompare(a.received_at),
+      ),
   ].slice(0, ROWS);
 
   // Active and Withdrawn always; the others only when she has any.
-  const standing = [
+  const decided = [
     { key: "active", name: "Active", count: count("active") },
     { key: "partial", name: "Partly", count: count("partial") },
     { key: "withdrawn", name: "Withdrawn", count: count("withdrawn") },
@@ -216,15 +155,6 @@ export default function HomePage() {
   return (
     <>
       <PageHeader title="Home" description="What you agreed to, and what you asked for." />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="greeting">Good day{firstName ? `, ${firstName}` : ""}</p>
-        <Button asChild variant="primary">
-          <Link href="/my-requests?new=1">
-            <Plus aria-hidden="true" />
-            Make a request
-          </Link>
-        </Button>
-      </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <FactTile
@@ -235,9 +165,7 @@ export default function HomePage() {
               ? `across ${projects} ${projects === 1 ? "project" : "projects"}`
               : consents.data && "none yet"
           }
-          picture={
-            consents.data && <MiniRing part={active.length} whole={allConsents.length} />
-          }
+          trend={consents.data && standing.active}
           icon={ShieldCheck}
           href="/my-consents"
           order={0}
@@ -250,9 +178,7 @@ export default function HomePage() {
               ? `on ${dayMonth(withdrawn[0].affirmative_action_at)}`
               : consents.data && "none so far"
           }
-          picture={
-            consents.data && <MiniRing part={withdrawn.length} whole={allConsents.length} />
-          }
+          trend={consents.data && standing.withdrawn}
           icon={FileX2}
           href="/my-consents"
           order={1}
@@ -267,9 +193,7 @@ export default function HomePage() {
                 ? `due ${dayMonth(open[0].due_at)}`
                 : requests.data && "nothing waiting"
           }
-          picture={
-            requests.data && <MiniRing part={open.length} whole={allRequests.length} />
-          }
+          trend={requests.data && standing.open}
           alarm={overdue.length > 0}
           icon={Scale}
           href="/my-requests"
@@ -283,7 +207,7 @@ export default function HomePage() {
               ? `latest ${formatRelative(latestUpdate.occurred_at)}`
               : updates.data && "none yet"
           }
-          picture={updates.data && <MiniColumns values={activity.totals.slice(-6)} />}
+          trend={updates.data && activity.totals}
           icon={Bell}
           href="/notifications"
           order={3}
@@ -291,71 +215,22 @@ export default function HomePage() {
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-3 lg:col-span-4">
-          <ChartPanel icon={AlertTriangle} title="Needs attention" order={4}>
-            {requests.isLoading || naming.isLoading ? (
-              <Rows few={1} />
-            ) : attention.length === 0 && requests.error ? (
-              <Quiet>Could not load your requests.</Quiet>
-            ) : attention.length === 0 ? (
-              <p className="flex items-center gap-3 text-[0.8125rem] text-text-muted">
-                <CircleCheck
-                  className="size-6 shrink-0 text-accent-text"
-                  aria-hidden="true"
-                />
-                Nothing needs you right now.
-              </p>
-            ) : (
-              <ul className="-mx-2 -mb-1.5">
-                {attention.map((row) => (
-                  <Row
-                    key={row.key}
-                    href={row.href}
-                    icon={row.icon}
-                    name={row.label}
-                    note={row.note}
-                    whole
-                    end={
-                      <>
-                        {row.count > 1 && (
-                          <span className="tabular text-base font-bold text-text">
-                            {row.count}
-                          </span>
-                        )}
-                        <span
-                          className={cn(
-                            "flag",
-                            row.severity === "late" && "is-late",
-                            row.severity === "soon" && "is-near",
-                          )}
-                        >
-                          {SEVERITY[row.severity]}
-                        </span>
-                      </>
-                    }
-                  />
-                ))}
-              </ul>
-            )}
-          </ChartPanel>
-
-          <ChartPanel
-            icon={ShieldCheck}
-            title="What you allow"
-            className="flex-1"
-            order={5}
-          >
-            {consents.isLoading ? (
-              <Skeleton className="h-36 w-full" />
-            ) : consents.error ? (
-              <Quiet>Could not load your consents.</Quiet>
-            ) : allConsents.length === 0 ? (
-              <Quiet>No consent records yet.</Quiet>
-            ) : (
-              <Allowed granted={granted} asked={purposes} states={standing} />
-            )}
-          </ChartPanel>
-        </div>
+        <ChartPanel
+          icon={ShieldCheck}
+          title="What you allow"
+          className="lg:col-span-4"
+          order={4}
+        >
+          {consents.isLoading ? (
+            <Skeleton className="h-36 w-full" />
+          ) : consents.error ? (
+            <Quiet>Could not load your consents.</Quiet>
+          ) : allConsents.length === 0 ? (
+            <Quiet>No consent records yet.</Quiet>
+          ) : (
+            <Allowed granted={granted} asked={purposes} states={decided} />
+          )}
+        </ChartPanel>
 
         <ChartPanel
           icon={CalendarDays}
@@ -515,21 +390,9 @@ export default function HomePage() {
   );
 }
 
-interface AttentionRow {
-  key: string;
-  count: number;
-  label: string;
-  /** Which one, where there is one. */
-  note?: string;
-  severity: "late" | "soon" | "todo";
-  icon: LucideIcon;
-  href: string;
-}
-
-const SEVERITY = { late: "Late", soon: "Due soon", todo: "To do" } as const;
-
-/** The date a request is answered by, or that it has been. */
+/** The date a request is answered by, or that it has been and what is left to do. */
 function dueWords(r: MyRequest): { words: string; level?: "is-late" | "is-near" } {
+  if (r.download_available) return { words: "Ready to download", level: "is-near" };
   if (!isOpen(r)) return { words: "Closed" };
   if (r.clock.overdue)
     return {
