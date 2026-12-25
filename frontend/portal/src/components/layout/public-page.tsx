@@ -4,7 +4,8 @@
  * people outside the organisation.
  *
  * It is the signed-in portal with the sidebar laid flat: the same mint in a slim
- * bar with the product's name, then the page's icon and name, one sentence, and
+ * bar from edge to edge, the product's name in its left corner and Help and signing
+ * in in the right one, wherever the page's own column stands. Under it the page's icon and name, one sentence, and
  * white cards on the pale ground. What is read here is often a legal text, so
  * nothing else is drawn.
  */
@@ -28,7 +29,7 @@ export function PublicPage({
   lede,
   wide = false,
   doors = false,
-  fullBar = false,
+  steps = false,
   children,
 }: {
   icon: LucideIcon;
@@ -40,16 +41,15 @@ export function PublicPage({
   wide?: boolean;
   /** The way to sign in, for somebody who may have an account. */
   doors?: boolean;
-  /** The bar from edge to edge: the product's name in the left corner, Help in the
-   *  right one, and not over the page's own column. */
-  fullBar?: boolean;
+  /** Done in steps, a form and then a notice: room between one column and two. */
+  steps?: boolean;
   children: React.ReactNode;
 }) {
   const Title = named ? "h1" : "p";
   return (
     <div className="portal-frame min-h-dvh">
-      <header className={cn("portal-bar public-bar no-print", fullBar && "is-full")}>
-        <div className={cn("public-in", wide && "is-wide")}>
+      <header className="portal-bar public-bar no-print">
+        <div className="public-in">
           <Lockup />
           <nav aria-label="Help and signing in" className="flex items-center gap-1.5">
             <Link href="/help" className="public-link">
@@ -65,7 +65,7 @@ export function PublicPage({
           </nav>
         </div>
       </header>
-      <main id="main" className="portal-sheet">
+      <main id="main" className={cn("portal-sheet", steps && "has-steps")}>
         <div className={cn("public-in public-body", wide && "is-wide")}>
           <div className="public-head">
             <span aria-hidden="true" className="disc title-disc">

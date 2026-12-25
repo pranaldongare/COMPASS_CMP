@@ -114,6 +114,13 @@ const SELF_STATUS: Partial<Record<RightsRequestStatus, string>> = {
   collating: "Preparing your response",
 };
 
+export function requestStatusLabel(
+  status: RightsRequestStatus,
+  voice: "staff" | "self" = "staff",
+): string {
+  return (voice === "self" && SELF_STATUS[status]) || STATUS_COPY[status].label;
+}
+
 export function RequestStatusBadge({
   status,
   outcome,
@@ -134,11 +141,9 @@ export function RequestStatusBadge({
       </Badge>
     );
   }
-  const copy = STATUS_COPY[status];
-  const label = (voice === "self" && SELF_STATUS[status]) || copy.label;
   return (
-    <Badge tone={copy.tone} dot>
-      {label}
+    <Badge tone={STATUS_COPY[status].tone} dot>
+      {requestStatusLabel(status, voice)}
     </Badge>
   );
 }

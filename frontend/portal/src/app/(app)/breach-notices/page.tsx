@@ -4,94 +4,85 @@
  * Rule 7(1) says what she must be told, and names her account first among
  * the places she is told it. Each notice here says the five things in the
  * Rule's order; a later version is an update, sent when the facts changed,
- * and is shown above the earlier one. The notification that brought her here
- * is in her feed.
+ * and is listed above the earlier one. The notification that brought her here
+ * is in her feed, and leads to the notice it is about.
+ *
+ * Laid out as My consents and My requests are since 2026-12-25: a list, with a page
+ * behind each line (`?notice=`).
  */
 "use client";
 
-import {
-  CircleHelp,
-  ListChecks,
-  type LucideIcon,
-  ShieldAlert,
-  UserRound,
-  Wrench,
-} from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import { ChosenHead } from "@/components/data-display/pick-list";
+import { LoadFailed } from "@/components/data-display/load-failed";
+import { useAddress } from "@/components/data-display/url-state";
 import { PageHeader } from "@/components/layout/app-shell";
-import { EmptyQueue } from "@/components/ui/graphics";
-import { Alert, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { EmptyRecords } from "@/components/ui/graphics";
+import { Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { useMyBreachNotices } from "@/features/breach-notices";
-import { formatDateTime } from "@/lib/format";
-import type { MyBreachNotice } from "@/types";
-
-const SECTIONS: Array<{ key: keyof MyBreachNotice; heading: string; icon: LucideIcon }> = [
-  { key: "what_happened", heading: "What happened", icon: ShieldAlert },
-  { key: "consequences", heading: "What it may mean for you", icon: UserRound },
-  { key: "measures", heading: "What we have done, and are doing", icon: Wrench },
-  { key: "protective_steps", heading: "What you can do", icon: ListChecks },
-  { key: "contact", heading: "Questions", icon: CircleHelp },
-];
+import { NoticeList } from "@/features/breach-notices/components/notice-list";
+import { NoticeRecord } from "@/features/breach-notices/components/notice-record";
+import { aboutSame, noticeKey } from "@/features/breach-notices/notices";
 
 export default function BreachNoticesPage() {
-  const query = useMyBreachNotices();
-  const notices = query.data ?? [];
-
+  const notice = useSearchParams().get("notice");
+  if (notice) return <RecordView which={notice} />;
   return (
     <>
       <PageHeader
         title="Personal data breach notices"
         description="When a breach may affect your personal data, we tell you here and by your registered email or mobile: what happened, what it may mean for you, what we are doing, what you can do, and whom to ask."
       />
+      <NoticeList />
+    </>
+  );
+}
 
-      {query.error && (
-        <Alert tone="danger" title="Could not load your notices">
-          {query.error.userMessage()}
-        </Alert>
-      )}
-      {query.isLoading && <Skeleton className="h-48" />}
-      {query.data && notices.length === 0 && (
+function RecordView({ which }: { which: string }) {
+  const router = useRouter();
+  const notices = useMyBreachNotices();
+  // The list's filters stay in the address, so the way back finds them as set.
+  const address = useAddress("/breach-notices");
+  const back = address({ notice: null });
+  const all = notices.data ?? [];
+  const notice = all.find((n) => noticeKey(n) === which);
+
+  return (
+    <>
+      <PageHeader
+        title={notice?.reference ?? "Breach notice"}
+        back={{ href: back, label: "All notices" }}
+        heading={false}
+      />
+      {notice ? (
+        <NoticeRecord
+          key={which}
+          notice={notice}
+          same={aboutSame(all, notice)}
+          hrefOf={(key) => address({ notice: key })}
+        />
+      ) : notices.isFetching ? (
+        <Skeleton className="h-56 rounded-2xl" />
+      ) : notices.error ? (
+        <LoadFailed
+          what="this notice"
+          error={notices.error}
+          retry={() => notices.refetch()}
+        />
+      ) : (
         <Card>
           <EmptyState
-            illustration={<EmptyQueue />}
-            title="No notices"
-            description="No personal data breach has been notified to you."
+            illustration={<EmptyRecords />}
+            title="This notice is not in your list"
+            description="The link may be for another account."
+            action={
+              <Button variant="secondary" onClick={() => router.push(back)}>
+                All notices
+              </Button>
+            }
           />
         </Card>
       )}
-
-      <div className="space-y-4">
-        {notices.map((n) => (
-          <Card key={n.notice_uuid} className="chosen">
-            <ChosenHead
-              icon={ShieldAlert}
-              title={
-                <>
-                  {n.reference}
-                  {n.version > 1 && ` - update ${n.version - 1}`}
-                </>
-              }
-              note={`Written to your account ${formatDateTime(n.delivered_at)}`}
-            />
-            <div className="chosen-body grid gap-5">
-              {SECTIONS.map(({ key, heading, icon: Icon }) => (
-                <section key={key} className="told">
-                  <span aria-hidden="true" className="fact-disc">
-                    <Icon />
-                  </span>
-                  <div className="min-w-0">
-                    <h2>{heading}</h2>
-                    <p className="mt-1 max-w-prose text-sm leading-relaxed whitespace-pre-wrap">
-                      {String(n[key])}
-                    </p>
-                  </div>
-                </section>
-              ))}
-            </div>
-          </Card>
-        ))}
-      </div>
     </>
   );
 }

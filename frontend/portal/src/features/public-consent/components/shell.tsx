@@ -30,7 +30,7 @@ export function Shell({
       icon={FileCheck2}
       title={projectName ?? "Consent"}
       named={named}
-      fullBar
+      steps
       lede={siteLabel ?? "Digital Personal Data Protection Act 2023"}
     >
       {children}

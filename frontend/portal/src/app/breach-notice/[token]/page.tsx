@@ -15,17 +15,7 @@
  */
 "use client";
 
-import {
-  CircleHelp,
-  KeyRound,
-  ListChecks,
-  type LucideIcon,
-  ShieldAlert,
-  Unlink,
-  UserRound,
-  Wrench,
-  X,
-} from "lucide-react";
+import { KeyRound, ShieldAlert, Unlink, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
@@ -33,7 +23,6 @@ import { ChosenHead } from "@/components/data-display/pick-list";
 import { CodePanel, PublicMessage, PublicPage } from "@/components/layout/public-page";
 import { Button, Skeleton } from "@/components/ui/primitives";
 import {
-  NOTICE_SECTIONS,
   getNoticeLink,
   isNoticeToken,
   openNotice,
@@ -42,17 +31,9 @@ import {
   type BreachNoticeByLink,
   type BreachNoticeLink,
 } from "@/features/breach-notices";
+import { NoticeBody } from "@/features/breach-notices/components/notice-body";
 import { ApiError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-
-/** Beside the notice's sections, in the Rule's order. */
-const SECTION_ICONS: LucideIcon[] = [
-  ShieldAlert,
-  UserRound,
-  Wrench,
-  ListChecks,
-  CircleHelp,
-];
 
 type Phase = "loading" | "invalid" | "code" | "open";
 
@@ -224,24 +205,8 @@ function NoticeView({
           }
           note={notice.approved_at && `Issued ${formatDate(notice.approved_at)}`}
         />
-        <div className="chosen-body grid gap-5">
-          {NOTICE_SECTIONS.map((s, i) => {
-            const Icon = SECTION_ICONS[i] ?? CircleHelp;
-            return (
-              <section key={s.key} aria-labelledby={`notice-${s.key}`} className="told">
-                <span aria-hidden="true" className="fact-disc">
-                  <Icon />
-                </span>
-                <div className="min-w-0">
-                  {/* Under the card's title, which is the page's second level. */}
-                  <h3 id={`notice-${s.key}`}>{s.heading}</h3>
-                  <p className="mt-1 max-w-prose text-sm leading-relaxed whitespace-pre-wrap">
-                    {notice[s.key]}
-                  </p>
-                </div>
-              </section>
-            );
-          })}
+        <div className="chosen-body">
+          <NoticeBody notice={notice} />
         </div>
       </section>
       <p className="text-xs text-text-subtle">

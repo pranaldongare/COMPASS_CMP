@@ -115,7 +115,7 @@ export const SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "[[My consents]] lists your consents, one per study, each with its status: [[Consented]] (everything agreed), [[Partial]] (some agreed), [[Declined]] (nothing agreed) or [[Withdrawn]] (you withdrew everything). Click one to open it beside the list.",
+        text: "[[My consents]] lists your consents, one per study, each with its status: [[Consented]] (everything agreed), [[Partial]] (some agreed), [[Declined]] (nothing agreed) or [[Withdrawn]] (you withdrew everything). Click a card for its details, or the name to open its page.",
       },
       {
         kind: "list",
@@ -136,8 +136,8 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "On [[My consents]], click the study.",
-          "Click [[Withdraw]] beside a purpose - or [[Withdraw consent]] to withdraw all of them.",
+          "On [[My consents]], find the study.",
+          "Click [[Withdraw]] on its card to withdraw all of it. To withdraw one purpose, open the study and click [[Withdraw]] beside that purpose.",
           "Confirm with [[Withdraw]], or change your mind with [[Cancel]].",
           "[[Withdrawal recorded]] confirms it, and a confirmation is sent to you. Anything you still agree to stays in place and can be withdrawn later.",
         ],
@@ -156,7 +156,7 @@ export const SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "On [[My consents]], [[Data sharing]] - the last row of the list - shows each organisation that received your data in an export, with the study and the date. It is answered from the record of every disclosure, not from memory.",
+        text: "On [[My consents]], [[Data sharing]] - the button above the list - shows each organisation that received your data in an export, with the study and the date. It is answered from the record of every disclosure, not from memory.",
       },
     ],
   },
@@ -178,10 +178,10 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "list",
         items: [
-          "Your requests are listed on the left; click one to see it beside the list - our answer first when there is one, then [[Where it is]] in four steps with the date you will hear by, then what you asked. On a phone it opens on its own screen; [[All requests]] goes back.",
+          "Each request is a card with its status and the days left. Click its name to open it - our answer first when there is one, then [[Where it is]] in four steps with the date you will hear by, then what you asked. [[All requests]] goes back.",
           "An answer waiting for you is marked [[Ready to download]] in the list.",
-          "[[Show what was recorded]] lists everything that happened to it.",
-          "With several requests, [[All]], [[Open]] and [[Closed]] and the search box above the list narrow it down.",
+          "[[History]] lists everything that happened to it.",
+          "With several requests, the search box, [[Status]], [[Kind]] and the dates above the list narrow it down.",
         ],
       },
     ],
@@ -243,9 +243,9 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "On [[My nominations]], find [[Somebody to act for you]].",
+          "On [[My nominations]], click [[Add nominee]]. You can have one nominee at a time; if you have one, you are asked to revoke them first.",
           "Enter [[Their name]], [[Their mobile]] and optionally [[Their email]], and tick [[Which of your rights they may exercise]].",
-          "Click [[Nominate]]. It shows [[Waiting for the nominee to accept]]; we send them a link.",
+          "Click [[Add nominee]]. The list shows [[Waiting for them]]; we send them a link.",
           "When they accept with a code, it shows [[In place]]. Nothing happens until the event you named.",
         ],
       },
@@ -254,7 +254,7 @@ export const SECTIONS: HelpSection[] = [
         title: "If somebody named you",
         items: [
           "Open the link you were sent, choose where to receive a code, and click [[Send code]].",
-          "Type the code and click [[Accept the nomination]]. Keep the nomination reference you are shown.",
+          "Type the code and click [[Accept the nomination]]. Keep the nomination reference you are shown. If you have an account here, it is also under [[My nominations]].",
           "If the time comes, use [[Act on their behalf here]] on the sign-in page, with that reference.",
         ],
       },

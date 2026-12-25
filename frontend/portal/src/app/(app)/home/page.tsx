@@ -42,7 +42,7 @@ import {
   number,
   PRESS,
 } from "@/components/charts";
-import { eventSentence } from "@/components/data-display/audit-detail";
+import { distinctSentence } from "@/components/data-display/audit-detail";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Button, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
@@ -55,7 +55,7 @@ import {
 } from "@/features/home";
 import { useMyConsents } from "@/features/my-consents";
 import { useNotifications } from "@/features/notifications";
-import { updateIcon } from "@/features/notifications/kind";
+import { updateHref, updateIcon, updateName } from "@/features/notifications/kind";
 import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
 import { isOpen } from "@/features/rights/pace";
 import { useMyRequests, useNominationsNamingMe } from "@/features/rights/queries";
@@ -489,9 +489,9 @@ export default function HomePage() {
                 .map(({ entry: e, times }) => (
                   <Row
                     key={e.log_uuid}
-                    href={e.entity_href ?? "/notifications"}
+                    href={updateHref(e) ?? "/notifications"}
                     icon={updateIcon(e.event_type)}
-                    name={eventSentence(e)}
+                    name={distinctSentence(e) ?? updateName(e.event_type)}
                     note={e.entity_label ?? undefined}
                     end={
                       <>

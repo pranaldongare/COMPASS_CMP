@@ -215,7 +215,24 @@
   height: 1rem;
 }
 
-/* One of the things the Rule says she is told, with its icon. */
+/* The things the Rule says she is told: two beside each other where there is room, and
+   the last, whom to ask, across. */
+.told-room {
+  container: told / inline-size;
+}
+.told-list {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+@container told (min-width: 48rem) {
+  .told-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .told-list > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* One of them, with its icon. */
 .told {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr);
@@ -762,22 +779,21 @@
 .public-bar .lockup-name {
   color: var(--rail-name);
 }
+/* From edge to edge: the product's name in the left corner, the ways on in the right. */
 .public-bar > .public-in {
   display: flex;
+  max-width: none;
   height: 3.75rem;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
-/* The bar from edge to edge: the product's name in the left corner. */
-.public-bar.is-full > .public-in {
-  max-width: none;
-}
-/* Its page is between one column to read and two: the form and the notice both fit. */
-.public-bar.is-full + main > .public-in {
+/* In steps: between one column to read and two, so the form and the notice both fit. */
+.has-steps > .public-in {
   max-width: 55rem;
 }
-.public-bar.is-full .public-link:last-child {
+/* Words alone end where the bar does; a button's own edge does. */
+.public-bar .public-link:last-child:not(.is-door) {
   margin-right: -0.5rem;
 }
 .public-link {
@@ -854,7 +870,7 @@
   text-align: center;
 }
 /* Under the steps every card has their width, one message included. */
-.public-bar.is-full + main :is(.public-message, .chosen.max-w-xl) {
+.has-steps :is(.public-message, .chosen.max-w-xl) {
   max-width: none;
 }
 .public-message-disc {
@@ -1188,7 +1204,7 @@
 
 /* The notice and the choices about it, side by side on a page wide enough for both:
    the notice is the big one (eight and four), each as tall as what is in it. */
-.public-bar.is-full + main > .public-in:has(.notice-grid) {
+.has-steps > .public-in:has(.notice-grid) {
   max-width: 88rem;
 }
 .notice-grid {
@@ -1446,6 +1462,12 @@
 
 /* =============================================================== the manual */
 
+/* The same corners as every other page's bar. */
+.portal-help > header > div {
+  max-width: none;
+  height: 3.75rem;
+  padding-inline: 1rem;
+}
 .portal-help > header {
   background: linear-gradient(90deg, var(--rail-top) 0%, var(--rail-end) 125%);
   backdrop-filter: none;

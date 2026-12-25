@@ -763,6 +763,10 @@
   .rec-more[data-wide] {
     display: flex;
   }
+  /* Nothing more to tell: no line held for it. */
+  .rec-more:empty {
+    display: none;
+  }
   .rec-tail {
     grid-row: 1;
     grid-column: 4;
@@ -1030,6 +1034,9 @@ dd > .record-go,
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   margin-top: 1rem;
+}
+.file-list:first-child {
+  margin-top: 0;
 }
 .file-line {
   flex-wrap: wrap;
