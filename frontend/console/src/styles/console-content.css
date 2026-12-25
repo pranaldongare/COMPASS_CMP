@@ -138,8 +138,6 @@
   --state-new: #55af7e;
   --state-quiet: #8ea598;
   --state-quiet-bg: #f4f8f5;
-  --face-3: #6aba8e;
-  --face-4: #80a391;
   /* What a main button, the open tab and the page you are on are filled with,
      and a figure's edge: flat here, a blend in a colour theme. */
   --btn-fill: var(--btn);
@@ -826,21 +824,10 @@ p[role="alert"].text-xs.text-danger-text::before {
   order: 9;
 }
 
-/* The circles lead a row: white initials on greens of four depths. */
+/* Initials sit in the same pale circle as a row's icon, whoever the person is. */
 .console-sheet .inline-grid.rounded-full.font-semibold {
-  background: var(--state-new);
-  color: #ffffff;
-}
-.console-sheet
-  .inline-grid.rounded-full.font-semibold:is(.bg-success-subtle, .bg-danger-subtle) {
-  background: var(--btn);
-}
-.console-sheet
-  .inline-grid.rounded-full.font-semibold:is(.bg-warning-subtle, .bg-info-subtle) {
-  background: var(--face-3);
-}
-.console-sheet .inline-grid.rounded-full.font-semibold.bg-bg-inset {
-  background: var(--face-4);
+  background: var(--accent-subtle);
+  color: var(--accent-text);
 }
 
 /* A record's facts, ruled like the rows of a list. In a narrow side card the

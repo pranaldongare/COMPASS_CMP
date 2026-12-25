@@ -294,8 +294,6 @@
   --card-head: var(--c-tint);
   --state-near: var(--c-mate);
   --state-new: color-mix(in oklab, var(--c-lift) 55%, var(--c-brand));
-  --face-3: color-mix(in oklab, var(--c-mate) 55%, var(--c-brand));
-  --face-4: color-mix(in oklab, var(--c-quiet) 72%, var(--c-lift));
   --viz-2: var(--c-mate);
   --cat-2: var(--c-mate);
   --viz-grid: var(--c-line);
@@ -388,7 +386,6 @@
   --info-text: var(--c-deep);
   --state: var(--c-lift);
   --state-quiet: var(--c-quiet);
-  --face-4: color-mix(in oklab, var(--c-quiet) 45%, var(--c-card));
   --viz-1: color-mix(in oklab, var(--c-lift) 30%, var(--c-brand));
   --viz-2: color-mix(in oklab, var(--c-mate) 80%, #ffffff);
   --viz-3: color-mix(in oklab, var(--c-lift) 34%, var(--c-card));

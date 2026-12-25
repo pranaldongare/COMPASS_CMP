@@ -1,6 +1,7 @@
 /**
  * The figures over a chart, each the way to that chart: a press draws that one.
- * Its number, what to compare it with, and its own line.
+ * Its number, what to compare it with, and its own line. All look alike: the
+ * chart's title says which one is drawn.
  */
 "use client";
 
@@ -9,7 +10,6 @@ import * as React from "react";
 
 import { number } from "@/components/charts/panel";
 import { Sparkline } from "@/components/ui/charts";
-import { cn } from "@/lib/format";
 
 export interface Metric<T extends string> {
   key: T;
@@ -60,36 +60,20 @@ export function MetricTiles<T extends string>({
     >
       {metrics.map((m, i) => {
         const Icon = m.icon;
-        const open = m.key === value;
         return (
           <button
             key={m.key}
             type="button"
-            aria-pressed={open}
+            aria-pressed={m.key === value}
             aria-label={`${m.name}: ${number(m.count)}${m.more ?? ""}, ${m.hint}`}
             onClick={() => onChange(m.key)}
-            className={cn(
-              "chart-in group relative cursor-pointer overflow-hidden rounded-2xl border bg-surface px-[18px] pt-4 pb-3.5 text-left transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none motion-reduce:hover:translate-y-0 max-sm:px-3.5",
-              open
-                ? "border-accent-border shadow-[var(--shadow-card)]"
-                : "border-border shadow-[var(--shadow-xs)]",
-            )}
+            className="chart-in group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 text-left shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none motion-reduce:hover:translate-y-0 max-sm:px-3.5"
             style={{ "--place": i } as React.CSSProperties}
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute inset-x-0 top-0 h-[3px] origin-left bg-[var(--edge-fill)] transition-[scale] duration-300",
-                !open && "scale-x-0",
-              )}
-            />
             <span className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full transition-colors",
-                  open ? "bg-accent text-white" : "bg-accent-subtle text-accent-text",
-                )}
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"
               >
                 <Icon className="size-4" />
               </span>
@@ -106,10 +90,7 @@ export function MetricTiles<T extends string>({
               <Sparkline
                 values={m.trend}
                 color="var(--viz-one)"
-                className={cn(
-                  "absolute right-4 bottom-4 h-10 w-24 transition-opacity max-xl:w-16 max-sm:hidden",
-                  !open && "opacity-55 group-hover:opacity-100",
-                )}
+                className="absolute right-4 bottom-4 h-10 w-24 opacity-55 transition-opacity group-hover:opacity-100 max-xl:w-16 max-sm:hidden"
                 label={m.name}
               />
             )}
