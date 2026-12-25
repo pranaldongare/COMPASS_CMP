@@ -25,12 +25,12 @@ describe("GrantCoverForm", () => {
     );
     render(<GrantCoverForm onDone={() => undefined} />);
     expect(await screen.findByRole("option", { name: /ravi kumar/i })).toBeInTheDocument();
-    expect(screen.queryByText(/nobody else in your role/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/nobody else in this role/i)).not.toBeInTheDocument();
   });
 
   it("says so when there really is nobody", async () => {
     server.use(http.get(`${API}/delegations/candidates`, () => HttpResponse.json([])));
     render(<GrantCoverForm onDone={() => undefined} />);
-    expect(await screen.findByText(/nobody else in your role/i)).toBeInTheDocument();
+    expect(await screen.findByText(/nobody else in this role/i)).toBeInTheDocument();
   });
 });

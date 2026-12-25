@@ -19,6 +19,8 @@ import * as React from "react";
 
 import { ChosenHead } from "@/components/data-display/pick-list";
 import { FileInput } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import { CodeField } from "@/components/ui/sign-in-fields";
 import { PublicFoot, PublicMessage, PublicPage } from "@/components/layout/public-page";
 import {
@@ -161,38 +163,40 @@ function NomineeForm() {
             <section className="chosen chart-in">
               <ChosenHead icon={Fingerprint} title="1. Who you are" />
               <div className="chosen-body">
-                <form method="post" onSubmit={start} noValidate className="space-y-4">
+                <form method="post" onSubmit={start} noValidate className="form-stack">
                   {error && !started && <Alert tone="danger">{error}</Alert>}
-                  <Field
-                    label="The nomination reference"
-                    hint="Find this reference in your nomination message, or under My nominations if you have an account here. You do not need to sign in to act."
-                    required
-                  >
-                    {(p) => (
-                      <Input
-                        {...p}
-                        value={nominationUuid}
-                        onChange={(e) => setNominationUuid(e.target.value)}
-                        autoComplete="off"
-                        disabled={Boolean(started)}
-                      />
-                    )}
-                  </Field>
-                  <Field
-                    label="Your email or mobile"
-                    hint="The one they recorded for you. The code goes there, whatever is typed here."
-                    required
-                  >
-                    {(p) => (
-                      <Input
-                        {...p}
-                        value={contact}
-                        onChange={(e) => setContact(e.target.value)}
-                        autoComplete="off"
-                        disabled={Boolean(started)}
-                      />
-                    )}
-                  </Field>
+                  <FormGrid>
+                    <Field
+                      label="The nomination reference"
+                      hint="In your nomination message."
+                      required
+                    >
+                      {(p) => (
+                        <Input
+                          {...p}
+                          value={nominationUuid}
+                          onChange={(e) => setNominationUuid(e.target.value)}
+                          autoComplete="off"
+                          disabled={Boolean(started)}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      label="Your email or mobile"
+                      hint="The one they recorded for you. The code goes there."
+                      required
+                    >
+                      {(p) => (
+                        <Input
+                          {...p}
+                          value={contact}
+                          onChange={(e) => setContact(e.target.value)}
+                          autoComplete="off"
+                          disabled={Boolean(started)}
+                        />
+                      )}
+                    </Field>
+                  </FormGrid>
                   {started ? (
                     <>
                       {/* Said to everybody alike: a wrong code, an expired one
@@ -212,7 +216,7 @@ function NomineeForm() {
                         </p>
                       )}
                       {resendError && <Alert tone="danger">{resendError}</Alert>}
-                      <div className="flex flex-wrap gap-2">
+                      <DialogFooter>
                         <Button
                           type="button"
                           variant="secondary"
@@ -224,12 +228,14 @@ function NomineeForm() {
                         <Button type="button" variant="ghost" onClick={changeDetails}>
                           Change the details
                         </Button>
-                      </div>
+                      </DialogFooter>
                     </>
                   ) : (
-                    <Button type="submit" variant="primary" loading={pending} disabled={!nominationUuid || !contact}>
-                      Send code
-                    </Button>
+                    <DialogFooter>
+                      <Button type="submit" variant="primary" loading={pending} disabled={!nominationUuid || !contact}>
+                        Send code
+                      </Button>
+                    </DialogFooter>
                   )}
                 </form>
               </div>
@@ -239,38 +245,43 @@ function NomineeForm() {
               <section className="chosen chart-in">
                 <ChosenHead icon={PenLine} title="2. The request" />
                 <div className="chosen-body">
-                  <form method="post" onSubmit={submit} noValidate className="space-y-4">
+                  <form method="post" onSubmit={submit} noValidate className="form-stack">
                     {error && <Alert tone="danger">{error}</Alert>}
                     <CodeField label="The code we sent" value={code} onChange={setCode} />
-                    <Field label="What you are asking for on their behalf" required>
-                      {(p) => (
-                        <Select {...p} value={type} onChange={(e) => setType(e.target.value as RightsRequestType)}>
-                          {RIGHTS_REQUEST_TYPES_TAKEN.map((t) => (
-                            <option key={t} value={t}>
-                              {REQUEST_TYPE_COPY[t].label} ({REQUEST_TYPE_COPY[t].section})
-                            </option>
-                          ))}
-                        </Select>
-                      )}
-                    </Field>
-                    <p className="text-xs text-text-muted">{REQUEST_TYPE_COPY[type].blurb}</p>
-                    <Field label="The request" required>
-                      {(p) => (
-                        <Textarea {...p} rows={4} value={text} onChange={(e) => setText(e.target.value)} maxLength={20_000} />
-                      )}
-                    </Field>
-                    <Field
-                      label="What has happened"
-                      hint="The Act gives no standard of proof; we publish ours and apply it consistently. The Privacy Office decides whether the event is evidenced before the request runs."
-                      required
-                    >
-                      {(p) => (
-                        <Select {...p} value={event} onChange={(e) => setEvent(e.target.value as RightsTriggerEvent)}>
-                          <option value="death">They have died</option>
-                          <option value="incapacity">They are unable to act</option>
-                        </Select>
-                      )}
-                    </Field>
+                    <FormGrid>
+                      <Field
+                        label="What you are asking for on their behalf"
+                        hint={REQUEST_TYPE_COPY[type].blurb}
+                        required
+                      >
+                        {(p) => (
+                          <Select {...p} value={type} onChange={(e) => setType(e.target.value as RightsRequestType)}>
+                            {RIGHTS_REQUEST_TYPES_TAKEN.map((t) => (
+                              <option key={t} value={t}>
+                                {REQUEST_TYPE_COPY[t].label} ({REQUEST_TYPE_COPY[t].section})
+                              </option>
+                            ))}
+                          </Select>
+                        )}
+                      </Field>
+                      <Field
+                        label="What has happened"
+                        hint="The Privacy Office checks the evidence before the request runs."
+                        required
+                      >
+                        {(p) => (
+                          <Select {...p} value={event} onChange={(e) => setEvent(e.target.value as RightsTriggerEvent)}>
+                            <option value="death">They have died</option>
+                            <option value="incapacity">They are unable to act</option>
+                          </Select>
+                        )}
+                      </Field>
+                      <Field label="The request" required wide>
+                        {(p) => (
+                          <Textarea {...p} rows={4} value={text} onChange={(e) => setText(e.target.value)} maxLength={20_000} />
+                        )}
+                      </Field>
+                    </FormGrid>
                     <FileInput
                       label="Evidence"
                       hint="A certificate or a medical letter. PDF or image, up to 25 MB."
@@ -279,9 +290,11 @@ function NomineeForm() {
                       file={evidence}
                       onChange={setEvidence}
                     />
-                    <Button type="submit" variant="primary" loading={pending} disabled={!code || text.trim().length < 10}>
-                      Record the request
-                    </Button>
+                    <DialogFooter>
+                      <Button type="submit" variant="primary" loading={pending} disabled={!code || text.trim().length < 10}>
+                        Record the request
+                      </Button>
+                    </DialogFooter>
                   </form>
                 </div>
               </section>

@@ -22,6 +22,7 @@ import {
   Inbox,
   type LucideIcon,
   MailCheck,
+  MessageSquareWarning,
   Minus,
   Paperclip,
   ShieldCheck,
@@ -31,6 +32,7 @@ import * as React from "react";
 
 import { useReturnFocus } from "@/components/data-display/return-focus";
 import { FormError, useApiForm } from "@/components/forms";
+import { SwitchRow } from "@/components/forms/layout";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Mono, Textarea } from "@/components/ui/primitives";
 import { downloadMyResponseFile } from "@/features/rights/api";
@@ -348,6 +350,7 @@ export function DisputeDialog({
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent
+        icon={MessageSquareWarning}
         title={`Dispute ${r.reference}`}
         description="A grievance under section 13. Say what was wrong with the handling - late, incomplete, sent the wrong way, or the outcome itself."
       >
@@ -377,23 +380,15 @@ function DisputeForm({ request, onDone }: { request: MyRequest; onDone: () => vo
   return (
     <form method="post" onSubmit={submit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
+      <div className="form-stack">
         <Field label="What was wrong" required error={form.formState.errors.text?.message}>
           {(p) => <Textarea {...p} rows={5} {...form.register("text")} />}
         </Field>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
-            {...form.register("about_dpo")}
-          />
-          <span>
-            This is about the Data Protection Officer&apos;s own decisions.
-            <span className="block text-xs text-text-subtle">
-              It will be reviewed by somebody independent of the DPO.
-            </span>
-          </span>
-        </label>
+        <SwitchRow
+          title="This is about the Data Protection Officer's own decisions"
+          note="Somebody independent of the DPO will review it."
+          {...form.register("about_dpo")}
+        />
       </div>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

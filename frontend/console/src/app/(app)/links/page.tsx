@@ -271,8 +271,9 @@ function LinksPageView() {
 
       <Dialog open={reissue !== null} onOpenChange={(o) => !o && setReissue(null)}>
         <DialogContent
+          icon={Link2}
           title={reissue ? `New link for ${reissue.siteLabel}` : "New link"}
-          description="The URL is shown once and then only its digest is kept. Copy it before closing."
+          description="The link is shown once. Copy it before closing."
         >
           {reissue && (
             <AgentForm siteUuid={reissue.siteUuid} onDone={() => setReissue(null)} />

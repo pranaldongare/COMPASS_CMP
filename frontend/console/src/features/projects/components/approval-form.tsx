@@ -22,6 +22,7 @@
 
 import * as React from "react";
 import { FileInput, FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button, Field, Input, Select } from "@/components/ui/primitives";
 import { useUploadApproval } from "@/features/projects";
@@ -65,9 +66,8 @@ export function ApprovalForm({
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Type" error={form.formState.errors.approval_type?.message} required>
+      <FormGrid>
+        <Field label="Type" error={form.formState.errors.approval_type?.message} required>
             {(p) => (
               <Select {...p} {...form.register("approval_type")}>
                 {enums?.approval_type?.map((o) => (
@@ -92,10 +92,11 @@ export function ApprovalForm({
               />
             )}
           </Field>
-        </div>
+
 
         <Field
           label="Approved on"
+          wide
           error={form.formState.errors.approved_on?.message}
           required
         >
@@ -105,7 +106,7 @@ export function ApprovalForm({
 
         <FileInput
           label="Proof document"
-          hint="PDF or image, up to 25 MB. Stored with its SHA-256 so it can be checked later."
+          hint="PDF or image, up to 25 MB."
           accept="application/pdf,image/png,image/jpeg"
           maxBytes={MAX_PROOF_BYTES}
           file={file ?? null}
@@ -121,7 +122,7 @@ export function ApprovalForm({
           error={form.formState.errors.proof?.message}
           required
         />
-      </div>
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

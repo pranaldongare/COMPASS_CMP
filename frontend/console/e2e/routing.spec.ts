@@ -62,9 +62,7 @@ test.describe("DCO Admin", () => {
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(
-      dialog.getByText(/collection from this source is by a third party/i),
-    ).toBeVisible();
+    await expect(dialog.getByLabel(/^data collection owner/i)).toBeVisible();
 
     // Asserted with locators rather than by reading the options into an array:
     // the list arrives from a query, and `allInnerTexts()` resolves once against
@@ -88,9 +86,7 @@ test.describe("DCO Admin", () => {
     await page.getByRole("menuitem", { name: /^(assign|reassign)$/i }).click();
 
     const dialog = page.getByRole("dialog");
-    await expect(
-      dialog.getByText(/collection from this source is in-house/i),
-    ).toBeVisible();
+    await expect(dialog.getByLabel(/^r&d collection owner/i)).toBeVisible();
 
     const select = dialog.getByLabel(/r&d collection owner/i);
     await expect(select.locator("option").filter({ hasText: "Meera Iyer" })).toHaveCount(1);
@@ -281,18 +277,16 @@ test.describe("R&D User", () => {
     await expect(dialog.getByText(/once the dpo approves this/i)).toHaveCount(0);
 
     // The accessible name carries the routing line as well as the processor's
-    // name — "SRIB collected in-house" — which is what a screen reader should
+    // name — "SRIB In-house" — which is what a screen reader should
     // hear, so the locator matches that rather than the name alone.
-    await dialog.getByRole("checkbox", { name: /^SRIB collected in-house$/ }).check();
+    await dialog.getByRole("checkbox", { name: /^SRIB\s*In-house$/ }).check();
     await expect(
       dialog.getByText(/comes back to you to name the data sources/i),
     ).toBeVisible();
 
     // Both at once is the ordinary case, not an edge one, and the sentence has
     // to cover it rather than picking whichever was ticked last.
-    await dialog
-      .getByRole("checkbox", { name: /^SEED collected by a third party$/ })
-      .check();
+    await dialog.getByRole("checkbox", { name: /^SEED\s*Third party$/ }).check();
     await expect(dialog.getByText(/the dco admin assigns the data sources/i)).toBeVisible();
     await expect(
       dialog.getByText(/comes back to you to name the data sources/i),

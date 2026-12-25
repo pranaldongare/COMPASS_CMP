@@ -23,6 +23,7 @@
 import { AlertTriangle, Home, Info } from "lucide-react";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Select } from "@/components/ui/primitives";
 import { useCreateSite } from "@/features/projects";
@@ -92,10 +93,12 @@ export function SiteForm({
         </Alert>
       )}
 
-      <div className="space-y-4">
+      <FormGrid>
+        {" "}
         <Field
           label="Data source"
-          hint="What will collect here. Its name becomes the site's, and whoever owns it picks up the work."
+          hint="Its name becomes the site's."
+          wide
           error={form.formState.errors.source_uuid?.message}
           required
         >
@@ -111,21 +114,17 @@ export function SiteForm({
             </Select>
           )}
         </Field>
-
         {!sourcesLoading && !processors.isLoading && !eligible.length && (
-          <Alert tone="info" title="Nothing registered yet">
-            None of this project&rsquo;s processors have a data source registered, so there
-            is nothing for a site to collect with. A collection owner registers one - the
-            DCO Admin for a third party&rsquo;s, the R&amp;D Collection Owner for collection
-            the team runs itself - and it appears here once they have.
+          <Alert tone="info" title="Nothing registered yet" className="is-full">
+            None of this project&rsquo;s processors has a data source yet. Ask the DCO
+            Admin, or the R&amp;D Collection Owner for in-house collection, to register one.
           </Alert>
         )}
-
         {/* Said before saving, because attaching the first owned source hands
             the project to somebody — and that somebody is not chosen on this
             screen, they come with the rig. */}
         {chosen && (
-          <Alert tone="info">
+          <Alert tone="info" className="is-full">
             <p className="flex items-start gap-2">
               {chosen.is_in_house ? (
                 <Home className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -148,16 +147,16 @@ export function SiteForm({
             </p>
           </Alert>
         )}
-
         <Field
           label="Location"
-          hint="Optional. The line a data principal reads in the notice's recipient list."
+          hint="Optional. A data principal reads it in the notice's recipient list."
+          wide
         >
           {(p) => (
             <Input {...p} {...form.register("location")} placeholder="Pune, Maharashtra" />
           )}
         </Field>
-      </div>
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

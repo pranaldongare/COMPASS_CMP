@@ -19,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hourglass, RefreshCw } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   counted,
@@ -29,6 +30,7 @@ import {
   StateFact,
   When,
 } from "@/components/data-display/record-card";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -358,68 +360,70 @@ function SettingsForm({ saved }: { saved: RetentionSettings }) {
   }
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="space-y-5">
-      <Field
-        label="Remind the people responsible, days before"
-        hint="For example 90, 30, 7. Each reminder goes once."
-      >
-        {(props) => (
-          <Input {...props} value={days} onChange={(e) => setDays(e.target.value)} />
-        )}
-      </Field>
-      <Field
-        label="Tell each person, hours before their data is erased"
-        hint="Only for purposes that say so; 0 tells nobody."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min={0}
-            max={720}
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Days the people asked have to answer">
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min={1}
-            max={365}
-            value={act}
-            onChange={(e) => setAct(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field
-        label="Tell the Privacy Office when an answer is this many days late"
-        hint="The one asked is reminded on the day it falls due."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min={1}
-            max={365}
-            value={esc}
-            onChange={(e) => setEsc(e.target.value)}
-          />
-        )}
-      </Field>
+    <form method="post" noValidate onSubmit={submit} className="form-stack">
+      <FormGrid>
+        <Field
+          label="Remind the people responsible, days before"
+          hint="For example 90, 30, 7. Each reminder goes once."
+        >
+          {(props) => (
+            <Input {...props} value={days} onChange={(e) => setDays(e.target.value)} />
+          )}
+        </Field>
+        <Field
+          label="Tell each person, hours before their data is erased"
+          hint="Only for purposes that say so; 0 tells nobody."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={0}
+              max={720}
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Days the people asked have to answer">
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={1}
+              max={365}
+              value={act}
+              onChange={(e) => setAct(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label="Tell the Privacy Office when an answer is this many days late"
+          hint="The one asked is reminded on the day it falls due."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={1}
+              max={365}
+              value={esc}
+              onChange={(e) => setEsc(e.target.value)}
+            />
+          )}
+        </Field>
+      </FormGrid>
       {problem && <Alert tone="danger">{problem}</Alert>}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-text-muted">
+      <DialogFooter>
+        <p className="mr-auto text-xs text-text-muted">
           {saved.updated_by_name
             ? `Last changed by ${saved.updated_by_name}, ${formatDateTime(saved.updated_at)}.`
             : "Not changed since it was set up."}
         </p>
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" variant="primary" disabled={save.isPending}>
           {save.isPending ? "Saving…" : "Save"}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -430,7 +434,7 @@ function Settings() {
     queryFn: getRetentionSettings,
   });
   return (
-    <Card className="max-w-2xl">
+    <Card>
       <CardHeader>
         <CardTitle>Reminders, notice and deadlines</CardTitle>
       </CardHeader>

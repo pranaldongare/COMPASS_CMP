@@ -36,9 +36,11 @@ import {
   Mail,
   MapPin,
   Pencil,
+  PencilLine,
   Plus,
   Scale,
   ScrollText,
+  Send,
   SlidersHorizontal,
   StickyNote,
   Target,
@@ -683,7 +685,7 @@ export default function NoticeDetailPage() {
       </Tabs>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent title="Publish this notice?">
+        <DialogContent icon={Send} title="Publish this notice?">
           <p className="text-sm leading-relaxed">
             Publishing is not reversible. Every language is hashed and frozen, and the
             recipient list is made from the project&apos;s active sites. From then on,
@@ -702,15 +704,21 @@ export default function NoticeDetailPage() {
       </Dialog>
 
       <Dialog open={editingNotice} onOpenChange={setEditingNotice}>
-        <DialogContent title="Edit notice" description="Drafts only." size="lg">
+        <DialogContent
+          icon={PencilLine}
+          title="Edit notice"
+          description="Drafts only."
+          size="lg"
+        >
           <NoticeForm notice={n} onDone={() => setEditingNotice(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={editingPurposes} onOpenChange={setEditingPurposes}>
         <DialogContent
+          icon={ListChecks}
           title="Purposes on this notice"
-          description="Only active purposes can be attached, and only while the notice is a draft."
+          description="Active purposes only, while the notice is a draft."
           size="lg"
         >
           <NoticePurposesForm noticeUuid={uuid} />
@@ -722,6 +730,7 @@ export default function NoticeDetailPage() {
         onOpenChange={(o) => !o && setLanguageSheet(null)}
       >
         <DialogContent
+          icon={LanguagesIcon}
           title={
             languageSheet?.code
               ? `Edit ${humanise(languageSheet.code)} text`

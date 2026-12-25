@@ -985,28 +985,20 @@ p[role="alert"].text-xs.text-danger-text::before {
   background-position: right 0.5rem center;
 }
 
-/* A field is as tall as the filters and the buttons. */
-.console-sheet :is(input, select).control.h-10 {
+/* A field over a list is as tall as the filters and the buttons beside it; one in a
+   form is in forms.css. */
+.console-sheet .list-tools :is(input, select).control.h-10 {
   height: var(--ctl-h);
   border-radius: var(--ctl-r);
   font-size: var(--f-text);
 }
-/* A dialog is a card that opens over the page: the same band, the same heading,
-   fields and buttons of the same size. */
-:root:has(.console-frame) [role="dialog"] > .glass {
-  background: var(--card-head);
-  padding-block: 0.875rem;
-  backdrop-filter: none;
-}
+/* A dialog is a card that opens over the page: the same heading and buttons. Its head,
+   its fields and its foot are in forms.css. */
 :root:has(.console-frame) [role="dialog"] :is(h2, h3) {
   color: var(--title);
   font-size: var(--f-head);
   font-weight: 700;
   letter-spacing: 0;
-}
-:root:has(.console-frame) [role="dialog"] :is(input, select).control.h-10 {
-  height: var(--ctl-h);
-  font-size: var(--f-text);
 }
 :root:has(.console-frame)
   [role="dialog"]

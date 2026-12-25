@@ -23,6 +23,7 @@ import {
   ListChecks,
   Mail,
   Pencil,
+  PencilLine,
   Plus,
   Scale,
   ScrollText,
@@ -276,7 +277,7 @@ export default function NoticeTemplatePage() {
       </Tabs>
 
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent title="Edit the template" size="lg">
+        <DialogContent icon={PencilLine} title="Edit the template" size="lg">
           <TemplateForm template={t} onDone={() => setEditing(false)} />
         </DialogContent>
       </Dialog>
@@ -443,30 +444,27 @@ function Purposes({ template: t }: { template: NoticeTemplateDetail }) {
         </Rows>
       )}
       <div className="rb-ask">
-        <div className="flex w-full flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1">
-            <Field label="Add a purpose">
-              {(p) => (
-                <Select
-                  {...p}
-                  value={chosen}
-                  disabled={purposes.isLoading}
-                  onChange={(e) => setChosen(e.target.value)}
-                >
-                  <option value="">Choose a purpose…</option>
-                  {options.map((o) => (
-                    <option key={o.purpose_uuid} value={o.purpose_uuid}>
-                      {o.name} ({o.purpose_code}){o.status === "draft" ? " - draft" : ""}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-          <label className="flex h-9.5 items-center gap-2 text-sm">
+        <div className="field-with-button w-full">
+          <Field label="Add a purpose">
+            {(p) => (
+              <Select
+                {...p}
+                value={chosen}
+                disabled={purposes.isLoading}
+                onChange={(e) => setChosen(e.target.value)}
+              >
+                <option value="">Choose a purpose…</option>
+                {options.map((o) => (
+                  <option key={o.purpose_uuid} value={o.purpose_uuid}>
+                    {o.name} ({o.purpose_code}){o.status === "draft" ? " - draft" : ""}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <label className="form-tick is-beside">
             <input
               type="checkbox"
-              className="size-4 rounded border-border-strong accent-[var(--accent)]"
               checked={mandatory}
               onChange={(e) => setMandatory(e.target.checked)}
             />
@@ -475,7 +473,6 @@ function Purposes({ template: t }: { template: NoticeTemplateDetail }) {
           <Button
             variant="secondary"
             size="sm"
-            className="h-9.5"
             disabled={!chosen}
             loading={attach.isPending}
             onClick={add}
@@ -564,6 +561,7 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent
+          icon={LanguagesIcon}
           title={editing === "new" ? "Add a language" : "Edit the text"}
           size="lg"
         >
@@ -613,7 +611,7 @@ function LanguageEditor({
   }
 
   return (
-    <form method="post" onSubmit={submit} noValidate className="space-y-4">
+    <form method="post" onSubmit={submit} noValidate className="form-stack">
       {error && <Alert tone="danger">{error}</Alert>}
       {!existing && (
         <Field label="Language" required>

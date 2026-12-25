@@ -24,7 +24,15 @@
  */
 "use client";
 
-import { AlertTriangle, CheckCircle2, Clock, Inbox, MessageSquareReply, Send, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Inbox,
+  MessageSquareReply,
+  Send,
+  ShieldAlert,
+} from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -35,9 +43,10 @@ import {
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
 import { FileInput } from "@/components/forms";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { EmptyQueue } from "@/components/ui/graphics";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import {
@@ -377,6 +386,7 @@ function TicketCard({ ticket: t, openAtFirst }: { ticket: MyTicket; openAtFirst?
       </CardBody>
       <Dialog open={responding} onOpenChange={(next) => !next && setResponding(false)}>
         <DialogContent
+          icon={MessageSquareReply}
           title={`${t.reference} · ${t.label}`}
           description={
             toDo
@@ -559,7 +569,7 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
     <form
       method="post"
       noValidate
-      className="space-y-4 rounded-md border border-accent-border bg-accent-subtle/40 p-4"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!outcome || !summary.trim()) return;
@@ -573,25 +583,23 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
         }
       }}
     >
-      <div>
-        <h3 className="text-sm font-semibold">Your answer to the Privacy Office</h3>
-      </div>
       {t.sent_back_at && t.sent_back_reason && (
         <Alert tone="warning" title="Sent back to you">
           <p className="text-sm">{t.sent_back_reason}</p>
         </Alert>
       )}
       {error && <Alert tone="danger">{error}</Alert>}
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">1 · What was done?</legend>
+      <ChoiceGroup label="1 · What was done?" hint="Only “Completed” counts as done.">
         {(Object.keys(RETURN_OUTCOME_COPY) as ReturnOutcome[]).map((o) => (
-          <label key={o} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="outcome" className="size-4 accent-[var(--accent)]" checked={outcome === o} onChange={() => setOutcome(o)} />
-            {RETURN_OUTCOME_COPY[o]}
-          </label>
+          <Choice
+            key={o}
+            name="outcome"
+            title={RETURN_OUTCOME_COPY[o]}
+            checked={outcome === o}
+            onChange={() => setOutcome(o)}
+          />
         ))}
-        <p className="text-xs text-text-muted">Only “Completed” counts as done. If it is partially done or not applicable, say why below.</p>
-      </fieldset>
+      </ChoiceGroup>
       <Field label="2 · What you hold, and what you did" required>
         {(p) => <Textarea {...p} rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} />}
       </Field>
@@ -603,12 +611,12 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
         file={file}
         onChange={setFile}
       />
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button type="submit" variant="primary" loading={ret.isPending} disabled={!outcome || !summary.trim()}>
           <Send className="size-4" aria-hidden="true" />
           Submit answer
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

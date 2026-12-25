@@ -18,7 +18,23 @@
  */
 "use client";
 
-import { AlertTriangle, Check, ChevronRight, ExternalLink, Link2, Mail, Monitor, MoreHorizontal, Plus, Search, Send, Undo2, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronRight,
+  ExternalLink,
+  Link2,
+  Mail,
+  MessagesSquare,
+  Monitor,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Send,
+  Undo2,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -26,6 +42,7 @@ import { FileInput } from "@/components/forms";
 import { AuditTrailLink, useMayReadTrail } from "@/components/data-display/audit-link";
 import { ChangeDate } from "@/components/data-display/change-date";
 import { ReplyBox, Thread, UnreadBadge } from "@/components/data-display/thread";
+import { Choice, ChoiceGroup, FormGrid, SwitchRow } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter, useDialogPart } from "@/components/ui/dialog";
 import { Menu, MenuItem } from "@/components/ui/menu";
@@ -376,6 +393,7 @@ export function HoldersCard({ request: r }: { request: RightsRequestDetail }) {
 
       <Dialog open={adding} onOpenChange={(next) => !next && setAdding(false)}>
         <DialogContent
+          icon={UserPlus}
           title="Add a holder"
           description="Somebody the records did not name. Added as confirmed - you are the source."
         >
@@ -385,7 +403,7 @@ export function HoldersCard({ request: r }: { request: RightsRequestDetail }) {
 
       <Dialog open={opened !== null} onOpenChange={(next) => !next && setOpenUuid(null)}>
         {opened && (
-          <DialogContent title={opened.label} description={describe(opened)} size="lg">
+          <DialogContent icon={MessagesSquare} title={opened.label} description={describe(opened)} size="lg">
             <TicketPanel
               key={`${opened.holder_uuid}:${opened.state}`}
               request={r}
@@ -493,15 +511,15 @@ function SendTickets({ request: r, count }: { request: RightsRequestDetail; coun
   const [open, setOpen] = React.useState(false);
   const [dueOn, setDueOn] = React.useState("");
   return (
-    <div className="rounded-md border border-accent-border bg-accent-subtle p-3">
-      <p className="text-sm font-medium text-accent-text">
+    <div className="form-box">
+      <p className="text-sm font-semibold text-accent-text">
         {count} holder{count === 1 ? " is" : "s are"} ready for a ticket
       </p>
       {open ? (
         <div className="mt-2 space-y-3">
           <Field
             label="Answer by"
-            hint={`Halfway to the response date (${formatDate(r.clock.halfway_at)}) unless you choose a day - early on purpose, so a late answer can still be chased in time.`}
+            hint={`${formatDate(r.clock.halfway_at)} unless you choose a day: halfway to the response date.`}
           >
             {(p) => <Input {...p} type="date" value={dueOn} min={todayLocal()} onChange={(e) => setDueOn(e.target.value)} />}
           </Field>
@@ -680,11 +698,11 @@ function TicketPanel({
         <section
           className={
             h.state === "review"
-              ? "rounded-md border border-accent-border bg-accent-subtle p-3"
-              : "rounded-md border border-border p-3"
+              ? "form-box"
+              : "form-box is-plain"
           }
         >
-          <h3 className="text-xs font-semibold text-text-subtle">Their answer</h3>
+          <h3 className="form-name">Their answer</h3>
           <p className="mt-1 text-sm">
             {stateBadge(h)}
             {h.returned_at && <span className="ml-2 text-xs text-text-muted">{formatDateTime(h.returned_at)}</span>}
@@ -719,8 +737,8 @@ function TicketPanel({
 
       {!unsent && (h.instruction || h.brief) && (
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold text-text-subtle">What they were asked</h3>
-          {h.instruction && <p className="rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">{h.instruction}</p>}
+          <h3 className="form-name">What they were asked</h3>
+          {h.instruction && <p className="words-box">{h.instruction}</p>}
           {h.brief && (
             <details className="text-sm">
               <summary className="cursor-pointer text-accent-text">What the platform holds about the person</summary>
@@ -823,7 +841,7 @@ function ThreadSection({ request: r, holder: h }: { request: RightsRequestDetail
   const canWrite = h.moves.some((m) => m.move === "message");
   return (
     <section className="space-y-3">
-      <h3 className="text-xs font-semibold text-text-subtle">Messages</h3>
+      <h3 className="form-name">Messages</h3>
       {thread.isLoading ? (
         <Skeleton className="h-24" />
       ) : thread.error ? (
@@ -882,8 +900,8 @@ function MoveForm({
 
   const who = h.responder_user_name ?? h.responder_name ?? h.label;
   const frame = (children: React.ReactNode) => (
-    <section className="rounded-md border border-accent-border bg-accent-subtle/40 p-3">
-      <h3 className="mb-2 text-sm font-semibold">{move.label}</h3>
+    <section className="form-box">
+      <h3>{move.label}</h3>
       {children}
     </section>
   );
@@ -891,14 +909,14 @@ function MoveForm({
     frame(
       <>
         <p className="text-sm">{text}</p>
-        <div className="mt-3 flex gap-2">
-          <Button variant="primary" size="sm" loading={pending} onClick={() => confirm(run, title, after)}>
-            {button}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onDone}>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onDone}>
             Cancel
           </Button>
-        </div>
+          <Button variant="primary" loading={pending} onClick={() => confirm(run, title, after)}>
+            {button}
+          </Button>
+        </DialogFooter>
       </>,
     );
 
@@ -1030,9 +1048,9 @@ function ConfirmForm({
         }
       }}
     >
-      <div className="space-y-3">
+      <FormGrid>
         {(respondents.data?.length ?? 0) > 0 && (
-          <Field label="Who answers" hint="Somebody with a console login answers there; anybody else is emailed.">
+          <Field label="Who answers" wide hint="Somebody with a console login answers there; anybody else is emailed.">
             {(p) => (
               <Select {...p} value={respondentUuid} onChange={(e) => setRespondentUuid(e.target.value)}>
                 <option value="">Somebody else - type them below</option>
@@ -1046,15 +1064,16 @@ function ConfirmForm({
           </Field>
         )}
         {owner && (
-          <div className="space-y-3 text-sm">
+          <>
             {picking ? (
               !other &&
               (admins.isLoading ? (
                 <Skeleton className="h-10" />
               ) : (
                 <Field
+                  wide
                   label="Which DCO Admin answers"
-                  hint="They answer in the console. A project with no processor on record goes to a DCO Admin."
+                  hint="They answer in the console."
                   required
                 >
                   {(p) => (
@@ -1071,32 +1090,28 @@ function ConfirmForm({
               ))
             ) : (
               !other && (
-                <p>
+                <p className="is-full text-sm">
                   <span className="font-medium">{h.responder_user_name ?? "The HR PoC"}</span> runs
                   this activity and answers in the console.
                 </p>
               )
             )}
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-4 rounded border-border-strong accent-[var(--accent)]"
-                checked={other}
-                onChange={(e) => setOther(e.target.checked)}
-              />
-              Somebody else answers
-            </label>
-          </div>
+            <SwitchRow
+              title="Somebody else answers"
+              checked={other}
+              onChange={(e) => setOther(e.target.checked)}
+            />
+          </>
         )}
         {typing && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <>
             <Field label="Their name">{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
             <Field label="Their email" hint="Required: the ticket is emailed here." required>
               {(p) => <Input {...p} type="email" value={contact} onChange={(e) => setContact(e.target.value)} />}
             </Field>
-          </div>
+          </>
         )}
-      </div>
+      </FormGrid>
       <FormButtons
         pending={confirm.isPending}
         disabled={typing ? !looksLikeEmail(contact) : picking && !userUuid}
@@ -1133,21 +1148,25 @@ function CorrectContactForm({ request: r, holder: h, onDone }: { request: Rights
         }
       }}
     >
-      <div className="space-y-3">
-        <p className="text-xs text-text-muted">
-          The ticket goes again to the corrected address, and nobody at the old one is written to.
+      <FormGrid>
+        <p className="form-say is-full">
+          The ticket goes again, to the corrected address only.
           {h.link_issued_at ? " The old link stops working; a new one is sent." : ""}
         </p>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <div className="grid gap-2 sm:grid-cols-2">
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
+        <>
           <Field label="Their email" required>
             {(p) => <Input {...p} type="email" value={contact} onChange={(e) => setContact(e.target.value)} />}
           </Field>
           <Field label="Their name" hint="Leave as it is unless it was wrong too.">
             {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}
           </Field>
-        </div>
-      </div>
+        </>
+      </FormGrid>
       <FormButtons
         pending={correct.isPending}
         disabled={!looksLikeEmail(contact) || contact.trim() === (h.responder_contact ?? "").trim()}
@@ -1187,11 +1206,15 @@ function ReassignForm({ request: r, holder: h, onDone }: { request: RightsReques
         }
       }}
     >
-      <div className="space-y-3">
-        <p className="text-xs text-text-muted">The ticket and what it asks go to them; whoever had it is told it has moved.</p>
-        {error && <Alert tone="danger">{error}</Alert>}
+      <FormGrid>
+        <p className="form-say is-full">The ticket and what it asks go to them; whoever had it is told it has moved.</p>
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
         {options.length > 0 && (
-          <Field label="Who answers instead">
+          <Field label="Who answers instead" wide>
             {(p) => (
               <Select {...p} value={respondentUuid} onChange={(e) => setRespondentUuid(e.target.value)}>
                 <option value="">Somebody else - type them below</option>
@@ -1205,12 +1228,12 @@ function ReassignForm({ request: r, holder: h, onDone }: { request: RightsReques
           </Field>
         )}
         {!respondentUuid && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <>
             <Field label="Their name" required>{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
             <Field label="Their email" required>{(p) => <Input {...p} type="email" value={contact} onChange={(e) => setContact(e.target.value)} />}</Field>
-          </div>
+          </>
         )}
-      </div>
+      </FormGrid>
       <FormButtons
         pending={reassign.isPending}
         disabled={!respondentUuid && (!name.trim() || !contact.trim())}
@@ -1243,16 +1266,20 @@ function SendBackForm({ request: r, holder: h, onDone }: { request: RightsReques
         }
       }}
     >
-      <div className="space-y-3">
-        <p className="text-xs text-text-muted">The ticket opens again with your reason and a date; what they sent stays on the record.</p>
-        {error && <Alert tone="danger">{error}</Alert>}
+      <FormGrid>
+        <p className="form-say is-full">The ticket opens again; what they sent stays on the record.</p>
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
         <Field label="What is missing or wrong" hint="Sent to them, and kept with the ticket." required>
           {(p) => <Textarea {...p} rows={3} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} />}
         </Field>
-        <Field label="Answer again by" hint={h.due_at ? `Leave empty to keep ${formatDate(h.due_at)}.` : undefined}>
+        <Field label="Answer again by" wide hint={h.due_at ? `Leave empty to keep ${formatDate(h.due_at)}.` : undefined}>
           {(p) => <Input {...p} type="date" value={date} min={todayLocal()} onChange={(e) => setDate(e.target.value)} />}
         </Field>
-      </div>
+      </FormGrid>
       <FormButtons pending={sendBack.isPending} disabled={!reason.trim()} label="Send it back" onCancel={onDone} />
     </form>
   );
@@ -1279,13 +1306,17 @@ function WithdrawForm({ request: r, holder: h, onDone }: { request: RightsReques
         }
       }}
     >
-      <div className="space-y-3">
-        <p className="text-xs text-text-muted">For a ticket sent in error, or a holder that turns out to hold nothing. Not an answer, and not a gap in the response.</p>
-        {error && <Alert tone="danger">{error}</Alert>}
+      <FormGrid>
+        <p className="form-say is-full">For a ticket sent in error, or a holder that holds nothing.</p>
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
         <Field label="Why" hint="Sent to them, and kept with the ticket." required>
           {(p) => <Textarea {...p} rows={3} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} />}
         </Field>
-      </div>
+      </FormGrid>
       <FormButtons pending={withdraw.isPending} disabled={!reason.trim()} label="Withdraw the ticket" onCancel={onDone} />
     </form>
   );
@@ -1312,12 +1343,16 @@ function ReopenForm({ request: r, holder: h, onDone }: { request: RightsRequestD
         }
       }}
     >
-      <div className="space-y-3">
-        {error && <Alert tone="danger">{error}</Alert>}
-        <Field label="Answer by" required>
+      <FormGrid>
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
+        <Field label="Answer by" required wide>
           {(p) => <Input {...p} type="date" value={date} min={todayLocal()} onChange={(e) => setDate(e.target.value)} />}
         </Field>
-      </div>
+      </FormGrid>
       <FormButtons pending={reopen.isPending} disabled={!date} label="Reopen" onCancel={onDone} />
     </form>
   );
@@ -1363,17 +1398,20 @@ function ContactForm({ request: r, holder: h, onDone }: { request: RightsRequest
         }
       }}
     >
-      <div className="space-y-3">
-        {error && <Alert tone="danger">{error}</Alert>}
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" className="mt-0.5 size-4" checked={send} onChange={(e) => setSend(e.target.checked)} />
-          <span>
-            Email the ticket to {h.responder_contact ?? "them"} again now
-            <span className="block text-xs text-text-subtle">The same request and date.</span>
-          </span>
-        </label>
+      <FormGrid>
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
+        <SwitchRow
+          title={`Email the ticket to ${h.responder_contact ?? "them"} again now`}
+          note="The same request and date."
+          checked={send}
+          onChange={(e) => setSend(e.target.checked)}
+        />
         {!send && (
-          <Field label="What happened">
+          <Field label="What happened" wide>
             {(p) => (
               <Select {...p} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
                 <option value="mail_sent">Emailed from own inbox</option>
@@ -1387,7 +1425,7 @@ function ContactForm({ request: r, holder: h, onDone }: { request: RightsRequest
         <Field label="Note" hint="What was said, or where the email is.">
           {(p) => <Textarea {...p} rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />}
         </Field>
-      </div>
+      </FormGrid>
       <FormButtons pending={log.isPending} label={send ? "Send and note" : "Note it"} onCancel={onDone} />
     </form>
   );
@@ -1419,23 +1457,29 @@ function ReturnForm({ request: r, holder: h, onDone }: { request: RightsRequestD
         }
       }}
     >
-      <div className="space-y-3">
-        <p className="text-xs text-text-muted">What {h.label} told you they did. Only “Completed” counts as done.</p>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <fieldset className="space-y-1.5">
-          <legend className="text-sm font-medium">What they did</legend>
+      <FormGrid>
+        <p className="form-say is-full">What {h.label} told you they did. Only “Completed” counts as done.</p>
+        {error && (
+          <Alert tone="danger" className="is-full">
+            {error}
+          </Alert>
+        )}
+        <ChoiceGroup label="What they did" required>
           {(Object.keys(RETURN_OUTCOME_COPY) as ReturnOutcome[]).map((o) => (
-            <label key={o} className="flex items-center gap-2 text-sm">
-              <input type="radio" name="outcome" className="size-4 accent-[var(--accent)]" checked={outcome === o} onChange={() => setOutcome(o)} />
-              {RETURN_OUTCOME_COPY[o]}
-            </label>
+            <Choice
+              key={o}
+              name="outcome"
+              title={RETURN_OUTCOME_COPY[o]}
+              checked={outcome === o}
+              onChange={() => setOutcome(o)}
+            />
           ))}
-        </fieldset>
+        </ChoiceGroup>
         <Field label="What they said" required>
           {(p) => <Textarea {...p} rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} />}
         </Field>
         <FileInput label="Their proof" hint="Optional. PDF, image, CSV or text, up to 25 MB." accept="application/pdf,image/png,image/jpeg,text/csv,text/plain" maxBytes={25 * 1024 * 1024} file={file} onChange={setFile} />
-      </div>
+      </FormGrid>
       <FormButtons pending={ret.isPending} disabled={summary.trim().length === 0 || !outcome} label="Record the answer" onCancel={onDone} />
     </form>
   );
@@ -1464,8 +1508,8 @@ function AddHolderForm({ request: r, onDone }: { request: RightsRequestDetail; o
         }
       }}
     >
-      <div className="space-y-4">
-        <Field label="A registered processor" hint="Optional. Pick one and the name follows.">
+      <FormGrid>
+        <Field label="A registered processor" wide hint="Optional. Pick one and the name follows.">
           {(p) => (
             <Select {...p} value={processor} onChange={(e) => setProcessor(e.target.value)}>
               <option value="">Not in the registry</option>
@@ -1477,10 +1521,10 @@ function AddHolderForm({ request: r, onDone }: { request: RightsRequestDetail; o
             </Select>
           )}
         </Field>
-        <Field label="Who holds it" hint="In words, where the registry does not know them." required={!processor}>
+        <Field label="Who holds it" wide hint="In words, where the registry does not know them." required={!processor}>
           {(p) => <Input {...p} value={label} onChange={(e) => setLabel(e.target.value)} />}
         </Field>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <>
           <Field label="Who answers: name">{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
           <Field
             label="Their email"
@@ -1489,8 +1533,8 @@ function AddHolderForm({ request: r, onDone }: { request: RightsRequestDetail; o
           >
             {(p) => <Input {...p} type="email" value={contact} onChange={(e) => setContact(e.target.value)} />}
           </Field>
-        </div>
-      </div>
+        </>
+      </FormGrid>
       <FormButtons
         pending={add.isPending}
         disabled={

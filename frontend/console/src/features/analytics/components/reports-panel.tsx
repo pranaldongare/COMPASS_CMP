@@ -40,6 +40,8 @@ import {
   WhenFact,
 } from "@/components/data-display/record-card";
 import { RowActions } from "@/components/data-display/row-actions";
+import { CheckboxGroup, FormError } from "@/components/forms";
+import { FormGrid, Segments } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
@@ -128,12 +130,12 @@ export function ReportsPanel({
       />
       {schedulable.length > 0 && <ScheduleList catalogue={catalogue} canWrite={canWrite} />}
       <Dialog open={making} onOpenChange={setMaking}>
-        <DialogContent title="New report">
+        <DialogContent icon={FileText} title="New report">
           <NewReportForm catalogue={catalogue} onDone={() => setMaking(false)} />
         </DialogContent>
       </Dialog>
       <Dialog open={scheduling} onOpenChange={setScheduling}>
-        <DialogContent title="New schedule">
+        <DialogContent icon={CalendarClock} title="New schedule">
           <NewScheduleForm
             catalogue={catalogue}
             kinds={schedulable}
@@ -469,9 +471,10 @@ function NewReportForm({
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-4" aria-label="New report">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Report" error={fe.errors.kind} hint={info?.description}>
+    <form method="post" onSubmit={submit} aria-label="New report">
+      <FormError message={fe.general} />
+      <FormGrid>
+        <Field label="Report" error={fe.errors.kind} hint={info?.description} wide>
           {(p) => (
             <Select {...p} value={kind} onChange={(e) => chooseKind(e.target.value)}>
               {kinds.map((k) => (
@@ -482,19 +485,18 @@ function NewReportForm({
             </Select>
           )}
         </Field>
-        <Field label="Format" error={fe.errors.format}>
-          {(p) => (
-            <Select {...p} value={format} onChange={(e) => setFormat(e.target.value)}>
-              {(info?.formats ?? []).map((f) => (
-                <option key={f} value={f}>
-                  {FORMAT_LABEL[f] ?? f}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Segments
+          label="Format"
+          error={fe.errors.format}
+          options={(info?.formats ?? []).map((k) => ({
+            value: k,
+            label: FORMAT_LABEL[k] ?? k,
+          }))}
+          value={format}
+          onChange={setFormat}
+        />
         {takesPeriod && (
-          <Field label="Period" error={fe.errors.period}>
+          <Field label="Period" error={fe.errors.period} wide>
             {(p) => (
               <Select {...p} value={period} onChange={(e) => setPeriod(e.target.value)}>
                 {catalogue.periods.map((o) => (
@@ -594,8 +596,8 @@ function NewReportForm({
             </Field>
           </>
         )}
-      </div>
-      {fe.general && <Alert tone="danger">{fe.general}</Alert>}
+      </FormGrid>
+
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
@@ -759,7 +761,6 @@ function NewScheduleForm({
   const create = useCreateSchedule();
   const toast = useToast();
   const fe = useFieldErrors();
-  const groupId = React.useId();
 
   function chooseKind(next: string) {
     setKind(next);
@@ -790,9 +791,10 @@ function NewScheduleForm({
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-4" aria-label="New schedule">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Report" error={fe.errors.kind} hint={info?.description}>
+    <form method="post" onSubmit={submit} aria-label="New schedule">
+      <FormError message={fe.general} />
+      <FormGrid>
+        <Field label="Report" error={fe.errors.kind} hint={info?.description} wide>
           {(p) => (
             <Select {...p} value={kind} onChange={(e) => chooseKind(e.target.value)}>
               {kinds.map((k) => (
@@ -803,17 +805,16 @@ function NewScheduleForm({
             </Select>
           )}
         </Field>
-        <Field label="Format" error={fe.errors.format}>
-          {(p) => (
-            <Select {...p} value={format} onChange={(e) => setFormat(e.target.value)}>
-              {(info?.formats ?? []).map((f) => (
-                <option key={f} value={f}>
-                  {FORMAT_LABEL[f] ?? f}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Segments
+          label="Format"
+          error={fe.errors.format}
+          options={(info?.formats ?? []).map((k) => ({
+            value: k,
+            label: FORMAT_LABEL[k] ?? k,
+          }))}
+          value={format}
+          onChange={setFormat}
+        />
         <Field label="How often" error={fe.errors.cadence}>
           {(p) => (
             <Select {...p} value={cadence} onChange={(e) => setCadence(e.target.value)}>
@@ -852,40 +853,19 @@ function NewScheduleForm({
             )}
           </Field>
         )}
-      </div>
-      <fieldset aria-describedby={fe.errors.recipient_roles ? `${groupId}-err` : undefined}>
-        <legend className="text-sm font-medium text-text">Mail it to</legend>
-        <p className="mt-0.5 text-xs text-text-subtle">
-          Everyone active in the roles chosen
-          {catalogue.may_choose_office ? "" : ", in your office"}.
-        </p>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-          {(info?.recipient_roles ?? []).map((r) => (
-            <label
-              key={r}
-              className="inline-flex cursor-pointer items-center gap-2 text-sm"
-            >
-              <input
-                type="checkbox"
-                checked={roles.includes(r)}
-                onChange={(e) =>
-                  setRoles((cur) =>
-                    e.target.checked ? [...cur, r] : cur.filter((x) => x !== r),
-                  )
-                }
-                className="size-4 rounded border-border-strong accent-[var(--accent)]"
-              />
-              {roleTitle(r)}
-            </label>
-          ))}
-        </div>
-        {fe.errors.recipient_roles && (
-          <p id={`${groupId}-err`} role="alert" className="mt-1 text-xs text-danger-text">
-            {fe.errors.recipient_roles}
-          </p>
-        )}
-      </fieldset>
-      {fe.general && <Alert tone="danger">{fe.general}</Alert>}
+        <CheckboxGroup
+          label="Mail it to"
+          hint={`Everyone active in the roles chosen${catalogue.may_choose_office ? "" : ", in your office"}.`}
+          error={fe.errors.recipient_roles}
+          options={(info?.recipient_roles ?? []).map((r) => ({
+            value: r,
+            label: roleTitle(r),
+          }))}
+          value={roles}
+          onChange={setRoles}
+        />
+      </FormGrid>
+
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel

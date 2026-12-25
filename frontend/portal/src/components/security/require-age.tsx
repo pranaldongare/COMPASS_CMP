@@ -32,6 +32,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button } from "@/components/ui/primitives";
 import { useUpdateMe } from "@/features/account/mutations";
 import { AdultConfirmation, adultConfirmed } from "@/features/auth/adult-confirmation";
@@ -120,14 +121,16 @@ export function AdultConfirmationPrompt({ onSaved }: { onSaved?: () => void } = 
       <div className="chosen-body space-y-4">
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="form-stack" noValidate>
           <AdultConfirmation
             error={form.formState.errors.adult_confirmed?.message}
             inputProps={form.register("adult_confirmed")}
           />
-          <Button type="submit" variant="primary" disabled={form.formState.isSubmitting}>
-            Save and continue
-          </Button>
+          <DialogFooter>
+            <Button type="submit" variant="primary" disabled={form.formState.isSubmitting}>
+              Save and continue
+            </Button>
+          </DialogFooter>
         </form>
 
         <p className="text-xs text-text-muted">

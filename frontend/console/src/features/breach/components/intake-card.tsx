@@ -19,13 +19,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Archive, Inbox } from "lucide-react";
+import { Archive, Inbox, Siren } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { PAGE_ROWS, Pager, useLocalStack } from "@/components/data-display/pager";
 import { useConfirm } from "@/components/ui/confirm";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Button,
@@ -125,9 +125,10 @@ function ReportDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Siren}
         size="lg"
         title={`Reported incident ${report.reference}`}
-        description="No clock has started. Claiming it logs it as an incident in your office; the other office then no longer sees it."
+        description="No clock has started."
       >
         <div className="space-y-4">
           <DescriptionList>
@@ -172,7 +173,7 @@ function ReportDialog({
             </div>
           )}
           {dismissing ? (
-            <div className="space-y-2 border-t border-border pt-3">
+            <div className="form-stack">
               <Field label="Reason for dismissal" hint="Kept with the report" required>
                 {(p) => (
                   <Textarea
@@ -183,7 +184,7 @@ function ReportDialog({
                   />
                 )}
               </Field>
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={() => setDismissing(false)}>
                   Back
                 </Button>
@@ -195,10 +196,10 @@ function ReportDialog({
                 >
                   Dismiss the report
                 </Button>
-              </div>
+              </DialogFooter>
             </div>
           ) : (
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="ghost" onClick={onClose}>
                 Close
               </Button>
@@ -223,7 +224,7 @@ function ReportDialog({
               >
                 Claim for this office
               </Button>
-            </div>
+            </DialogFooter>
           )}
         </div>
         {asking.dialog}
@@ -320,6 +321,7 @@ function DismissedDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Archive}
         size="lg"
         title="Dismissed reports"
         description="Reports from the public link that an office did not take up, the latest first, with who dismissed each and why."

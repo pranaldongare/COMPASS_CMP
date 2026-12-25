@@ -27,14 +27,25 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronRight, ClipboardList, ExternalLink, Undo2, UserPlus } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  ClipboardList,
+  ExternalLink,
+  Mail,
+  Ticket,
+  Undo2,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
 import * as React from "react";
 
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { ChangeDate } from "@/components/data-display/change-date";
 import { ReplyBox, Thread, UnreadBadge } from "@/components/data-display/thread";
 import { FileInput } from "@/components/forms";
-import { Dialog, DialogContent, DialogSaved } from "@/components/ui/dialog";
+import { Choice, ChoiceGroup, FormGrid } from "@/components/forms/layout";
+import { Dialog, DialogContent, DialogFooter, DialogSaved } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
@@ -245,27 +256,31 @@ function AssignDialog({ breach, onClose }: { breach: Breach; onClose: () => void
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Ticket}
         title="Assign a ticket"
-        description="To a staff member, or to a colleague on the organisation's email domains. The assignee sees the breach reference, the instruction and the messages only."
+        description="They see the reference, the instruction and the messages only."
       >
-        <div className="space-y-4">
-          <fieldset className="space-y-1.5">
-            <legend className="text-sm font-medium text-text">Assignee</legend>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              <label className="flex items-center gap-2">
-                <input type="radio" name="assign-to" checked={!byEmail} onChange={() => setByEmail(false)} />
-                Staff member
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="assign-to" checked={byEmail} onChange={() => setByEmail(true)} />
-                Person without a console account
-              </label>
-            </div>
-          </fieldset>
+        <FormGrid>
+          <ChoiceGroup label="Assignee">
+            <Choice
+              name="assign-to"
+              icon={UserRound}
+              title="Staff member"
+              checked={!byEmail}
+              onChange={() => setByEmail(false)}
+            />
+            <Choice
+              name="assign-to"
+              icon={Mail}
+              title="Person without a console account"
+              note="They get a login for this breach only."
+              checked={byEmail}
+              onChange={() => setByEmail(true)}
+            />
+          </ChoiceGroup>
           {byEmail ? (
             <>
-              <p className="text-xs text-text-muted">They get a login for this breach only.</p>
-              <Field label="Name" hint="Required when the address has no account.">
+              <Field label="Name" hint="Required when the address has no account." wide>
                 {(p) => (
                   <Input
                     {...p}
@@ -299,37 +314,39 @@ function AssignDialog({ breach, onClose }: { breach: Breach; onClose: () => void
               </Field>
             </>
           ) : (
-            <StaffPicker label="Assign to" value={picked} onChange={setPicked} />
+            <div className="is-full">
+              <StaffPicker label="Assign to" value={picked} onChange={setPicked} />
+            </div>
           )}
-          <Field label="Instruction" required hint="What the assignee is asked to do. They read this on the ticket.">
+          <Field label="Instruction" required hint="What they are asked to do. They read this on the ticket.">
             {(p) => <Textarea {...p} rows={4} value={instruction} onChange={(e) => setInstruction(e.target.value)} />}
           </Field>
-          <Field label="Resolve by" hint="Optional. Visible to both parties; shown as overdue on your dashboard once passed.">
+          <Field label="Resolve by" hint="Optional. Both of you see it." wide>
             {(p) => <Input {...p} type="date" value={answerBy} min={todayLocal()} onChange={(e) => setAnswerBy(e.target.value)} />}
           </Field>
           <FileInput
             label="Attachment"
-            hint="Optional. PDF, Word, image, saved email, CSV or text, up to 25 MB. Visible to the assignee on the ticket."
+            hint="Optional. PDF, Word, image, saved email, CSV or text, up to 25 MB."
             accept={ATTACHMENT_ACCEPT}
             maxBytes={ATTACHMENT_MAX_BYTES}
             file={file}
             onChange={setFile}
           />
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              disabled={!named || !instruction.trim()}
-              loading={assign.isPending}
-              onClick={save}
-            >
-              <UserPlus className="size-4" />
-              Assign ticket
-            </Button>
-          </div>
-        </div>
+        </FormGrid>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!named || !instruction.trim()}
+            loading={assign.isPending}
+            onClick={save}
+          >
+            <UserPlus className="size-4" />
+            Assign ticket
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -423,6 +440,7 @@ function TicketDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Ticket}
         title={`Ticket for ${t.holder_name ?? "a member of staff"}`}
         description={`On ${breach.reference}. ${TICKET_STATE[t.state].label}.`}
         size="lg"
@@ -464,11 +482,11 @@ function TicketDialog({
               <section
                 className={
                   t.state === "returned"
-                    ? "rounded-md border border-accent-border bg-accent-subtle p-3"
-                    : "rounded-md border border-border p-3"
+                    ? "form-box"
+                    : "form-box is-plain"
                 }
               >
-                <h3 className="text-xs font-semibold text-text-subtle">Their answer</h3>
+                <h3 className="form-name">Their answer</h3>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                   {answer.outcome && (
                     <Badge tone={outcomeTone(answer.outcome)} dot>
@@ -497,14 +515,14 @@ function TicketDialog({
             {moves.length > 0 &&
               (asking ? (
                 <section
-                  className="space-y-3 rounded-md border border-accent-border bg-accent-subtle/40 p-3"
+                  className="form-box form-stack"
                   data-dialog-part={reasonPart}
                 >
                   <h3 className="text-sm font-semibold">{MOVE_COPY[asking].label}</h3>
                   <Field label={MOVE_COPY[asking].ask} hint={MOVE_COPY[asking].hint} required>
                     {(p) => <Textarea {...p} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
                   </Field>
-                  <div className="flex justify-end gap-2">
+                  <DialogFooter>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -525,7 +543,7 @@ function TicketDialog({
                     >
                       {MOVE_COPY[asking].label}
                     </Button>
-                  </div>
+                  </DialogFooter>
                 </section>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
@@ -557,13 +575,13 @@ function TicketDialog({
 
             {detail.data?.instruction && (
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold text-text-subtle">What they were asked</h3>
-                <p className="rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">{detail.data.instruction}</p>
+                <h3 className="form-name">What they were asked</h3>
+                <p className="words-box">{detail.data.instruction}</p>
               </section>
             )}
 
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold text-text-subtle">Messages</h3>
+              <h3 className="form-name">Messages</h3>
               <Thread
                 messages={messages}
                 you="office"

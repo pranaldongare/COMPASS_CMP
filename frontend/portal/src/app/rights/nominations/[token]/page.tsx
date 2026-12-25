@@ -16,6 +16,8 @@ import {
   Copy,
   Fingerprint,
   KeyRound,
+  Mail,
+  Phone,
   Unlink,
   UserRoundCheck,
   X,
@@ -25,6 +27,7 @@ import { useParams } from "next/navigation";
 import * as React from "react";
 
 import { ChosenHead } from "@/components/data-display/pick-list";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
 import { PublicFoot, PublicMessage, PublicPage } from "@/components/layout/public-page";
 import { Alert, Button, Mono, Skeleton } from "@/components/ui/primitives";
 import { CodeField } from "@/components/ui/sign-in-fields";
@@ -160,7 +163,7 @@ export default function NominationAcceptPage() {
                 data; accept only if you are willing to.
               </p>
             </Alert>
-            <div className="space-y-3 rounded-xl border border-border p-4">
+            <div className="form-box is-plain form-stack">
               <p className="part-name">
                 <Fingerprint aria-hidden="true" />
                 First, prove it is you
@@ -169,25 +172,20 @@ export default function NominationAcceptPage() {
                 We will send a code to one of the contacts {view.principal_name} recorded
                 for you. The link alone is not enough to accept or decline.
               </p>
-              <fieldset className="grid gap-2 sm:grid-cols-2">
-                <legend className="sr-only">Where to send the code</legend>
+              <ChoiceGroup label="Where to send the code">
                 {view.mediums.map((m) => (
-                  <label key={m.kind} className="tick-box">
-                    <input
-                      type="radio"
-                      name="medium"
-                      value={m.kind}
-                      checked={medium === m.kind}
-                      onChange={() => setMedium(m.kind)}
-                      className="tick"
-                    />
-                    <span className="min-w-0">
-                      {m.kind === "mobile" ? "Mobile" : "Email"}{" "}
-                      <span className="tick-note break-all">{m.masked}</span>
-                    </span>
-                  </label>
+                  <Choice
+                    key={m.kind}
+                    name="medium"
+                    value={m.kind}
+                    icon={m.kind === "mobile" ? Phone : Mail}
+                    title={m.kind === "mobile" ? "Mobile" : "Email"}
+                    note={m.masked}
+                    checked={medium === m.kind}
+                    onChange={() => setMedium(m.kind)}
+                  />
                 ))}
-              </fieldset>
+              </ChoiceGroup>
               <Button variant="secondary" disabled={!medium || pending} onClick={sendCode}>
                 Send code
               </Button>
@@ -206,7 +204,14 @@ export default function NominationAcceptPage() {
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="form-foot flex flex-wrap items-center justify-end">
+              <Button
+                variant="secondary"
+                disabled={pending || code.length !== 6}
+                onClick={() => act("decline")}
+              >
+                Decline
+              </Button>
               <Button
                 variant="primary"
                 loading={pending}
@@ -214,13 +219,6 @@ export default function NominationAcceptPage() {
                 onClick={() => act("accept")}
               >
                 Accept the nomination
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={pending || code.length !== 6}
-                onClick={() => act("decline")}
-              >
-                Decline
               </Button>
             </div>
           </div>

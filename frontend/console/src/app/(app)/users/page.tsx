@@ -12,7 +12,7 @@
  */
 "use client";
 
-import { Eye, IdCard, Pencil, UserPlus } from "lucide-react";
+import { Eye, IdCard, Pencil, UserPen, UserPlus } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -202,8 +202,9 @@ function UsersPageView() {
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent
+          icon={UserPlus}
           title="Provision an account"
-          description="No password is set here - an email invites them to set their own."
+          description="They are sent an email to set their own password."
           size="lg"
         >
           <UserForm onDone={() => setCreating(false)} />
@@ -211,7 +212,7 @@ function UsersPageView() {
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit account" size="lg">
+        <DialogContent icon={UserPen} title="Edit account" size="lg">
           {editing && <UserForm user={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

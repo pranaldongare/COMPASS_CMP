@@ -181,7 +181,7 @@ function ChannelEditor({
       {error && <Alert tone="danger">{error}</Alert>}
 
       {isEmail && (
-        <Field label="Subject" required hint="One line. Placeholders work here too.">
+        <Field label="Subject" required hint="One line.">
           {(p) => (
             <Input
               {...p}
@@ -218,10 +218,8 @@ function ChannelEditor({
       </Field>
 
       <div>
-        <p className="mb-1 text-xs font-medium text-text-muted">
-          Variables this message can use (click to insert)
-        </p>
-        <ul className="flex flex-wrap gap-1.5">
+        <p className="field-label">Put in</p>
+        <ul className="chips mt-2">
           {message.variables.map((v) => (
             <li key={v.name}>
               <button
@@ -229,7 +227,7 @@ function ChannelEditor({
                 disabled={locked}
                 onClick={() => insertVariable(v.name)}
                 title={`${v.description} Example: ${v.sample}`}
-                className="bg-surface-subtle hover:bg-surface-muted rounded-md border border-border px-2 py-0.5 font-mono text-xs"
+                className="chip font-mono"
               >
                 {`{${v.name}}`}
               </button>
@@ -239,7 +237,7 @@ function ChannelEditor({
       </div>
 
       {preview.data && preview.data.channel === template.channel && (
-        <div className="bg-surface-subtle rounded-lg border border-border p-3">
+        <div className="form-box">
           <p className="mb-2 text-xs font-medium text-text-muted">
             Preview, with sample values
           </p>

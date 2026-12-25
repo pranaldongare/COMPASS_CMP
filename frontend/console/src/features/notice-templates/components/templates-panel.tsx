@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { FilePlus2, FileStack, Languages } from "lucide-react";
+import { FilePlus2, FileStack, Languages, LayoutTemplate } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
@@ -61,7 +61,6 @@ export function NewTemplateButton({
   /** A Legal office template started from its category's page. */
   category?: string;
 }) {
-  const { me } = useAuth();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   return (
@@ -71,15 +70,7 @@ export function NewTemplateButton({
         <ShortLabel short="New template">New notice template</ShortLabel>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          title="New notice template"
-          description={
-            me?.office === "hr"
-              ? "A notice for one of your categories, written before the activities that will use it."
-              : "A notice written before any project exists. A project uses it by its ID, which makes that project's own draft notice from it."
-          }
-          size="lg"
-        >
+        <DialogContent icon={LayoutTemplate} title="New notice template" size="lg">
           <TemplateForm
             category={category}
             onDone={(saved) => {

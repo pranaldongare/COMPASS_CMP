@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { Tags, UsersRound } from "lucide-react";
+import { FolderTree, Tags, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
@@ -146,10 +146,7 @@ export default function HrCategoriesPage() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="New HR category"
-          description="A kind of HR activity. Its code is how templates, activities and the audit trail name it, and it does not change."
-        >
+        <DialogContent icon={FolderTree} title="New HR category">
           <CategoryForm
             onDone={(saved) => {
               setCreating(false);

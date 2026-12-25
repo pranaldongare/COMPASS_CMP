@@ -17,13 +17,20 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, MessageSquareReply, Send, ShieldAlert, UserPlus } from "lucide-react";
+import {
+  AlertTriangle,
+  MessageSquareReply,
+  Send,
+  ShieldAlert,
+  UserPlus,
+} from "lucide-react";
 import * as React from "react";
 
 import { ChangeDate } from "@/components/data-display/change-date";
 import { ReplyBox, Thread, UnreadBadge } from "@/components/data-display/thread";
 import { FileInput } from "@/components/forms";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Choice, ChoiceGroup, FormGrid } from "@/components/forms/layout";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -109,6 +116,7 @@ export function BreachTicketCard({ ticket: t, openAtFirst }: { ticket: MyBreachT
       {adding && <AddColleague ticket={t} onClose={() => setAdding(false)} />}
       <Dialog open={responding} onOpenChange={(next) => !next && setResponding(false)}>
         <DialogContent
+          icon={MessageSquareReply}
           title={`${t.breach_reference} · breach ticket`}
           description={
             canReturn
@@ -257,7 +265,7 @@ function AnswerForm({
     <form
       method="post"
       noValidate
-      className="space-y-4 rounded-md border border-accent-border bg-accent-subtle/40 p-4"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!outcome || !summary.trim()) return;
@@ -271,28 +279,18 @@ function AnswerForm({
         }
       }}
     >
-      <div>
-        <h3 className="text-sm font-semibold">Your answer to the Privacy Office</h3>
-      </div>
       {error && <Alert tone="danger">{error}</Alert>}
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">1 · What was done?</legend>
+      <ChoiceGroup label="1 · What was done?" hint="Only “Completed” counts as done.">
         {(Object.keys(RETURN_OUTCOME_COPY) as ReturnOutcome[]).map((o) => (
-          <label key={o} className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="outcome"
-              className="size-4 accent-[var(--accent)]"
-              checked={outcome === o}
-              onChange={() => setOutcome(o)}
-            />
-            {RETURN_OUTCOME_COPY[o]}
-          </label>
+          <Choice
+            key={o}
+            name="outcome"
+            title={RETURN_OUTCOME_COPY[o]}
+            checked={outcome === o}
+            onChange={() => setOutcome(o)}
+          />
         ))}
-        <p className="text-xs text-text-muted">
-          Only “Completed” counts as done. If it is partially done or not applicable, say why below.
-        </p>
-      </fieldset>
+      </ChoiceGroup>
       <Field label="2 · What you did, and how" required>
         {(p) => <Textarea {...p} rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} />}
       </Field>
@@ -304,12 +302,12 @@ function AnswerForm({
         file={file}
         onChange={setFile}
       />
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button type="submit" variant="primary" loading={ret.isPending} disabled={!outcome || !summary.trim()}>
           <Send className="size-4" aria-hidden="true" />
           Submit answer
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -348,11 +346,12 @@ function AddColleague({ ticket: t, onClose }: { ticket: MyBreachTicket; onClose:
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={UserPlus}
         title="Add a colleague"
-        description={`A colleague on the organisation's email domains who can help with ${t.breach_reference}. They receive their own ticket, which opens with your instruction. If they have no console account, they receive a login for this breach only.`}
+        description={`For ${t.breach_reference}. They get a ticket of their own, and a login for this breach only if they have no account.`}
       >
-        <div className="space-y-3">
-          <Field label="Name" required>
+        <FormGrid>
+          <Field label="Name" required wide>
             {(p) => <Input {...p} autoComplete="off" value={person.full_name} onChange={set("full_name")} />}
           </Field>
           <Field label="Work email" required hint="Must be on one of the organisation's domains.">
@@ -364,21 +363,21 @@ function AddColleague({ ticket: t, onClose }: { ticket: MyBreachTicket; onClose:
           <Field label="Instruction" required hint="What your colleague is asked to do. They and the Privacy Office read this.">
             {(p) => <Textarea {...p} rows={4} value={person.note} onChange={set("note")} />}
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              disabled={!person.full_name.trim() || !person.email.trim() || !person.note.trim()}
-              loading={add.isPending}
-              onClick={save}
-            >
-              <UserPlus className="size-4" />
-              Add colleague
-            </Button>
-          </div>
-        </div>
+        </FormGrid>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!person.full_name.trim() || !person.email.trim() || !person.note.trim()}
+            loading={add.isPending}
+            onClick={save}
+          >
+            <UserPlus className="size-4" />
+            Add colleague
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

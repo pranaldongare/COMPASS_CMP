@@ -18,6 +18,7 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
+  Users,
   UsersRound,
 } from "lucide-react";
 import * as React from "react";
@@ -291,8 +292,9 @@ export default function ProcessorsPage() {
 
       <Dialog open={importing} onOpenChange={setImporting}>
         <DialogContent
+          icon={FileSpreadsheet}
           title="Import processors from Excel"
-          description="Check the workbook first: nothing is created until every row is valid."
+          description="Nothing is created until every row is valid."
           size="lg"
         >
           <ImportWorkbook kind="processors" onDone={() => setImporting(false)} />
@@ -300,10 +302,7 @@ export default function ProcessorsPage() {
       </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="Register a processor"
-          description="Rule 6(1)(f): the security confirmation date is evidence, not paperwork."
-        >
+        <DialogContent icon={Building2} title="Register a processor" size="lg">
           <ProcessorForm onDone={() => setCreating(false)} />
         </DialogContent>
       </Dialog>
@@ -313,6 +312,7 @@ export default function ProcessorsPage() {
         onOpenChange={(o) => !o && setRespondentsFor(null)}
       >
         <DialogContent
+          icon={Users}
           title={
             respondentsFor ? `Respondents · ${respondentsFor.legal_name}` : "Respondents"
           }
@@ -323,7 +323,7 @@ export default function ProcessorsPage() {
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit processor">
+        <DialogContent icon={Building2} title="Edit processor" size="lg">
           {editing && <ProcessorForm processor={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

@@ -30,7 +30,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlarmClock, Inbox, ShieldAlert, Sparkles, X } from "lucide-react";
+import { AlarmClock, Inbox, ShieldAlert, Siren, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -406,8 +406,9 @@ function BreachesPageView() {
 
       <Dialog open={recording} onOpenChange={setRecording}>
         <DialogContent
+          icon={Siren}
           title="Log an incident"
-          description="As it was noticed. Every time is entered, not filled in: the clocks run from what you type."
+          description="Give the times as they were: the clocks run from them."
           size="lg"
         >
           <RecordBreachForm onDone={() => setRecording(false)} />

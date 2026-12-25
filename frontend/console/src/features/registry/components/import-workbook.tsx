@@ -10,11 +10,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Download, FileSpreadsheet, FileUp, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import * as React from "react";
 
-import { FormError } from "@/components/forms";
+import { FileInput, FormError } from "@/components/forms";
 import { Th } from "@/components/data-display/column-head";
+import { FormGrid } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Badge, Button, Table, Td, Tr } from "@/components/ui/primitives";
 import {
   applyRegistryImport,
@@ -145,7 +147,6 @@ export function ImportWorkbook({
 }) {
   const toast = useToast();
   const qc = useQueryClient();
-  const input = React.useRef<HTMLInputElement>(null);
   const [file, setFile] = React.useState<File | null>(null);
   const [report, setReport] = React.useState<RegistryImportReport | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -205,65 +206,56 @@ export function ImportWorkbook({
   const ready = report && !report.applied && report.errors === 0 ? report.created : 0;
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-text-muted">{words.hint}</p>
+    <div>
+      <FormError message={error} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={busy === "template"}
-          onClick={() => download(false)}
-        >
-          <Download className="size-4" />
-          Download the template
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          loading={busy === "sample"}
-          onClick={() => download(true)}
-        >
-          <FileSpreadsheet className="size-4" />
-          Download sample data
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          ref={input}
-          type="file"
+      <FormGrid>
+        <div className="field is-full">
+          <p className="field-label">The template</p>
+          <div className="field-given">
+            <FileSpreadsheet aria-hidden="true" />
+            <span>{words.hint}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={busy === "sample"}
+              onClick={() => download(true)}
+            >
+              Sample data
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={busy === "template"}
+              onClick={() => download(false)}
+            >
+              <Download className="size-4" />
+              Download
+            </Button>
+          </div>
+        </div>
+        <FileInput
+          label="The filled-in workbook"
+          hint="Excel (.xlsx), up to 1,000 rows and 25 MB. Columns marked * are required."
           accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          className="sr-only"
-          aria-label="The filled-in workbook"
-          tabIndex={-1}
-          onChange={(e) => {
-            setFile(e.target.files?.[0] ?? null);
+          file={file}
+          onChange={(next) => {
+            setFile(next);
             setReport(null);
             setError(null);
           }}
+          required
         />
-        <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>
-          <FileUp className="size-4" />
-          {file ? "Choose another file" : "Choose the filled-in workbook"}
-        </Button>
-        {file && <span className="text-xs text-text-muted">{file.name}</span>}
-      </div>
-      <p className="text-xs text-text-subtle">
-        An Excel workbook (.xlsx), up to 1,000 rows and 25 MB. Columns marked * are
-        required.
-      </p>
-
-      <FormError message={error} />
+      </FormGrid>
 
       {report && (
-        <div className="space-y-3 rounded-md bg-bg-inset p-3">
+        <div className="mt-5 space-y-3">
           <Counts report={report} />
           {report.errors > 0 ? (
             <Alert tone="warning">
               <p className="text-sm">
-                Nothing is imported while any row needs fixing. Correct the rows below in
-                the workbook and check it again.
+                Nothing is imported while any row needs fixing. Correct these rows in the
+                workbook and check it again.
               </p>
             </Alert>
           ) : (
@@ -279,13 +271,12 @@ export function ImportWorkbook({
         </div>
       )}
 
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={onDone}>
+      <DialogFooter>
+        <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>
         <Button
           variant="secondary"
-          size="sm"
           disabled={!file}
           loading={busy === "check"}
           onClick={check}
@@ -294,7 +285,6 @@ export function ImportWorkbook({
         </Button>
         <Button
           variant="primary"
-          size="sm"
           disabled={ready === 0}
           loading={busy === "apply"}
           onClick={apply}
@@ -302,7 +292,7 @@ export function ImportWorkbook({
           <Upload className="size-4" />
           {ready > 0 ? `Import ${ready} ${ready === 1 ? words.one : words.many}` : "Import"}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }

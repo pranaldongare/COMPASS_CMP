@@ -14,6 +14,7 @@ import * as React from "react";
 import { Controller } from "react-hook-form";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Button, Field, Input } from "@/components/ui/primitives";
 import { CodeField } from "@/components/ui/sign-in-fields";
 import { verifyPublicRequest } from "@/features/rights/api";
@@ -65,7 +66,7 @@ export function VerifyForm({
   });
 
   return (
-    <form method="post" onSubmit={submit} noValidate className="space-y-4">
+    <form method="post" onSubmit={submit} noValidate className="form-stack">
       <FormError message={form.formError} />
       <Field
         label="Your reference"
@@ -100,9 +101,11 @@ export function VerifyForm({
           )}
         </div>
       )}
-      <Button type="submit" variant="primary" loading={pending}>
-        Verify identity
-      </Button>
+      <DialogFooter>
+        <Button type="submit" variant="primary" loading={pending}>
+          Verify identity
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

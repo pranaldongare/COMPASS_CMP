@@ -5,6 +5,7 @@
  */
 "use client";
 
+import { UserCheck, UserPlus } from "lucide-react";
 import { useReturnFocus } from "@/components/data-display/return-focus";
 import { ConfirmDialog, Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/primitives";
@@ -46,7 +47,7 @@ export function AddNomineeDialog({
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       {inPlace ? (
-        <DialogContent key="one" title="One nominee at a time" size="sm">
+        <DialogContent icon={UserCheck} key="one" title="One nominee at a time" size="sm">
           <p className="text-sm leading-relaxed text-text-muted">
             <span className="font-semibold text-text">{inPlace.nominee_name}</span> is your
             nominee now. To name somebody else, revoke them first. Until the new person
@@ -68,6 +69,7 @@ export function AddNomineeDialog({
         </DialogContent>
       ) : (
         <DialogContent
+          icon={UserPlus}
           key="form"
           title="Add nominee"
           description="They act for you if you die or cannot act. Nothing is in effect until they accept."

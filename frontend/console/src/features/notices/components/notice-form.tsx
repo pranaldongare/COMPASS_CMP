@@ -7,8 +7,10 @@
  */
 "use client";
 
+import { Sparkles } from "lucide-react";
 import * as React from "react";
 import { FormError, useApiForm } from "@/components/forms";
+import { FormSection, FormSections } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { type NoticeInput, useCreateNotice, useUpdateNotice } from "@/features/notices";
@@ -130,151 +132,160 @@ export function NoticeForm({
         </Alert>
       )}
 
-      <div className="space-y-4">
-        {notice ? (
+      <FormSections>
+        <FormSection title="The notice">
+          {notice ? (
+            <Field label="Notice code" hint="Every version keeps it.">
+              {(p) => <Input {...p} value={notice.notice_code} readOnly disabled />}
+            </Field>
+          ) : ownCode ? (
+            <Field
+              label="Notice code"
+              hint="Every version keeps it."
+              error={form.formState.errors.notice_code?.message}
+              required
+            >
+              {(p) => (
+                <>
+                  <Input
+                    {...p}
+                    {...form.register("notice_code")}
+                    placeholder="NTC-GAIT-2026"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setOwnCode(false)}
+                    className="field-way"
+                  >
+                    Generate it for me
+                  </button>
+                </>
+              )}
+            </Field>
+          ) : (
+            <div className="field">
+              <p className="field-label">Notice code</p>
+              <div className="field-given">
+                <Sparkles aria-hidden="true" />
+                <span>Generated for you</span>
+                <button type="button" onClick={() => setOwnCode(true)}>
+                  Enter my own
+                </button>
+              </div>
+            </div>
+          )}
           <Field
-            label="Notice code"
-            hint="Fixed. A new version keeps the code and increments the version."
+            label="Applies to"
+            hint="Needed before it can be published."
+            error={form.formState.errors.applicable_to?.message}
           >
-            {(p) => <Input {...p} value={notice.notice_code} readOnly disabled />}
+            {(p) => (
+              <Select {...p} {...form.register("applicable_to")}>
+                <option value="">Not decided yet</option>
+                {AUDIENCES.map((a) => (
+                  <option key={a.value} value={a.value}>
+                    {a.label}
+                  </option>
+                ))}
+              </Select>
+            )}
           </Field>
-        ) : ownCode ? (
+          {notice && (
+            <Field
+              label="Change class"
+              hint="Material changes require fresh consent; superficial ones do not."
+              wide
+            >
+              {(p) => (
+                <Select {...p} {...form.register("change_class")}>
+                  <option value="">Not classified</option>
+                  {enums?.change_class?.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
           <Field
-            label="Notice code"
-            hint="Stable across versions. Publishing a new version keeps the code and increments the version."
-            error={form.formState.errors.notice_code?.message}
+            label="Note for the collector"
+            hint="Optional. The data principal never sees it."
+            error={form.formState.errors.note?.message}
+          >
+            {(p) => (
+              <Textarea
+                {...p}
+                {...form.register("note")}
+                rows={2}
+                placeholder="Record the participant ID on the consent sheet before capture."
+              />
+            )}
+          </Field>
+        </FormSection>
+
+        <FormSection title="Contact and links">
+          <Field
+            label="DPO contact"
+            wide
+            error={form.formState.errors.dpo_contact?.message}
             required
           >
             {(p) => (
-              <>
-                <Input
-                  {...p}
-                  {...form.register("notice_code")}
-                  placeholder="NTC-GAIT-2026"
-                />
-                <button
-                  type="button"
-                  onClick={() => setOwnCode(false)}
-                  className="mt-1.5 text-xs text-accent-text underline underline-offset-2"
-                >
-                  Let the system generate it instead
-                </button>
-              </>
+              <Input
+                {...p}
+                {...form.register("dpo_contact")}
+                placeholder="privacy@example.org"
+              />
             )}
           </Field>
-        ) : (
-          <div className="rounded-lg border border-border bg-bg-subtle px-3 py-2.5">
-            <p className="text-sm text-text">The notice code is generated for you</p>
-            <button
-              type="button"
-              onClick={() => setOwnCode(true)}
-              className="mt-1.5 text-xs text-accent-text underline underline-offset-2"
-            >
-              Enter code manually
-            </button>
-          </div>
-        )}
-
-        <Field
-          label="DPO contact"
-          error={form.formState.errors.dpo_contact?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("dpo_contact")}
-              placeholder="privacy@example.org"
-            />
-          )}
-        </Field>
-
-        <Field
-          label="Applies to"
-          hint="Who this notice addresses. Required before it can be published — one answer, not several."
-          error={form.formState.errors.applicable_to?.message}
-        >
-          {(p) => (
-            <Select {...p} {...form.register("applicable_to")}>
-              <option value="">Not decided yet</option>
-              {AUDIENCES.map((a) => (
-                <option key={a.value} value={a.value}>
-                  {a.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        {/* Below the audience because it is read in the same breath: who this is
-            for, then what the person collecting from them needs to know. */}
-        <Field
-          label="Note for the collector"
-          hint="Shown to whoever collects against this notice, and never to the data principal. Optional."
-          error={form.formState.errors.note?.message}
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              {...form.register("note")}
-              rows={2}
-              placeholder="Record the participant ID on the consent sheet before capture."
-            />
-          )}
-        </Field>
-
-        <Field
-          label="Withdraw consent URL"
-          hint="Withdrawing must be as easy as giving consent was."
-          error={form.formState.errors.withdraw_url?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("withdraw_url")}
-              placeholder="https://…/withdraw"
-            />
-          )}
-        </Field>
-
-        <Field
-          label="Exercise rights URL"
-          error={form.formState.errors.exercise_rights_url?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("exercise_rights_url")}
-              placeholder="https://…/rights"
-            />
-          )}
-        </Field>
-
-        <Field
-          label="Board complaint URL"
-          hint="The Data Protection Board portal — not our own grievance form. The two are different remedies."
-          error={form.formState.errors.board_complaint_url?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("board_complaint_url")}
-              placeholder="https://dpb.gov.in/complaint"
-            />
-          )}
-        </Field>
+          <Field
+            label="Withdraw consent URL"
+            hint="Withdrawing must be as easy as giving consent was."
+            error={form.formState.errors.withdraw_url?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("withdraw_url")}
+                placeholder="https://…/withdraw"
+              />
+            )}
+          </Field>
+          <Field
+            label="Exercise rights URL"
+            error={form.formState.errors.exercise_rights_url?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("exercise_rights_url")}
+                placeholder="https://…/rights"
+              />
+            )}
+          </Field>
+          <Field
+            label="Board complaint URL"
+            hint="The Data Protection Board's portal, not our own form."
+            wide
+            error={form.formState.errors.board_complaint_url?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("board_complaint_url")}
+                placeholder="https://dpb.gov.in/complaint"
+              />
+            )}
+          </Field>
+        </FormSection>
 
         {!notice && (
-          <>
-            <div className="rule-fade h-px" aria-hidden="true" />
-
-            <Field
-              label="Language"
-              hint="Which rendition the text below is. More can be added afterwards."
-            >
+          <FormSection title="Wording">
+            <Field label="Language" wide hint="More can be added afterwards.">
               {(p) => (
                 <Select {...p} {...form.register("language_code")}>
                   {(enums?.language_code ?? [{ value: "english", label: "English" }]).map(
@@ -287,10 +298,9 @@ export function NoticeForm({
                 </Select>
               )}
             </Field>
-
             <Field
               label="Notice text"
-              hint="What a data subject actually reads. Optional here — but publication needs it, and it is easier to paste now than to come back for it."
+              hint="What a data subject reads. Optional now, needed before publishing."
               error={form.formState.errors.rendered_text?.message}
             >
               {(p) => (
@@ -298,7 +308,7 @@ export function NoticeForm({
                   {...p}
                   {...form.register("rendered_text")}
                   rows={12}
-                  className="min-h-56 font-mono text-xs leading-relaxed"
+                  className="font-mono"
                   placeholder={
                     "NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023\n\n" +
                     "Who is asking. …\n\n" +
@@ -309,27 +319,9 @@ export function NoticeForm({
                 />
               )}
             </Field>
-          </>
+          </FormSection>
         )}
-
-        {notice && (
-          <Field
-            label="Change class"
-            hint="Material changes require fresh consent; superficial ones do not."
-          >
-            {(p) => (
-              <Select {...p} {...form.register("change_class")}>
-                <option value="">Not classified</option>
-                {enums?.change_class?.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        )}
-      </div>
+      </FormSections>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

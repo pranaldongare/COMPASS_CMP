@@ -25,15 +25,15 @@
 
 import {
   CheckCircle2,
-  Download,
-  FileSpreadsheet,
+    Download,
+    FileSpreadsheet,
   FileWarning,
-  Info,
-  Loader2,
+    Lock,
 } from "lucide-react";
 import * as React from "react";
 
 import { FileInput, FormError } from "@/components/forms";
+import { FormSection, FormSections } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
 import {
@@ -160,116 +160,90 @@ export function ImportWizard({ onDone }: { onDone: () => void }) {
     <div>
       <FormError message={error} />
 
-      <ol className="space-y-5">
-        <Step
-          index={1}
-          title="Start from the template"
-          state="available"
-          hint="Optional, and the fastest way to get the columns right."
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" onClick={getTemplate} loading={downloading}>
+      <FormSections>
+        <FormSection title="Template" columns={1}>
+          <div className="field-given">
+            <FileSpreadsheet aria-hidden="true" />
+            <span>CSV with a worked example and notes on every column</span>
+            <Button variant="secondary" size="sm" onClick={getTemplate} loading={downloading}>
               <Download className="size-4" />
-              Download the manifest template
+              Download
             </Button>
-            <span className="text-xs text-text-subtle">
-              CSV with a worked example and notes on every column.
-            </span>
           </div>
-
-          <details className="mt-3 rounded-lg border border-border bg-bg-subtle">
-            <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium text-text-muted">
-              What the file must contain
-            </summary>
-            <dl className="space-y-2 px-3 pb-3 text-xs">
+          <details className="fold">
+            <summary>What the file must contain</summary>
+            <dl>
               {REQUIRED_COLUMNS.map((column) => (
-                <div key={column.name} className="flex flex-wrap gap-x-2">
-                  <dt className="font-mono text-text">{column.name}</dt>
-                  <dd className="text-text-muted">{column.help}</dd>
+                <div key={column.name}>
+                  <dt>{column.name}</dt>
+                  <dd>{column.help}</dd>
                 </div>
               ))}
             </dl>
           </details>
-        </Step>
+        </FormSection>
 
-        <Step
-          index={2}
-          title="Where it came from, and where it goes"
-          state="available"
-          done={describedDone}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Data source" hint="The system this manifest came from." required>
-              {(p) => (
-                <Select {...p} value={source} onChange={(e) => reset(setSource)(e.target.value)}>
-                  <option value="">Choose a source…</option>
-                  {sources.data?.map((s) => (
-                    <option key={s.source_uuid} value={s.source_uuid}>
-                      {s.name} · {s.source_code}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-
-            <Field
-              label="Project"
-              hint="Only approved projects can receive a collection."
-              required
-            >
-              {(p) => (
-                <Select {...p} value={project} onChange={(e) => reset(setProject)(e.target.value)}>
-                  <option value="">Choose a project…</option>
-                  {projects?.map((pr) => (
-                    <option key={pr.project_uuid} value={pr.project_uuid}>
-                      {pr.project_name}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-        </Step>
-
-        <Step
-          index={3}
-          title="Check the file"
-          state={describedDone ? "available" : "locked"}
-          lockedReason="Choose a source and a project first — the checks depend on both."
-          done={validated}
-        >
-          <FileInput
-            label="Manifest"
-            hint="CSV, up to 25 MB."
-            accept=".csv,text/csv"
-            maxBytes={MAX_MANIFEST_BYTES}
-            file={file}
-            onChange={reset(setFile)}
-            required
-          />
-
-          <Button
-            variant="secondary"
-            className="mt-3"
-            loading={validate.isPending}
-            disabled={!fileChosen}
-            onClick={runValidation}
-          >
-            {validate.isPending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <FileSpreadsheet className="size-4" aria-hidden="true" />
+        <FormSection title="Source and project">
+          <Field label="Data source" hint="The system this manifest came from." required>
+            {(p) => (
+              <Select {...p} value={source} onChange={(e) => reset(setSource)(e.target.value)}>
+                <option value="">Choose a source…</option>
+                {sources.data?.map((s) => (
+                  <option key={s.source_uuid} value={s.source_uuid}>
+                    {s.name} · {s.source_code}
+                  </option>
+                ))}
+              </Select>
             )}
-            Validate only
-          </Button>
+          </Field>
+          <Field label="Project" hint="Approved projects only." required>
+            {(p) => (
+              <Select {...p} value={project} onChange={(e) => reset(setProject)(e.target.value)}>
+                <option value="">Choose a project…</option>
+                {projects?.map((pr) => (
+                  <option key={pr.project_uuid} value={pr.project_uuid}>
+                    {pr.project_name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </FormSection>
 
-          {result && (
-            <div className="mt-3">
-              <ValidationReport result={result} />
-            </div>
+        <FormSection title="The file" columns={1}>
+          {/* Shown while it is locked, with the reason: hidden, somebody looking for the
+              upload could not tell whether there is one. */}
+          {describedDone ? (
+            <>
+              <FileInput
+                label="Manifest"
+                hint="CSV, up to 25 MB."
+                accept=".csv,text/csv"
+                maxBytes={MAX_MANIFEST_BYTES}
+                file={file}
+                onChange={reset(setFile)}
+                required
+              />
+              <Button
+                variant="secondary"
+                className="justify-self-start"
+                loading={validate.isPending}
+                disabled={!fileChosen}
+                onClick={runValidation}
+              >
+                <FileSpreadsheet className="size-4" aria-hidden="true" />
+                Validate only
+              </Button>
+              {result && <ValidationReport result={result} />}
+            </>
+          ) : (
+            <p className="field-given">
+              <Lock aria-hidden="true" />
+              <span>Choose a source and a project first.</span>
+            </p>
           )}
-        </Step>
-      </ol>
+        </FormSection>
+      </FormSections>
 
       <DialogFooter>
         <Button variant="ghost" onClick={onDone}>
@@ -291,76 +265,13 @@ export function ImportWizard({ onDone }: { onDone: () => void }) {
   );
 }
 
-/**
- * One numbered step.
- *
- * A locked step is shown, dimmed, with the reason — rather than hidden. Hiding
- * it means somebody looking for the upload cannot find it and does not know
- * whether the product has it at all.
- */
-function Step({
-  index,
-  title,
-  hint,
-  state,
-  lockedReason,
-  done,
-  children,
-}: {
-  index: number;
-  title: string;
-  hint?: string;
-  state: "available" | "locked";
-  lockedReason?: string;
-  done?: boolean;
-  children: React.ReactNode;
-}) {
-  const locked = state === "locked";
-
-  return (
-    // No `aria-disabled`: it is not a supported attribute on a listitem, and
-    // the locked reason is announced as text, which is better than a state a
-    // screen reader would have to explain.
-    <li className={locked ? "opacity-55" : undefined}>
-      <div className="mb-2 flex items-baseline gap-2.5">
-        <span
-          aria-hidden="true"
-          className={
-            done
-              ? "grid size-6 shrink-0 place-items-center rounded-full bg-success text-xs font-semibold text-white"
-              : "grid size-6 shrink-0 place-items-center rounded-full border border-border-strong text-xs font-semibold text-text-muted"
-          }
-        >
-          {done ? <CheckCircle2 className="size-3.5" /> : index}
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium text-text">{title}</h3>
-          {hint && <p className="mt-0.5 text-xs text-text-subtle">{hint}</p>}
-        </div>
-      </div>
-
-      <div className="pl-[34px]">
-        {locked ? (
-          <p className="flex items-start gap-2 text-xs text-text-subtle">
-            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            {lockedReason}
-          </p>
-        ) : (
-          children
-        )}
-      </div>
-    </li>
-  );
-}
-
 function ValidationReport({ result }: { result: ImportValidation }) {
   if (result.already_imported) {
     return (
       <Alert tone="info" title="Already imported">
         <p>
           This exact file has been imported before (batch {result.previous_batch_uuid}).
-          Importing is idempotent, so submitting it again accepts nothing and reports
-          zero rather than duplicating anything.
+          Importing it again adds nothing.
         </p>
       </Alert>
     );
@@ -389,8 +300,7 @@ function ValidationReport({ result }: { result: ImportValidation }) {
         <p className="flex items-start gap-2">
           <FileWarning className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
-            Nothing has been written. Fix the manifest and check it again — this is
-            exactly what the dry run is for.
+            Nothing has been written. Fix the manifest and check it again.
           </span>
         </p>
       </Alert>

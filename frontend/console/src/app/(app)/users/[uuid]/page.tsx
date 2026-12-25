@@ -22,6 +22,7 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
+  FolderTree,
   Hash,
   History as HistoryIcon,
   IdCard,
@@ -30,6 +31,7 @@ import {
   Pencil,
   Phone,
   Tags,
+  UserPen,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -355,7 +357,7 @@ export default function UserDetailPage() {
         open={settingProcessors}
         onOpenChange={(o) => !o && setSettingProcessors(false)}
       >
-        <DialogContent title="Processors they collect for" size="lg">
+        <DialogContent icon={Building2} title="Processors they collect for" size="lg">
           {settingProcessors && (
             <ProcessorsForm user={u} onDone={() => setSettingProcessors(false)} />
           )}
@@ -366,7 +368,11 @@ export default function UserDetailPage() {
         open={settingCategories}
         onOpenChange={(o) => !o && setSettingCategories(false)}
       >
-        <DialogContent title="Categories they run activities in" size="lg">
+        <DialogContent
+          icon={FolderTree}
+          title="Categories they run activities in"
+          size="lg"
+        >
           {settingCategories && (
             <UserCategoriesForm user={u} onDone={() => setSettingCategories(false)} />
           )}
@@ -374,7 +380,7 @@ export default function UserDetailPage() {
       </Dialog>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>
-        <DialogContent title="Edit account" size="lg">
+        <DialogContent icon={UserPen} title="Edit account" size="lg">
           {editing && <UserForm user={u} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

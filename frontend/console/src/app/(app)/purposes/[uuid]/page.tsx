@@ -315,7 +315,12 @@ export default function PurposeDetailPage() {
       </Tabs>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>
-        <DialogContent title="Edit purpose" description="Drafts only." size="lg">
+        <DialogContent
+          icon={Target}
+          title="Edit purpose"
+          description="Drafts only."
+          size="lg"
+        >
           {editing && <PurposeForm purpose={record} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

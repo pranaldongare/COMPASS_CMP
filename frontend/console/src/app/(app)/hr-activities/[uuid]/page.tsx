@@ -12,6 +12,8 @@ import {
   ArrowLeft,
   CalendarClock,
   CalendarDays,
+  CircleArrowUp,
+  Download,
   FileStack,
   FileText,
   Hash,
@@ -215,7 +217,7 @@ export default function HrActivityPage() {
       </Tabs>
 
       <Dialog open={exporting} onOpenChange={setExporting}>
-        <DialogContent title="Export the consented list">
+        <DialogContent icon={Download} title="Export the consented list">
           {exporting && (
             <ExportForm
               projectUuid={a.activity_uuid}
@@ -227,8 +229,9 @@ export default function HrActivityPage() {
       </Dialog>
       <Dialog open={upgrading} onOpenChange={setUpgrading}>
         <DialogContent
+          icon={CircleArrowUp}
           title="Upgrade the activity"
-          description="A new notice version from the version you choose; the link moves to it. Consents already given keep their text."
+          description="Consents already given keep their text."
           size="lg"
         >
           {upgrading && <UpgradeForm activity={a} onDone={() => setUpgrading(false)} />}

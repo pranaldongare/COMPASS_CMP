@@ -15,6 +15,7 @@
 
 import * as React from "react";
 
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input } from "@/components/ui/primitives";
 import { useUpdateMe } from "@/features/account/mutations";
 import { ApiError } from "@/lib/errors";
@@ -76,7 +77,7 @@ export function NameEditor({ name }: { name: string }) {
     <form
       method="post"
       noValidate
-      className="space-y-2"
+      className="form-stack"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -94,14 +95,14 @@ export function NameEditor({ name }: { name: string }) {
         )}
       </Field>
       {error && <Alert tone="danger">{error}</Alert>}
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" variant="primary" loading={update.isPending} disabled={!next}>
-          Save
-        </Button>
+      <DialogFooter>
         <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
           Cancel
         </Button>
-      </div>
+        <Button type="submit" size="sm" variant="primary" loading={update.isPending} disabled={!next}>
+          Save
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { Crosshair, Pencil, RotateCcw, ShieldCheck } from "lucide-react";
+import { Crosshair, Gauge, Pencil, RotateCcw, ShieldCheck } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -20,6 +20,7 @@ import {
 import { useLocalStack, usePaged } from "@/components/data-display/pager";
 import { Fact, RecordCard, When } from "@/components/data-display/record-card";
 import { RowActions } from "@/components/data-display/row-actions";
+import { FormGrid } from "@/components/forms/layout";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
@@ -214,7 +215,7 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
 
       <Dialog open={edited !== undefined} onOpenChange={() => setEditing(null)}>
         {edited && (
-          <DialogContent title={edited.title}>
+          <DialogContent icon={Gauge} title={edited.title}>
             <TargetForm key={edited.key} target={edited} onDone={() => setEditing(null)} />
           </DialogContent>
         )}
@@ -256,7 +257,7 @@ function TargetForm({ target: t, onDone }: { target: MetricTarget; onDone: () =>
 
   return (
     <form method="post" onSubmit={submit} aria-label={`Target of ${t.title}`}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormGrid>
         <Field
           label={`Target${unit ? ` (${unit.trim()})` : ""}`}
           error={errors.target}
@@ -292,7 +293,7 @@ function TargetForm({ target: t, onDone }: { target: MetricTarget; onDone: () =>
             />
           )}
         </Field>
-      </div>
+      </FormGrid>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
@@ -384,7 +385,7 @@ function Threshold({
           <Button
             type="submit"
             variant="primary"
-            className="mt-6"
+            className="mt-7"
             loading={save.isPending}
             disabled={draft === String(value)}
           >

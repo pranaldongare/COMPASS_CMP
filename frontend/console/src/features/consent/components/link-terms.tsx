@@ -10,8 +10,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Link2 } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
 import { listLinkChanges } from "@/features/consent/api";
@@ -95,6 +97,7 @@ function LinkTermsBody({ link, onClose }: { link: ConsentLink; onClose: () => vo
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Link2}
         title={
           renewing
             ? `Renew the link for ${link.site_label}`
@@ -102,65 +105,57 @@ function LinkTermsBody({ link, onClose }: { link: ConsentLink; onClose: () => vo
         }
         description="The URL stays the same: whoever already has it can keep using it."
       >
-        <form method="post" noValidate onSubmit={submit} className="space-y-4">
+        <form method="post" noValidate onSubmit={submit} className="form-stack">
           {renewing && (
             <Alert tone="info" title="This link has run out">
               It ran out on {formatDateTime(link.expires_at)}. Renewing it brings the same
               URL back, until the date you choose.
             </Alert>
           )}
-          <Field
-            label="Works until"
-            hint="Later or sooner than now. There is no default and no maximum."
-            required
-          >
-            {(p) => (
-              <Input
-                {...p}
-                type="datetime-local"
-                min={localInput(new Date())}
-                value={expires}
-                onChange={(e) => setExpires(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field
-            label="Maximum uses"
-            hint={`Empty for no limit. Used ${link.use_count} time(s) so far.`}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                type="number"
-                inputMode="numeric"
-                min={Math.max(1, link.use_count)}
-                value={limit}
-                onChange={(e) => setLimit(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field
-            label="Reason"
-            hint="Kept with the change, and shown to whoever reads the link's history."
-            required
-          >
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={2}
-                maxLength={2000}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            )}
-          </Field>
+          <FormGrid>
+            <Field label="Works until" required>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="datetime-local"
+                  min={localInput(new Date())}
+                  value={expires}
+                  onChange={(e) => setExpires(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              label="Maximum uses"
+              hint={`Empty for no limit. Used ${link.use_count} time(s) so far.`}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  inputMode="numeric"
+                  min={Math.max(1, link.use_count)}
+                  value={limit}
+                  onChange={(e) => setLimit(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label="Reason" wide hint="Kept in the link's history." required>
+              {(p) => (
+                <Textarea
+                  {...p}
+                  rows={2}
+                  maxLength={2000}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              )}
+            </Field>
+          </FormGrid>
           {problem && <Alert tone="danger">{problem}</Alert>}
           {history.data && history.data.length > 0 && (
-            <details className="text-sm">
-              <summary className="cursor-pointer text-text-muted">
-                Earlier changes ({history.data.length})
-              </summary>
-              <ul className="mt-2 space-y-2">
+            <details className="fold">
+              <summary>Earlier changes ({history.data.length})</summary>
+              <ul className="space-y-2 p-3">
                 {history.data.map((c) => (
                   <li key={c.change_uuid} className="rounded-md border border-border p-2">
                     <p className="text-xs text-text-muted">

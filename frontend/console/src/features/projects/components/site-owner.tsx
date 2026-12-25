@@ -19,10 +19,16 @@
  */
 "use client";
 
-import { ArrowRightLeft, type LucideIcon, Star, UserRoundCog } from "lucide-react";
+import {
+  ArrowRightLeft,
+  Database,
+  type LucideIcon,
+  Star,
+  UserRoundCog,
+} from "lucide-react";
 import * as React from "react";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useAssignSiteSource } from "@/features/projects/mutations";
 import { useProjectProcessors } from "@/features/projects/queries";
@@ -152,12 +158,9 @@ function AssignSiteOwnerBody({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent title={`What collects at ${site.site_label}?`}>
-        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
-          <Field
-            label="Data source"
-            hint="Whoever owns the source becomes accountable for this site. Leave unattached if nothing has been decided yet."
-          >
+      <DialogContent icon={Database} title={`What collects at ${site.site_label}?`}>
+        <form method="post" onSubmit={submit} className="form-stack" noValidate>
+          <Field label="Data source" hint="Whoever owns the source answers for this site.">
             {(props) => (
               <Select
                 {...props}
@@ -177,10 +180,8 @@ function AssignSiteOwnerBody({
 
           {!processors.isLoading && !eligible.length && (
             <Alert tone="info">
-              None of this project&rsquo;s processors have a data source registered yet. A
-              collection owner registers one - the DCO Admin for a third party&rsquo;s, the
-              R&amp;D Collection Owner for collection the team runs itself - and it appears
-              here once they have.
+              None of this project&rsquo;s processors have a data source registered yet. It
+              appears here once a collection owner registers one.
             </Alert>
           )}
 
@@ -213,7 +214,7 @@ function AssignSiteOwnerBody({
             <Alert tone="info">The project stays with its current owner.</Alert>
           )}
 
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancel
             </Button>
@@ -225,7 +226,7 @@ function AssignSiteOwnerBody({
             >
               {selected ? "Attach" : "Detach"}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

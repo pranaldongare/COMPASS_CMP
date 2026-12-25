@@ -92,8 +92,7 @@ export function NoticeCopyForm({
           </Field>
 
           <Alert tone="warning">
-            The legal approvals are not copied. Approve each language here before
-            publishing.
+            Legal approvals are not copied. Approve each language before publishing.
           </Alert>
         </div>
       )}

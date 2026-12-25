@@ -92,7 +92,7 @@ export function OfficeCard({ request: r }: { request: RightsRequestDetail }) {
           </p>
         )}
         {r.transfer_reason && (
-          <p className="rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">{r.transfer_reason}</p>
+          <p className="words-box">{r.transfer_reason}</p>
         )}
 
         {!closed && officer && r.office === null && (

@@ -397,8 +397,9 @@ export default function SourcesPage() {
 
       <Dialog open={importing} onOpenChange={setImporting}>
         <DialogContent
+          icon={FileSpreadsheet}
           title="Import data sources from Excel"
-          description="Check the workbook first: nothing is created until every row is valid."
+          description="Nothing is created until every row is valid."
           size="lg"
         >
           <ImportWorkbook kind="sources" onDone={() => setImporting(false)} />
@@ -406,17 +407,13 @@ export default function SourcesPage() {
       </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="Register a data source"
-          description="Declare which fields it owns — anything else it sends must never overwrite ours."
-          size="lg"
-        >
+        <DialogContent icon={Database} title="Register a data source" size="lg">
           <SourceForm onDone={() => setCreating(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit data source" size="lg">
+        <DialogContent icon={Database} title="Edit data source" size="lg">
           {editing && <SourceForm source={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

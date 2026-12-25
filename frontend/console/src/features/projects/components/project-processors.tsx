@@ -298,6 +298,7 @@ function RequestDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Building2}
         title={needsApproval ? "Request a new collector" : "Add a collector"}
         description={
           needsApproval
@@ -305,7 +306,7 @@ function RequestDialog({
             : "The DPO will review this along with the rest of the project."
         }
       >
-        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="form-stack" noValidate>
           <Field label="Processor" required>
             {(props) => (
               <Select
@@ -389,10 +390,11 @@ function DecisionDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Building2}
         title={`Collect through ${processor.legal_name}?`}
         description="This project is already approved. Agreeing adds a collector to it; nothing else about the project changes."
       >
-        <div className="space-y-4">
+        <div className="form-stack">
           {error && <Alert tone="danger">{error}</Alert>}
 
           <Alert tone="info">

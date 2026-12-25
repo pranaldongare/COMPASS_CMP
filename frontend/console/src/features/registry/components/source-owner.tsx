@@ -15,10 +15,10 @@
  */
 "use client";
 
-import { Home, UserRound } from "lucide-react";
+import { Home, UserCheck, UserRound } from "lucide-react";
 import * as React from "react";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useCollectionOwners } from "@/features/projects/queries";
 import { useAssignSourceOwner } from "@/features/registry/mutations";
@@ -116,19 +116,17 @@ function AssignSourceOwnerBody({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={UserCheck}
         title={`Who is accountable for ${source.name}?`}
         description="Every project collecting from this source follows whoever owns it."
       >
-        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="form-stack" noValidate>
           <Field
             label={source.is_in_house ? "R&D Collection Owner" : "Data Collection Owner"}
             hint={
-              (source.is_in_house
-                ? "Collection from this source is in-house, so an RCO is accountable for it."
-                : "Collection from this source is by a third party, so a DCO is accountable for it.") +
-              (source.processor_name
-                ? ` Only those who collect for ${source.processor_name} are offered; the administrator assigns that on their account.`
-                : "")
+              source.processor_name
+                ? `Only those who collect for ${source.processor_name} are offered.`
+                : undefined
             }
           >
             {(props) => (
@@ -167,7 +165,7 @@ function AssignSourceOwnerBody({
             </Alert>
           )}
 
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancel
             </Button>
@@ -179,7 +177,7 @@ function AssignSourceOwnerBody({
             >
               {selected ? "Assign" : "Unassign"}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

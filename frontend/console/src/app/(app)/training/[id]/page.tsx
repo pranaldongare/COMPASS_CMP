@@ -510,15 +510,7 @@ function CheckView({
               {qi + 1}. <Rich text={q.question} />
             </legend>
             {q.options.map((o, oi) => (
-              <label
-                key={o}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm",
-                  pick === oi
-                    ? "border-accent bg-accent-subtle"
-                    : "border-border hover:bg-bg-subtle",
-                )}
-              >
+              <label key={o} className="choice">
                 <input
                   type="radio"
                   name={`q${qi}`}
@@ -527,9 +519,8 @@ function CheckView({
                     setChecked(false);
                     setChosen((c) => c.map((v, i) => (i === qi ? oi : v)));
                   }}
-                  className="size-4 accent-[var(--accent)]"
                 />
-                <span>
+                <span className="choice-words">
                   <Rich text={o} />
                 </span>
               </label>

@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { Paperclip, Plus, X } from "lucide-react";
+import { Paperclip, Upload, X } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/primitives";
@@ -38,6 +38,7 @@ export function DocumentPicker({
   const id = React.useId();
   const input = React.useRef<HTMLInputElement>(null);
   const [problem, setProblem] = React.useState<string | null>(null);
+  const [over, setOver] = React.useState(false);
   const full = files.length >= DOCUMENT_MAX_COUNT;
 
   function add(chosen: FileList | null) {
@@ -59,25 +60,69 @@ export function DocumentPicker({
   }
 
   return (
-    <div className="space-y-2">
-      <div>
-        <p id={`${id}-label`} className="text-sm font-medium text-text">
-          Documents <span className="font-normal text-text-subtle">(optional)</span>
-        </p>
-        <p id={`${id}-hint`} className="text-xs text-text-subtle">
-          Anything that helps us act on it - a proof of who you are, a letter, a screenshot. PDF,
-          image, text or Word; up to {DOCUMENT_MAX_COUNT} files, 25 MB each.
-        </p>
+    <div className="field">
+      <p id={`${id}-label`} className="field-label">
+        Documents
+      </p>
+      {/* The button is the way in by keyboard; the box around it takes a drop. */}
+      <div
+        className="drop"
+        data-over={over || undefined}
+        data-invalid={problem ? "" : undefined}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!full) setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          if (!full) add(e.dataTransfer.files);
+        }}
+      >
+        <span aria-hidden="true" className="form-disc">
+          <Upload />
+        </span>
+        <span className="drop-words">
+          <button
+            type="button"
+            className="drop-name"
+            disabled={full}
+            aria-describedby={`${id}-hint`}
+            onClick={() => input.current?.click()}
+          >
+            {files.length ? "Add more documents" : "Add documents"}
+          </button>
+          <span aria-hidden="true" className="drop-note">
+            or drop them here
+          </span>
+        </span>
       </div>
-
+      <input
+        ref={input}
+        id={id}
+        type="file"
+        multiple
+        accept={DOCUMENT_ACCEPT}
+        className="sr-only"
+        aria-describedby={`${id}-hint`}
+        aria-label="Documents"
+        onChange={(e) => add(e.target.files)}
+        tabIndex={-1}
+      />
+      <p id={`${id}-hint`} className="field-hint">
+        Optional. PDF, image, text or Word; up to {DOCUMENT_MAX_COUNT} files, 25 MB each.
+      </p>
+      {problem && (
+        <p role="alert" className="field-error">
+          {problem}
+        </p>
+      )}
       {files.length > 0 && (
-        <ul className="space-y-1" aria-labelledby={`${id}-label`}>
+        <ul className="kept mt-2.5" aria-labelledby={`${id}-label`}>
           {files.map((file, i) => (
-            <li
-              key={`${file.name}-${i}`}
-              className="file-line"
-            >
-              <span aria-hidden="true" className="fact-disc">
+            <li key={`${file.name}-${i}`}>
+              <span aria-hidden="true" className="form-disc is-small">
                 <Paperclip />
               </span>
               <span className="min-w-0 flex-1 truncate">{file.name}</span>
@@ -94,34 +139,6 @@ export function DocumentPicker({
             </li>
           ))}
         </ul>
-      )}
-
-      <input
-        ref={input}
-        id={id}
-        type="file"
-        multiple
-        accept={DOCUMENT_ACCEPT}
-        className="sr-only"
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => add(e.target.files)}
-        tabIndex={-1}
-      />
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        disabled={full}
-        onClick={() => input.current?.click()}
-      >
-        <Plus className="size-4" />
-        {files.length ? "Add more documents" : "Add documents"}
-      </Button>
-
-      {problem && (
-        <p role="alert" className="text-xs text-danger-text">
-          {problem}
-        </p>
       )}
     </div>
   );

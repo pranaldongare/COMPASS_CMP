@@ -17,6 +17,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ListChecks, Lock, Milestone,
 import * as React from "react";
 
 import { Section } from "@/components/layout/record-body";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Card, CardBody, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { type Question, useConfirm } from "@/components/ui/confirm";
 import { REQUEST_TYPE_COPY, STATUS_COPY } from "@/features/rights/components/copy";
@@ -159,11 +160,11 @@ export function VerificationCard({ request: r }: { request: RightsRequestDetail 
 
         {r.verification_status === "pending" && !closed && (
           <div className="space-y-4">
-            <div className="rounded-md border border-border p-3">
-              <p className="text-sm font-medium">A code to the stored channel</p>
+            <div className="form-box is-plain">
+              <h3 className="form-name">A code to the stored channel</h3>
               <p className="mt-0.5 text-xs text-text-muted">{channel.says}</p>
               {channel.offered && (
-                <div className="mt-2 flex flex-wrap items-end gap-2">
+                <div className="field-with-button mt-3">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -190,7 +191,6 @@ export function VerificationCard({ request: r }: { request: RightsRequestDetail 
                         onChange={(e) => setCode(e.target.value)}
                         inputMode="numeric"
                         maxLength={10}
-                        className="w-32"
                       />
                     )}
                   </Field>
@@ -218,8 +218,8 @@ export function VerificationCard({ request: r }: { request: RightsRequestDetail 
               )}
             </div>
 
-            <div className="rounded-md border border-border p-3">
-              <p className="text-sm font-medium">Manually, with the reason recorded</p>
+            <div className="form-box is-plain">
+              <h3 className="form-name">Manually, with the reason recorded</h3>
               <Field label="How identity was established" hint="Recorded in the trail. The reason is the control.">
                 {(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}
               </Field>
@@ -353,7 +353,7 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
         ) : (
           beforeCollation &&
           !isAdmin && (
-            <div className="flex flex-wrap items-end gap-2">
+            <div className="field-with-button">
               <Field label="This is a request for">
                 {(p) => (
                   <Select {...p} value={type} onChange={(e) => setType(e.target.value as RightsRequestType)}>
@@ -380,8 +380,8 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
         )}
 
         {r.request_type === "erasure" && beforeCollation && !r.intent_confirmed_at && (
-          <div className="rounded-md border border-warning-border bg-warning-subtle p-3">
-            <p className="text-sm font-medium text-warning-text">Does the requester mean erasure, or withdrawal?</p>
+          <div className="form-box">
+            <p className="form-name">Does the requester mean erasure, or withdrawal?</p>
             <p className="mt-0.5 text-xs text-text-muted">
               Withdrawal stops future processing, and the requester can do it from their consent record.
               Erasure removes data already collected. Confirm which before anything is deleted.
@@ -413,8 +413,8 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
         )}
 
         {r.channel === "nominee" && beforeCollation && !r.trigger_evidenced_at && (
-          <div className="rounded-md border border-warning-border bg-warning-subtle p-3">
-            <p className="text-sm font-medium text-warning-text">Is the triggering event evidenced?</p>
+          <div className="form-box">
+            <p className="form-name">Is the triggering event evidenced?</p>
             <p className="mt-0.5 text-xs text-text-muted">
               {r.nominee_name} says {r.trigger_event === "death" ? "the principal has died" : "the principal cannot act"}.
               What we accept as proof is a Legal decision, published and applied consistently.
@@ -462,8 +462,8 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
         )}
 
         {r.request_type === "grievance" && (
-          <div className="rounded-md border border-border p-3">
-            <p className="text-sm font-medium">Is the complaint about the DPO?</p>
+          <div className="form-box is-plain">
+            <p className="form-name">Is the complaint about the DPO?</p>
             {r.about_dpo ? (
               <div className="mt-1 space-y-2 text-xs text-text-muted">
                 <p>
@@ -472,7 +472,7 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
                   {r.reviewer_name ? ` Reviewer: ${r.reviewer_name}.` : " No reviewer assigned yet."}
                 </p>
                 {isAdmin && !closed && (
-                  <div className="flex flex-wrap items-end gap-2">
+                  <div className="field-with-button">
                     <Field label="Reviewer" hint="An administrator - somebody who is not the DPO.">
                       {(p) => (
                         <Select {...p} value={reviewer} onChange={(e) => setReviewer(e.target.value)}>
@@ -521,17 +521,17 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
         )}
 
         {beforeCollation && !isAdmin && (
-          <div className="space-y-2">
+          <div className="form-stack">
             <Field label="Note" hint="Optional. Recorded with whichever decision you take.">
               {(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}
             </Field>
             {/* The other way out of step 4 (2026-10-07): a button that reads
                 as one, with what it does beside it - it was a grey line of
                 text the DPO did not know could be clicked. */}
-            <div className="rounded-md border border-border p-3">
+            <div className="form-box is-plain">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">Not a rights request, or cannot be met?</p>
+                  <p className="form-name">Not a rights request, or cannot be met?</p>
                   <p className="mt-0.5 text-xs text-text-muted">
                     Refuse it with a written reason. The requester is told why, with the grievance
                     route, and the request closes.
@@ -549,48 +549,49 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
                 </Button>
               </div>
               {refusing && (
-                <div className="mt-3 rounded-md border border-danger-border bg-danger-subtle p-3">
-                  <Field label="Reason, in writing" hint="Sent to the requester with the grievance route. A refusal is still a response." required>
+                <div className="form-stack mt-4 border-t border-border pt-4">
+                  <Field label="Reason, in writing" hint="Sent to the requester with the grievance route." required>
                     {(p) => <Textarea {...p} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
                   </Field>
                   {/* A refusal may rest on a document - a letter, the
                       retention schedule, an order - and it goes with the
                       reason, as files go with a response (2026-11-12). */}
-                  <div className="mt-3">
+                  <div>
                     <ReleaseFiles
                       label="Documents sent with the refusal"
-                      hint="A letter, the retention schedule, an order. PDF, image, CSV or text, up to 25 MB each. The requester downloads them from their account."
+                      hint="Optional. PDF, image, CSV or text, up to 25 MB each."
                       files={refusalFiles}
                       onChange={setRefusalFiles}
                     />
                   </div>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    className="mt-3"
-                    disabled={reason.trim().length < 3}
-                    loading={refuse.isPending}
-                    onClick={() =>
-                      ask(
-                        {
-                          title: `Refuse ${r.reference} and close it?`,
-                          consequence: `The requester is emailed your reason${
-                            refusalFiles.length
-                              ? ` and the name${refusalFiles.length === 1 ? "" : "s"} of the ${refusalFiles.length} document${refusalFiles.length === 1 ? "" : "s"} attached`
-                              : ""
-                          }, with the grievance route, and the request closes. A refusal sent cannot be recalled.`,
-                          confirmLabel: "Refuse and close",
-                          tone: "danger",
-                        },
-                        () => refuse.mutateAsync({ reason: reason.trim(), files: refusalFiles }),
-                        refusalFiles.length
-                          ? `Refused, with reasons and ${refusalFiles.length} document${refusalFiles.length === 1 ? "" : "s"}`
-                          : "Refused, with reasons",
-                      )
-                    }
-                  >
-                    Refuse and close
-                  </Button>
+                  <DialogFooter>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={reason.trim().length < 3}
+                      loading={refuse.isPending}
+                      onClick={() =>
+                        ask(
+                          {
+                            title: `Refuse ${r.reference} and close it?`,
+                            consequence: `The requester is emailed your reason${
+                              refusalFiles.length
+                                ? ` and the name${refusalFiles.length === 1 ? "" : "s"} of the ${refusalFiles.length} document${refusalFiles.length === 1 ? "" : "s"} attached`
+                                : ""
+                            }, with the grievance route, and the request closes. A refusal sent cannot be recalled.`,
+                            confirmLabel: "Refuse and close",
+                            tone: "danger",
+                          },
+                          () => refuse.mutateAsync({ reason: reason.trim(), files: refusalFiles }),
+                          refusalFiles.length
+                            ? `Refused, with reasons and ${refusalFiles.length} document${refusalFiles.length === 1 ? "" : "s"}`
+                            : "Refused, with reasons",
+                        )
+                      }
+                    >
+                      Refuse and close
+                    </Button>
+                  </DialogFooter>
                 </div>
               )}
             </div>
@@ -710,13 +711,10 @@ function GoBack({ to, pending, onGo }: { to: RightsRequestDetail["status"]; pend
   const [reason, setReason] = React.useState("");
   const where = STATUS_COPY[to].label.toLowerCase();
   return (
-    <div className="rb-option is-block space-y-2">
-      <p className="text-sm font-medium">Back to {where}</p>
-      <p className="text-xs text-text-muted">
-        Moved to collating too soon? Go back to add a holder or ask a holder for more, then send
-        the ticket from Holders and tickets. The clock does not pause.
-      </p>
-      <div className="flex flex-wrap items-end gap-2">
+    <div className="rb-option is-block space-y-3">
+      <p className="form-name">Back to {where}</p>
+      <p className="text-xs text-text-muted">To add a holder, or ask one for more.</p>
+      <div className="field-with-button">
         <Field label="Why">
           {(p) => (
             <Select {...p} value={reason} onChange={(e) => setReason(e.target.value)}>

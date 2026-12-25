@@ -14,6 +14,7 @@ import {
   Building2,
   CalendarDays,
   FileStack,
+  FolderTree,
   Hash,
   Info,
   Pencil,
@@ -175,7 +176,7 @@ export default function HrCategoryPage() {
       </div>
 
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent title="Edit the category">
+        <DialogContent icon={FolderTree} title="Edit the category">
           <CategoryForm category={c} onDone={() => setEditing(false)} />
         </DialogContent>
       </Dialog>
@@ -290,10 +291,7 @@ function Processors({
       {editing ? (
         <div className="space-y-3">
           {rows.map((r, i) => (
-            <div
-              key={i}
-              className="grid gap-2 rounded-md border border-border p-3 sm:grid-cols-3"
-            >
+            <div key={i} className="form-box grid gap-2.5 sm:grid-cols-3">
               <Select
                 aria-label="Processor"
                 value={r.processor_uuid}

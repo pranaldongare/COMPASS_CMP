@@ -19,6 +19,7 @@ import * as React from "react";
 
 import { FormError } from "@/components/forms";
 import { Th } from "@/components/data-display/column-head";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
 import { Alert, Badge, Button, Table, Td, Tr } from "@/components/ui/primitives";
 import {
   breachListTemplate,
@@ -141,38 +142,24 @@ export function UploadList({
   }
 
   const option = (k: BreachListKind) => (
-    <label className="flex items-start gap-2 text-sm">
-      <input
-        type="radio"
-        name="breach-list-kind"
-        className="mt-0.5 size-4 accent-[var(--accent)]"
-        checked={kind === k}
-        onChange={() => choose(k)}
-      />
-      <span>
-        {KINDS[k].label}
-        <span className="block text-xs text-text-subtle">{KINDS[k].hint}</span>
-      </span>
-    </label>
+    <Choice
+      name="breach-list-kind"
+      title={KINDS[k].label}
+      note={KINDS[k].hint}
+      checked={kind === k}
+      onChange={() => choose(k)}
+    />
   );
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="text-sm font-medium">Upload an Excel list</p>
-        <p className="mt-0.5 text-xs text-text-muted">
-          Download the template, fill in one row per person, then check the file.
-        </p>
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">What the list holds</legend>
+      <ChoiceGroup label="What the list holds">
         {option("contacts")}
         <details open={kind === "assets"}>
-          <summary className="cursor-pointer text-xs text-text-muted">Only have asset IDs?</summary>
+          <summary className="field-way">Only have asset IDs?</summary>
           <div className="mt-2">{option("assets")}</div>
         </details>
-      </fieldset>
+      </ChoiceGroup>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="sm" loading={busy === "template"} onClick={template}>

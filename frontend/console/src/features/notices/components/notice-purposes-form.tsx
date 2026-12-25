@@ -13,8 +13,9 @@
 "use client";
 
 import * as React from "react";
-import { Trash2 } from "lucide-react";
+import { Target, Trash2 } from "lucide-react";
 import { FormError } from "@/components/forms";
+import { FormGrid, SwitchRow } from "@/components/forms/layout";
 import { DialogFooter, useDialogSaved } from "@/components/ui/dialog";
 import { Button, Field, Select } from "@/components/ui/primitives";
 import { useAttachPurpose, useDetachPurpose } from "@/features/notices";
@@ -84,20 +85,18 @@ export function NoticePurposesForm({ noticeUuid }: { noticeUuid: string }) {
     <div>
       <FormError message={error} />
 
-      <ul className="mb-4 divide-y divide-border rounded-md border border-border">
+      <ul className="kept">
         {(attached.data ?? []).length === 0 && (
-          <li className="px-3 py-4 text-center text-sm text-text-muted">
-            No purposes attached.
-          </li>
+          <li className="kept-none">No purposes attached.</li>
         )}
         {(attached.data ?? []).map((p) => (
-          <li
-            key={p.purpose_uuid}
-            className="flex items-center justify-between gap-3 px-3 py-2.5"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-medium">{p.name}</p>
-              <p className="mt-0.5 text-xs text-text-subtle">
+          <li key={p.purpose_uuid}>
+            <span aria-hidden="true" className="form-disc is-small">
+              <Target />
+            </span>
+            <div className="choice-words">
+              <p className="choice-name">{p.name}</p>
+              <p className="choice-note">
                 {p.purpose_code}
                 {p.is_mandatory && " · cannot be refused"}
               </p>
@@ -115,8 +114,8 @@ export function NoticePurposesForm({ noticeUuid }: { noticeUuid: string }) {
         ))}
       </ul>
 
-      <div className="space-y-3 rounded-md border border-border p-3">
-        <Field label="Attach a purpose">
+      <FormGrid className="mt-5">
+        <Field label="Attach a purpose" wide>
           {(p) => (
             <Select {...p} value={chosen} onChange={(e) => setChosen(e.target.value)}>
               <option value="">Choose an active purpose…</option>
@@ -128,22 +127,14 @@ export function NoticePurposesForm({ noticeUuid }: { noticeUuid: string }) {
             </Select>
           )}
         </Field>
-
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 accent-[var(--accent)]"
-            checked={mandatory}
-            onChange={(e) => setMandatory(e.target.checked)}
-          />
-          <span>Cannot be refused</span>
-        </label>
-      </div>
+        <SwitchRow
+          title="Cannot be refused"
+          checked={mandatory}
+          onChange={(e) => setMandatory(e.target.checked)}
+        />
+      </FormGrid>
 
       <DialogFooter>
-        <p className="mr-auto text-xs text-text-subtle">
-          Attach as many as the notice needs, then close this window.
-        </p>
         <Button
           variant="primary"
           loading={attach.isPending}

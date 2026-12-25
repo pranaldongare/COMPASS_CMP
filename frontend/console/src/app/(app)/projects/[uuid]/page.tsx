@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
+  BadgeCheck,
   CalendarClock,
   CalendarDays,
   Check,
@@ -23,6 +24,8 @@ import {
   Download,
   FileCheck,
   FileStack,
+  FileText,
+  FileUp,
   Fingerprint,
   FolderKanban,
   Hash,
@@ -30,6 +33,7 @@ import {
   Info,
   Layers,
   LayoutGrid,
+  LayoutTemplate,
   Link2,
   Lock,
   type LucideIcon,
@@ -852,17 +856,13 @@ export default function ProjectDetailPage() {
       </Tabs>
 
       <Dialog open={sheet?.kind === "edit"} onOpenChange={(o) => !o && close()}>
-        <DialogContent title="Edit project" description="Drafts only.">
+        <DialogContent icon={FolderKanban} title="Edit project" description="Drafts only.">
           <ProjectForm project={p} onDone={close} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={sheet?.kind === "notice"} onOpenChange={(o) => !o && close()}>
-        <DialogContent
-          title="New notice"
-          description="Every Rule 3 element is required before it can be published."
-          size="lg"
-        >
+        <DialogContent icon={FileText} title="New notice" size="lg">
           <NoticeForm
             projectUuid={uuid}
             onDone={close}
@@ -873,15 +873,16 @@ export default function ProjectDetailPage() {
       </Dialog>
 
       <Dialog open={sheet?.kind === "site"} onOpenChange={(o) => !o && close()}>
-        <DialogContent title="Add a collection site">
+        <DialogContent icon={MapPin} title="Add a collection site">
           <SiteForm projectUuid={uuid} noticePublished={noticePublished} onDone={close} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={sheet?.kind === "notice-import"} onOpenChange={(o) => !o && close()}>
         <DialogContent
+          icon={FileUp}
           title="Upload a notice document"
-          description="The filled-in .docx template, whose purpose table becomes the notice's purposes - or a PDF or text file of the wording alone."
+          description="The filled-in .docx template, or a PDF or text file of the wording."
           size="lg"
         >
           <NoticeImportForm
@@ -896,8 +897,9 @@ export default function ProjectDetailPage() {
 
       <Dialog open={sheet?.kind === "notice-copy"} onOpenChange={(o) => !o && close()}>
         <DialogContent
+          icon={Copy}
           title="Copy an existing notice"
-          description="Copies the wording, the purposes and every language rendition into this project as a fresh draft."
+          description="The wording, purposes and languages come over as a new draft."
         >
           <NoticeCopyForm projectUuid={uuid} onDone={close} />
         </DialogContent>
@@ -905,6 +907,7 @@ export default function ProjectDetailPage() {
 
       <Dialog open={sheet?.kind === "notice-template"} onOpenChange={(o) => !o && close()}>
         <DialogContent
+          icon={LayoutTemplate}
           title="Use a notice template"
           description="A notice the Privacy Office wrote ahead of the project. Enter the ID they gave you."
         >
@@ -913,26 +916,24 @@ export default function ProjectDetailPage() {
       </Dialog>
 
       <Dialog open={sheet?.kind === "approval"} onOpenChange={(o) => !o && close()}>
-        <DialogContent
-          title="Upload an approval"
-          description="The proof file is mandatory - an approval without one does not unlock the transition."
-        >
+        <DialogContent icon={BadgeCheck} title="Upload an approval">
           <ApprovalForm projectUuid={uuid} onDone={close} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={sheet?.kind === "export"} onOpenChange={(o) => !o && close()}>
-        <DialogContent title="Generate an export">
+        <DialogContent icon={Download} title="Generate an export">
           <ExportForm projectUuid={uuid} onDone={close} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={sheet?.kind === "agent"} onOpenChange={(o) => !o && close()}>
         <DialogContent
+          icon={Link2}
           title={
             sheet?.kind === "agent" ? `Consent link for ${sheet.siteLabel}` : "Consent link"
           }
-          description="The token is shown once and cannot be retrieved again."
+          description="The link is shown once. Copy it before closing."
         >
           {sheet?.kind === "agent" && (
             <AgentForm siteUuid={sheet.siteUuid} onDone={close} />

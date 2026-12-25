@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Button,
@@ -79,11 +80,11 @@ function AddressForm({ saved }: { saved: PortalAddress }) {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-5" noValidate>
+    <form method="post" onSubmit={submit} className="form-stack" noValidate>
       {problem && <Alert tone="danger">{problem}</Alert>}
       <Field
         label="Portal address"
-        hint="For example http://10.20.30.40:3001, or https://portal.example.org once there is a domain name. No path after it. Leave it empty to use the configured address."
+        hint="For example https://portal.example.org. Leave it empty to use the configured address."
       >
         {(props) => (
           <Input
@@ -98,10 +99,13 @@ function AddressForm({ saved }: { saved: PortalAddress }) {
           />
         )}
       </Field>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" loading={save.isPending}>
-          Save
-        </Button>
+      <DialogFooter>
+        {saved.updated_at && (
+          <span className="mr-auto text-xs text-text-muted">
+            Last changed {formatDateTime(saved.updated_at)}
+            {saved.updated_by_name ? ` by ${saved.updated_by_name}` : ""}
+          </span>
+        )}
         {saved.portal_url && (
           <Button
             type="button"
@@ -112,13 +116,10 @@ function AddressForm({ saved }: { saved: PortalAddress }) {
             Use the configured address
           </Button>
         )}
-        {saved.updated_at && (
-          <span className="text-xs text-text-muted">
-            Last changed {formatDateTime(saved.updated_at)}
-            {saved.updated_by_name ? ` by ${saved.updated_by_name}` : ""}
-          </span>
-        )}
-      </div>
+        <Button type="submit" variant="primary" loading={save.isPending}>
+          Save
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -138,7 +139,7 @@ export default function PortalAddressPage() {
         </Alert>
       )}
       {query.data && (
-        <div className="max-w-2xl space-y-6">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>In use now</CardTitle>

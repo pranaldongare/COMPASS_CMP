@@ -112,7 +112,7 @@ test.describe("R&D User", () => {
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(/need the template/i)).toBeVisible();
+    await expect(dialog.getByText(/\.docx template to fill in/i)).toBeVisible();
 
     // The check cannot run before a file is chosen, and the import cannot run
     // before the check — the ordering is the point of the two-step flow.

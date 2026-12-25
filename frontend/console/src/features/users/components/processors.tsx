@@ -9,12 +9,13 @@
  */
 "use client";
 
-import { X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import * as React from "react";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { ChoiceGroup } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Input, Skeleton } from "@/components/ui/primitives";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
 import { useProcessors } from "@/features/registry";
 import { useSetUserProcessors } from "@/features/users/mutations";
 import { useToast } from "@/providers";
@@ -47,73 +48,72 @@ export function ProcessorPicker({
   const offered = (processors.data?.items ?? []).filter(
     (p) => p.is_in_house === inHouse && !chosen.has(p.processor_uuid),
   );
-  const id = React.useId();
 
   return (
-    <fieldset>
-      <legend className="text-sm font-medium">Collects for</legend>
-      <p className="mt-0.5 mb-2 text-xs text-text-muted">
-        {inHouse
-          ? "The in-house teams this R&D Collection Owner collects for."
-          : "The third parties this Data Collection Owner collects for."}
-      </p>
-
-      {value.length > 0 && (
-        <ul className="mb-2 flex flex-wrap gap-1.5" aria-label="Chosen processors">
-          {value.map((p) => (
-            <li
-              key={p.processor_uuid}
-              className="inline-flex items-center gap-1 rounded-full border border-accent-border bg-accent-subtle py-0.5 pr-1 pl-2.5 text-sm"
-            >
-              {p.legal_name}
-              <button
-                type="button"
-                aria-label={`Remove ${p.legal_name}`}
-                onClick={() => onChange(value.filter((v) => v.processor_uuid !== p.processor_uuid))}
-                className="rounded-full p-0.5 text-text-muted hover:bg-surface-hover hover:text-text"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <label htmlFor={id} className="sr-only">
-        Find a processor
-      </label>
-      <Input
-        id={id}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={inHouse ? "Find an in-house team" : "Find a third party"}
-      />
-      <div className="mt-1.5 max-h-44 overflow-y-auto rounded-lg border border-border">
-        {processors.isLoading ? (
-          <Skeleton className="m-2 h-16" />
-        ) : offered.length === 0 ? (
-          <p className="px-3 py-2 text-sm text-text-muted">
-            {term ? "No processor of this kind matches." : "No other processor of this kind is registered."}
-          </p>
-        ) : (
-          <ul>
-            {offered.map((p) => (
-              <li key={p.processor_uuid}>
+    <ChoiceGroup
+      label="Collects for"
+      hint={inHouse ? "The in-house teams they collect for." : "The third parties they collect for."}
+      columns={1}
+      aside={value.length > 0 ? `${value.length} selected` : undefined}
+    >
+      <div className="pick-list">
+        <div className="pick-find">
+          <Search aria-hidden="true" />
+          {/* Not an answer: Enter must not send the form, nor closing ask about it. */}
+          <input
+            type="search"
+            value={q}
+            aria-label="Find a processor"
+            placeholder={inHouse ? "Find an in-house team" : "Find a third party"}
+            onInput={(e) => e.stopPropagation()}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.preventDefault();
+            }}
+          />
+        </div>
+        {value.length > 0 && (
+          <ul className="pick-chosen" aria-label="Chosen processors">
+            {value.map((p) => (
+              <li key={p.processor_uuid} className="max-w-full">
                 <button
                   type="button"
-                  onClick={() =>
-                    onChange([...value, { processor_uuid: p.processor_uuid, legal_name: p.legal_name }])
-                  }
-                  className="block w-full px-3 py-1.5 text-left text-sm hover:bg-surface-hover"
+                  className="pick-chip"
+                  aria-label={`Remove ${p.legal_name}`}
+                  onClick={() => onChange(value.filter((v) => v.processor_uuid !== p.processor_uuid))}
                 >
-                  {p.legal_name}
+                  <span>{p.legal_name}</span>
+                  <X aria-hidden="true" />
                 </button>
               </li>
             ))}
           </ul>
         )}
+        <div className="pick-rows">
+          {processors.isLoading ? (
+            <Skeleton className="h-16" />
+          ) : offered.length === 0 ? (
+            <p className="pick-none">
+              {term ? "No processor of this kind matches." : "No other processor of this kind is registered."}
+            </p>
+          ) : (
+            offered.map((p) => (
+              <button
+                key={p.processor_uuid}
+                type="button"
+                className="pick-row"
+                onClick={() =>
+                  onChange([...value, { processor_uuid: p.processor_uuid, legal_name: p.legal_name }])
+                }
+              >
+                <Plus aria-hidden="true" className="pick-add" />
+                <span className="choice-name">{p.legal_name}</span>
+              </button>
+            ))
+          )}
+        </div>
       </div>
-    </fieldset>
+    </ChoiceGroup>
   );
 }
 

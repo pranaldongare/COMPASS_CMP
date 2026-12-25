@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { FileStack, Sparkles } from "lucide-react";
+import { CalendarPlus, FileStack, Sparkles } from "lucide-react";
 import * as React from "react";
 
 import { useLocalStack } from "@/components/data-display/pager";
@@ -159,11 +159,7 @@ export default function HrActivitiesPage() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="New HR activity"
-          description="Made from a template version Legal approved. It is live, with its link, as soon as you create it."
-          size="lg"
-        >
+        <DialogContent icon={CalendarPlus} title="New HR activity" size="lg">
           {creating && <ActivityWizard onDone={() => setCreating(false)} />}
         </DialogContent>
       </Dialog>

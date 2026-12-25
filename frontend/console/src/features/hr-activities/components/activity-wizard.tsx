@@ -7,10 +7,16 @@
  */
 "use client";
 
-import { Check, Lock } from "lucide-react";
+import {
+  Building2,
+        Lock,
+  Target,
+  Users,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { Choice, ChoiceGroup, FormGrid, FormSteps } from "@/components/forms/layout";
 import { DialogFooter, useDialogSaved } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Mono, Select, Skeleton, Textarea } from "@/components/ui/primitives";
 import { CopyLinkButton } from "@/features/consent/components/copy-link";
@@ -20,7 +26,12 @@ import { useToast } from "@/providers";
 import type { ActivityOptionVersion, HrActivityCreated } from "@/types";
 import { todayLocal } from "@/lib/dates";
 
-const STEPS = ["What", "Purposes", "Description", "Link"] as const;
+const STEPS = [
+  { label: "What" },
+  { label: "Purposes" },
+  { label: "Description" },
+  { label: "Link" },
+] as const;
 
 function messageOf(err: unknown, fallback: string): string {
   return err && typeof err === "object" && "userMessage" in err
@@ -45,42 +56,35 @@ export function PurposePicker({
   chosen: string[];
   onChange: (next: string[]) => void;
 }) {
+  const fixed = version.purposes.some((p) => p.is_mandatory);
   return (
-    <fieldset className="space-y-1.5">
-      <legend className="mb-2 text-sm text-text-muted">
-        A purpose marked with a lock is mandatory on this version and is always included.
-      </legend>
+    <ChoiceGroup
+      label="Purposes"
+      hint={fixed ? "A locked one is always included." : undefined}
+      columns={1}
+    >
       {version.purposes.map((p) => {
         const on = p.is_mandatory || chosen.includes(p.purpose_uuid);
         return (
-          <label
+          <Choice
             key={p.purpose_uuid}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-sm has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle"
-          >
-            <input
-              type="checkbox"
-              checked={on}
-              disabled={p.is_mandatory}
-              onChange={() =>
-                onChange(
-                  on
-                    ? chosen.filter((u) => u !== p.purpose_uuid)
-                    : [...chosen, p.purpose_uuid],
-                )
-              }
-              className="size-4 rounded border-border-strong accent-[var(--accent)]"
-            />
-            <span className="flex-1">{p.name}</span>
-            {p.is_mandatory && (
-              <span className="flex items-center gap-1 text-2xs text-text-muted">
-                <Lock className="size-3" aria-hidden="true" />
-                mandatory
-              </span>
-            )}
-          </label>
+            kind="checkbox"
+            icon={p.is_mandatory ? Lock : Target}
+            title={p.name}
+            note={p.is_mandatory ? "Mandatory" : undefined}
+            checked={on}
+            disabled={p.is_mandatory}
+            onChange={() =>
+              onChange(
+                on
+                  ? chosen.filter((u) => u !== p.purpose_uuid)
+                  : [...chosen, p.purpose_uuid],
+              )
+            }
+          />
         );
       })}
-    </fieldset>
+    </ChoiceGroup>
   );
 }
 
@@ -157,7 +161,7 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
             It can be read back from the activity&apos;s page.
           </p>
         </Alert>
-        <div className="flex items-center gap-2 rounded-md border border-border p-2">
+        <div className="link-shown flex items-center gap-2">
           <Mono className="min-w-0 flex-1 truncate text-xs">{made.url_path}</Mono>
           <CopyLinkButton link={{ url_path: made.url_path, status: "active" }} />
         </div>
@@ -191,28 +195,16 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="space-y-5">
-      <ol className="flex flex-wrap gap-2 text-xs" aria-label="Steps">
-        {STEPS.map((label, i) => (
-          <li
-            key={label}
-            aria-current={i === step ? "step" : undefined}
-            className={
-              i === step
-                ? "rounded-full bg-accent-subtle px-2.5 py-1 font-semibold text-accent-text"
-                : "rounded-full px-2.5 py-1 text-text-muted"
-            }
-          >
-            {i < step && <Check className="mr-1 inline size-3" aria-hidden="true" />}
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
+    <div>
+      {error && (
+        <Alert tone="danger" className="mb-4">
+          {error}
+        </Alert>
+      )}
 
-      {error && <Alert tone="danger">{error}</Alert>}
-
+      <FormSteps steps={STEPS} at={step}>
       {step === 0 && (
-        <div className="space-y-4">
+        <FormGrid columns={1}>
           <Field label="Category" required>
             {(p) => (
               <Select
@@ -236,7 +228,7 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
           {category && (
             <Field
               label="Template version"
-              hint="The legal text Legal approved. The activity keeps it until you upgrade it."
+              hint="The text Legal approved. The activity keeps it until you upgrade it."
               required
             >
               {(p) => (
@@ -260,7 +252,7 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
               )}
             </Field>
           )}
-        </div>
+        </FormGrid>
       )}
 
       {step === 1 && version && (
@@ -268,7 +260,7 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
       )}
 
       {step === 2 && version && (
-        <div className="space-y-4">
+        <FormGrid columns={1}>
           <Field label="Activity name" hint="Shown on the notice and in your registers." required>
             {(p) => (
               <Input
@@ -282,6 +274,11 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
           </Field>
           <Field
             label="Description"
+            aside={
+              <span aria-live="polite">
+                {description.trim().length} / {version.slot_max_length}
+              </span>
+            }
             hint={
               version.slot_guidance ??
               "What the activity is, who runs it and when. No links; Legal's text carries those."
@@ -302,35 +299,39 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
               />
             )}
           </Field>
-          <p className="text-right text-xs text-text-muted" aria-live="polite">
-            {description.trim().length} / {version.slot_max_length}
-          </p>
-        </div>
+        </FormGrid>
       )}
 
       {step === 3 && (
-        <div className="space-y-4">
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-medium">Who signs in through the link</legend>
+        <FormGrid columns={1}>
+          <ChoiceGroup label="Who signs in through the link" columns={1}>
             {(
               [
-                ["sso", "Employees (their organisation account once it is connected; a one-time code until then)"],
-                ["otp", "Anyone, with a one-time code (candidates, vendors, visitors)"],
+                [
+                  "sso",
+                  Building2,
+                  "Employees",
+                  "With their organisation account once it is connected, and a one-time code until then.",
+                ],
+                ["otp", Users, "Anyone", "With a one-time code: candidates, vendors, visitors."],
               ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="flex items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="audience"
-                  checked={audience === value}
-                  onChange={() => setAudience(value)}
-                  className="accent-[var(--accent)]"
-                />
-                {label}
-              </label>
+            ).map(([value, icon, title, note]) => (
+              <Choice
+                key={value}
+                name="audience"
+                icon={icon}
+                title={title}
+                note={note}
+                checked={audience === value}
+                onChange={() => setAudience(value)}
+              />
             ))}
-          </fieldset>
-          <Field label="The link works until" required>
+          </ChoiceGroup>
+          <Field
+            label="The link works until"
+            hint="Creating the activity publishes its notice and opens the link at once."
+            required
+          >
             {(p) => (
               <Input
                 {...p}
@@ -341,12 +342,9 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
               />
             )}
           </Field>
-          <p className="text-xs text-text-muted">
-            Creating the activity publishes its notice and opens its link at once. There is no
-            approval step: Legal approved the version.
-          </p>
-        </div>
+        </FormGrid>
       )}
+      </FormSteps>
 
       <DialogFooter>
         <Button variant="ghost" onClick={step === 0 ? onDone : () => setStep(step - 1)}>

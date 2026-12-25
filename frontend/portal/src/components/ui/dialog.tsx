@@ -10,7 +10,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { CircleHelp, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/primitives";
@@ -90,6 +90,7 @@ export function DialogContent({
   children,
   title,
   description,
+  icon: Icon,
   size = "md",
   onEscapeKeyDown,
   onInteractOutside,
@@ -98,6 +99,8 @@ export function DialogContent({
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   title: string;
   description?: string;
+  /** What it is about, in a round picture before the title. */
+  icon?: LucideIcon;
   size?: "sm" | "md" | "lg";
 }) {
   // Typed in since it opened? The content mounts afresh each time the dialog
@@ -150,7 +153,7 @@ export function DialogContent({
       />
       <DialogPrimitive.Content
         className={cn(
-          "dialog-in fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)]",
+          "dialog dialog-in fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)]",
           widths[size],
           "rounded-2xl border border-border bg-surface shadow-[var(--shadow-pop)]",
           // A tall form must scroll inside the dialog, not push the page.
@@ -174,13 +177,18 @@ export function DialogContent({
         }}
         {...props}
       >
-        <div className="glass sticky top-0 z-10 flex items-start justify-between gap-4 rounded-t-2xl border-b border-border px-5 py-4">
-          <div className="min-w-0">
+        <div className="dialog-head sticky top-0 z-10 flex items-center gap-3 rounded-t-2xl border-b border-border bg-surface px-5 py-4">
+          {Icon && (
+            <span aria-hidden="true" className="form-disc">
+              <Icon />
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
             <DialogPrimitive.Title className="text-base font-semibold">
               {title}
             </DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className="mt-1 text-sm text-text-muted">
+              <DialogPrimitive.Description className="mt-0.5 text-sm text-text-muted">
                 {description}
               </DialogPrimitive.Description>
             ) : (
@@ -192,7 +200,7 @@ export function DialogContent({
             )}
           </div>
           <DialogPrimitive.Close
-            className="shrink-0 rounded-lg p-1.5 text-text-subtle transition-colors hover:bg-bg-inset hover:text-text"
+            className="dialog-close shrink-0 self-start rounded-full p-1.5 text-text-subtle transition-colors hover:bg-bg-inset hover:text-text"
             aria-label="Close"
             onClick={guard}
           >
@@ -219,7 +227,7 @@ export function DialogContent({
           </div>
         )}
 
-        <div className="px-5 py-4">
+        <div className="dialog-body px-5 py-4">
           <DialogContext.Provider value={context}>{children}</DialogContext.Provider>
         </div>
       </DialogPrimitive.Content>
@@ -227,9 +235,11 @@ export function DialogContent({
   );
 }
 
+/** A form's buttons. In a dialog they stay in sight at its foot, however long the
+ *  form over them is (styles/forms.css). */
 export function DialogFooter({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+    <div className="form-foot mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
       {children}
     </div>
   );
@@ -263,7 +273,7 @@ export function ConfirmDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={title} size="sm">
+      <DialogContent title={title} icon={tone === "danger" ? TriangleAlert : CircleHelp} size="sm">
         <div className="text-sm leading-relaxed text-text-muted">{consequence}</div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>

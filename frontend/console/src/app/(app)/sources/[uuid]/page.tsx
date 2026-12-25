@@ -191,7 +191,7 @@ export default function SourceDetailPage() {
       </div>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>
-        <DialogContent title="Edit data source" size="lg">
+        <DialogContent icon={Database} title="Edit data source" size="lg">
           {editing && <SourceForm source={s} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

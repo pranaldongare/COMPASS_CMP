@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { AlertTriangle, FileSpreadsheet, Upload } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, FileUp, Upload } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -137,11 +137,7 @@ export default function ImportsPage() {
       />
 
       <Dialog open={importing} onOpenChange={setImporting}>
-        <DialogContent
-          title="Import a manifest"
-          description="Check your file for errors before importing. Validation does not save any records."
-          size="lg"
-        >
+        <DialogContent icon={FileUp} title="Import a manifest" size="lg">
           <ImportWizard onDone={() => setImporting(false)} />
         </DialogContent>
       </Dialog>

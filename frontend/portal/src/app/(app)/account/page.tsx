@@ -12,6 +12,7 @@ import { Mail, Monitor, Phone, UserRound } from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { NameEditor } from "@/features/account/components/name-editor";
 import { SessionsCard } from "@/features/account/components/sessions-card";
@@ -393,7 +394,7 @@ function ContactRow({
             e.preventDefault();
             void save();
           }}
-          className="space-y-2"
+          className="form-box form-stack"
           noValidate
         >
           <Field label={label} required>
@@ -409,7 +410,10 @@ function ContactRow({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -419,10 +423,7 @@ function ContactRow({
             >
               Save and send a code
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
-              Cancel
-            </Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
 
@@ -433,7 +434,7 @@ function ContactRow({
             e.preventDefault();
             void confirm();
           }}
-          className="space-y-2"
+          className="form-box form-stack"
           noValidate
         >
           <Field
@@ -454,7 +455,10 @@ function ContactRow({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
+              Later
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -464,10 +468,7 @@ function ContactRow({
             >
               Confirm
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
-              Later
-            </Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
     </div>

@@ -23,7 +23,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, Paperclip, Reply, Scale, Send } from "lucide-react";
 import * as React from "react";
 
+import { Segments, SwitchRow } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Card, CardBody, CardHeader, CardTitle, Field, Select, Textarea } from "@/components/ui/primitives";
 import { datavaultKeys, getRequestDataVault } from "@/features/datavault/api";
 import { downloadResponse, downloadResponseFile } from "@/features/rights/api";
@@ -110,7 +112,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
             {r.download_expires_at && ` · downloadable by the requester until ${formatDate(r.download_expires_at)}`}
           </p>
         </CardHeader>
-        <CardBody className="space-y-3">
+        <CardBody className="form-stack">
           <p className="whitespace-pre-wrap text-sm">{r.response_text ?? r.refusal_reason}</p>
           {r.remedy_text && (
             <p className="text-sm">
@@ -160,15 +162,16 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
           6 · Is it upheld?
         </CardTitle>
         </CardHeader>
-        <CardBody className="space-y-3">
-          <Field label="Decision">
-            {(p) => (
-              <Select {...p} value={upheld ? "upheld" : "not_upheld"} onChange={(e) => setUpheld(e.target.value === "upheld")}>
-                <option value="upheld">Upheld</option>
-                <option value="not_upheld">Not upheld</option>
-              </Select>
-            )}
-          </Field>
+        <CardBody className="form-stack">
+          <Segments
+            label="Decision"
+            options={[
+              { value: "upheld", label: "Upheld" },
+              { value: "not_upheld", label: "Not upheld" },
+            ]}
+            value={upheld ? "upheld" : "not_upheld"}
+            onChange={(v) => setUpheld(v === "upheld")}
+          />
           <Field label="What was found, and why" required>
             {(p) => <Textarea {...p} rows={4} value={text} onChange={(e) => setText(e.target.value)} />}
           </Field>
@@ -178,15 +181,15 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
                 {(p) => <Textarea {...p} rows={2} value={remedy} onChange={(e) => setRemedy(e.target.value)} />}
               </Field>
               {r.linked_reference && (
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]" checked={rerun} onChange={(e) => setRerun(e.target.checked)} />
-                  <span>
-                    Re-run {r.linked_reference} as a new request linked to this decision.
-                  </span>
-                </label>
+                <SwitchRow
+                  title={`Re-run ${r.linked_reference} as a new request linked to this decision`}
+                  checked={rerun}
+                  onChange={(e) => setRerun(e.target.checked)}
+                />
               )}
             </>
           )}
+          <DialogFooter>
           <Button
             variant="primary"
             disabled={text.trim().length < 3 || (upheld && remedy.trim().length < 3)}
@@ -219,6 +222,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
             <Send className="size-4" />
             Decide and close
           </Button>
+          </DialogFooter>
           {asking.dialog}
         </CardBody>
       </Card>
@@ -238,7 +242,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
           Remove other people&apos;s data before you send.
         </p>
       </CardHeader>
-      <CardBody className="space-y-3">
+      <CardBody className="form-stack">
         {!closure.allowed && (
           <Alert tone="warning">
             <p className="text-sm">{closure.blocked_by ?? "Not yet - finish the steps above."}</p>
@@ -267,7 +271,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
           label="The response"
           hint={
             r.request_type === "erasure"
-              ? "What was decided for each item, what has been carried out, and why. Say only what was done: the record lists each item as it stands."
+              ? "What was decided for each item, and what has been carried out."
               : "What the requester is being given, and what could not be provided."
           }
           required
@@ -276,10 +280,11 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
         </Field>
         <ReleaseFiles
           label="Files released with the response"
-          hint="An extract a holder returned, a corrected document, a letter. PDF, image, CSV or text, up to 25 MB each. The requester downloads them from their account."
+          hint="Optional. PDF, image, CSV or text, up to 25 MB each. The requester downloads them from their account."
           files={files}
           onChange={setFiles}
         />
+        <DialogFooter>
         <Button
           variant="primary"
           disabled={!closure.allowed || text.trim().length < 3}
@@ -311,6 +316,7 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
           <Send className="size-4" />
           Release and close
         </Button>
+        </DialogFooter>
         {asking.dialog}
       </CardBody>
     </Card>

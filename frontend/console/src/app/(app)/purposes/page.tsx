@@ -230,17 +230,18 @@ function PurposesPageView() {
       />
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="New purpose"
-          description="Rule 3(b): what is collected, what it enables, on what basis, and for how long."
-          size="lg"
-        >
+        <DialogContent icon={Target} title="New purpose" size="lg">
           <PurposeForm onDone={() => setCreating(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit purpose" description="Drafts only." size="lg">
+        <DialogContent
+          icon={Target}
+          title="Edit purpose"
+          description="Drafts only."
+          size="lg"
+        >
           {editing && <PurposeForm purpose={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

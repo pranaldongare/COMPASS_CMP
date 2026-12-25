@@ -194,6 +194,11 @@ export interface FieldProps {
   hint?: string;
   error?: string;
   required?: boolean;
+  /** Its place in a form's grid: the whole row, or one column of it. Left out, a
+   *  long answer takes the row and a short one a column (styles/forms.css). */
+  wide?: boolean;
+  /** At the far end of the label's line: how much is written, a way on. */
+  aside?: React.ReactNode;
   children: (props: {
     id: string;
     "aria-invalid": boolean | undefined;
@@ -208,29 +213,33 @@ export interface FieldProps {
  * `aria-describedby` points at whichever of hint/error is present, so a screen
  * reader announces the requirement and the failure rather than just "edit box".
  */
-export function Field({ label, hint, error, required, children }: FieldProps) {
+export function Field({ label, hint, error, required, wide, aside, children }: FieldProps) {
   const id = React.useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-text">
+    <div
+      className={cn("field", wide === true && "is-wide", wide === false && "is-column")}
+      data-required={required ? "" : undefined}
+    >
+      <label htmlFor={id} className="field-label">
         {label}
         {required && (
-          <span className="text-danger ml-0.5" aria-label="required">
+          <span className="field-star" aria-label="required">
             *
           </span>
         )}
       </label>
+      {aside && <div className="field-count">{aside}</div>}
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
       {error ? (
-        <p id={errorId} role="alert" className="text-xs text-danger-text">
+        <p id={errorId} role="alert" className="field-error">
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-xs text-text-subtle">
+        <p id={hintId} className="field-hint">
           {hint}
         </p>
       ) : null}

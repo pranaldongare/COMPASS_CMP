@@ -13,6 +13,7 @@
 import { ArrowDown, ArrowUp, CheckCircle2, Eye, FileText, History as HistoryIcon, Landmark, ListChecks, Lock, Mail, Plus, RefreshCw, Scale, ScrollText, TextCursorInput, Trash2, Undo2, Users, XCircle } from "lucide-react";
 import * as React from "react";
 
+import { SwitchRow } from "@/components/forms/layout";
 import { FactOf, Facts, Section } from "@/components/layout/record-body";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
@@ -439,18 +440,12 @@ function VersionFields({
             />
           )}
         </Field>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={draft.reconsent_required}
-            onChange={(e) => set("reconsent_required")(e.target.checked)}
-            className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
-          />
-          <span>
-            A material change: moving an activity to this version asks its participants to
-            consent again
-          </span>
-        </label>
+        <SwitchRow
+          title="A material change"
+          note="Moving an activity to this version asks its participants to consent again."
+          checked={draft.reconsent_required}
+          onChange={(e) => set("reconsent_required")(e.target.checked)}
+        />
         <Field label="Applies to" hint="Required before the version can be approved.">
           {(p) => (
             <Select
@@ -572,7 +567,7 @@ function VersionPurposes({
               </span>
               {editable ? (
                 <>
-                  <label className="flex items-center gap-1 text-xs">
+                  <label className="form-tick">
                     <input
                       type="checkbox"
                       checked={p.is_mandatory}
@@ -581,7 +576,6 @@ function VersionPurposes({
                           l.map((x, j) => (j === i ? { ...x, is_mandatory: e.target.checked } : x)),
                         )
                       }
-                      className="size-4 rounded border-border-strong accent-[var(--accent)]"
                     />
                     Mandatory
                   </label>
@@ -840,26 +834,23 @@ function VersionPreview({
         </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-64 flex-1">
-            <Field
-              label="A description"
-              hint={v.slot_guidance ?? `Up to ${v.slot_max_length} characters, no links.`}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  value={description}
-                  maxLength={v.slot_max_length}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              )}
-            </Field>
-          </div>
+        <div className="field-with-button">
+          <Field
+            label="A description"
+            hint={v.slot_guidance ?? `Up to ${v.slot_max_length} characters, no links.`}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                value={description}
+                maxLength={v.slot_max_length}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            )}
+          </Field>
           <Button
             variant="secondary"
             size="sm"
-            className="h-9.5"
             loading={preview.isFetching}
             onClick={() => setAsked(description)}
           >
@@ -873,7 +864,7 @@ function VersionPreview({
             <p className="text-xs text-text-muted">
               {p.language_code} · hash <Mono>{p.content_hash.slice(0, 16)}…</Mono>
             </p>
-            <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed">
+            <pre className="words-box max-h-96 overflow-auto">
               <LinkedText text={p.text} />
             </pre>
           </div>

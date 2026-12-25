@@ -208,10 +208,7 @@ function ProjectsPageView() {
       />
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="Register a project"
-          description="Add the project details and select the teams involved. You can set up collection sites next."
-        >
+        <DialogContent icon={FolderKanban} title="Register a project" size="lg">
           <ProjectForm
             onDone={(created) => {
               setCreating(false);

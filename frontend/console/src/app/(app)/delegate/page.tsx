@@ -138,6 +138,7 @@ export default function CoverPage() {
         onOpenChange={(open) => !open && setArranging(null)}
       >
         <DialogContent
+          icon={CalendarClock}
           title={arranging === "someone" ? "Arrange cover for someone" : "Delegate my work"}
           description={
             arranging === "someone"

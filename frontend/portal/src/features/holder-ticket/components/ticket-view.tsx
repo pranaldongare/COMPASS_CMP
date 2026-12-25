@@ -29,6 +29,8 @@ import * as React from "react";
 import { ChangeDate } from "@/components/data-display/change-date";
 import { ChosenHead, Part } from "@/components/data-display/pick-list";
 import { FileInput } from "@/components/forms";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -329,7 +331,7 @@ function MessageBox({ token, onSent }: { token: string; onSent: (next: HolderTic
     <form
       method="post"
       noValidate
-      className="space-y-3"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!body.trim()) return;
@@ -352,13 +354,13 @@ function MessageBox({ token, onSent }: { token: string; onSent: (next: HolderTic
         {(p) => <Textarea {...p} rows={3} maxLength={20_000} value={body} onChange={(e) => setBody(e.target.value)} />}
       </Field>
       <FileInput label="Attach a file" hint="Optional. PDF, image, CSV or text, up to 25 MB." accept={ACCEPT} maxBytes={MAX} file={file} onChange={setFile} />
-      <div className="flex flex-wrap items-center gap-3">
+      <DialogFooter>
+        {note && <span className="text-xs text-text-muted" role="status">{note}</span>}
         <Button type="submit" variant="secondary" loading={pending} disabled={!body.trim()}>
           <MessageSquare className="size-4" aria-hidden="true" />
           Send message
         </Button>
-        {note && <span className="text-xs text-text-muted" role="status">{note}</span>}
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -383,7 +385,7 @@ function AnswerForm({
     <form
       method="post"
       noValidate
-      className="space-y-4"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!outcome || !summary.trim()) return;
@@ -398,44 +400,33 @@ function AnswerForm({
         }
       }}
     >
-      <div>
-        <h2 className="text-sm font-semibold">Your answer to the Privacy Office</h2>
-        <p className="mt-0.5 text-xs text-text-muted">
-          This is what answers the ticket. The office reviews it, then accepts it or sends it back.
-        </p>
-      </div>
       {sentBack && (
         <Alert tone="warning" title="Sent back to you">
           {sentBack}
         </Alert>
       )}
       {error && <Alert tone="danger">{error}</Alert>}
-      <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-semibold">1 · What was done?</legend>
+      <ChoiceGroup label="1 · What was done?" hint="Only “Completed” counts as done." columns={2}>
         {(Object.keys(OUTCOME_COPY) as ReturnOutcome[]).map((o) => (
-          <label key={o} className="tick-box">
-            <input
-              type="radio"
-              name="outcome"
-              className="tick"
-              checked={outcome === o}
-              onChange={() => setOutcome(o)}
-            />
-            {OUTCOME_COPY[o]}
-          </label>
+          <Choice
+            key={o}
+            name="outcome"
+            title={OUTCOME_COPY[o]}
+            checked={outcome === o}
+            onChange={() => setOutcome(o)}
+          />
         ))}
-        <p className="text-xs text-text-muted">Only “Completed” counts as done. If it is partially done or not applicable, say why below.</p>
-      </fieldset>
+      </ChoiceGroup>
       <Field label="2 · What you hold, and what you did" required>
         {(p) => <Textarea {...p} rows={4} maxLength={20_000} value={summary} onChange={(e) => setSummary(e.target.value)} />}
       </Field>
       <FileInput label="3 · Proof" hint="Optional. PDF, image, CSV or text, up to 25 MB." accept={ACCEPT} maxBytes={MAX} file={file} onChange={setFile} />
-      <div>
+      <DialogFooter>
         <Button type="submit" variant="primary" loading={pending} disabled={!outcome || !summary.trim()}>
           <Send className="size-4" aria-hidden="true" />
           Submit answer
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

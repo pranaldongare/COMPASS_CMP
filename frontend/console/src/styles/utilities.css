@@ -16,6 +16,7 @@
 @import "./console-fields.css";
 @import "./console-errors.css";
 @import "./console-tints.css";
+@import "./forms.css";
 
 @layer utilities {
   .sr-only {

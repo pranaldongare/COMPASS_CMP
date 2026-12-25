@@ -15,7 +15,7 @@
  */
 "use client";
 
-import { MailPlus } from "lucide-react";
+import { Inbox, MailPlus } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -227,10 +227,14 @@ function RequestsPageView() {
 
       <Dialog open={logging} onOpenChange={(open) => !open && setLogging(false)}>
         <DialogContent
+          icon={Inbox}
           title="Log a request received by email"
-          description="Same record as the dashboard and the notice link. The clock starts on receipt."
+          description="The clock starts when it was received."
         >
-          <LogRequestForm onDone={() => setLogging(false)} />
+          <LogRequestForm
+            onDone={() => setLogging(false)}
+            onCancel={() => setLogging(false)}
+          />
         </DialogContent>
       </Dialog>
     </>

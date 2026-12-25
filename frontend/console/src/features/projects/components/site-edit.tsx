@@ -7,11 +7,12 @@
  */
 "use client";
 
-import { Ban, Pencil } from "lucide-react";
+import { Ban, MapPin, Pencil } from "lucide-react";
 import * as React from "react";
 import { z } from "zod";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { RowActions, type RowAction } from "@/components/ui/overlay";
@@ -52,20 +53,20 @@ export function EditSiteForm({
   return (
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
+      <FormGrid>
         <Field label="Site name" error={form.formState.errors.site_label?.message} required>
           {(p) => <Input {...p} {...form.register("site_label")} />}
         </Field>
         <Field
           label="Location"
-          hint="The line a data principal reads in the notice's recipient list."
+          hint="Shown in the notice's recipient list."
           error={form.formState.errors.location?.message}
         >
           {(p) => (
             <Input {...p} {...form.register("location")} placeholder="Pune, Maharashtra" />
           )}
         </Field>
-      </div>
+      </FormGrid>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
@@ -163,7 +164,7 @@ export function SiteRowActions({
         </Button>
       )}
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent title="Edit collection site">
+        <DialogContent icon={MapPin} title="Edit collection site">
           {editing && <EditSiteForm site={site} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

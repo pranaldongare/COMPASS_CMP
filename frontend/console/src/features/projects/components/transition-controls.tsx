@@ -25,7 +25,7 @@
  */
 "use client";
 
-import { ArrowRight, Milestone, TriangleAlert } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, Milestone, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -247,27 +247,21 @@ export function TransitionControls({
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         {pending && (
-          <DialogContent title={actionFor(pending.to)}>
-            <div className="space-y-4">
+          <DialogContent icon={ArrowRightLeft} title={actionFor(pending.to)}>
+            <div className="form-stack">
               {pending.publishes_notice && (
                 <Alert tone="warning">
                   <p>
-                    This publishes the project&apos;s notice. Its text and hash are frozen
-                    at that moment and cannot be edited afterwards - a correction requires a
-                    new version. The data subjects who consent from now on are consenting to
-                    exactly this text.
+                    This publishes the project&apos;s notice. Its text can no longer be
+                    edited; a correction needs a new version.
                   </p>
                 </Alert>
               )}
               <Field
-                label={pending.reason_required ? "Reason" : "Note (optional)"}
+                label={pending.reason_required ? "Reason" : "Note"}
                 error={reasonError ?? undefined}
                 required={pending.reason_required}
-                hint={
-                  pending.reason_required
-                    ? "Whoever reads the history next needs to understand why this went back."
-                    : undefined
-                }
+                hint={pending.reason_required ? "Kept in the history." : "Optional"}
               >
                 {(props) => (
                   <Textarea

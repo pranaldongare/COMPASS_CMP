@@ -17,18 +17,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
+  ChevronRight,
   Database,
   FileSpreadsheet,
   FolderKanban,
+  type LucideIcon,
   Search,
   UserPlus,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import * as React from "react";
 
 import { FormError } from "@/components/forms";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { FormGrid } from "@/components/forms/layout";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
@@ -212,7 +214,7 @@ function AddByHand({ added, onAdd }: { added: AuditLookupHit[]; onAdd: (hit: Aud
   }
   return (
     <div className="space-y-2">
-      <div className="flex items-end gap-2">
+      <div className="field-with-button">
         <Field label="Search for a person" hint="A mail ID, a mobile number, or part of a name">
           {(p) => <Input {...p} value={q} onChange={(e) => setQ(e.target.value)} />}
         </Field>
@@ -227,10 +229,10 @@ function AddByHand({ added, onAdd }: { added: AuditLookupHit[]; onAdd: (hit: Aud
         </p>
       )}
       {hits && hits.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border text-sm">
+        <ul className="kept text-sm">
           {hits.map((h) => (
-            <li key={h.uuid} className="flex items-center justify-between gap-2 px-3 py-2">
-              <span>
+            <li key={h.uuid}>
+              <span className="min-w-0 flex-1">
                 {h.label}
                 {h.hint && <span className="ml-2 text-xs text-text-subtle">{h.hint}</span>}
               </span>
@@ -308,10 +310,7 @@ function AddTyped({ breach, onBack, onDone }: { breach: Breach; onBack: () => vo
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <p className="text-sm font-medium">Add by mail ID or mobile number</p>
-      </div>
+    <div className="form-stack">
       <Field
         label="Mail IDs"
         hint="Separated by commas. Pasting from Outlook works too: Meera Nair <meera@example.com>; …"
@@ -414,7 +413,7 @@ function AddTyped({ breach, onBack, onDone }: { breach: Breach; onBack: () => vo
         </div>
       )}
 
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onBack}>
           Back
         </Button>
@@ -430,7 +429,7 @@ function AddTyped({ breach, onBack, onDone }: { breach: Breach; onBack: () => vo
           <UserPlus className="size-4" />
           {report && report.would_add > 0 ? `Add ${headcount(report.would_add)}` : "Add to the list"}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }
@@ -468,7 +467,7 @@ function ProjectChoice({
     );
   }
   return (
-    <div className="space-y-3">
+    <div className="form-stack">
       <Field label="Project or activity" required>
         {(p) => (
           <Select
@@ -485,7 +484,7 @@ function ProjectChoice({
           </Select>
         )}
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <FormGrid>
         <Field label="Consent given from" hint="Optional">
           {(p) => (
             <Input
@@ -513,7 +512,7 @@ function ProjectChoice({
             />
           )}
         </Field>
-      </div>
+      </FormGrid>
     </div>
   );
 }
@@ -540,7 +539,7 @@ function Review({
     (a.full_name ?? "").localeCompare(b.full_name ?? "", undefined, { sensitivity: "base" }),
   );
   return (
-    <div className="space-y-4">
+    <div className="form-stack">
       <div>
         <p className="text-sm font-medium">{headcount(preview.derived)} found</p>
         <p className="mt-0.5 text-xs text-text-muted">
@@ -562,13 +561,12 @@ function Review({
               is added too.
             </p>
           )}
-          <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-md border border-border text-sm">
+          <ul className="pick-rows is-open text-sm">
             {people.map((p) => (
               <li key={p.person_uuid}>
-                <label className="flex items-center gap-2 px-3 py-2">
+                <label className="pick-row">
                   <input
                     type="checkbox"
-                    className="size-4 accent-[var(--accent)]"
                     // Listed stays listed: there is nothing to untick.
                     disabled={p.already_listed}
                     checked={!unticked.includes(p.person_uuid)}
@@ -591,7 +589,7 @@ function Review({
       <Field label="Note" hint="Optional: what this is based on">
         {(p) => <Textarea {...p} value={note} onChange={(e) => setNote(e.target.value)} />}
       </Field>
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onBack}>
           Back
         </Button>
@@ -605,7 +603,7 @@ function Review({
         >
           Add {headcount(adding)}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }
@@ -639,29 +637,30 @@ function AddPeople({ breach, onClose }: { breach: Breach; onClose: () => void })
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={UserPlus}
         size="lg"
         title="Add people"
         description="Adding someone tells them nothing. They hear only when the notice is sent."
       >
         {way === null ? (
-          <div className="space-y-3" role="group" aria-labelledby="add-people-how">
-            <p id="add-people-how" className="text-sm font-medium">
+          <div role="group" aria-labelledby="add-people-how">
+            <p id="add-people-how" className="field-label">
               How do you want to add people?
             </p>
-            {ways.map((w) => (
-              <button
-                key={w.way}
-                type="button"
-                className="flex w-full items-start gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-bg-inset"
-                onClick={() => setWay(w.way)}
-              >
-                <w.icon className="mt-0.5 size-4 shrink-0 text-text-subtle" aria-hidden="true" />
-                <span>
-                  <span className="block text-sm font-medium">{w.label}</span>
-                  {w.hint && <span className="mt-0.5 block text-xs text-text-muted">{w.hint}</span>}
-                </span>
-              </button>
-            ))}
+            <div className="mt-3 grid gap-2.5">
+              {ways.map((w) => (
+                <button key={w.way} type="button" className="choice w-full text-left" onClick={() => setWay(w.way)}>
+                  <span aria-hidden="true" className="form-disc is-small">
+                    <w.icon />
+                  </span>
+                  <span className="choice-words">
+                    <span className="choice-name">{w.label}</span>
+                    {w.hint && <span className="choice-note">{w.hint}</span>}
+                  </span>
+                  <ChevronRight className="size-4 text-accent-text" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
           </div>
         ) : way === "upload" ? (
           <UploadList breach={breach} onBack={() => setWay(null)} onDone={onClose} />
@@ -676,7 +675,7 @@ function AddPeople({ breach, onClose }: { breach: Breach; onClose: () => void })
             onDone={onClose}
           />
         ) : (
-          <div className="space-y-4">
+          <div className="form-stack">
             <div>
               <p className="text-sm font-medium">{chosen?.label}</p>
               <p className="mt-0.5 text-xs text-text-muted">{chosen?.hint}</p>
@@ -694,7 +693,7 @@ function AddPeople({ breach, onClose }: { breach: Breach; onClose: () => void })
             {way === "data_source" && (
               <SourcePicker value={draft.source_uuid} onChange={(v) => setDraft({ ...draft, source_uuid: v })} />
             )}
-            <div className="flex justify-end gap-2">
+            <DialogFooter>
               <Button variant="ghost" onClick={() => setWay(null)}>
                 Back
               </Button>
@@ -702,7 +701,7 @@ function AddPeople({ breach, onClose }: { breach: Breach; onClose: () => void })
                 <Search className="size-4" />
                 Find the people
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         )}
       </DialogContent>

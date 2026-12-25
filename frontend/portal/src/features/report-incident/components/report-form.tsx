@@ -24,6 +24,8 @@ import * as React from "react";
 import { Controller } from "react-hook-form";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid, Segments } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
 import { CodeField } from "@/components/ui/sign-in-fields";
 import { nowLocal } from "@/lib/dates";
@@ -114,7 +116,6 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
   const [sentTo, setSentTo] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [expanded, setExpanded] = React.useState(false);
-  const cyberLabel = React.useId();
   const banner = React.useRef<HTMLDivElement>(null);
   const form = useApiForm<ReportValues, ReportFormValues>(reportSchema, EMPTY);
   const { errors } = form.formState;
@@ -175,49 +176,53 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
   }
 
   return (
-    <form method="post" onSubmit={awaitingCode ? sendReport : sendCode} noValidate className="space-y-4">
-      <Field label="Your name" required error={errors.name?.message}>
-        {(p) => <Input {...p} autoComplete="name" maxLength={200} {...form.register("name")} />}
-      </Field>
+    <form method="post" onSubmit={awaitingCode ? sendReport : sendCode} noValidate className="form-stack">
+      <FormGrid>
+        <Field label="Your name" required error={errors.name?.message}>
+          {(p) => <Input {...p} autoComplete="name" maxLength={200} {...form.register("name")} />}
+        </Field>
 
-      <Field
-        label="Your email"
-        hint="We send a code here to confirm it is yours, and your reference once the report is in."
-        required
-        error={errors.email?.message}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            maxLength={255}
-            {...form.register("email")}
-          />
-        )}
-      </Field>
+        <Field
+          label="Your email"
+          hint="We send a code here, and then your reference."
+          required
+          error={errors.email?.message}
+        >
+          {(p) => (
+            <Input
+              {...p}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              maxLength={255}
+              {...form.register("email")}
+            />
+          )}
+        </Field>
 
-      <Field label="What happened in one line" required error={errors.title?.message}>
-        {(p) => <Input {...p} autoComplete="off" maxLength={300} {...form.register("title")} />}
-      </Field>
+        <Field label="What happened in one line" required wide error={errors.title?.message}>
+          {(p) => <Input {...p} autoComplete="off" maxLength={300} {...form.register("title")} />}
+        </Field>
 
-      <Field
-        label="What happened"
-        hint="As much as you know. Please leave out passwords, and other people's details unless they are needed to explain it."
-        required
-        error={errors.incident_details?.message}
-      >
-        {(p) => <Textarea {...p} rows={5} maxLength={8000} {...form.register("incident_details")} />}
-      </Field>
+        <Field
+          label="What happened"
+          wide
+          hint="As much as you know. Leave out passwords."
+          required
+          error={errors.incident_details?.message}
+        >
+          {(p) => <Textarea {...p} rows={5} maxLength={8000} {...form.register("incident_details")} />}
+        </Field>
 
-      <Field
-        label="When did you notice it"
-        hint="If you can say. An estimate is fine."
-        error={errors.noticed_at?.message}
-      >
-        {(p) => <Input {...p} type="datetime-local" max={nowLocal()} {...form.register("noticed_at")} />}
-      </Field>
+        <Field
+          label="When did you notice it"
+          wide
+          hint="If you can say. An estimate is fine."
+          error={errors.noticed_at?.message}
+        >
+          {(p) => <Input {...p} type="datetime-local" max={nowLocal()} {...form.register("noticed_at")} />}
+        </Field>
+      </FormGrid>
 
       <details
         open={showMore}
@@ -229,34 +234,27 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
           More details (optional)
           <ChevronDown className="more-turn" aria-hidden="true" />
         </summary>
-        <div className="space-y-4 border-t border-border p-4">
-          <p className="text-xs text-text-muted">Answer what you can, and leave the rest.</p>
-          {MORE_DETAILS.map((f) => (
-            <Field key={f.key} label={f.label} hint={f.hint} error={errors[f.key]?.message}>
-              {(p) => <Textarea {...p} rows={2} maxLength={8000} {...form.register(f.key)} />}
-            </Field>
-          ))}
-          <div className="space-y-1.5">
-            <p id={cyberLabel} className="text-sm font-medium">
-              Is it a cyber attack?
-            </p>
-            <div role="radiogroup" aria-labelledby={cyberLabel} className="view-pills">
-              {CYBER_ATTACK.map((o) => (
-                <label key={o.value} className="view-pill">
-                  <input
-                    type="radio"
-                    value={o.value}
-                    className="sr-only"
-                    {...form.register("cyber_attack")}
-                  />
-                  {o.label}
-                </label>
-              ))}
-            </div>
-            <p className="text-xs text-text-subtle">
-              For example hacking, malicious software or a phishing email.
-            </p>
-          </div>
+        <div className="border-t border-border p-4">
+          <FormGrid>
+            {MORE_DETAILS.map((f) => (
+              <Field
+                key={f.key}
+                label={f.label}
+                hint={f.hint}
+                error={errors[f.key]?.message}
+                wide={f.key === "third_parties"}
+              >
+                {(p) => <Textarea {...p} rows={2} maxLength={8000} {...form.register(f.key)} />}
+              </Field>
+            ))}
+            <Segments
+              label="Is it a cyber attack?"
+              hint="For example hacking, malicious software or a phishing email."
+              options={CYBER_ATTACK}
+              value={form.watch("cyber_attack") ?? ""}
+              onChange={(next) => form.setValue("cyber_attack", next, { shouldValidate: true })}
+            />
+          </FormGrid>
         </div>
       </details>
 
@@ -288,18 +286,20 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
       )}
 
       {awaitingCode ? (
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="primary" loading={pending}>
-            Send the report
-          </Button>
+        <DialogFooter>
           <Button type="button" variant="secondary" disabled={pending} onClick={resend}>
             Send a new code
           </Button>
-        </div>
+          <Button type="submit" variant="primary" loading={pending}>
+            Send the report
+          </Button>
+        </DialogFooter>
       ) : (
-        <Button type="submit" variant="primary" loading={pending}>
-          Send code
-        </Button>
+        <DialogFooter>
+          <Button type="submit" variant="primary" loading={pending}>
+            Send code
+          </Button>
+        </DialogFooter>
       )}
     </form>
   );

@@ -18,6 +18,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { FileCheck2, UploadCloud, X } from "lucide-react";
 import * as React from "react";
 import {
   useForm,
@@ -136,7 +137,6 @@ export function CheckboxGroup({
   options,
   value,
   onChange,
-  columns = 2,
 }: {
   label: string;
   hint?: string;
@@ -144,7 +144,6 @@ export function CheckboxGroup({
   options: Array<{ value: string; label: string; group?: string }>;
   value: string[];
   onChange: (next: string[]) => void;
-  columns?: number;
 }) {
   const id = React.useId();
   const grouped = React.useMemo(() => {
@@ -161,30 +160,22 @@ export function CheckboxGroup({
   }
 
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-text">{label}</legend>
-      {hint && <p className="text-xs text-text-subtle">{hint}</p>}
+    <fieldset
+      className="field is-wide"
+      aria-describedby={error ? `${id}-error` : undefined}
+    >
+      <legend className="field-label">{label}</legend>
+      {value.length > 0 && <p className="field-count">{value.length} selected</p>}
 
-      <div className="space-y-3 rounded-md border border-border-strong p-3">
+      <div className="chip-groups" aria-invalid={error ? true : undefined}>
         {grouped.map(([group, items]) => (
-          <div key={group}>
-            {group && (
-              <p className="mb-1.5 text-2xs font-semibold tracking-wide text-text-subtle uppercase">
-                {group}
-              </p>
-            )}
-            <div
-              className="grid gap-x-4 gap-y-1.5"
-              style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-            >
+          <div key={group} className="chip-group">
+            {group && <p className="chip-group-name">{group}</p>}
+            <div className="chips">
               {items.map((option) => (
-                <label
-                  key={option.value}
-                  className="flex cursor-pointer items-center gap-2 text-sm"
-                >
+                <label key={option.value} className="chip">
                   <input
                     type="checkbox"
-                    className="size-4 rounded border-border-strong accent-[var(--accent)]"
                     checked={value.includes(option.value)}
                     onChange={() => toggle(option.value)}
                     aria-describedby={error ? `${id}-error` : undefined}
@@ -197,13 +188,12 @@ export function CheckboxGroup({
         ))}
       </div>
 
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-danger-text">
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="field-error">
           {error}
         </p>
-      )}
-      {value.length > 0 && (
-        <p className="text-xs text-text-subtle">{value.length} selected</p>
+      ) : (
+        hint && <p className="field-hint">{hint}</p>
       )}
     </fieldset>
   );
@@ -237,6 +227,7 @@ export function FileInput({
   const id = React.useId();
   const input = React.useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = React.useState<string | null>(null);
+  const [over, setOver] = React.useState(false);
 
   // The browser goes on naming the file it was given until it is told
   // otherwise. When the form lets go of its file - sent with a message, say -
@@ -261,44 +252,71 @@ export function FileInput({
   const shown = error ?? localError;
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-text">
+    <div className="field is-wide" data-required={required ? "" : undefined}>
+      <label htmlFor={id} className="field-label">
         {label}
         {required && (
-          <span className="ml-0.5 text-danger" aria-label="required">
+          <span className="field-star" aria-label="required">
             *
           </span>
         )}
       </label>
 
-      <input
-        ref={input}
-        id={id}
-        type="file"
-        accept={accept}
-        onChange={(e) => pick(e.target.files?.[0] ?? null)}
-        aria-invalid={shown ? true : undefined}
-        aria-describedby={shown ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={[
-          "block w-full text-sm text-text-muted",
-          "file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-1.5",
-          "file:text-sm file:font-medium file:text-white hover:file:bg-accent-hover",
-          "file:cursor-pointer",
-        ].join(" ")}
-      />
-
-      {file && (
-        <p className="text-xs text-text-muted">
-          {file.name} · {formatBytes(file.size)}
-        </p>
-      )}
+      {/* The browser's own input, laid over the whole of it: a press opens the
+          picker, a file can be dropped on it, and it stays what is labelled. */}
+      <div
+        className="drop"
+        data-over={over ? "" : undefined}
+        data-file={file ? "" : undefined}
+        onDragEnter={() => setOver(true)}
+        onDragLeave={() => setOver(false)}
+        onDrop={() => setOver(false)}
+      >
+        <span aria-hidden="true" className="form-disc">
+          {file ? <FileCheck2 /> : <UploadCloud />}
+        </span>
+        <span className="drop-words">
+          {file ? (
+            <>
+              <span className="drop-name">{file.name}</span>
+              <span className="drop-note">
+                {formatBytes(file.size)} · press to choose another
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="drop-name">Choose a file</span>
+              <span className="drop-note">or drop it here</span>
+            </>
+          )}
+        </span>
+        <input
+          ref={input}
+          id={id}
+          type="file"
+          accept={accept}
+          onChange={(e) => pick(e.target.files?.[0] ?? null)}
+          aria-invalid={shown ? true : undefined}
+          aria-describedby={shown ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        />
+        {file && (
+          <button
+            type="button"
+            className="drop-off"
+            aria-label={`Take away ${file.name}`}
+            onClick={() => pick(null)}
+          >
+            <X aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       {shown ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-danger-text">
+        <p id={`${id}-error`} role="alert" className="field-error">
           {shown}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-text-subtle">
+        <p id={`${id}-hint`} className="field-hint">
           {hint}
         </p>
       ) : null}

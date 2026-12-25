@@ -69,7 +69,7 @@ export function NominationForm({ onDone }: { onDone: () => void }) {
           </Field>
           <Field
             label="Their mobile"
-            hint="We send the link here, and check them against it later."
+            hint="We send the link here."
             required
             error={errors.nominee_mobile?.message}
           >
@@ -84,7 +84,7 @@ export function NominationForm({ onDone }: { onDone: () => void }) {
           </Field>
           <Field
             label="Their email"
-            hint="Optional. The link goes here too, and either will do."
+            hint="Optional. The link goes here too."
             error={errors.nominee_email?.message}
           >
             {(p) => (

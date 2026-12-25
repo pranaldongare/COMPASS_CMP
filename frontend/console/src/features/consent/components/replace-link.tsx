@@ -16,9 +16,10 @@
  */
 "use client";
 
-import { AlertTriangle, Check, Copy, RefreshCw } from "lucide-react";
+import { AlertTriangle, Check, Copy, Link2, RefreshCw } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid, SwitchRow } from "@/components/forms/layout";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Mono } from "@/components/ui/primitives";
 import { localInput } from "@/features/consent/components/link-terms";
@@ -89,6 +90,7 @@ function ReplaceLinkBody({ link, onClose }: { link: ConsentLink; onClose: () => 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Link2}
         title={minted ? "Copy this now" : `Replace the link for ${link.site_label}?`}
         description={
           minted
@@ -99,17 +101,15 @@ function ReplaceLinkBody({ link, onClose }: { link: ConsentLink; onClose: () => 
         {minted ? (
           <MintedPanel link={minted} onDone={onClose} />
         ) : (
-          <div>
+          <div className="form-stack">
             <Alert tone="warning" title="This revokes the current link">
               <p className="leading-relaxed">
-                Anyone holding the old URL — a field agent, a printed QR code, a message
-                thread — will find it stops resolving. It stays in the register as revoked,
-                with its {link.use_count} use(s), so the consents gathered through it still
-                point at it.
+                The old URL and any printed QR code stop working. Consents already gathered
+                through it stay.
               </p>
             </Alert>
 
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
               <dt className="text-text-subtle">Site</dt>
               <dd>{link.site_label}</dd>
               <dt className="text-text-subtle">Expires</dt>
@@ -121,17 +121,13 @@ function ReplaceLinkBody({ link, onClose }: { link: ConsentLink; onClose: () => 
               </dd>
             </dl>
 
-            <label className="mt-4 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-[var(--accent)]"
-                checked={newTerms}
-                onChange={(e) => setNewTerms(e.target.checked)}
-              />
-              Give the new link its own expiry and use limit
-            </label>
-            {newTerms ? (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <SwitchRow
+              title="Give the new link its own expiry and use limit"
+              checked={newTerms}
+              onChange={(e) => setNewTerms(e.target.checked)}
+            />
+            {newTerms && (
+              <FormGrid>
                 <Field label="Works until" required>
                   {(p) => (
                     <Input
@@ -154,12 +150,7 @@ function ReplaceLinkBody({ link, onClose }: { link: ConsentLink; onClose: () => 
                     />
                   )}
                 </Field>
-              </div>
-            ) : (
-              <p className="mt-2 text-xs text-text-muted">
-                Otherwise the new link keeps this one&apos;s expiry and use limit. To keep
-                the same URL with a new date instead, use <strong>Change expiry</strong>.
-              </p>
+              </FormGrid>
             )}
             {problem && (
               <Alert tone="danger" className="mt-3">
@@ -204,7 +195,7 @@ function MintedPanel({ link, onDone }: { link: RemintedLink; onDone: () => void 
         </p>
       </Alert>
 
-      <div className="mt-4 rounded-md border border-border bg-bg-subtle p-3">
+      <div className="link-shown mt-4">
         <Mono className="block text-sm break-all">{url}</Mono>
       </div>
 

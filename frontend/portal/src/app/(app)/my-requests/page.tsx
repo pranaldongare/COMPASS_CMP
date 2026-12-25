@@ -14,6 +14,7 @@
  */
 "use client";
 
+import { FileText } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -74,10 +75,7 @@ function AskDialog({
   useReturnFocus();
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent
-        title="Make a request"
-        description="You are signed in, so this counts as verified and the clock starts now."
-      >
+      <DialogContent icon={FileText} title="Make a request" size="lg">
         <MyRequestForm onDone={(created) => onSent(created.request_uuid)} />
       </DialogContent>
     </Dialog>

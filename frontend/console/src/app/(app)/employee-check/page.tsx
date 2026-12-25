@@ -20,7 +20,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, Trash2, XCircle } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid, SwitchRow } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Button,
@@ -97,123 +99,96 @@ function SettingsForm({ saved }: { saved: EmployeeCheckSettings }) {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-5" noValidate>
-      <Field
-        label="VerifyEmail address"
-        hint='For example https://hr.example.internal/api. The platform adds /VerifyEmail to it and sends {"MySingleID": the email}.'
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="https://"
-          />
-        )}
-      </Field>
-      <Field
-        label="API key"
-        hint={
-          saved.api_key_set
-            ? "A key is stored. It is not shown again; type a new one to replace it."
-            : "No key is stored. Leave this empty if VerifyEmail asks for none."
-        }
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="password"
-            autoComplete="new-password"
-            value={key}
-            onChange={(e) => {
-              setKey(e.target.value);
-              if (e.target.value) setRemoveKey(false);
-            }}
-            placeholder={saved.api_key_set ? "Stored" : ""}
-          />
-        )}
-      </Field>
+    <form method="post" onSubmit={submit} className="form-stack" noValidate>
+      <FormGrid>
+        <Field
+          label="VerifyEmail address"
+          hint="For example https://hr.example.internal/api"
+          wide
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="https://"
+            />
+          )}
+        </Field>
+        <Field
+          label="API key"
+          hint={
+            saved.api_key_set
+              ? "A key is stored. Type a new one to replace it."
+              : "No key is stored. Leave this empty if VerifyEmail asks for none."
+          }
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="password"
+              autoComplete="new-password"
+              value={key}
+              onChange={(e) => {
+                setKey(e.target.value);
+                if (e.target.value) setRemoveKey(false);
+              }}
+              placeholder={saved.api_key_set ? "Stored" : ""}
+            />
+          )}
+        </Field>
+        <Field
+          label="Header the key is sent in"
+          hint="X-API-Key unless the organisation named another."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              autoComplete="off"
+              spellCheck={false}
+              value={header}
+              onChange={(e) => setHeader(e.target.value)}
+            />
+          )}
+        </Field>
+      </FormGrid>
       {saved.api_key_set && !key && (
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={removeKey}
-            onChange={(e) => setRemoveKey(e.target.checked)}
-          />
-          Remove the stored key
-        </label>
+        <SwitchRow
+          title="Remove the stored key"
+          checked={removeKey}
+          onChange={(e) => setRemoveKey(e.target.checked)}
+        />
       )}
-      <Field
-        label="Header the key is sent in"
-        hint="X-API-Key unless the organisation named another."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            autoComplete="off"
-            spellCheck={false}
-            value={header}
-            onChange={(e) => setHeader(e.target.value)}
-          />
-        )}
-      </Field>
+      <SwitchRow
+        title="Check employees at sign-in"
+        note="Off: nothing is asked."
+        checked={enabled}
+        onChange={(e) => setEnabled(e.target.checked)}
+      />
 
-      <div className="flex items-start gap-2 text-sm">
-        <input
-          id="employee-check-enabled"
-          type="checkbox"
-          className="mt-0.5"
-          checked={enabled}
-          onChange={(e) => setEnabled(e.target.checked)}
-          aria-describedby="employee-check-enabled-hint"
-        />
-        <div>
-          <label htmlFor="employee-check-enabled" className="font-medium">
-            Check employees at sign-in
-          </label>
-          <p id="employee-check-enabled-hint" className="text-xs text-text-muted">
-            Off: nothing is asked, and sign-in works as it did before.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-start gap-2 text-sm">
-        <input
-          id="employee-check-others"
-          type="checkbox"
-          className="mt-0.5"
-          checked={others}
-          onChange={(e) => setOthers(e.target.checked)}
-          aria-describedby="employee-check-others-hint"
-        />
-        <div>
-          <label htmlFor="employee-check-others" className="font-medium">
-            Let staff on other domains sign in to the console
-          </label>
-          <p id="employee-check-others-hint" className="text-xs text-text-muted">
-            For testing, with addresses such as cmp.local: they sign in without being
-            checked. Switch this off before production, so only the organisation&apos;s own
-            addresses can sign in. The administrator can always sign in.
-          </p>
-        </div>
-      </div>
+      <SwitchRow
+        title="Let staff on other domains sign in to the console"
+        note="For testing only. Switch this off before production."
+        checked={others}
+        onChange={(e) => setOthers(e.target.checked)}
+      />
 
       {problem && <Alert tone="danger">{problem}</Alert>}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? "Saving…" : "Save"}
-        </Button>
+      <DialogFooter>
         {saved.updated_at && (
-          <span className="text-xs text-text-muted">
+          <span className="mr-auto text-xs text-text-muted">
             Last changed {formatDateTime(saved.updated_at)}
             {saved.updated_by_name ? ` by ${saved.updated_by_name}` : ""}
           </span>
         )}
-      </div>
+        <Button type="submit" variant="primary" disabled={save.isPending}>
+          {save.isPending ? "Saving…" : "Save"}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -250,21 +225,12 @@ function Domains({ saved }: { saved: EmployeeCheckSettings }) {
   return (
     <div className="space-y-4">
       {saved.domains.length === 0 ? (
-        <p className="text-sm text-text-muted">
-          No domains yet: nobody is checked, and nobody counts as inside the organisation
-          for breach and rights tickets.
-        </p>
+        <p className="text-sm text-text-muted">No domains yet.</p>
       ) : (
-        <ul
-          className="divide-y divide-border rounded-lg border border-border"
-          aria-label="Domains"
-        >
+        <ul className="kept" aria-label="Domains">
           {saved.domains.map((d) => (
-            <li
-              key={d.domain}
-              className="flex items-center justify-between gap-3 px-3 py-2"
-            >
-              <div className="min-w-0">
+            <li key={d.domain}>
+              <div className="min-w-0 flex-1">
                 <p className="font-mono text-sm text-text">{d.domain}</p>
                 <p className="text-xs text-text-muted">
                   Added {formatDateTime(d.added_at)}
@@ -287,29 +253,24 @@ function Domains({ saved }: { saved: EmployeeCheckSettings }) {
       <form
         method="post"
         noValidate
-        className="flex flex-wrap items-end gap-3"
+        className="field-with-button"
         onSubmit={(e) => {
           e.preventDefault();
           if (domain.trim()) add.mutate(domain.trim());
         }}
       >
-        <div className="min-w-56 flex-1">
-          <Field
-            label="Add a domain"
-            hint="Just the part after @, such as company.example. Its subdomains count too."
-          >
-            {(props) => (
-              <Input
-                {...props}
-                autoComplete="off"
-                spellCheck={false}
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                placeholder="company.example"
-              />
-            )}
-          </Field>
-        </div>
+        <Field label="Add a domain" hint="Just the part after @.">
+          {(props) => (
+            <Input
+              {...props}
+              autoComplete="off"
+              spellCheck={false}
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+              placeholder="company.example"
+            />
+          )}
+        </Field>
         <Button
           type="submit"
           variant="secondary"
@@ -359,26 +320,24 @@ function TryAddress({ enabled }: { enabled: boolean }) {
       <form
         method="post"
         noValidate
-        className="flex flex-wrap items-end gap-3"
+        className="field-with-button"
         onSubmit={(e) => {
           e.preventDefault();
           if (email.trim()) ask.mutate(email.trim());
         }}
       >
-        <div className="min-w-56 flex-1">
-          <Field label="Email address">
-            {(props) => (
-              <Input
-                {...props}
-                type="email"
-                autoComplete="off"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="someone@company.example"
-              />
-            )}
-          </Field>
-        </div>
+        <Field label="Email address">
+          {(props) => (
+            <Input
+              {...props}
+              type="email"
+              autoComplete="off"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="someone@company.example"
+            />
+          )}
+        </Field>
         <Button
           type="submit"
           variant="secondary"
@@ -426,7 +385,7 @@ export default function EmployeeCheckPage() {
         title="Employee check"
         description="Whether somebody signing in on the organisation's domains is an active employee, asked of VerifyEmail."
       />
-      <div className="max-w-2xl space-y-6">
+      <div className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>VerifyEmail</CardTitle>
@@ -444,7 +403,7 @@ export default function EmployeeCheckPage() {
           </CardBody>
         </Card>
         {found.data && (
-          <>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>The organisation&apos;s email domains</CardTitle>
@@ -461,7 +420,7 @@ export default function EmployeeCheckPage() {
                 <TryAddress enabled={found.data.enabled} />
               </CardBody>
             </Card>
-          </>
+          </div>
         )}
       </div>
     </>

@@ -22,6 +22,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, ExternalLink, Trash2 } from "lucide-react";
 import * as React from "react";
 
+import { SwitchRow } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useConfirm } from "@/components/ui/confirm";
 import { Th } from "@/components/data-display/column-head";
@@ -74,26 +75,23 @@ function PublicLink({ link }: { link: string }) {
       <CardBody className="flex flex-wrap items-center gap-2">
         {/* A read-only field, so the link can be selected in one click and
             copied by hand where the button is refused. */}
-        <input
+        <Input
           readOnly
           aria-label="The public reporting link"
           value={link}
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-md border border-border bg-bg-inset px-3 py-2 font-mono text-sm"
+          className="w-auto min-w-0 flex-1 basis-60 font-mono"
         />
         <Button variant="secondary" size="sm" onClick={copy}>
           <Copy className="size-4" />
           Copy link
         </Button>
-        <a
-          href={link}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 text-sm text-accent-text underline underline-offset-2"
-        >
-          <ExternalLink className="size-4" aria-hidden="true" />
-          Open
-        </a>
+        <Button variant="secondary" size="sm" asChild>
+          <a href={link} target="_blank" rel="noreferrer">
+            <ExternalLink className="size-4" aria-hidden="true" />
+            Open
+          </a>
+        </Button>
       </CardBody>
     </Card>
   );
@@ -120,20 +118,17 @@ function WhoIsTold({ settings }: { settings: BreachSettings }) {
         <CardTitle>Who is told when a report arrives</CardTitle>
         <p className="mt-1 text-xs text-text-muted">The DPO and the Legal PoC are always told.</p>
       </CardHeader>
-      <CardBody className="grid gap-2 sm:grid-cols-2">
+      <CardBody className="grid gap-2.5 sm:grid-cols-2">
         {settings.roles.map((r) => {
           const officer = settings.officers.includes(r.role);
           return (
-            <label key={r.role} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-[var(--accent)]"
-                checked={officer || settings.intake_roles.includes(r.role)}
-                disabled={officer || save.isPending}
-                onChange={(e) => toggle(r.role, e.target.checked)}
-              />
-              {r.title}
-            </label>
+            <SwitchRow
+              key={r.role}
+              title={r.title}
+              checked={officer || settings.intake_roles.includes(r.role)}
+              disabled={officer || save.isPending}
+              onChange={(e) => toggle(r.role, e.target.checked)}
+            />
           );
         })}
       </CardBody>
@@ -260,7 +255,7 @@ function BoardList({ settings }: { settings: BreachSettings }) {
                   <Td>
                     <input
                       type="checkbox"
-                      className="size-4 accent-[var(--accent)]"
+                      className="switch"
                       aria-label={`Mandatory: ${r.email}`}
                       checked={r.mandatory}
                       // One press at a time per row: the box shows the server's answer.
@@ -293,7 +288,7 @@ function BoardList({ settings }: { settings: BreachSettings }) {
           </Table>
         )}
         {anyMandatory && (
-          <p className="text-xs text-text-subtle">A mandatory address cannot be removed. Untick Mandatory first.</p>
+          <p className="text-xs text-text-subtle">A mandatory address cannot be removed. Switch Mandatory off first.</p>
         )}
         <BoardAddressForm submitLabel="Add" pending={add.isPending} onAdd={save} />
         {asking.dialog}
@@ -403,7 +398,7 @@ function EscalationList({ settings }: { settings: BreachSettings }) {
             </tbody>
           </Table>
         )}
-        <form method="post" noValidate className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={submit}>
+        <form method="post" noValidate className="field-with-button" onSubmit={submit}>
           <Field label="Manager's name" hint="Optional">
             {(p) => <Input {...p} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />}
           </Field>
@@ -421,11 +416,9 @@ function EscalationList({ settings }: { settings: BreachSettings }) {
               />
             )}
           </Field>
-          <div className="sm:pt-6">
-            <Button type="submit" variant="secondary" loading={add.isPending}>
-              Add to escalation
-            </Button>
-          </div>
+          <Button type="submit" variant="secondary" loading={add.isPending}>
+            Add to escalation
+          </Button>
         </form>
         {asking.dialog}
       </CardBody>

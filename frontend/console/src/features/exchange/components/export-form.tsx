@@ -20,9 +20,10 @@
  */
 "use client";
 
-import { AlertTriangle, Download } from "lucide-react";
+import { AlertTriangle, Download, FileSpreadsheet, ListChecks } from "lucide-react";
 
 import { FormError } from "@/components/forms";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button } from "@/components/ui/primitives";
 import { useCreateExport, type ExportCreated, type ExportKind } from "@/features/exchange";
@@ -105,27 +106,22 @@ export function ExportForm({
 
       <div className="space-y-4">
         {dct && (
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">What to generate</legend>
+          <ChoiceGroup label="What to generate" columns={1}>
             {KINDS.map((k) => (
-              <label key={k.kind} className="flex items-start gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="export-kind"
-                  className="mt-0.5 size-4 accent-[var(--accent)]"
-                  checked={kind === k.kind}
-                  onChange={() => {
-                    setKind(k.kind);
-                    setError(null);
-                  }}
-                />
-                <span>
-                  {k.label}
-                  <span className="block text-xs text-text-subtle">{k.hint}</span>
-                </span>
-              </label>
+              <Choice
+                key={k.kind}
+                name="export-kind"
+                icon={k.kind === "dct_consented_list" ? ListChecks : FileSpreadsheet}
+                title={k.label}
+                note={k.hint}
+                checked={kind === k.kind}
+                onChange={() => {
+                  setKind(k.kind);
+                  setError(null);
+                }}
+              />
             ))}
-          </fieldset>
+          </ChoiceGroup>
         )}
 
         {kind === "dct_consented_list" ? (
@@ -133,10 +129,9 @@ export function ExportForm({
             <p className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>
-                This CSV contains personal data — the name of every person whose consent is in force,
-                with the last two digits of their mobile — and it goes onto collection laptops. Generating
-                it writes one disclosure row each, and it cannot be undone. Delete it from the laptops once
-                the collection is exported and accepted.
+                It holds personal data: names, and the last two digits of each mobile. Generating it
+                is recorded as a disclosure for each person and cannot be undone. Delete it from the
+                laptops once the collection is accepted.
               </span>
             </p>
           </Alert>
@@ -145,10 +140,10 @@ export function ExportForm({
             <p className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>
-                This CSV contains personal data — name, email and mobile number for every
-                person who consented. Anyone who has withdrawn is in it, marked. Generating it
-                writes one disclosure row each, and it cannot be undone. If you only need
-                another copy, <strong>download the existing export</strong> instead.
+                It holds personal data: name, email and mobile of everyone who consented, with
+                those who withdrew marked. Generating it is recorded as a disclosure for each
+                person and cannot be undone. For another copy,{" "}
+                <strong>download the existing export</strong>.
               </span>
             </p>
           </Alert>

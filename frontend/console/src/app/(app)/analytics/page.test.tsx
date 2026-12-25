@@ -472,7 +472,7 @@ describe("reports", () => {
 
     await user.click(await screen.findByRole("button", { name: "New report" }));
     const form = screen.getByRole("form", { name: "New report" });
-    await user.selectOptions(within(form).getByLabelText("Format"), "xlsx");
+    await user.click(within(form).getByRole("radio", { name: "Excel (.xlsx)" }));
     await user.selectOptions(within(form).getByLabelText("Period"), "this_fy");
     await user.selectOptions(within(form).getByLabelText("Office"), "rnd");
     await user.click(within(form).getByRole("button", { name: "Make report" }));

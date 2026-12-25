@@ -11,12 +11,34 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CalendarPlus, Check, CircleSlash, Clock, FileText, ListChecks, Lock, Plus, RotateCcw, Scale, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarClock,
+  CalendarPlus,
+  Check,
+  CircleSlash,
+  Clock,
+  FileText,
+  ListChecks,
+  Lock,
+  Plus,
+  RotateCcw,
+  Scale,
+  ShieldCheck,
+  ShieldOff,
+  Trash2,
+} from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
 import { Row, Rows, Section } from "@/components/layout/record-body";
 import { useConfirm } from "@/components/ui/confirm";
-import { ConfirmDialog, Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 import { Button, Card, CardBody, CardHeader, CardTitle, DescriptionItem, DescriptionList, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { assessBreach, determineBreach, extendReport, markCertIn, setAsideCertIn, transitionBreach } from "@/features/breach/api";
@@ -74,28 +96,29 @@ function ExtensionDialog({ breach, onClose }: { breach: Breach; onClose: () => v
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={CalendarClock}
         title="Record a Board extension"
-        description="Rule 7(2)(b): the detailed report is due within 72 hours of becoming aware, or such longer period as the Board may allow. The initial intimation's clock does not move."
+        description="Rule 7(2)(b). It moves the detailed report's date only."
       >
-        <div className="space-y-3">
+        <FormGrid>
           <Field label="Requested at" required>
             {(p) => <Input {...p} type="datetime-local" value={asked} max={nowLocal()} onChange={(e) => setAsked(e.target.value)} />}
           </Field>
           <Field label="Extended until" required>
             {(p) => <Input {...p} type="datetime-local" value={until} min={asked || undefined} onChange={(e) => setUntil(e.target.value)} />}
           </Field>
-          <Field label="Board reference" hint="Optional">
+          <Field label="Board reference" hint="Optional" wide>
             {(p) => <Input {...p} value={reference} maxLength={200} onChange={(e) => setReference(e.target.value)} />}
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button variant="primary" disabled={!requestedAt || !allowedUntil} loading={write.isPending} onClick={save}>
-              Record the extension
-            </Button>
-          </div>
-        </div>
+        </FormGrid>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" disabled={!requestedAt || !allowedUntil} loading={write.isPending} onClick={save}>
+            Record the extension
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -121,8 +144,9 @@ function CertInSetAsideDialog({ breach, onClose }: { breach: Breach; onClose: ()
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={ShieldOff}
         title="Not reportable to CERT-In"
-        description="This sets the CERT-In duty aside, whatever validation says, so it stops running and no longer holds up closing the incident. Validation and the other duties are left as they are. It mails nobody: neither CERT-In nor the organisation's board is told. A report to CERT-In still waiting for a yes to be mailed to the board is not mailed while it stays set aside. If it turns out to be reportable, mark it again, and it comes back on the same clock."
+        description="The CERT-In duty stops running and nobody is mailed. You can mark it again later, on the same clock."
       >
         <div className="space-y-3">
           <Field label="Reason it is not reportable" hint="Kept with the duty" required>
@@ -130,14 +154,14 @@ function CertInSetAsideDialog({ breach, onClose }: { breach: Breach; onClose: ()
               <Textarea {...p} rows={3} maxLength={8000} value={reason} onChange={(e) => setReason(e.target.value)} />
             )}
           </Field>
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
             <Button variant="primary" disabled={!reason.trim()} loading={write.isPending} onClick={save}>
               Mark as not reportable
             </Button>
-          </div>
+          </DialogFooter>
         </div>
       </DialogContent>
     </Dialog>
@@ -361,7 +385,7 @@ export function DeterminationCard({ breach }: { breach: Breach }) {
         {breach.determinations.length > 0 ? (
           <ol className="space-y-2 text-sm">
             {[...breach.determinations].reverse().map((d, i) => (
-              <li key={d.determination_uuid} className={cn("rounded-md border border-border p-3", i > 0 && "opacity-70")}>
+              <li key={d.determination_uuid} className={cn("form-box is-plain", i > 0 && "opacity-70")}>
                 <span className="font-medium">{OUTCOME_COPY[d.outcome]}</span>
                 {d.became_aware_at && (
                   <span className="text-text-muted"> · aware {formatDateTime(d.became_aware_at)}</span>
@@ -382,9 +406,9 @@ export function DeterminationCard({ breach }: { breach: Breach }) {
           </p>
         )}
         {breach.status === "open" && (
-          <div className="space-y-3 border-t border-border pt-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Validation" required>
+          <div className="form-stack border-t border-border pt-4">
+            <FormGrid>
+              <Field label="Validation" required wide={outcome !== "yes"}>
                 {(p) => (
                   <Select {...p} value={outcome} onChange={(e) => setOutcome(e.target.value as BreachOutcome)}>
                     <option value="yes">
@@ -400,15 +424,15 @@ export function DeterminationCard({ breach }: { breach: Breach }) {
                   {(p) => <Input {...p} type="datetime-local" value={aware} max={nowLocal()} onChange={(e) => setAware(e.target.value)} />}
                 </Field>
               )}
-            </div>
+            </FormGrid>
             <Field label="Reasoning" required>
               {(p) => <Textarea {...p} value={reasoning} onChange={(e) => setReasoning(e.target.value)} />}
             </Field>
-            <div className="flex justify-end">
+            <DialogFooter>
               <Button variant="primary" disabled={!ready} loading={write.isPending} onClick={save}>
                 Record the validation
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         )}
         {asking.dialog}
@@ -448,44 +472,46 @@ function CategoriesEditor({
   const set = (i: number, patch: Partial<BreachCategory>) =>
     onChange(value.map((c, j) => (j === i ? { ...c, ...patch, key_exposed: (patch.sealed ?? c.sealed) ? (patch.key_exposed ?? c.key_exposed) : false } : c)));
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Data categories exposed</legend>
-      <p className="text-xs text-text-muted">
-        One row per category. Sealing covers personal fields, not relationships - who consented to what is in plaintext -
-        so say for each whether its values were sealed and whether the key was exposed. This is recorded for the
-        determination and the report; it never delays or removes a duty.
-      </p>
-      {value.map((c, i) => (
-        <div key={i} className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
-          <Field label="Category">
-            {(p) => <Input {...p} value={c.category} onChange={(e) => set(i, { category: e.target.value })} />}
-          </Field>
-          <label className="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" checked={c.sealed} onChange={(e) => set(i, { sealed: e.target.checked })} />
-            Sealed
-          </label>
-          <label className="flex items-center gap-2 pb-2 text-sm">
-            <input
-              type="checkbox"
-              checked={c.key_exposed}
-              disabled={!c.sealed}
-              onChange={(e) => set(i, { key_exposed: e.target.checked })}
+    <fieldset className="field is-wide">
+      <legend className="field-label">Data categories exposed</legend>
+      <div className="grid gap-2.5">
+        {value.map((c, i) => (
+          <div key={i} className="form-line">
+            <Input
+              aria-label="Category"
+              placeholder="Category"
+              value={c.category}
+              onChange={(e) => set(i, { category: e.target.value })}
             />
-            Key exposed
-          </label>
-          <Button variant="ghost" size="sm" aria-label="Remove category" onClick={() => onChange(value.filter((_, j) => j !== i))}>
-            <Trash2 className="size-4" />
-          </Button>
-        </div>
-      ))}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => onChange([...value, { category: "", sealed: false, key_exposed: false }])}
-      >
-        <Plus className="size-4" />
-        Add a category
-      </Button>
+            <label className="form-tick">
+              <input type="checkbox" checked={c.sealed} onChange={(e) => set(i, { sealed: e.target.checked })} />
+              Sealed
+            </label>
+            <label className="form-tick">
+              <input
+                type="checkbox"
+                checked={c.key_exposed}
+                disabled={!c.sealed}
+                onChange={(e) => set(i, { key_exposed: e.target.checked })}
+              />
+              Key exposed
+            </label>
+            <Button variant="ghost" size="sm" aria-label="Remove category" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
+        ))}
+        <Button
+          variant="secondary"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => onChange([...value, { category: "", sealed: false, key_exposed: false }])}
+        >
+          <Plus className="size-4" />
+          Add a category
+        </Button>
+      </div>
+      <p className="field-hint">One row each: whether its values were sealed, and whether the key was exposed.</p>
     </fieldset>
   );
 }
@@ -570,15 +596,23 @@ export function AssessmentCard({ breach }: { breach: Breach }) {
           </Button>
         )}
         {editing && (
-          <div className="space-y-3">
-            <Field label="Began" hint="If now known. Leave empty to keep what is recorded">
+          <>
+            <FormGrid>
+            <Field label="Began" hint="If now known. Leave empty to keep what is recorded" wide>
               {(p) => <Input {...p} type="datetime-local" value={began} max={nowLocal()} onChange={(e) => setBegan(e.target.value)} />}
             </Field>
             {FACTS.map((f) => (
-              <Field key={f.key} label={`${f.label} · ${f.basis}`} hint={f.sealed ? "Sealed; it may name an employee" : undefined}>
+              <Field
+                key={f.key}
+                label={f.label}
+                aside={f.basis}
+                hint={f.sealed ? "Sealed; it may name an employee" : undefined}
+                wide={f.key === "contact_point"}
+              >
                 {(p) => (
                   <Textarea
                     {...p}
+                    rows={3}
                     value={facts[f.key]}
                     onChange={(e) => setFacts({ ...facts, [f.key]: e.target.value })}
                   />
@@ -586,15 +620,16 @@ export function AssessmentCard({ breach }: { breach: Breach }) {
               </Field>
             ))}
             <CategoriesEditor value={categories} onChange={setCategories} />
-            <div className="flex justify-end gap-2">
+            </FormGrid>
+            <DialogFooter>
               <Button variant="ghost" onClick={() => setEditing(false)}>
                 Cancel
               </Button>
               <Button variant="primary" loading={write.isPending} onClick={save}>
                 Record this version
               </Button>
-            </div>
-          </div>
+            </DialogFooter>
+          </>
         )}
       </CardBody>
     </Card>

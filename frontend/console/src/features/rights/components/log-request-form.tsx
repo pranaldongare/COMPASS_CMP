@@ -9,6 +9,7 @@
 "use client";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid, SwitchRow } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
@@ -22,7 +23,13 @@ import { useToast } from "@/providers";
 import type { RightsRequest, TakenRequestType } from "@/types";
 import { RIGHTS_REQUEST_TYPES_TAKEN } from "@/types";
 
-export function LogRequestForm({ onDone }: { onDone: (created: RightsRequest) => void }) {
+export function LogRequestForm({
+  onDone,
+  onCancel,
+}: {
+  onDone: (created: RightsRequest) => void;
+  onCancel: () => void;
+}) {
   const toast = useToast();
   const log = useLogRequest();
   const form = useApiForm<LogRequestValues, LogRequestFormValues>(logRequestSchema, {
@@ -43,8 +50,8 @@ export function LogRequestForm({ onDone }: { onDone: (created: RightsRequest) =>
   return (
     <form method="post" onSubmit={submit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
-        <Field label="Kind of request" required error={form.formState.errors.request_type?.message}>
+      <FormGrid>
+        <Field label="Kind of request" wide required error={form.formState.errors.request_type?.message}>
           {(p) => (
             <Select {...p} value={type} onChange={(e) => form.setValue("request_type", e.target.value as TakenRequestType, { shouldValidate: true })}>
               {RIGHTS_REQUEST_TYPES_TAKEN.map((t) => (
@@ -61,17 +68,17 @@ export function LogRequestForm({ onDone }: { onDone: (created: RightsRequest) =>
         <Field label="Name given" error={form.formState.errors.name?.message}>
           {(p) => <Input {...p} {...form.register("name")} />}
         </Field>
-        <Field label="The request, as written" hint="Paste it. The DPO classifies it in the next step." required error={form.formState.errors.request_text?.message}>
+        <Field label="The request, as written" hint="Paste it as it came." required error={form.formState.errors.request_text?.message}>
           {(p) => <Textarea {...p} rows={5} {...form.register("request_text")} />}
         </Field>
         {type === "grievance" && (
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]" {...form.register("about_dpo")} />
-            <span>The complaint is about the DPO&apos;s own decisions.</span>
-          </label>
+          <SwitchRow title="It is about the DPO&apos;s own decisions" {...form.register("about_dpo")} />
         )}
-      </div>
+      </FormGrid>
       <DialogFooter>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
         <Button type="submit" variant="primary" loading={log.isPending}>
           Log the request
         </Button>

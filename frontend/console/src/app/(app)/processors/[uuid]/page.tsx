@@ -247,7 +247,7 @@ export default function ProcessorDetailPage() {
       </Tabs>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>
-        <DialogContent title="Edit processor" size="lg">
+        <DialogContent icon={Building2} title="Edit processor" size="lg">
           {editing && <ProcessorForm processor={p} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>
