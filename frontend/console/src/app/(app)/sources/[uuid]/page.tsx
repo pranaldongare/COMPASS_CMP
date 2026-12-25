@@ -11,7 +11,17 @@
  */
 "use client";
 
-import { ArrowLeft, ArrowLeftRight, Building2, CalendarDays, Database, ListChecks, Pencil, Tag, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  Building2,
+  CalendarDays,
+  Database,
+  ListChecks,
+  Pencil,
+  Tag,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";

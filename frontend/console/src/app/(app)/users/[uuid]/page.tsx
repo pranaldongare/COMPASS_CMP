@@ -16,7 +16,21 @@
  */
 "use client";
 
-import { ArrowLeft, BadgeCheck, Building2, CalendarDays, Hash, History as HistoryIcon, IdCard, LayoutGrid, Mail, Pencil, Phone, Tags, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Building2,
+  CalendarDays,
+  Hash,
+  History as HistoryIcon,
+  IdCard,
+  LayoutGrid,
+  Mail,
+  Pencil,
+  Phone,
+  Tags,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -111,7 +125,6 @@ export default function UserDetailPage() {
               Account
             </span>
             <StatusBadge kind="user" value={u.status} />
-            <StatusBadge kind="role" value={u.role} dot={false} />
           </>
         }
         actions={

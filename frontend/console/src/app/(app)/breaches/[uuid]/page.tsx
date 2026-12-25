@@ -22,7 +22,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarClock, FileText, History as HistoryIcon, Inbox, ListChecks, Paperclip, Scale, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  FileText,
+  History as HistoryIcon,
+  Inbox,
+  ListChecks,
+  Paperclip,
+  Scale,
+  ShieldAlert,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";

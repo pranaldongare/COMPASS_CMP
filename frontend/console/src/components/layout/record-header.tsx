@@ -79,7 +79,7 @@ export function RecordHeader({
           <dl
             className={cn(
               "grid min-w-0 flex-1 basis-72 grid-cols-2 gap-x-5 gap-y-4",
-              three && "xl:grid-cols-3",
+              three ? "xl:grid-cols-3" : "2xl:grid-cols-4",
             )}
           >
             {facts.map((fact) => (

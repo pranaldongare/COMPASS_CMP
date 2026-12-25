@@ -8,7 +8,16 @@
  */
 "use client";
 
-import { ArrowLeft, CalendarDays, FileText, Hash, Link2, Sparkles, Upload, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  FileText,
+  Hash,
+  Link2,
+  Sparkles,
+  Upload,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -47,7 +56,7 @@ import {
   useUpgradeHrActivity,
 } from "@/features/hr-activities";
 import { PurposePicker } from "@/features/hr-activities/components/activity-wizard";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { HrActivityDetail } from "@/types";
 
@@ -103,7 +112,6 @@ export default function HrActivityPage() {
               HR activity
             </span>
             <StatusBadge kind="project" value={a.status} />
-            <Mono className="text-text">{a.category_code}</Mono>
           </>
         }
         actions={
@@ -135,7 +143,7 @@ export default function HrActivityPage() {
           },
           {
             label: "Link",
-            value: a.link ? a.link.status : "none",
+            value: a.link ? humanise(a.link.status) : "None",
             icon: Link2,
           },
           { label: "Created", value: formatDate(a.created_at), icon: CalendarDays },

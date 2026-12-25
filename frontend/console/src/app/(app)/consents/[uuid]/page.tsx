@@ -18,7 +18,17 @@
  */
 "use client";
 
-import { ArrowLeft, Database, FileCheck, FolderKanban, Languages, LayoutGrid, MapPin, MousePointerClick, ScrollText } from "lucide-react";
+import {
+  ArrowLeft,
+  Database,
+  FileCheck,
+  FolderKanban,
+  Languages,
+  LayoutGrid,
+  MapPin,
+  MousePointerClick,
+  ScrollText,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -158,7 +168,7 @@ export default function ConsentDetailPage() {
         }}
         facts={[
           {
-            label: "Assets holding them",
+            label: "Assets",
             value: assets.data ? assets.data.length : "—",
             icon: Database,
             href: "#assets",

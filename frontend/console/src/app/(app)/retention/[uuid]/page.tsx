@@ -10,12 +10,21 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  Download,
+  FolderKanban,
+  Hourglass,
+  ListTodo,
+  Target,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
+import { RecordHeader } from "@/components/layout/record-header";
 import { useConfirm } from "@/components/ui/confirm";
 import { Th } from "@/components/data-display/column-head";
 import {
@@ -365,8 +374,8 @@ export default function RetentionReviewPage() {
   return (
     <>
       <PageHeader
+        heading={!r}
         title={r ? r.reference : "Retention review"}
-        description={r ? `${KIND_LABEL[r.kind]} · ${r.project_name}` : undefined}
         breadcrumb={
           <Link
             href="/retention"
@@ -381,136 +390,177 @@ export default function RetentionReviewPage() {
       ) : found.error || !r ? (
         <Alert tone="danger">{said(found.error, "The review could not be loaded.")}</Alert>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Who is asked</CardTitle>
-              </CardHeader>
-              <CardBody className="space-y-3">
-                {r.actions_list.length === 0 ? (
-                  <EmptyState
-                    title="Nobody asked yet"
-                    description={
-                      r.kind === "validity" && r.project_status !== "approved"
-                        ? "The project is not active, so nobody is asked to invite these people again."
-                        : "The people responsible are asked when the review falls due."
-                    }
-                  />
-                ) : (
-                  r.actions_list.map((a) => (
-                    <ActionCard key={a.action_uuid} review={r} action={a} />
-                  ))
-                )}
-              </CardBody>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>People ({r.people_list.length})</CardTitle>
-              </CardHeader>
-              <div className="overflow-x-auto">
-                <Table>
-                  <thead>
-                    <tr>
-                      <Th>Person</Th>
-                      <Th>Consent</Th>
-                      <Th>Ended by</Th>
-                      <Th>Due</Th>
-                      <Th>State</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.people_list.map((p) => (
-                      <Tr key={`${p.consent_uuid}`}>
-                        <Td className="font-mono text-xs">P-{p.person_no}</Td>
-                        <Td>
-                          <Link
-                            href={`/consents/${p.consent_uuid}`}
-                            className="font-mono text-xs text-accent-text hover:underline"
-                          >
-                            C-{p.consent_no}
-                          </Link>
-                        </Td>
-                        <Td>{p.ended_by === "withdrawal" ? "Withdrawal" : "Validity"}</Td>
-                        <Td>{formatDate(p.due_at)}</Td>
-                        <Td>
-                          {p.state === "held" ? (
-                            <Badge tone="warning">Legal hold</Badge>
-                          ) : p.state === "renewed" ? (
-                            <Badge tone="success">Consented again</Badge>
-                          ) : (
-                            <Badge>In the review</Badge>
-                          )}
-                          {p.notified_at && (
-                            <span className="block text-xs text-text-muted">
-                              Told {formatDate(p.notified_at)}
-                            </span>
-                          )}
-                          {p.invited_at && (
-                            <span className="block text-xs text-text-muted">
-                              Invited {formatDate(p.invited_at)}
-                            </span>
-                          )}
-                        </Td>
-                      </Tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-            </Card>
+        <>
+          <RecordHeader
+            icon={Hourglass}
+            title={r.reference}
+            meta={
+              <>
+                <span className="text-2xs font-semibold text-accent-text">
+                  Retention review
+                </span>
+                <Badge tone={r.status === "closed" ? "success" : "accent"} dot>
+                  {STATUS_LABEL[r.status]}
+                </Badge>
+                <span>{KIND_LABEL[r.kind]}</span>
+              </>
+            }
+            lead={{
+              label: r.people_list.length === 1 ? "Person" : "People",
+              value: r.people_list.length,
+            }}
+            facts={[
+              {
+                label: r.is_activity ? "HR activity" : "Project",
+                value: r.project_name,
+                icon: FolderKanban,
+              },
+              { label: "Purpose", value: r.purpose_name, icon: Target },
+              {
+                label: "Falls due",
+                value: r.first_due_at ? formatDate(r.first_due_at) : "No date",
+                icon: CalendarClock,
+              },
+              {
+                label: "Answers open",
+                value: `${r.actions_open} of ${r.actions}`,
+                icon: ListTodo,
+              },
+            ]}
+          />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Who is asked</CardTitle>
+                </CardHeader>
+                <CardBody className="space-y-3">
+                  {r.actions_list.length === 0 ? (
+                    <EmptyState
+                      title="Nobody asked yet"
+                      description={
+                        r.kind === "validity" && r.project_status !== "approved"
+                          ? "The project is not active, so nobody is asked to invite these people again."
+                          : "The people responsible are asked when the review falls due."
+                      }
+                    />
+                  ) : (
+                    r.actions_list.map((a) => (
+                      <ActionCard key={a.action_uuid} review={r} action={a} />
+                    ))
+                  )}
+                </CardBody>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>People ({r.people_list.length})</CardTitle>
+                </CardHeader>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <thead>
+                      <tr>
+                        <Th>Person</Th>
+                        <Th>Consent</Th>
+                        <Th>Ended by</Th>
+                        <Th>Due</Th>
+                        <Th>State</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.people_list.map((p) => (
+                        <Tr key={`${p.consent_uuid}`}>
+                          <Td className="font-mono text-xs">P-{p.person_no}</Td>
+                          <Td>
+                            <Link
+                              href={`/consents/${p.consent_uuid}`}
+                              className="font-mono text-xs text-accent-text hover:underline"
+                            >
+                              C-{p.consent_no}
+                            </Link>
+                          </Td>
+                          <Td>{p.ended_by === "withdrawal" ? "Withdrawal" : "Validity"}</Td>
+                          <Td>{formatDate(p.due_at)}</Td>
+                          <Td>
+                            {p.state === "held" ? (
+                              <Badge tone="warning">Legal hold</Badge>
+                            ) : p.state === "renewed" ? (
+                              <Badge tone="success">Consented again</Badge>
+                            ) : (
+                              <Badge>In the review</Badge>
+                            )}
+                            {p.notified_at && (
+                              <span className="block text-xs text-text-muted">
+                                Told {formatDate(p.notified_at)}
+                              </span>
+                            )}
+                            {p.invited_at && (
+                              <span className="block text-xs text-text-muted">
+                                Invited {formatDate(p.invited_at)}
+                              </span>
+                            )}
+                          </Td>
+                        </Tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                </div>
+              </Card>
+            </div>
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>The review</CardTitle>
+                </CardHeader>
+                <CardBody>
+                  <DescriptionList>
+                    <DescriptionItem term="Status">
+                      {STATUS_LABEL[r.status]}
+                    </DescriptionItem>
+                    <DescriptionItem term="Purpose">
+                      {r.purpose_code} · {r.purpose_name}
+                    </DescriptionItem>
+                    <DescriptionItem term={r.is_activity ? "HR activity" : "Project"}>
+                      {r.project_name}
+                    </DescriptionItem>
+                    <DescriptionItem term="Falls due">
+                      {formatDate(r.first_due_at)}
+                      {r.last_due_at && r.last_due_at !== r.first_due_at
+                        ? ` – ${formatDate(r.last_due_at)}`
+                        : ""}
+                    </DescriptionItem>
+                    {r.validity_days != null && (
+                      <DescriptionItem term="Consent lasts">
+                        {r.validity_days} days
+                      </DescriptionItem>
+                    )}
+                    {r.retention_days != null && (
+                      <DescriptionItem term="Kept after it ends">
+                        {r.retention_days} days
+                      </DescriptionItem>
+                    )}
+                    <DescriptionItem term="People told before erasure">
+                      {r.notify_before_erasure ? "Yes" : "No"}
+                    </DescriptionItem>
+                    {r.held > 0 && (
+                      <DescriptionItem term="On legal hold">{r.held}</DescriptionItem>
+                    )}
+                    {r.renewed > 0 && (
+                      <DescriptionItem term="Consented again">{r.renewed}</DescriptionItem>
+                    )}
+                    {r.closed_at && (
+                      <DescriptionItem term="Closed">
+                        {formatDateTime(r.closed_at)}
+                        {r.closed_by_name ? ` by ${r.closed_by_name}` : ""}
+                        {r.close_note ? `. ${r.close_note}` : ""}
+                      </DescriptionItem>
+                    )}
+                  </DescriptionList>
+                </CardBody>
+              </Card>
+              {r.status !== "closed" ? <Close review={r} /> : <Certificate review={r} />}
+            </div>
           </div>
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>The review</CardTitle>
-              </CardHeader>
-              <CardBody>
-                <DescriptionList>
-                  <DescriptionItem term="Status">{STATUS_LABEL[r.status]}</DescriptionItem>
-                  <DescriptionItem term="Purpose">
-                    {r.purpose_code} · {r.purpose_name}
-                  </DescriptionItem>
-                  <DescriptionItem term={r.is_activity ? "HR activity" : "Project"}>
-                    {r.project_name}
-                  </DescriptionItem>
-                  <DescriptionItem term="Falls due">
-                    {formatDate(r.first_due_at)}
-                    {r.last_due_at && r.last_due_at !== r.first_due_at
-                      ? ` – ${formatDate(r.last_due_at)}`
-                      : ""}
-                  </DescriptionItem>
-                  {r.validity_days != null && (
-                    <DescriptionItem term="Consent lasts">
-                      {r.validity_days} days
-                    </DescriptionItem>
-                  )}
-                  {r.retention_days != null && (
-                    <DescriptionItem term="Kept after it ends">
-                      {r.retention_days} days
-                    </DescriptionItem>
-                  )}
-                  <DescriptionItem term="People told before erasure">
-                    {r.notify_before_erasure ? "Yes" : "No"}
-                  </DescriptionItem>
-                  {r.held > 0 && (
-                    <DescriptionItem term="On legal hold">{r.held}</DescriptionItem>
-                  )}
-                  {r.renewed > 0 && (
-                    <DescriptionItem term="Consented again">{r.renewed}</DescriptionItem>
-                  )}
-                  {r.closed_at && (
-                    <DescriptionItem term="Closed">
-                      {formatDateTime(r.closed_at)}
-                      {r.closed_by_name ? ` by ${r.closed_by_name}` : ""}
-                      {r.close_note ? `. ${r.close_note}` : ""}
-                    </DescriptionItem>
-                  )}
-                </DescriptionList>
-              </CardBody>
-            </Card>
-            {r.status !== "closed" ? <Close review={r} /> : <Certificate review={r} />}
-          </div>
-        </div>
+        </>
       )}
     </>
   );

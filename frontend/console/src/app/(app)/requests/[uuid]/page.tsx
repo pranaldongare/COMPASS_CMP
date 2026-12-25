@@ -20,6 +20,7 @@ import {
   ArrowDown,
   ArrowLeft,
   CalendarClock,
+  CalendarDays,
   Clock,
   Download,
   FileText,
@@ -30,6 +31,7 @@ import {
   Reply,
   Scale,
   UserCheck,
+  UserRound,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -82,7 +84,7 @@ import {
 } from "@/features/rights/components/staff-actions";
 import { requestEvidenceUrl } from "@/features/rights/api";
 import { useRequest, useRequestTrail } from "@/features/rights/queries";
-import { cn, formatDate, formatDateTime, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import type { RightsRequestDetail } from "@/types";
 
 /**
@@ -161,36 +163,7 @@ export default function RequestDetailPage() {
   // A grievance asks no holders, so its middle two say what it is about and
   // who decides it; only an erasure has items to decide.
   const facts: RecordFact[] = [
-    closed
-      ? {
-          label: "Closed",
-          value: r.closed_at ? formatDate(r.closed_at) : "Closed",
-          icon: CalendarClock,
-          tint: 3,
-        }
-      : {
-          label: "Due",
-          value: (
-            <>
-              {formatDate(r.clock.due_at)} ·{" "}
-              <span
-                className={cn(
-                  r.clock.overdue
-                    ? "text-danger-text"
-                    : r.clock.at_risk
-                      ? "text-warning-text"
-                      : "font-normal text-text-muted",
-                )}
-              >
-                {r.clock.overdue
-                  ? `overdue by ${days} ${dayWord}`
-                  : `${days} ${dayWord} left`}
-              </span>
-            </>
-          ),
-          icon: CalendarClock,
-          tint: 3,
-        },
+    { label: "Due", value: formatDate(r.clock.due_at), icon: CalendarClock },
     ...(withHolders
       ? ([
           {
@@ -199,14 +172,12 @@ export default function RequestDetailPage() {
               ? `${r.holders_confirmed} of ${r.holder_count} confirmed`
               : "None named yet",
             icon: Users,
-            tint: 0,
             href: "#holders",
           },
           {
             label: "Tickets",
             value: `${r.tickets_outstanding} outstanding`,
             icon: Inbox,
-            tint: 2,
             href: "#holders",
           },
         ] satisfies RecordFact[])
@@ -215,7 +186,6 @@ export default function RequestDetailPage() {
             label: "About",
             value: r.linked_reference ?? "—",
             icon: FileText,
-            tint: 0,
             href: r.linked_request?.in_scope
               ? `/requests/${r.linked_request.request_uuid}`
               : undefined,
@@ -226,7 +196,6 @@ export default function RequestDetailPage() {
               ? (r.reviewer_name ?? "Nobody yet")
               : "Data Protection Officer",
             icon: UserCheck,
-            tint: 2,
           },
         ] satisfies RecordFact[])),
     erasure
@@ -238,16 +207,16 @@ export default function RequestDetailPage() {
               ? `${r.items_undecided} of ${r.item_count} undecided`
               : `All ${r.item_count} decided`,
           icon: ListChecks,
-          tint: 1,
           href: "#scope",
         }
       : {
           label: "Identity",
           value: VERIFICATION_COPY[r.verification_status],
           icon: UserCheck,
-          tint: 1,
           href: "#identity",
         },
+    { label: "From", value: requester || "Not given", icon: UserRound },
+    { label: "Received", value: formatDate(r.received_at), icon: CalendarDays },
   ];
 
   return (
@@ -274,8 +243,8 @@ export default function RequestDetailPage() {
             <span className="state">
               <RequestStatusBadge status={r.status} outcome={r.outcome} />
             </span>
-            <span className="basis-full">
-              {[typeCopy.label, typeCopy.section, humanise(r.channel), requester]
+            <span>
+              {[typeCopy.label, typeCopy.section, humanise(r.channel)]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
@@ -288,6 +257,14 @@ export default function RequestDetailPage() {
             label={r.reference}
           />
         }
+        lead={
+          closed
+            ? {
+                label: r.closed_at ? `on ${formatDate(r.closed_at)}` : "This request",
+                value: "Closed",
+              }
+            : { label: `${dayWord} ${r.clock.overdue ? "late" : "left"}`, value: days }
+        }
         facts={facts}
       />
       {/* The move open now, on every tab (2026-10-30): after identity and
@@ -296,7 +273,7 @@ export default function RequestDetailPage() {
       <NextBar request={r} tab={tab} onGo={setTab} />
 
       <Tabs value={tab} onValueChange={setTab} label="Request sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>

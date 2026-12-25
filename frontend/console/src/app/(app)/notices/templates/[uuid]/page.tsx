@@ -13,16 +13,17 @@
 
 import {
   ArrowLeft,
+  CalendarDays,
   Copy,
   FileStack,
   FileText,
-  Hash,
   Languages as LanguagesIcon,
   ListChecks,
   Pencil,
   Plus,
   ScrollText,
   Trash2,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -68,7 +69,7 @@ import {
 import { AUDIENCES } from "@/features/notices/components/notice-form";
 import { usePurposes } from "@/features/registry";
 import { copyText } from "@/lib/browser";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { LanguageCode, NoticeTemplateDetail, NoticeTemplateLanguage } from "@/types";
 import { LinkedText } from "@/components/data-display/linked-text";
@@ -161,47 +162,45 @@ export default function NoticeTemplatePage() {
             <RetireButton template={t} />
           </>
         }
+        lead={
+          versioned
+            ? {
+                label: t.version_count === 1 ? "Version" : "Versions",
+                value: t.version_count ?? 0,
+                href: "#versions",
+              }
+            : {
+                label: t.notices.length === 1 ? "Notice uses it" : "Notices use it",
+                value: t.notices.length,
+                href: "#used-by",
+              }
+        }
         facts={
           versioned
             ? [
-                { label: "Template ID", value: t.template_code, icon: Hash, tint: 0 },
                 {
                   label: "Category",
                   value: t.category_code ?? "—",
                   icon: ListChecks,
-                  tint: 1,
                 },
-                {
-                  label: "Versions",
-                  value: t.version_count ?? 0,
-                  icon: LanguagesIcon,
-                  tint: 2,
-                  href: "#versions",
-                },
+                { label: "Made by", value: t.created_by_name, icon: UserRound },
+                { label: "Created", value: formatDate(t.created_at), icon: CalendarDays },
               ]
             : [
-                { label: "Template ID", value: t.template_code, icon: Hash, tint: 0 },
                 {
                   label: "Purposes",
                   value: t.purposes.length,
                   icon: ListChecks,
-                  tint: 1,
                   href: "#purposes",
                 },
                 {
                   label: "Languages",
                   value: t.languages.length,
                   icon: LanguagesIcon,
-                  tint: 2,
                   href: "#text",
                 },
-                {
-                  label: "Used by",
-                  value: `${t.notices.length} notice${t.notices.length === 1 ? "" : "s"}`,
-                  icon: FileText,
-                  tint: 3,
-                  href: "#used-by",
-                },
+                { label: "Made by", value: t.created_by_name, icon: UserRound },
+                { label: "Created", value: formatDate(t.created_at), icon: CalendarDays },
               ]
         }
       />
@@ -212,7 +211,7 @@ export default function NoticeTemplatePage() {
         label="Template sections"
         layout="underline"
       >
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="details" icon={ScrollText}>
             Details
           </Tab>

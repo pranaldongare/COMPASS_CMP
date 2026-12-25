@@ -73,7 +73,7 @@ export default function AccountPage() {
             column wider than its track and the whole page scroll sideways. */}
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onValueChange={setTab} label="My profile" layout="underline">
-            <TabList>
+            <TabList className="tabs-line">
               <Tab value="contacts" icon={Mail}>
                 Contacts
               </Tab>

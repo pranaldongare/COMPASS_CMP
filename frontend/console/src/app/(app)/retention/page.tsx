@@ -470,7 +470,7 @@ function RetentionPageView() {
         description="Consents about to run out and data that must go: each review, who has answered for it, and the settings that decide when one starts."
       />
       <Tabs value={tab} onValueChange={setTab} label="Retention" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="reviews">Reviews</Tab>
           <Tab value="settings">Settings</Tab>
         </TabList>

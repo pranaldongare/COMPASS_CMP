@@ -525,7 +525,7 @@ function Respond({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => void }
           label="Answer or messages"
           layout="underline"
         >
-          <TabList>
+          <TabList className="tabs-line">
             <Tab value="answer" icon={Send}>
               Answer the ticket
             </Tab>

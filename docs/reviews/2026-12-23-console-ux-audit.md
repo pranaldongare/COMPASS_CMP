@@ -964,6 +964,23 @@ This replaces the colours of the thirty-first pass.
   console's folding one, with the summary and the steps inside.
 - The module's own page, the course content and the kept progress are unchanged.
 
+## Fiftieth pass, 2026-12-25: the head of every record's page
+
+- After the user's reference: the picture of its kind at the left with the buttons
+  under it, the main one first; at the right the name, its state, and one card
+  with the figure a reader comes for beside up to six facts.
+- The figure is the record's own: days left on a request, languages approved on a
+  notice, purposes agreed on a consent, rows accepted on an import, consents on a
+  project. A part of a whole has its bar. A data source and an account have none.
+- `components/layout/record-header.tsx` draws it for the fourteen pages that had a
+  head, and now for a retention review and a training module. `lead` is new;
+  a fact no longer takes a tint.
+- An account shows the person's initials in place of the icon.
+- Tabs are words along a rule on every page (`tabs-line`); the pills are gone.
+- A training module has Lessons (step by step) and Overview (all of it to read,
+  where a finished one opens), with Start, Continue or Review, and Start again.
+- What is in the tabs is unchanged.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

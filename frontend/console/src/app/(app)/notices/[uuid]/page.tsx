@@ -16,7 +16,25 @@
  */
 "use client";
 
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, FileText, FolderKanban, Globe, LayoutGrid, ListChecks, Lock, MapPin, Pencil, Plus, ScrollText, SlidersHorizontal, StickyNote, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  FileText,
+  FolderKanban,
+  Globe,
+  LayoutGrid,
+  ListChecks,
+  Lock,
+  MapPin,
+  Pencil,
+  Plus,
+  ScrollText,
+  SlidersHorizontal,
+  StickyNote,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";

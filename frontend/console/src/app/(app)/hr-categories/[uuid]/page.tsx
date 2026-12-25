@@ -9,7 +9,17 @@
  */
 "use client";
 
-import { ArrowLeft, Building2, CalendarDays, Hash, Pencil, Plus, Tags, Trash2, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  CalendarDays,
+  Hash,
+  Pencil,
+  Plus,
+  Tags,
+  Trash2,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -27,7 +37,6 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
-  Mono,
   Select,
   Skeleton,
   Table,
@@ -106,7 +115,6 @@ export default function HrCategoryPage() {
           <>
             <span className="text-2xs font-semibold text-accent-text">HR category</span>
             <CategoryStatusBadge status={c.status} />
-            <Mono className="font-semibold text-text">{c.category_code}</Mono>
           </>
         }
         actions={
