@@ -281,7 +281,8 @@ test.describe("data principal", () => {
     await page.goto("/my-nominations");
     // The card loads after the page does. Wait for it to settle before deciding
     // whether a nomination from an earlier run has to be revoked first.
-    await expect(page.getByText(/somebody to act for you/i)).toBeVisible();
+    const card = page.getByRole("region", { name: /somebody to act for you/i });
+    await expect(card).toBeVisible();
     const revoke = page.getByRole("button", { name: /revoke this nomination/i });
     const form = page.getByLabel(/their name/i);
     await expect(revoke.or(form).first()).toBeVisible({ timeout: 10_000 });
@@ -303,7 +304,8 @@ test.describe("data principal", () => {
     await expect(page.getByText(/waiting for the nominee to accept/i)).toBeVisible({
       timeout: 10_000,
     });
-    await expect(page.getByText(/may ask for: access\./i)).toBeVisible();
+    await expect(card.getByText("May ask for")).toBeVisible();
+    await expect(card.getByText("Access", { exact: true })).toBeVisible();
     await shot(page, "my-nominations-pending");
   });
 });

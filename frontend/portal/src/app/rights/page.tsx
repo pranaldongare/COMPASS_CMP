@@ -13,13 +13,26 @@
  */
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  KeyRound,
+  Landmark,
+  type LucideIcon,
+  Mail,
+  PenLine,
+  Scale,
+  ShieldAlert,
+  UserRoundCheck,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import { BrandMark, SignalField } from "@/components/ui/graphics";
-import { Alert, Card, CardBody, CardHeader, CardTitle, Mono, Skeleton } from "@/components/ui/primitives";
+import { ChosenHead } from "@/components/data-display/pick-list";
+import { PublicFoot, PublicPage } from "@/components/layout/public-page";
+import { Alert, Mono, Skeleton } from "@/components/ui/primitives";
 import { getRights, type RightsPayload } from "@/features/rights";
+import { REQUEST_ICON } from "@/features/rights/components/copy";
 import { PublicRequestForm } from "@/features/rights/components/request-form";
 import { VerifyForm } from "@/features/rights/components/verify-form";
 import type { PublicRequestReceipt, PublicVerifyResult } from "@/types";
@@ -38,199 +51,182 @@ export default function RightsPage() {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-bg-subtle">
-      <header className="brand-gradient relative overflow-hidden">
-        <SignalField className="absolute -right-24 -top-32 h-96 w-96 text-white/35" />
-        <div className="relative mx-auto max-w-2xl px-4 py-10 sm:py-14">
-          <span className="grid size-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <BrandMark className="size-6 text-white" />
-          </span>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white">
-            Your rights
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
-            Under the Digital Personal Data Protection Act 2023, you have rights over
-            the personal data we hold about you. This page explains what they are, how
-            to use them, and lets you make a request without an account.
-          </p>
-        </div>
-      </header>
-
-      <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
+    <PublicPage
+      wide
+      doors
+      icon={Scale}
+      title="Your rights"
+      lede="Under the Digital Personal Data Protection Act 2023, you have rights over the personal data we hold about you. You can make a request here without an account."
+    >
       {failed && (
-        <Alert tone="warning" className="mb-6">
-          We could not load our current contact details. The rights below still
-          apply; please try again shortly.
+        <Alert tone="warning" className="mb-4">
+          We could not load our current contact details. The rights below still apply;
+          please try again shortly.
         </Alert>
       )}
 
-      {!data && !failed && <Skeleton className="h-96" />}
+      {!data && !failed && <Skeleton className="h-96 rounded-xl" />}
 
       {data && (
-        <div className="space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>What you can ask for</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <dl className="space-y-5">
-                {data.how_to_exercise.map((item) => (
-                  <div key={item.right}>
-                    <dt className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-sm font-semibold">{item.right}</span>
-                      <span className="rounded-full border border-border bg-bg-inset px-2 py-0.5 text-2xs text-text-subtle">
-                        {item.section}
-                      </span>
-                    </dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-text-muted">
-                      {item.description}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </CardBody>
-          </Card>
+        <div className="space-y-4">
+          <section aria-label="What you can ask for" className="right-cards">
+            {data.how_to_exercise.map((item) => {
+              const Icon = iconOf(item.right);
+              return (
+                <div key={item.right} className="right-card">
+                  <span aria-hidden="true" className="pick-disc">
+                    <Icon />
+                  </span>
+                  <h2>
+                    {item.right}
+                    <span className="rec-tag">{item.section}</span>
+                  </h2>
+                  <p>{item.description}</p>
+                </div>
+              );
+            })}
+          </section>
 
-          <Card id="request">
-            <CardHeader>
-              <CardTitle>Make a request</CardTitle>
-              <p className="mt-1 text-xs text-text-muted">
-                {data.response_time}{" "}
-                <Link href="/sign-in" className="text-accent-text underline underline-offset-2">
-                  Signed in
-                </Link>
-                , your request is verified at once; from here, we send a code to the contact we
-                already hold for you.
-              </p>
-            </CardHeader>
-            <CardBody className="space-y-4">
-              {verified ? (
-                <Alert tone="success" title="Verified">
-                  <p>{verified.message}</p>
-                  <p className="mt-1 text-xs">
-                    Your reference is <Mono>{verified.reference}</Mono>. Keep it.
-                  </p>
-                </Alert>
-              ) : receipt ? (
-                <>
-                  <Alert tone="info" title="Recorded">
-                    <p>{receipt.message}</p>
+          <div className="public-split">
+            <section id="request" className="chosen chart-in">
+              <ChosenHead icon={PenLine} title="Make a request" note={data.response_time} />
+              <div className="chosen-body space-y-4">
+                {verified ? (
+                  <Alert tone="success" title="Verified">
+                    <p>{verified.message}</p>
                     <p className="mt-1 text-xs">
-                      Your reference is <Mono>{receipt.reference}</Mono>. Quote it if you contact us.
+                      Your reference is <Mono>{verified.reference}</Mono>. Keep it.
                     </p>
                   </Alert>
-                  <VerifyForm
-                    reference={receipt.reference}
-                    onDone={setVerified}
-                    onNewRequest={() => setReceipt(null)}
-                  />
-                </>
-              ) : verifyOnly ? (
-                <>
-                  <VerifyForm onDone={setVerified} />
-                  <button type="button" className="text-xs text-text-subtle underline underline-offset-2" onClick={() => setVerifyOnly(false)}>
-                    Make a new request instead
-                  </button>
-                </>
-              ) : (
-                <>
-                  <PublicRequestForm onDone={setReceipt} />
-                  <button type="button" className="text-xs text-text-subtle underline underline-offset-2" onClick={() => setVerifyOnly(true)}>
-                    Already have a reference and a code? Verify it here.
-                  </button>
-                </>
-              )}
-            </CardBody>
-          </Card>
+                ) : receipt ? (
+                  <>
+                    <Alert tone="info" title="Recorded">
+                      <p>{receipt.message}</p>
+                      <p className="mt-1 text-xs">
+                        Your reference is <Mono>{receipt.reference}</Mono>. Quote it if you
+                        contact us.
+                      </p>
+                    </Alert>
+                    <VerifyForm
+                      reference={receipt.reference}
+                      onDone={setVerified}
+                      onNewRequest={() => setReceipt(null)}
+                    />
+                  </>
+                ) : verifyOnly ? (
+                  <>
+                    <VerifyForm onDone={setVerified} />
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => setVerifyOnly(false)}
+                    >
+                      Make a new request instead
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <PublicRequestForm onDone={setReceipt} />
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => setVerifyOnly(true)}
+                    >
+                      Already have a reference and a code? Verify it here.
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Withdrawing your consent</CardTitle>
-            </CardHeader>
-            <CardBody className="space-y-3">
-              <p className="text-sm leading-relaxed text-text-muted">
-                {data.withdraw_consent}
-              </p>
-              <Link
+            <div className="grid gap-3">
+              <Door
                 href="/sign-in"
-                className="inline-block text-sm text-accent-text underline underline-offset-2"
+                icon={KeyRound}
+                name="Sign in to review or withdraw your consents"
               >
-                Sign in to review or withdraw your consents
-              </Link>
-              <p className="text-xs text-text-subtle">
-                Withdrawing stops future processing for the purposes you withdraw.
-                It does not by itself delete data already collected — ask for
-                erasure if that is what you want.
-              </p>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Acting for someone who nominated you</CardTitle>
-            </CardHeader>
-            <CardBody className="space-y-2">
-              <p className="text-sm leading-relaxed text-text-muted">
-                Under section 14 a person may name somebody to exercise these rights if they die
-                or cannot act. If that person is you, and the time has come, start here.
-              </p>
-              <Link href="/rights/nominee" className="inline-flex items-center gap-1 text-sm text-accent-text underline underline-offset-2">
-                Make a request as a nominee
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Reporting an incident</CardTitle>
-            </CardHeader>
-            <CardBody className="space-y-2">
-              <p className="text-sm leading-relaxed text-text-muted">
-                If you think personal data we hold has been lost, stolen or seen by someone who
-                should not have seen it, tell us. You do not need an account.
-              </p>
-              <Link href="/report-incident" className="inline-flex items-center gap-1 text-sm text-accent-text underline underline-offset-2">
-                Report an incident
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Contacting us</CardTitle>
-            </CardHeader>
-            <CardBody className="space-y-2">
-              <p className="text-sm">
-                <span className="text-text-muted">Data Protection Officer: </span>
+                {data.withdraw_consent} Withdrawing does not delete data already collected;
+                ask for erasure if that is what you want.
+              </Door>
+              <Door
+                href="/rights/nominee"
+                icon={UserRoundCheck}
+                name="Make a request as a nominee"
+              >
+                For somebody who named you to act for them, and has died or cannot act
+                (section 14).
+              </Door>
+              <Door href="/report-incident" icon={ShieldAlert} name="Report an incident">
+                Personal data lost, stolen or seen by someone who should not have seen it.
+                No account needed.
+              </Door>
+              <section className="chosen side-note">
+                <h2>
+                  <Mail aria-hidden="true" />
+                  Data Protection Officer
+                </h2>
                 <a
                   href={`mailto:${data.dpo_contact}`}
-                  className="text-accent-text underline underline-offset-2"
+                  className="font-semibold break-all text-accent-text underline underline-offset-2"
                 >
                   {data.dpo_contact}
                 </a>
-              </p>
-              <p className="text-sm text-text-muted">{data.response_time}</p>
-            </CardBody>
-          </Card>
-
-          <Alert tone="info" title="If you are not satisfied">
-            <p className="leading-relaxed">{data.board_complaint}</p>
-          </Alert>
+              </section>
+              <section className="chosen side-note">
+                <h2>
+                  <Landmark aria-hidden="true" />
+                  If you are not satisfied
+                </h2>
+                <p>{data.board_complaint}</p>
+              </section>
+            </div>
+          </div>
         </div>
       )}
 
-      <p className="mt-8 text-center text-xs">
-        <Link
-          href="/sign-in"
-          className="inline-flex items-center gap-1 text-text-subtle underline underline-offset-2 hover:text-text-muted"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
+      <PublicFoot>
+        <Link href="/sign-in">
+          <ArrowLeft aria-hidden="true" />
           Back to sign in
         </Link>
-      </p>
-      </main>
-    </div>
+      </PublicFoot>
+    </PublicPage>
+  );
+}
+
+/** The picture each right has on her own requests, by the word the server names it with. */
+function iconOf(right: string): LucideIcon {
+  const r = right.toLowerCase();
+  if (/eras/.test(r)) return REQUEST_ICON.erasure;
+  if (/griev|complain|redress/.test(r)) return REQUEST_ICON.grievance;
+  if (/nominat/.test(r)) return UserRoundCheck;
+  if (/access|information/.test(r)) return REQUEST_ICON.access;
+  if (/correct/.test(r)) return REQUEST_ICON.correction;
+  return Scale;
+}
+
+/** Another page somebody here may be looking for. */
+function Door({
+  href,
+  icon: Icon,
+  name,
+  children,
+}: {
+  href: string;
+  icon: LucideIcon;
+  name: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className="pick">
+      <span aria-hidden="true" className="pick-disc">
+        <Icon />
+      </span>
+      <span className="pick-name">{name}</span>
+      <span className="pick-end">
+        <ChevronRight className="size-4 text-text-subtle" aria-hidden="true" />
+      </span>
+      <span className="pick-about">{children}</span>
+    </Link>
   );
 }

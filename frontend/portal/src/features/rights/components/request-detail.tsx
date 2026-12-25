@@ -24,21 +24,31 @@ import {
   ArrowDownRight,
   Check,
   Download,
+  Fingerprint,
+  FolderSearch,
   History,
+  Inbox,
+  type LucideIcon,
+  MailCheck,
+  MessageSquareQuote,
   MessageSquareWarning,
   Minus,
   Paperclip,
+  Route,
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+
 import { ActivityFeed } from "@/components/data-display/activity-feed";
+import { ChosenHead, Part } from "@/components/data-display/pick-list";
 import { FormError, useApiForm } from "@/components/forms";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Mono, Textarea } from "@/components/ui/primitives";
 import { downloadMyResponseFile } from "@/features/rights/api";
 import {
   OUTCOME_COPY,
+  REQUEST_ICON,
   RequestStatusBadge,
   RequestTypeBadge,
 } from "@/features/rights/components/copy";
@@ -133,53 +143,32 @@ export function progressSteps(r: MyRequest): Step[] {
   ];
 }
 
+/** What each of the four is, in a picture: received, you, the work, the answer. */
+const STEP_ICONS: LucideIcon[] = [Inbox, Fingerprint, FolderSearch, MailCheck];
+
 function Progress({ request: r }: { request: MyRequest }) {
   const steps = progressSteps(r);
   return (
-    <ol aria-label="Where it is" className="grid grid-cols-4">
-      {steps.map((s, i) => (
-        <li
-          key={s.label}
-          aria-current={s.state === "current" ? "step" : undefined}
-          className={cn(
-            "relative px-1 pt-7 text-center text-xs",
-            // The line into each step from the one before, coloured once reached.
-            i > 0 &&
-              "before:absolute before:top-[9px] before:right-1/2 before:left-[-50%] before:h-[3px] before:bg-border",
-            i > 0 &&
-              (s.state === "done" || s.state === "current") &&
-              "before:bg-[var(--accent)]",
-          )}
-        >
-          <span
-            className={cn(
-              "absolute top-0 left-1/2 z-10 grid size-[21px] -translate-x-1/2 place-items-center rounded-full border-2 bg-surface",
-              s.state === "done" && "border-[var(--accent)] bg-[var(--accent)] text-white",
-              s.state === "current" &&
-                "border-[var(--accent)] shadow-[0_0_0_4px_var(--accent-subtle)]",
-              s.state === "todo" && "border-border",
-              s.state === "skipped" && "border-border text-text-subtle",
-            )}
-            aria-hidden="true"
+    <ol aria-label="Where it is" className="steps">
+      {steps.map((s, i) => {
+        const Icon =
+          s.state === "done" ? Check : s.state === "skipped" ? Minus : STEP_ICONS[i]!;
+        return (
+          <li
+            key={s.label}
+            aria-current={s.state === "current" ? "step" : undefined}
+            className="step"
+            data-state={s.state}
+            data-late={s.late || undefined}
           >
-            {s.state === "done" && <Check className="size-3" />}
-            {s.state === "skipped" && <Minus className="size-3" />}
-          </span>
-          <span
-            className={cn(
-              "block font-medium",
-              s.state === "todo" || s.state === "skipped" ? "text-text-muted" : "text-text",
-            )}
-          >
-            {s.label}
-          </span>
-          {s.note && (
-            <span className={cn("block", s.late ? "text-danger-text" : "text-text-muted")}>
-              {s.note}
+            <span className="step-dot" aria-hidden="true">
+              <Icon />
             </span>
-          )}
-        </li>
-      ))}
+            <b>{s.label}</b>
+            {s.note && <span>{s.note}</span>}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -238,174 +227,181 @@ export function RequestDetail({
   const answered = r.responded_at ?? r.closed_at;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
-          <Mono>{r.reference}</Mono>
-          <RequestTypeBadge type={r.request_type} />
-          <RequestStatusBadge status={r.status} outcome={r.outcome} voice="self" />
-        </h2>
-        <p className="mt-1 text-xs text-text-muted">
-          Sent {formatDateTime(r.received_at)}
-          {closed && answered
-            ? ` · answered ${formatDate(answered)}`
-            : ` · you will hear by ${formatDate(r.due_at)}`}
-          {r.linked_reference && !about && ` · about ${r.linked_reference}`}
-        </p>
-      </div>
+    <>
+      <ChosenHead
+        icon={REQUEST_ICON[r.request_type]}
+        title={<span className="tabular">{r.reference}</span>}
+        state={
+          <>
+            <RequestTypeBadge type={r.request_type} />
+            <RequestStatusBadge status={r.status} outcome={r.outcome} voice="self" />
+          </>
+        }
+        note={
+          <>
+            Sent {formatDateTime(r.received_at)}
+            {closed && answered
+              ? ` · answered ${formatDate(answered)}`
+              : ` · you will hear by ${formatDate(r.due_at)}`}
+            {r.linked_reference && !about && ` · about ${r.linked_reference}`}
+          </>
+        }
+      />
+      <div className="chosen-body space-y-6">
+        {r.verification_status === "pending" && (
+          <Alert tone="warning">
+            <p className="text-sm">
+              We have not yet confirmed this came from you. Check the contact we hold for a
+              code, or the Privacy Office will be in touch.
+            </p>
+          </Alert>
+        )}
 
-      {r.verification_status === "pending" && (
-        <Alert tone="warning">
-          <p className="text-sm">
-            We have not yet confirmed this came from you. Check the contact we hold for a
-            code, or the Privacy Office will be in touch.
-          </p>
-        </Alert>
-      )}
-
-      {closed && answer && (
-        <section
-          aria-label={grievance ? "Our decision" : "Your answer"}
-          className={cn(
-            "rounded-lg border p-4",
-            GOOD.includes(r.outcome ?? "")
-              ? "border-success-border bg-success-subtle"
-              : r.outcome === "partial"
-                ? "border-warning-border bg-warning-subtle"
-                : "border-border bg-bg-inset",
-          )}
-        >
-          <p className="text-sm font-semibold">
-            {grievance ? "Our decision" : "Your answer"}
-            {r.outcome && (
-              <span className="font-normal text-text-muted">
-                {" "}
-                · {OUTCOME_COPY[r.outcome].label}
-              </span>
+        {closed && answer && (
+          <section
+            aria-label={grievance ? "Our decision" : "Your answer"}
+            className={cn(
+              "rounded-xl border p-4",
+              GOOD.includes(r.outcome ?? "")
+                ? "border-success-border bg-success-subtle"
+                : "border-border bg-bg-subtle",
             )}
-          </p>
-          {r.responded_at && (
-            <p className="text-xs text-text-muted">{formatDateTime(r.responded_at)}</p>
-          )}
-          <p className="mt-2 text-sm whitespace-pre-wrap">{answer}</p>
-          {r.remedy_text && (
-            <p className="mt-2 text-sm">
-              <span className="font-medium">Remedy: </span>
-              {r.remedy_text}
+          >
+            <p className="text-sm font-semibold">
+              {grievance ? "Our decision" : "Your answer"}
+              {r.outcome && (
+                <span className="font-normal text-text-muted">
+                  {" "}
+                  · {OUTCOME_COPY[r.outcome].label}
+                </span>
+              )}
+            </p>
+            {r.responded_at && (
+              <p className="text-xs text-text-muted">{formatDateTime(r.responded_at)}</p>
+            )}
+            <p className="mt-2 text-sm whitespace-pre-wrap">{answer}</p>
+            {r.remedy_text && (
+              <p className="mt-2 text-sm">
+                <span className="font-medium">Remedy: </span>
+                {r.remedy_text}
+              </p>
+            )}
+            {r.response_files.length > 0 && (
+              <ul className="mt-3 space-y-1">
+                {r.response_files.map((f) => (
+                  <li
+                    key={f.file_uuid}
+                    className="flex flex-wrap items-center gap-2 text-sm"
+                  >
+                    <Paperclip className="size-3.5 text-text-subtle" aria-hidden="true" />
+                    <span>{f.file_name}</span>
+                    {r.download_available ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={fetching === f.file_uuid}
+                        onClick={() => downloadFile(f.file_uuid, f.file_name)}
+                      >
+                        <Download className="size-4" />
+                        Download
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-text-subtle">
+                        download window closed
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {r.response_files.length > 0 &&
+              r.download_available &&
+              r.download_expires_at && (
+                <p className="mt-1 text-xs text-text-muted">
+                  Available until {formatDate(r.download_expires_at)}. Keep a copy.
+                </p>
+              )}
+            {canDispute && !grievance && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button variant="secondary" size="sm" onClick={() => setDisputing(true)}>
+                  <MessageSquareWarning className="size-4" />
+                  Dispute this answer
+                </Button>
+              </div>
+            )}
+            <p className="mt-3 text-xs text-text-subtle">
+              Still not satisfied? You can complain to the Data Protection Board of India.
+              The link is in every notice you were given.
+            </p>
+          </section>
+        )}
+
+        <Part icon={Route} title="Where it is">
+          <Progress request={r} />
+        </Part>
+
+        <Part icon={MessageSquareQuote} title="You asked">
+          {r.consent_uuid && (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <ShieldCheck className="size-4 text-accent-text" aria-hidden="true" />
+              <span className="font-medium">About one consent only:</span>
+              <Link
+                href={`/my-consents?consent=${r.consent_uuid}`}
+                className="text-accent-text hover:underline"
+              >
+                {[
+                  r.consent_project,
+                  r.consent_notice_code &&
+                    `${r.consent_notice_code} v${r.consent_notice_version ?? ""}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {r.consent_at && ` · given ${formatDate(r.consent_at)}`}
+              </Link>
             </p>
           )}
-          {r.response_files.length > 0 && (
-            <ul className="mt-3 space-y-1">
-              {r.response_files.map((f) => (
-                <li key={f.file_uuid} className="flex flex-wrap items-center gap-2 text-sm">
+          <p className="rounded-xl bg-bg-subtle p-4 text-sm whitespace-pre-wrap">
+            {r.request_text}
+          </p>
+          {(r.attachments ?? []).length > 0 && (
+            <ul className="space-y-1">
+              {r.attachments.map((a) => (
+                <li key={a.attachment_uuid} className="flex items-center gap-2 text-sm">
                   <Paperclip className="size-3.5 text-text-subtle" aria-hidden="true" />
-                  <span>{f.file_name}</span>
-                  {r.download_available ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      loading={fetching === f.file_uuid}
-                      onClick={() => downloadFile(f.file_uuid, f.file_name)}
-                    >
-                      <Download className="size-4" />
-                      Download
-                    </Button>
-                  ) : (
-                    <span className="text-xs text-text-subtle">download window closed</span>
-                  )}
+                  <span className="min-w-0 truncate">{a.file_name}</span>
+                  <span className="text-xs text-text-muted">
+                    {formatBytes(a.size_bytes)}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
-          {r.response_files.length > 0 && r.download_available && r.download_expires_at && (
-            <p className="mt-1 text-xs text-text-muted">
-              Available until {formatDate(r.download_expires_at)}. Keep a copy.
-            </p>
-          )}
-          {canDispute && !grievance && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setDisputing(true)}>
-                <MessageSquareWarning className="size-4" />
-                Dispute this answer
-              </Button>
+        </Part>
+
+        {about && <AboutBlock request={r} about={about} onJump={onJump} />}
+        {followedBy.length > 0 && <FollowedBy followedBy={followedBy} onJump={onJump} />}
+
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setTrailOpen((v) => !v)}
+            aria-expanded={trailOpen}
+          >
+            <History className="size-4" />
+            {trailOpen ? "Hide" : "Show"} what was recorded
+          </Button>
+          {trailOpen && (
+            <div className="mt-2">
+              <ActivityFeed
+                entries={trail.data}
+                isLoading={trail.isLoading}
+                order="oldest"
+                emptyTitle="Nothing recorded yet"
+              />
             </div>
           )}
-          <p className="mt-3 text-xs text-text-subtle">
-            Still not satisfied? You can complain to the Data Protection Board of India. The
-            link is in every notice you were given.
-          </p>
-        </section>
-      )}
-
-      <section>
-        <p className="mb-3 text-2xs font-semibold tracking-wide text-text-subtle uppercase">
-          Where it is
-        </p>
-        <Progress request={r} />
-      </section>
-
-      <section className="space-y-2">
-        <p className="text-2xs font-semibold tracking-wide text-text-subtle uppercase">
-          You asked
-        </p>
-        {r.consent_uuid && (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <ShieldCheck className="size-4 text-accent-text" aria-hidden="true" />
-            <span className="font-medium">About one consent only:</span>
-            <Link
-              href={`/my-consents?consent=${r.consent_uuid}`}
-              className="text-accent-text hover:underline"
-            >
-              {[
-                r.consent_project,
-                r.consent_notice_code &&
-                  `${r.consent_notice_code} v${r.consent_notice_version ?? ""}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              {r.consent_at && ` · given ${formatDate(r.consent_at)}`}
-            </Link>
-          </p>
-        )}
-        <p className="rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">
-          {r.request_text}
-        </p>
-        {(r.attachments ?? []).length > 0 && (
-          <ul className="space-y-1">
-            {r.attachments.map((a) => (
-              <li key={a.attachment_uuid} className="flex items-center gap-2 text-sm">
-                <Paperclip className="size-3.5 text-text-subtle" aria-hidden="true" />
-                <span className="min-w-0 truncate">{a.file_name}</span>
-                <span className="text-xs text-text-muted">{formatBytes(a.size_bytes)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {about && <AboutBlock request={r} about={about} onJump={onJump} />}
-      {followedBy.length > 0 && <FollowedBy followedBy={followedBy} onJump={onJump} />}
-
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setTrailOpen((v) => !v)}
-          aria-expanded={trailOpen}
-        >
-          <History className="size-4" />
-          {trailOpen ? "Hide" : "Show"} what was recorded
-        </Button>
-        {trailOpen && (
-          <div className="mt-2">
-            <ActivityFeed
-              entries={trail.data}
-              isLoading={trail.isLoading}
-              order="oldest"
-              emptyTitle="Nothing recorded yet"
-            />
-          </div>
-        )}
+        </div>
       </div>
 
       <Dialog open={disputing} onOpenChange={(next) => !next && setDisputing(false)}>
@@ -416,7 +412,7 @@ export function RequestDetail({
           <DisputeForm request={r} onDone={() => setDisputing(false)} />
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }
 
@@ -435,11 +431,12 @@ function AboutBlock({
   const disputing = r.request_type === "grievance";
   const answer = excerpt(about.response_text ?? about.refusal_reason);
   return (
-    <div className="rounded-md border border-border bg-bg-inset p-4">
-      <p className="text-2xs font-semibold tracking-wide text-text-subtle uppercase">
+    <div className="rounded-xl border border-border bg-bg-subtle p-4">
+      <p className="part-name">
+        <MessageSquareWarning aria-hidden="true" />
         {disputing ? "What you disputed" : "Ordered by your grievance"}
       </p>
-      <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <Mono>{about.reference}</Mono>
         <RequestTypeBadge type={about.request_type} />
         <RequestStatusBadge status={about.status} outcome={about.outcome} voice="self" />

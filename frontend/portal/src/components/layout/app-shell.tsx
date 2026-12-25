@@ -1,5 +1,5 @@
 /**
- * The authenticated shell: sidebar, header, content region.
+ * The authenticated shell: navigation sidebar and content region.
  *
  * This is the data principal's portal, so the only destinations are her own:
  * her consents, her rights requests, her notifications and her profile. Each
@@ -7,31 +7,41 @@
  * matrix - the frontend does not decide who sees what, it only knows where
  * each key leads in this deployment.
  *
- * The sidebar groups those destinations into sections. A section renders only
- * when the server has granted at least one item inside it. Home, the summary
- * of the rest, has no key of its own: every signed-in person has one.
+ * The layout is the staff console's (2026-12-25; styles/portal-theme.css):
+ *
+ * - a light green **sidebar** the height of the window: the product at the top,
+ *   then the destinations, each with a round icon disc, the current page a green
+ *   pill. It has one width, and nothing folds;
+ * - no top bar: the page starts at the top of the window, with three round
+ *   buttons in its corner - help, updates, the account. A phone keeps a slim bar,
+ *   for the button that opens the sidebar as a drawer;
+ * - the **page** beside it, on a pale green ground: its name at the top left,
+ *   level with the corner's buttons, with its icon before it.
  */
 "use client";
 
 import {
+  ArrowLeft,
   Bell,
+  CircleHelp,
   FileText,
   House,
   Menu,
   Scale,
   ShieldAlert,
   UserRound,
+  UserRoundCheck,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
-import { PillTrail, type Crumb } from "@/components/layout/pill-trail";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { useDrawer } from "@/components/layout/use-drawer";
-import { UserMenu } from "@/components/layout/user-menu";
 import { BrandMark } from "@/components/ui/graphics";
-import { Button } from "@/components/ui/primitives";
+import { Tooltip } from "@/components/ui/overlay";
+import { useMyBreachNotices } from "@/features/breach-notices";
 import { config } from "@/lib/config";
 import { cn } from "@/lib/format";
 import { useAuth } from "@/providers";
@@ -51,6 +61,13 @@ interface NavSection {
   items: NavItem[];
 }
 
+/** Only for somebody who has been sent one: see `useSections`. */
+const BREACH_NOTICES: NavItem = {
+  href: "/breach-notices",
+  label: "Breach notices",
+  icon: ShieldAlert,
+};
+
 const SECTIONS: NavSection[] = [
   {
     title: "Your data",
@@ -64,9 +81,14 @@ const SECTIONS: NavSection[] = [
       { key: "requests", href: "/my-requests", label: "My requests", icon: Scale },
       // Granted with requests: a nomination is the right to have a request
       // made for you (s.14). Its own page, not the foot of My requests.
-      { key: "requests", href: "/my-nominations", label: "My nominations", icon: UserRound },
-      // The full list behind the header's bell. "My profile" is in the
-      // account menu, with sign-out (UX review 2026-10-05).
+      {
+        key: "requests",
+        href: "/my-nominations",
+        label: "My nominations",
+        icon: UserRoundCheck,
+      },
+      // The full list behind the corner's bell. "My profile" is on the
+      // account card, with sign-out (UX review 2026-10-05).
       { key: "notifications", href: "/notifications", label: "Updates", icon: Bell },
     ],
   },
@@ -78,8 +100,30 @@ const SECTIONS: NavSection[] = [
   },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+/** A page's own icon, before its name: the sidebar's, and the two pages that
+ *  are reached another way. */
+const ICONS: Pick<NavItem, "href" | "icon">[] = [
+  ...SECTIONS.flatMap((s) => s.items),
+  BREACH_NOTICES,
+  { href: "/account", icon: UserRound },
+];
+
+/** The server says which destinations this account has; nothing renders that
+ *  it did not grant. A breach notice was reached only from the update that
+ *  announced it, and stays findable here once there is one. */
+function useSections(): NavSection[] {
   const { me } = useAuth();
+  const notices = useMyBreachNotices();
+  const told = (notices.data?.length ?? 0) > 0;
+  return SECTIONS.map((section, i) => ({
+    ...section,
+    items: [...section.items, ...(i === 0 && told ? [BREACH_NOTICES] : [])].filter(
+      (item) => !item.key || me?.nav.includes(item.key),
+    ),
+  })).filter((section) => section.items.length > 0);
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // The drawer is open for one route. Navigating anywhere closes it, which is
   // derived here rather than done in an effect: an effect would render the
@@ -91,281 +135,270 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [pathname],
   );
 
-  // The server says which sections this account has; nothing renders that it
-  // did not grant.
-  const sections = SECTIONS.map((section) => ({
-    ...section,
-    items: section.items.filter((item) => !item.key || me?.nav.includes(item.key)),
-  })).filter((section) => section.items.length > 0);
-
   return (
-    // Deliberately no background on this element: `body` already paints the
-    // page colour, and a second opaque layer here would sit on top of the wash
-    // below and hide it.
-    <div className="relative min-h-dvh">
-      {/* No top bar on a desk (2026-10-10): the sidebar carries the logo and
-          the settings menu. A phone keeps a slim bar, since its sidebar is a
-          closed drawer. */}
-      <MobileBar onMenuClick={() => setMobileOpen(!mobileOpen)} mobileOpen={mobileOpen} />
+    <div className="portal-frame flex min-h-dvh">
+      <Sidebar
+        pathname={pathname}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
 
-      <div className="flex w-full">
-        <Sidebar
-          sections={sections}
-          pathname={pathname}
-          mobileOpen={mobileOpen}
-          onClose={() => setMobileOpen(false)}
-        />
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <PhoneBar mobileOpen={mobileOpen} onDrawer={() => setMobileOpen(!mobileOpen)} />
+        <CornerTools />
 
         {/* Inert under the open drawer: not reachable by Tab, not read out. */}
-        {/* The page straight on the grey (2026-10-10): no panel, border or
-            rounding round it; its cards and tables are white. */}
-        <main id="main" inert={mobileOpen} className="min-w-0 flex-1 bg-[var(--page-bg)]">
-          <div className="min-h-[calc(100dvh-4rem)] px-4 py-6 sm:px-6 lg:min-h-dvh lg:px-8">
-            {children}
-          </div>
+        <main id="main" inert={mobileOpen} className="portal-sheet min-w-0 flex-1">
+          <div className="w-full px-4 pb-10">{children}</div>
         </main>
       </div>
     </div>
   );
 }
 
-/** The SPARC lockup, as on the sign-in screen and the console. */
+/** The product's mark and name. */
 function Lockup() {
   return (
     <Link
       href="/home"
-      aria-label={config.productName}
-      className="group flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-border)]"
+      aria-label={`${config.productName} home`}
+      className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg px-1.5 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
     >
-      <BrandMark className="size-7 text-accent-text" />
-      <span className="block text-lg leading-none font-bold tracking-tight">
-        {/* One colour: the two-tone split suited COMPASS (COM|PASS), not SPARC. */}
-        <span className="text-accent-text">{config.productName}</span>
+      <span aria-hidden="true" className="disc size-9">
+        <BrandMark className="size-5" />
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="lockup-name block truncate text-lg leading-5 font-black tracking-tight text-text">
+          {config.productName}
+        </span>
+        <span className="lockup-sub block truncate text-xs text-text-subtle">
+          {config.appName}
+        </span>
       </span>
     </Link>
   );
 }
 
-/** A phone's bar: the drawer's button, the logo and the account circle. Gone
- *  from `lg` up, where the sidebar carries all of it. */
-function MobileBar({
-  onMenuClick,
-  mobileOpen,
-}: {
-  onMenuClick: () => void;
-  mobileOpen: boolean;
-}) {
+/** What has happened that concerns her: the bell, for whoever has the page. */
+function BellLink({ className }: { className: string }) {
+  const { me } = useAuth();
+  const pathname = usePathname();
+  if (!me?.nav.includes("notifications")) return null;
   return (
-    <header className="frame-light no-print sticky top-0 z-30 border-b border-border bg-surface lg:hidden">
-      <div className="flex h-16 w-full items-center gap-3 px-4 sm:px-6">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onMenuClick}
-          aria-expanded={mobileOpen}
-          aria-controls="sidebar-nav"
-          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-        >
-          {mobileOpen ? <X /> : <Menu />}
-        </Button>
-        <Lockup />
-        <div className="flex-1" />
-        <UserMenu />
+    <Tooltip content="Updates" side="bottom">
+      <Link
+        href="/notifications"
+        aria-label="All your updates"
+        aria-current={pathname === "/notifications" ? "page" : undefined}
+        className={className}
+      >
+        <Bell className="size-[1.125rem]" />
+      </Link>
+    </Tooltip>
+  );
+}
+
+/**
+ * Help, updates and the account, as round buttons in the page's top right
+ * corner, on the line of the page's name. They take no height of their own, and
+ * `PageHeader` leaves them their room. They scroll away with the page. On a
+ * phone the bar has them.
+ */
+function CornerTools() {
+  return (
+    <header className="no-print pointer-events-none absolute inset-x-0 top-0 z-20 hidden lg:block">
+      <div className="flex w-full justify-end px-4 pt-3">
+        <div className="corner-tools pointer-events-auto flex items-center gap-2">
+          <Tooltip content="Help manual" side="bottom">
+            <Link href="/help" aria-label="Help manual" className="corner-btn">
+              <CircleHelp className="size-[1.125rem]" />
+            </Link>
+          </Tooltip>
+          <BellLink className="corner-btn" />
+          <AccountMenu />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** A square icon button for a phone's bar. */
+const barButton =
+  "bar-btn relative inline-grid size-9 shrink-0 place-items-center rounded-lg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]";
+
+/** Below lg only, where the sidebar is a drawer and needs a button. */
+function PhoneBar({ mobileOpen, onDrawer }: { mobileOpen: boolean; onDrawer: () => void }) {
+  return (
+    <header className="portal-bar no-print sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b px-3 sm:px-4 lg:hidden">
+      <button
+        type="button"
+        className={barButton}
+        onClick={onDrawer}
+        aria-expanded={mobileOpen}
+        aria-controls="sidebar-nav"
+        aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+      >
+        {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+      </button>
+      <Lockup />
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <BellLink className={barButton} />
+        <AccountMenu />
       </div>
     </header>
   );
 }
 
 function Sidebar({
-  sections,
   pathname,
   mobileOpen,
   onClose,
 }: {
-  sections: NavSection[];
   pathname: string;
   mobileOpen: boolean;
   onClose: () => void;
 }) {
-  const drawer = useDrawer<HTMLElement>(mobileOpen, onClose);
+  const sections = useSections();
+  const drawer = useDrawer<HTMLDivElement>(mobileOpen, onClose);
   return (
     <>
       {/* Scrim. Clicking it closes the drawer; it is hidden from assistive tech
-          because the drawer's own close button and Escape already do the job. */}
+          because the menu button and Escape already do the job. */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/50 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 top-14 z-20 bg-[var(--shade)] lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
       )}
 
       <nav
-        ref={drawer}
         id="sidebar-nav"
         aria-label="Main"
         className={cn(
-          // Line (2026-10-10): white down the left, white in both themes.
-          "frame-light sidebar-glow no-print z-20 flex w-64 shrink-0 flex-col border-r border-border bg-[var(--sidebar-bg)] text-[var(--sidebar-text)]",
-          "lg:sticky lg:top-0 lg:h-dvh",
+          "portal-rail no-print shrink-0 flex-col",
+          "lg:sticky lg:top-0 lg:z-20 lg:h-dvh lg:w-[13.25rem]",
           mobileOpen
-            ? "fixed top-16 bottom-0 left-0 flex overflow-y-auto shadow-[var(--shadow-pop)]"
+            ? "fixed top-14 bottom-0 left-0 z-20 flex w-[17rem] shadow-[var(--shadow-pop)]"
             : "hidden lg:flex",
         )}
       >
-        {mobileOpen && (
-          <div className="flex justify-end border-b border-[var(--sidebar-border)] px-3 py-2 lg:hidden">
-            <Button
-              variant="ghost"
-              className="text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text-strong)]"
-              onClick={onClose}
-            >
-              Close menu
-            </Button>
-          </div>
-        )}
-        {/* The head (2026-10-10): the logo. The phone bar carries it below lg. */}
-        <div className="hidden h-16 shrink-0 items-center px-5 lg:flex">
+        <div className="hidden px-2.5 pt-3.5 pb-4 lg:block">
           <Lockup />
         </div>
-        <div className="sidebar-scroll flex-1 overflow-y-auto px-3 py-4">
+        <div
+          ref={drawer}
+          className="rail-list min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-7 lg:pt-1"
+        >
           {sections.map((section, i) => (
-            <div key={section.title} className="mb-5 last:mb-0">
-              <p className="mb-1.5 px-3 text-2xs font-semibold uppercase tracking-wider text-[var(--sidebar-label)]">
-                {section.title}
-              </p>
-              <ul className="space-y-0.5">
-                {section.items.map((item) => {
-                  const active =
-                    pathname === item.href || pathname.startsWith(`${item.href}/`);
-                  const Icon = item.icon;
-                  return (
-                    <li key={`${section.title}:${item.href}`}>
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "group relative flex items-center gap-3 rounded-xl py-1.5 pr-2 pl-1.5 text-sm",
-                          "transition-[background-color,color,box-shadow] duration-150",
-                          "outline-none focus-visible:ring-2 focus-visible:ring-[var(--sidebar-badge)]",
-                          // Active: a blue gradient pill (.nav-current), white text.
-                          active
-                            ? "nav-current font-semibold"
-                            : "hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text-strong)]",
-                        )}
-                      >
-                        <span aria-hidden="true" className={`nav-tile nav-tint-${i % 4}`}>
-                          <Icon className="size-4" />
-                        </span>
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <NavGroup key={section.title} title={section.title} first={i === 0}>
+              {section.items.map((item) => (
+                <NavLink key={item.href} item={item} pathname={pathname} />
+              ))}
+            </NavGroup>
           ))}
-        </div>
-
-        {/* The settings menu at the very end: profile, manual, theme and
-            signing out (2026-10-10). */}
-        <div className="shrink-0 border-t border-[var(--sidebar-border)] p-3">
-          <UserMenu placement="sidebar" />
         </div>
       </nav>
     </>
   );
 }
 
-/** The steps to this page from Home: the menu destination it sits under, then
- *  the page itself when it is a record under it. None on the home page. */
-function trailFor(pathname: string, title: string): Crumb[] {
-  if (pathname === "/home" || pathname === "/") return [];
-  const home: Crumb = { label: "Home", href: "/home", icon: House };
-  const dest = SECTIONS.flatMap((s) => s.items)
-    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  if (!dest) return [home, { label: title }];
-  if (dest.href === pathname) return [home, { label: dest.label, icon: dest.icon }];
-  return [home, { label: dest.label, href: dest.href, icon: dest.icon }, { label: title }];
+function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const Icon = item.icon;
+  return (
+    <li>
+      <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className="portal-nav-item flex items-center gap-2 rounded-full pr-1 pl-[0.3125rem] transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+      >
+        <span
+          aria-hidden="true"
+          className="nav-disc grid size-6 shrink-0 place-items-center rounded-full"
+        >
+          <Icon className="size-[0.8125rem]" />
+        </span>
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      </Link>
+    </li>
+  );
 }
 
-/** Page heading with optional description and actions. Used on every page so
- *  the vertical rhythm is identical throughout. */
+/** One group of the sidebar: its name, then the pages. */
+function NavGroup({
+  title,
+  first,
+  children,
+}: {
+  title: string;
+  first: boolean;
+  children: React.ReactNode;
+}) {
+  const headingId = React.useId();
+  return (
+    <div className={cn(!first && "mt-4")}>
+      {/* The first group is everything of hers: no heading to be seen. */}
+      <p
+        id={headingId}
+        className={first ? "sr-only" : "rail-heading mb-1 px-2.5 leading-5"}
+      >
+        {title}
+      </p>
+      <ul aria-labelledby={headingId} className="space-y-px">
+        {children}
+      </ul>
+    </div>
+  );
+}
+
+/** Page heading with optional actions. Used on every page so the vertical
+ *  rhythm is identical throughout. */
 export function PageHeader({
   title,
   description,
   actions,
-  breadcrumb,
-  eyebrow,
+  back,
 }: {
   title: string;
-  /** Shown only on a record's own page (2026-10-10), where it is the
-   *  record's data - an incident's title, a request's kind. A destination's
-   *  explanatory sentence is not shown; it is in the help. */
+  /** What the page is for: said to a screen reader only, as on the console. */
   description?: string;
   actions?: React.ReactNode;
-  breadcrumb?: React.ReactNode;
-  /** A short kicker above the title - the section this page belongs to. */
-  eyebrow?: string;
-  /** Not shown (2026-10-10): the icon tile beside the title was removed. */
-  icon?: React.ComponentType<{ className?: string }> | null;
+  /** In place of the page's icon, where one page is opened from another. */
+  back?: { href: string; label: string };
 }) {
   const pathname = usePathname() ?? "";
-  const crumbs = trailFor(pathname, title);
-  // The trail names the page (2026-10-10): where there is one, the title is
-  // for screen readers only and the page's actions share the trail's row.
-  if (crumbs.length > 0) {
-    return (
-      <div className="mb-5">
-        <h1 className="sr-only">{title}</h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <PillTrail crumbs={crumbs} extra={breadcrumb} className="mb-0 max-w-full min-w-0 flex-auto" />
-          {/* The kicker still says what kind of record this is - an incident
-              being validated, a personal data breach - beside the trail. */}
-          {eyebrow && (
-            <p className="order-first w-full text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              {eyebrow}
-            </p>
-          )}
-          {/* A record's own line - its title, its kind - under the trail. */}
-          {description && crumbs.length > 2 && (
-            <p className="order-last w-full text-sm text-text-muted">{description}</p>
-          )}
-          {actions && (
-            // When they do not fit beside the trail, the actions take the next
-            // line, at the right, rather than squeezing the trail onto two.
-            <div
-              className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2"
-              data-testid="page-actions"
-            >
-              {actions}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
+  const Disc = ICONS.find((d) => d.href === pathname)?.icon;
   return (
-    <div className="mb-5">
-      {/* The pill trail (2026-10-10); a page's own back link at its end. */}
-      <PillTrail crumbs={crumbs} extra={breadcrumb} />
-      {/* On a desk the actions keep their place at the right (2026-10-10):
-          the heading gives way - its line clamps - rather than pushing them
-          down under it. */}
-      <div className="flex flex-wrap items-start justify-between gap-3 lg:flex-nowrap">
-        <div className="flex min-w-0 items-start gap-4 lg:flex-1">
-          <div className="min-w-0">
-            {eyebrow && (
-              <p className="mb-1 text-2xs font-semibold uppercase tracking-wider text-accent-text">
-                {eyebrow}
-              </p>
-            )}
-            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          </div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pr-40">
+      <div className="min-w-0">
+        <div className="head-name">
+          {back ? (
+            <div className="head-back head-back-icon">
+              <Link href={back.href}>
+                <ArrowLeft aria-hidden="true" />
+                {back.label}
+              </Link>
+            </div>
+          ) : (
+            Disc && (
+              <span aria-hidden="true" className="disc title-disc">
+                <Disc />
+              </span>
+            )
+          )}
+          <h1 className="page-title min-w-0">{title}</h1>
         </div>
-        {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">{actions}</div>}
+        {description && <p className="sr-only">{description}</p>}
       </div>
+      {actions && (
+        <div
+          className="flex min-h-10 max-w-full min-w-0 flex-wrap items-center gap-2 self-start sm:justify-end"
+          data-testid="page-actions"
+        >
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

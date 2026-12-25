@@ -7,22 +7,24 @@
  */
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
-import { AuthLayout } from "@/components/layout/auth-layout";
+import { PortalAuth } from "@/components/layout/portal-auth";
 import { config } from "@/lib/config";
 
 export default function VerifyForwardPage() {
   return (
-    <AuthLayout
+    <PortalAuth
+      icon={KeyRound}
       title="Verify it is you"
       subtitle="Staff sign in on the console. Taking you there."
     >
       <React.Suspense fallback={null}>
         <Forward />
       </React.Suspense>
-      <p className="text-center text-sm text-text-muted">
+      <p className="text-sm text-text-muted">
         If nothing happens,{" "}
         <a
           href={new URL("/sign-in/verify", config.staffPortalUrl).toString()}
@@ -32,7 +34,7 @@ export default function VerifyForwardPage() {
         </a>
         .
       </p>
-    </AuthLayout>
+    </PortalAuth>
   );
 }
 

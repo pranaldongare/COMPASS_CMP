@@ -101,9 +101,8 @@ describe("Home", () => {
   it("greets her by first name and offers to make a request", async () => {
     serve();
     render(<HomePage />);
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Good day, Anjali" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
+    expect(screen.getByText("Good day, Anjali")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /make a request/i })).toHaveAttribute(
       "href",
       "/my-requests?new=1",

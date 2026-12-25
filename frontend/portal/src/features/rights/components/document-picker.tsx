@@ -75,9 +75,11 @@ export function DocumentPicker({
           {files.map((file, i) => (
             <li
               key={`${file.name}-${i}`}
-              className="flex items-center gap-2 rounded-md border border-border bg-bg-inset px-3 py-1.5 text-sm"
+              className="file-line"
             >
-              <Paperclip className="size-3.5 shrink-0 text-text-subtle" aria-hidden="true" />
+              <span aria-hidden="true" className="fact-disc">
+                <Paperclip />
+              </span>
               <span className="min-w-0 flex-1 truncate">{file.name}</span>
               <span className="shrink-0 text-xs text-text-muted">{formatBytes(file.size)}</span>
               <Button

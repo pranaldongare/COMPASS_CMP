@@ -13,18 +13,12 @@
  */
 "use client";
 
-import { Building2 } from "lucide-react";
+import { ArrowRight, Building2, Smartphone } from "lucide-react";
 import * as React from "react";
 
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-} from "@/components/ui/primitives";
+import { ChosenHead } from "@/components/data-display/pick-list";
+import { Button, Field, Input } from "@/components/ui/primitives";
+import { CodeField } from "@/components/ui/sign-in-fields";
 import { ssoMobile, ssoMobileVerify, ssoStart } from "@/features/public-consent/api";
 import { ApiError } from "@/lib/errors";
 
@@ -57,22 +51,24 @@ export function SsoStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Sign in with your organisation account</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-4">
-        {note && <p className="text-sm text-text-muted">{note}</p>}
-        <p className="text-sm text-text-muted">
-          This link is for employees. You sign in with the account you use at work; we then
-          show you the notice and ask for your choice.
-        </p>
-        <Button variant="primary" className="w-full" loading={busy} onClick={go}>
+    <section className="chosen chart-in">
+      <ChosenHead
+        icon={Building2}
+        title="Sign in with your organisation account"
+        note="This link is for employees. You sign in with the account you use at work; we then show you the notice and ask for your choice."
+      />
+      <div className="chosen-body space-y-4">
+        {note && (
+          <p className="text-sm text-text-muted" role="status">
+            {note}
+          </p>
+        )}
+        <Button variant="primary" loading={busy} onClick={go}>
           <Building2 className="size-4" aria-hidden="true" />
           Continue with your organisation account
         </Button>
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -118,15 +114,13 @@ export function SsoMobileStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your mobile number</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-4">
-        <p className="text-sm text-text-muted">
-          You are signed in with your organisation account. Your account here needs a mobile
-          number, so you can still see and change your choices if you leave the organisation.
-        </p>
+    <section className="chosen chart-in">
+      <ChosenHead
+        icon={Smartphone}
+        title="Your mobile number"
+        note="You are signed in with your organisation account. Your account here needs a mobile number, so you can still see and change your choices if you leave the organisation."
+      />
+      <div className="chosen-body">
         {!sent ? (
           <form method="post" onSubmit={send} noValidate className="space-y-4">
             <Field label="Mobile number" required>
@@ -145,41 +139,32 @@ export function SsoMobileStep({
             <Button
               type="submit"
               variant="primary"
-              className="w-full"
               loading={busy}
               disabled={mobile.trim().length < 6}
             >
               Send a code
+              <ArrowRight aria-hidden="true" />
             </Button>
           </form>
         ) : (
           <form method="post" onSubmit={confirm} noValidate className="space-y-4">
-            <Field label="The code we sent" required>
-              {(p) => (
-                <Input
-                  {...p}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
-              )}
-            </Field>
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full"
-              loading={busy}
-              disabled={code.trim().length < 4}
-            >
-              Confirm
-            </Button>
-            <Button type="button" variant="ghost" className="w-full" onClick={() => setSent(false)}>
-              Use another number
-            </Button>
+            <CodeField label="The code we sent" value={code} onChange={setCode} />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="submit"
+                variant="primary"
+                loading={busy}
+                disabled={code.trim().length < 4}
+              >
+                Confirm
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setSent(false)}>
+                Use another number
+              </Button>
+            </div>
           </form>
         )}
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }

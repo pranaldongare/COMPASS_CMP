@@ -20,6 +20,7 @@
  */
 "use client";
 
+import { Hourglass } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/primitives";
@@ -62,12 +63,15 @@ export function SessionWarning() {
       aria-live="assertive"
       className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-4 sm:bottom-4"
     >
-      <div className="pointer-events-auto flex w-full max-w-lg flex-col gap-3 rounded-xl border border-warning-border bg-warning-subtle p-4 shadow-lg sm:flex-row sm:items-center sm:gap-4">
+      <div className="pointer-events-auto flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-lg sm:flex-row sm:items-center sm:gap-4">
+        <span aria-hidden="true" className="fact-disc max-sm:hidden">
+          <Hourglass />
+        </span>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-warning-text">
+          <p className="text-sm font-semibold text-text">
             Your session ends in {formatCountdown(state.secondsLeft)}
           </p>
-          <p className="mt-0.5 text-sm text-warning-text/85">
+          <p className="mt-0.5 text-sm text-text-muted">
             Anything unsaved will be lost. Staying signed in does not extend the overall
             session limit.
           </p>

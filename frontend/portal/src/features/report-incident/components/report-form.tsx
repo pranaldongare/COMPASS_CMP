@@ -19,10 +19,13 @@
  */
 "use client";
 
+import { ChevronDown, ListPlus } from "lucide-react";
 import * as React from "react";
+import { Controller } from "react-hook-form";
 
 import { FormError, useApiForm } from "@/components/forms";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
+import { CodeField } from "@/components/ui/sign-in-fields";
 import { nowLocal } from "@/lib/dates";
 import {
   requestReportCode,
@@ -219,12 +222,14 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
       <details
         open={showMore}
         onToggle={(e) => setExpanded(e.currentTarget.open)}
-        className="rounded-lg border border-border"
+        className="more-box"
       >
-        <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium">
+        <summary>
+          <ListPlus aria-hidden="true" />
           More details (optional)
+          <ChevronDown className="more-turn" aria-hidden="true" />
         </summary>
-        <div className="space-y-4 border-t border-border p-3">
+        <div className="space-y-4 border-t border-border p-4">
           <p className="text-xs text-text-muted">Answer what you can, and leave the rest.</p>
           {MORE_DETAILS.map((f) => (
             <Field key={f.key} label={f.label} hint={f.hint} error={errors[f.key]?.message}>
@@ -235,13 +240,13 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
             <p id={cyberLabel} className="text-sm font-medium">
               Is it a cyber attack?
             </p>
-            <div role="radiogroup" aria-labelledby={cyberLabel} className="flex flex-wrap gap-4">
+            <div role="radiogroup" aria-labelledby={cyberLabel} className="view-pills">
               {CYBER_ATTACK.map((o) => (
-                <label key={o.value} className="flex items-center gap-2 text-sm">
+                <label key={o.value} className="view-pill">
                   <input
                     type="radio"
                     value={o.value}
-                    className="size-4 accent-[var(--accent)]"
+                    className="sr-only"
                     {...form.register("cyber_attack")}
                   />
                   {o.label}
@@ -258,22 +263,21 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
       {awaitingCode && (
         <>
           {notice && <Alert tone="info">{notice}</Alert>}
-          <Field
-            label="The code we sent"
-            hint={`Six digits, sent to ${sentTo}. It expires in ten minutes.`}
-            required
-            error={errors.code?.message}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={10}
-                {...form.register("code")}
+          <Controller
+            control={form.control}
+            name="code"
+            render={({ field }) => (
+              <CodeField
+                label="The code we sent"
+                hint={`Six digits, sent to ${sentTo}. It expires in ten minutes.`}
+                error={errors.code?.message}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
               />
             )}
-          </Field>
+          />
         </>
       )}
 
@@ -288,7 +292,7 @@ export function ReportForm({ onDone }: { onDone: (receipt: IncidentReportReceipt
           <Button type="submit" variant="primary" loading={pending}>
             Send the report
           </Button>
-          <Button type="button" variant="ghost" disabled={pending} onClick={resend}>
+          <Button type="button" variant="secondary" disabled={pending} onClick={resend}>
             Send a new code
           </Button>
         </div>

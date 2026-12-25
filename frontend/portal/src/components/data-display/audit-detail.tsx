@@ -112,7 +112,11 @@ export function EntityRef({
 
   const body = (
     <>
-      {entry.entity_noun && <span className="text-text-subtle">{entry.entity_noun}:</span>}
+      {entry.entity_noun && (
+        <span className="shrink-0 whitespace-nowrap text-text-subtle">
+          {entry.entity_noun}:
+        </span>
+      )}
       <span className="truncate">{entityLabel(entry)}</span>
       {entry.entity_href && (
         <ArrowUpRight

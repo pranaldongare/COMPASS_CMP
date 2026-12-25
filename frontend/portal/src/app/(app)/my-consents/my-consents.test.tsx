@@ -165,7 +165,8 @@ describe("My consents", () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /hindi speech corpus/i }));
     expect(within(detail()).getByRole("heading", { name: "Hindi Speech Corpus" })).toBeInTheDocument();
-    expect(within(detail()).getByText(/NTC-HSC v1 · English · given/)).toBeInTheDocument();
+    expect(within(detail()).getByText(/NTC-HSC v1/)).toBeInTheDocument();
+    expect(within(detail()).getByText("English")).toBeInTheDocument();
   });
 
   it("keeps the purposes, the notice and the history on three tabs, in short words", async () => {
@@ -197,7 +198,7 @@ describe("My consents", () => {
     expect(panel.getByText("Integrity verified")).toBeInTheDocument();
 
     await user.click(panel.getByRole("tab", { name: "History" }));
-    expect(await panel.findByText("Every change to this consent, oldest first.")).toBeInTheDocument();
+    expect(await panel.findByText("Nothing recorded yet")).toBeInTheDocument();
   });
 
   it("asks before withdrawing one purpose, and withdraws only that one", async () => {

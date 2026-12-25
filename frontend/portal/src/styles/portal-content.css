@@ -1,0 +1,1006 @@
+/* ================================================================= colour */
+
+/* Green and white, and nothing else (2026-12-24, the user's order: no red, no
+   other colour, no dark fills, no black on green). What is filled - a button,
+   the open tab, an icon - is one fresh green, `--btn`, with white on it, the
+   same as the page you are on in the sidebar. Lines, small icons and bars are
+   that green; a link is the one step deeper that can be read; and the ink is a
+   deep green, never black.
+
+   With one hue, a state is told by its word first, then by how strongly it is
+   drawn: see "status" below. What is wrong is the strongest of them.
+
+   On the root, not the page: dialogs, menus and toasts open outside it, and the
+   sign-in pages take the same values. */
+:root:not(.dark) {
+  /* Three levels of one green: the sidebar's mint, a very pale body, and white
+     for what is read, under a strip between the two (2026-12-24, the user's order).
+     The mint is `--rail-top` and `--rail-end`, in portal-theme.css. */
+  --page-bg: #f3fbf6;
+  --bg: var(--page-bg);
+  --bg-subtle: #e9f7ee;
+  --bg-inset: #e1f3e8;
+  --surface-hover: #f1faf4;
+
+  /* Two inks, the sidebar's and the pages' alike: what is read, and what
+     stands beside it. One deeper green for what is a name, a link or a state. */
+  --text: #2b513c;
+  --text-muted: #456353;
+  --text-subtle: var(--text-muted);
+
+  --border: #cfe6d8;
+  --border-strong: #b0d3bf;
+
+  --blue: #429e6a;
+  --accent: #429e6a;
+  --accent-hover: #378759;
+  --accent-active: #2d734b;
+  --accent-contrast: #ffffff;
+  --accent-subtle: #e1f5e8;
+  --accent-border: #aed8bd;
+  --accent-text: var(--title);
+  --accent-icon: #409a67;
+  --btn: var(--rail-mark);
+  --btn-press: #378759;
+  --btn-on: var(--rail-on);
+  --focus: #409a67;
+  --grad-from: #4baa74;
+  --grad-via: #429e6a;
+  --grad-to: #378759;
+  --brand-deep: #153e27;
+
+  --success: #409a67;
+  --success-subtle: #eaf8ef;
+  --success-border: #b5ddc3;
+  --success-text: var(--title);
+  --warning: #6bbd8f;
+  --warning-subtle: #f5fcf8;
+  --warning-border: #97ceac;
+  --warning-text: var(--title);
+  --danger: #409a67;
+  --danger-subtle: #e3f5ea;
+  --danger-border: #85c49f;
+  --danger-text: var(--title);
+  --info: #6bbd8f;
+  --info-subtle: #f4fcf6;
+  --info-border: #c8e7d3;
+  --info-text: var(--title);
+
+  /* Parts of a whole. Neighbours differ in lightness (checked: 15 and over to
+     the eye and to a colour-blind one), and each is named beside it. */
+  --viz-1: #49a470;
+  --viz-2: #bae8ca;
+  --viz-3: #8ad3a9;
+  --viz-neutral: #768c7f;
+  --cat-1: #49a470;
+  --cat-2: #bae8ca;
+  --cat-3: #71b690;
+  --cat-4: #d1f1db;
+  --cat-5: #768c7f;
+
+  /* The band over a card and over a table is one band. */
+  --card-head: #e3f5e9;
+  --table-head: var(--card-head);
+  --row-line: #dfefe5;
+  --row-hover: #f0faf3;
+  --row-alt: #f8fdf9;
+
+  /* A chart of one series. */
+  --viz-one: #55af7e;
+  --viz-track: #dcece3;
+  --viz-grid: #d5e6dc;
+
+  --shadow-xs: 0 1px 2px rgb(11 51 32 / 0.05);
+  --shadow-card: 0 1px 2px rgb(11 51 32 / 0.04), 0 8px 20px -14px rgb(11 51 32 / 0.22);
+  --shadow-raised: 0 2px 4px rgb(11 51 32 / 0.05), 0 14px 28px -14px rgb(11 51 32 / 0.3);
+  --shadow-pop:
+    0 6px 12px -4px rgb(11 51 32 / 0.12), 0 22px 44px -12px rgb(11 51 32 / 0.26);
+  --shadow-glow: 0 0 0 3px rgb(64 154 103 / 0.2);
+}
+
+/* The same by day and after dark: what stands on white, the round icons, and the
+   dots and faces that tell a state or a person. */
+:root {
+  --on-white: #1f7046;
+  --disc-from: #56b481;
+  --disc-to: #378759;
+  --bar-from: #98d9b2;
+  /* Four parts of one ring in one colour, strong and pale by turns, so any two
+     side by side are told apart by every eye (measured in all the themes). */
+  --part-1: #3a8f5f;
+  --part-2: #ade8c6;
+  --part-3: #5cb585;
+  --part-4: #dff7e9;
+  /* How much, in five steps of the one green; nought is only a mark. */
+  --heat-0: color-mix(in oklab, var(--viz-track) 45%, var(--surface));
+  --heat-1: color-mix(in oklab, var(--viz-one) 24%, var(--surface));
+  --heat-2: color-mix(in oklab, var(--viz-one) 44%, var(--surface));
+  --heat-3: color-mix(in oklab, var(--viz-one) 68%, var(--surface));
+  --heat-4: var(--viz-one);
+  --heat-5: var(--part-1);
+  --tile-deep: var(--part-1);
+  --shade: rgb(20 80 52 / 0.42);
+  --state: #409a67;
+  --state-near: #79c59a;
+  --state-new: #55af7e;
+  --state-quiet: #8ea598;
+  --state-quiet-bg: #f4f8f5;
+  /* What a main button, the open tab and the page you are on are filled with,
+     and a figure's edge: flat here, a blend in a colour theme. */
+  --btn-fill: var(--btn);
+  --btn-fill-press: var(--btn-press);
+  --btn-shadow: 0 1px 2px rgb(9 70 39 / 0.18);
+  --edge-fill: var(--btn);
+}
+
+/* After dark it is still green and white: deep greens, never black. */
+:root.dark {
+  --page-bg: #18392a;
+  --bg: #18392a;
+  --bg-subtle: #23503b;
+  --bg-inset: #295b44;
+  --surface: #1e4632;
+  --surface-hover: #23503b;
+  --surface-raised: #204b37;
+
+  --text: #eef8f2;
+  --text-muted: #c6dfd1;
+  --text-subtle: var(--text-muted);
+  --text-inverse: #18392a;
+
+  --border: #32664b;
+  --border-strong: #4b8a69;
+
+  --blue: #53af7d;
+  --accent: #5fc08c;
+  --accent-hover: #79cea1;
+  --accent-active: #ace7c6;
+  --accent-contrast: #ffffff;
+  --accent-subtle: #275942;
+  --accent-border: #448262;
+  --accent-text: #a8e9c5;
+  --accent-icon: #a8e9c5;
+  --btn: var(--rail-mark);
+  --btn-press: #48aa73;
+  --btn-on: var(--rail-on);
+  --focus: #a8e9c5;
+  --grad-from: #48aa73;
+  --grad-via: #409e69;
+  --grad-to: #358858;
+  --brand-deep: #0a241b;
+
+  --success: #5fc08c;
+  --success-subtle: #295e45;
+  --success-border: #448262;
+  --success-text: #b9eed1;
+  --warning: #85d0a4;
+  --warning-subtle: #204b37;
+  --warning-border: #498867;
+  --warning-text: #d0f1de;
+  --danger: #69c191;
+  --danger-subtle: #326e50;
+  --danger-border: #67b68d;
+  --danger-text: #ffffff;
+  --info: #69c191;
+  --info-subtle: #23503b;
+  --info-border: #448262;
+  --info-text: #c2eed6;
+
+  --viz-1: #5fc08c;
+  --viz-2: #dbf6e6;
+  --viz-3: #a6e3c1;
+  --viz-neutral: #829e8f;
+  --cat-1: #5fc08c;
+  --cat-2: #dbf6e6;
+  --cat-3: #7cbb99;
+  --cat-4: #beedd3;
+  --cat-5: #829e8f;
+
+  --card-head: #23503b;
+  --table-head: var(--card-head);
+  --row-line: #2a5942;
+  --row-hover: #23503b;
+  --row-alt: #204935;
+
+  --viz-one: #6dc899;
+  --part-ink: var(--viz-1);
+  --part-1: color-mix(in oklab, var(--part-ink) 20%, #ffffff);
+  --part-2: color-mix(in oklab, var(--part-ink) 74%, var(--surface));
+  --part-3: color-mix(in oklab, var(--part-ink) 72%, #ffffff);
+  --part-4: color-mix(in oklab, var(--part-ink) 36%, var(--surface));
+  /* So large a thing would glare in the ring's near-white. */
+  --tile-deep: var(--viz-one);
+  --viz-track: #2c5e46;
+  --viz-grid: #32664b;
+
+  --shadow-glow: 0 0 0 3px rgb(116 219 163 / 0.24);
+}
+
+/* Every green a component fills by its state is the one green, white on it. */
+:is(.bg-accent, .bg-success, .bg-danger, .bg-warning).text-white {
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.brand-gradient :is(h2, h3) {
+  color: inherit;
+}
+
+/* Ticks, radio buttons and sliders are the browser's own, blue unless told. */
+:root {
+  accent-color: var(--btn);
+}
+
+/* The shade behind a dialog is green too, and lets the page be seen. */
+.overlay-in {
+  background: var(--shade);
+}
+:root :is(.nav-tint-0, .nav-tint-1, .nav-tint-2, .nav-tint-3) {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+/* The trend lines are given their tile's colour as a value (charts.tsx). */
+.portal-sheet
+  svg
+  :is([stroke="#2f72bb"], [stroke="#e08a0b"], [stroke="#13a89e"], [stroke="#7c6cf0"]) {
+  stroke: var(--viz-one);
+}
+.portal-sheet
+  svg
+  :is(
+    [stop-color="#2f72bb"],
+    [stop-color="#e08a0b"],
+    [stop-color="#13a89e"],
+    [stop-color="#7c6cf0"]
+  ) {
+  stop-color: var(--viz-one);
+}
+/* A bar on its own, and a meter. */
+.portal-sheet .grow-x.from-accent {
+  background: linear-gradient(90deg, var(--bar-from), var(--viz-one));
+}
+.portal-sheet [role="meter"] > .grow-x {
+  background: var(--viz-one);
+}
+.portal-sheet .nav-current {
+  background: var(--btn-fill);
+  box-shadow: none;
+  color: var(--btn-on);
+}
+.portal-sheet .nav-current :is(.nav-tile, .bg-white) {
+  background: #ffffff;
+  color: var(--on-white);
+}
+
+/* =================================================================== type */
+
+/* The scale in portal-theme.css, given to Tailwind's steps, so a component's
+   `text-sm` is the sidebar's and the tables' size. On the 15px root: 22 for a
+   name, 17 for a greeting, 14 for a heading, 13 to read and 12 beside it. */
+html:has(.portal-frame) {
+  --text-2xs: var(--f-small);
+  --text-2xs--line-height: 1.15rem;
+  --text-xs: var(--f-small);
+  --text-xs--line-height: 1.2rem;
+  --text-sm: var(--f-text);
+  --text-sm--line-height: 1.35rem;
+  --text-base: var(--f-head);
+  --text-base--line-height: 1.4rem;
+  --text-lg: var(--f-lead);
+  --text-lg--line-height: 1.6rem;
+  --text-xl: var(--f-page);
+  --text-xl--line-height: 1.8667rem;
+  --text-2xl: var(--f-page);
+  --text-2xl--line-height: 1.8667rem;
+  --text-3xl: var(--f-page);
+  --text-3xl--line-height: 1.8667rem;
+}
+/* Words stand as the face spaces them, in the case they are written in: a
+   label is told by its weight, not by capitals. What is typed in capitals -
+   a code - stays so. */
+.portal-sheet,
+.portal-sheet [class*="tracking-"]:not(h1) {
+  letter-spacing: 0;
+}
+:is(.portal-frame, :root:has(.portal-frame) [role="dialog"]) .uppercase:not(input) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* The sizes some components give as a number, on the same five steps. */
+.portal-sheet [class*="text-[0.8125rem]"] {
+  font-size: var(--f-text);
+}
+.portal-sheet :is([class*="text-[0.71875rem]"], [class*="text-[0.6875rem]"]) {
+  font-size: var(--f-small);
+}
+.portal-sheet
+  :is(
+    [class*="text-[1.875rem]"],
+    [class*="text-[1.75rem]"],
+    [class*="text-[1.625rem]"],
+    .text-2xl,
+    .text-xl
+  ):not(h1) {
+  font-size: var(--f-page);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+/* A heading is one size and weight in every card and over every section. */
+.portal-sheet :is(h2, h3) {
+  font-size: var(--f-head);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+/* A label inside a card, over what it names. */
+.portal-sheet :is(h3, dt, p):is(.text-2xs, .text-xs).font-semibold {
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  font-weight: 600;
+}
+/* One face: a message's words, a code and a reference too. References keep
+   figures of one width and a barred zero, so 0 and O still differ. */
+:is(.portal-sheet, :root:has(.portal-frame) [role="dialog"])
+  :is(.font-mono, pre, code, textarea, kbd) {
+  font-family: inherit;
+}
+.portal-sheet .font-mono:not(pre, pre *, code, textarea) {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+/* The icon beside a card's heading: on a white disc, as in the sidebar. */
+.portal-sheet
+  :is(h2 > svg:first-child, .bg-\[var\(--card-head\)\] > svg:first-child:has(+ h2)) {
+  box-sizing: border-box;
+  flex: none;
+  width: 1.7333rem;
+  height: 1.7333rem;
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.4rem;
+  color: var(--accent-text);
+}
+
+/* ================================================================== cards */
+
+/* One corner for a card, whatever radius its component names. */
+html:has(.portal-frame) {
+  --radius-sm: var(--ctl-r);
+  --radius-md: var(--ctl-r);
+  --radius-lg: var(--card-r);
+  --radius-xl: var(--card-r);
+  --radius-2xl: var(--card-r);
+}
+/* Every card's band is as tall as the dashboard's, with an icon or without. */
+.portal-sheet .bg-\[var\(--card-head\)\] h2 {
+  line-height: 1.7333rem;
+}
+/* Medium inside too: a title band of about 47px, 15px round the content. */
+.portal-sheet .border-b.px-5.py-3\.5 {
+  padding: 0.6875rem 1rem;
+}
+.portal-sheet .bg-surface > .p-5 {
+  padding: 1rem;
+}
+.portal-sheet
+  :is(.rounded-lg, .rounded-xl, .rounded-2xl, [class*="rounded-[14px]"]).border.bg-surface {
+  border-radius: var(--card-r);
+}
+.portal-sheet
+  :is(div, section, article).border.bg-surface:is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  box-shadow: var(--shadow-card);
+}
+/* A box inside a card is part of it: tighter corners, and it does not float. */
+.portal-sheet
+  .border.bg-surface:is(.rounded-lg, .rounded-xl, .rounded-2xl)
+  :is(.rounded-lg, .rounded-xl).border {
+  border-radius: var(--ctl-r);
+  box-shadow: none;
+}
+
+/* A figure: its edge runs straight across the top instead of bending down
+   the corners, and the card is a medium one. */
+.portal-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"]) {
+  border-radius: var(--card-r);
+  padding: 0.875rem 0.9375rem 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+.portal-sheet
+  :is(
+    [class*="inset_0_3px_0_var(--accent)"],
+    [class*="inset_0_3px_0_var(--warning)"]
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--edge-fill);
+}
+.portal-sheet
+  a:is(
+    [class*="inset_0_3px_0_var(--accent)"],
+    [class*="inset_0_3px_0_var(--warning)"]
+  ):hover {
+  box-shadow: var(--shadow-raised);
+}
+.portal-sheet [class*="text-[1.875rem]"] {
+  margin-top: 0.5rem;
+}
+.portal-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
+  .size-9 {
+  width: 1.8667rem;
+  height: 1.8667rem;
+}
+/* Every icon stands on a round disc, as the sidebar's do. */
+.portal-sheet
+  :is(.nav-tile, .tile-blue, :is(.size-7, .size-8, .size-9, .size-10).place-items-center) {
+  border-radius: 999px;
+}
+/* On a card's band the disc and the count are white, so they are seen. */
+.portal-sheet .h-\[3\.125rem\].border-b > :is(.size-7, .bg-bg-inset) {
+  background: var(--surface);
+  color: var(--accent-text);
+}
+.portal-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
+  .min-h-5 {
+  margin-top: 0.375rem;
+}
+
+/* The ring, so the row it leads is not mostly empty. */
+.portal-sheet [class*="size-[9.5rem]"] {
+  width: 8.25rem;
+  height: 8.25rem;
+}
+
+/* Its trend line, clear of the words beside it. */
+.portal-sheet
+  :is([class*="inset_0_3px_0_var(--accent)"], [class*="inset_0_3px_0_var(--warning)"])
+  > .absolute.w-24 {
+  bottom: 0.75rem;
+  width: 4.25rem;
+  height: 1.625rem;
+}
+
+/* A card's title band, in every card: the faintest green, inside the corners. */
+.portal-sheet .bg-surface > .h-\[3\.125rem\].border-b:first-child {
+  border-radius: calc(var(--card-r) - 1px) calc(var(--card-r) - 1px) 0 0;
+  background: var(--card-head);
+}
+
+/* =================================================================== tabs */
+
+/* One kind of tabs, over a list and in a record: pills in a white tray, and the
+   open one filled as the sidebar's page is. */
+.portal-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) {
+  gap: 0.25rem;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.25rem;
+}
+.portal-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"] {
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3333rem 0.9375rem;
+  color: var(--text);
+  font-size: var(--f-text);
+  font-weight: 500;
+}
+.portal-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"] > svg {
+  color: var(--accent-icon);
+}
+.portal-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"]:not([aria-selected="true"], :disabled):hover {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.portal-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"][aria-selected="true"] {
+  background: var(--btn-fill);
+  box-shadow: none;
+  color: var(--btn-on);
+  font-weight: 700;
+}
+.portal-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"][aria-selected="true"]
+  > svg {
+  color: inherit;
+}
+.portal-sheet
+  [role="tablist"]:is(.bg-bg-subtle, .border-b)
+  > [role="tab"][aria-selected="true"]
+  > .tabular {
+  background: #ffffff;
+  color: var(--on-white);
+}
+.portal-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) > [role="tab"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Where they do not fit on one line they take a second: never a scroll sideways. */
+@media (max-width: 48rem) {
+  .portal-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b) {
+    flex-wrap: wrap;
+    overflow: visible;
+    border-radius: 1.25rem;
+  }
+}
+
+/* The page in halves, not a record in parts (`tabs-line`): words along a thin
+   rule, and a bar as wide as the word under the open one. */
+.portal-sheet [role="tablist"].tabs-line.border-b {
+  flex-wrap: nowrap;
+  gap: 1.75rem;
+  width: 100%;
+  margin-bottom: 1.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+.portal-sheet [role="tablist"].tabs-line.border-b > [role="tab"],
+.portal-sheet
+  [role="tablist"].tabs-line.border-b
+  > [role="tab"]:not([aria-selected="true"], :disabled):hover {
+  border-radius: 0;
+  background: none;
+  padding: 0.25rem 0 0.7rem;
+  font-size: var(--f-head);
+  font-weight: 600;
+}
+.portal-sheet [role="tablist"].tabs-line.border-b > [role="tab"][aria-selected="true"] {
+  background: none;
+  color: var(--accent-text);
+}
+.portal-sheet [role="tablist"].tabs-line.border-b > [role="tab"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.2333rem;
+  border-radius: 999px 999px 0 0;
+  background: transparent;
+  content: "";
+  transition: background-color 0.15s;
+}
+.portal-sheet
+  [role="tablist"].tabs-line.border-b
+  > [role="tab"][aria-selected="true"]::after {
+  background: var(--accent);
+}
+
+/* A switch of two or three, on a chart: the same shape, quieter. */
+.portal-sheet [role="group"].bg-bg-inset,
+.portal-sheet [role="group"].bg-bg-inset > [aria-pressed] {
+  border-radius: 999px;
+}
+.portal-sheet [role="group"].bg-bg-inset > [aria-pressed="true"] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* ================================================================= status */
+
+/* What matters in a row wears a badge: its state, its number, a clock, a fault.
+   All of them are green, so the word says which it is, and the pill how much it
+   matters: outlined for what is new or waiting, tinted for what is settled,
+   filled for what has stopped or is wrong. The dot follows: a ring for new and
+   waiting, half for partly, full for done, a square for stopped. A tag without
+   a dot - a kind, a role, a lawful basis - is the tint alone. */
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 {
+  --tone: var(--state-quiet);
+  --tint: var(--state-quiet-bg);
+  --word: var(--text-muted);
+  --dot: var(--tone);
+  --ring: transparent;
+  --dot-r: 999px;
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--tint);
+  padding: 0.125rem 0.5625rem;
+  color: var(--word);
+  font-size: var(--f-small);
+  font-weight: 600;
+  line-height: 1.2rem;
+}
+.portal-sheet
+  :is(
+    .inline-flex.rounded-full.border.px-2.py-0\.5:has(> .size-1\.5),
+    .state > .inline-flex.rounded-full.border.px-2.py-0\.5
+  ) {
+  gap: 0.375rem;
+  border-color: color-mix(in srgb, var(--tone) 28%, transparent);
+  padding-inline: 0.5rem 0.625rem;
+}
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 > .size-1\.5,
+.portal-sheet .state > .inline-flex.rounded-full.border.px-2.py-0\.5::before {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: var(--dot-r);
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+/* Only where the badge has not drawn its own. */
+.portal-sheet
+  .state
+  > .inline-flex.rounded-full.border.px-2.py-0\.5:not(:has(> .size-1\.5))::before {
+  content: "";
+}
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-success-text {
+  --tone: var(--state);
+  --tint: var(--success-subtle);
+  --word: var(--accent-text);
+}
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-warning-text {
+  --tone: var(--state);
+  --tint: #ffffff;
+  --word: var(--accent-text);
+  --dot: transparent;
+  --ring: var(--tone);
+}
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-danger-text {
+  --tone: var(--btn);
+  --tint: var(--btn);
+  --word: #ffffff;
+  --dot: #ffffff;
+  --dot-r: 1.5px;
+}
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-info-text {
+  --tone: var(--state);
+  --tint: var(--info-subtle);
+  --word: var(--accent-text);
+  --dot: linear-gradient(90deg, var(--tone) 50%, transparent 50%);
+  --ring: var(--tone);
+}
+.portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-accent-text {
+  --tone: var(--state-new);
+  --tint: var(--row-alt);
+  --word: var(--accent-text);
+  --dot: transparent;
+  --ring: var(--tone);
+}
+.dark .portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5 {
+  --tint: color-mix(in srgb, var(--tone) 20%, var(--surface));
+  --word: color-mix(in srgb, var(--tone) 40%, #ffffff);
+}
+.dark .portal-sheet .inline-flex.rounded-full.border.px-2.py-0\.5.text-danger-text {
+  --tint: var(--btn);
+  --word: #ffffff;
+}
+.portal-sheet
+  :is(.inline-flex, .inline-block, span).rounded-full[class*="text-[0.6875rem]"] {
+  border-radius: 999px;
+}
+
+/* A clock, and what is wrong with a row. */
+.portal-sheet :is(.due-chip, .flag) {
+  --tone: var(--state);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 11%, var(--surface));
+  padding: 0.0625rem 0.4375rem;
+  color: var(--accent-text);
+  font-size: var(--f-small);
+  font-weight: 600;
+  line-height: 1.15rem;
+  white-space: nowrap;
+}
+/* Near is outlined, late is filled and heavier: strength in place of a hue. */
+.portal-sheet :is(.due-chip, .flag).is-near {
+  box-shadow: inset 0 0 0 1px var(--accent-icon);
+}
+.portal-sheet :is(.due-chip, .flag).is-late {
+  background: var(--btn);
+  color: var(--btn-on);
+  font-weight: 700;
+}
+
+/* A mistake in a form is said in words, so its line leads with a mark. */
+p[role="alert"].text-xs.text-danger-text {
+  font-weight: 600;
+}
+p[role="alert"].text-xs.text-danger-text::before {
+  content: "!" / "";
+  display: inline-grid;
+  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.375em;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-on);
+  font-size: 0.9em;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ================================================================== lists */
+.portal-sheet :is(.tool, .tool-actions) {
+  display: flex;
+  flex: none;
+}
+.portal-sheet .tool[hidden] {
+  display: none;
+}
+/* The page's buttons in one order: export and import first, the one that makes
+   something new last, at the edge. */
+.portal-sheet [data-testid="page-actions"] > .from-accent {
+  order: 9;
+}
+
+/* Initials sit in the same pale circle as a row's icon, whoever the person is. */
+.portal-sheet .inline-grid.rounded-full.font-semibold {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+
+/* A record's facts, ruled like the rows of a list. In a narrow side card the
+   terms take less, so a date stays on one line. */
+@media (min-width: 40rem) {
+  .portal-sheet dl.gap-x-6.gap-y-3 {
+    grid-template-columns: minmax(min(9rem, 34%), auto) minmax(0, 1fr);
+    gap: 0;
+  }
+  .portal-sheet dl.gap-x-6.gap-y-3 > :is(dt, dd) {
+    border-bottom: 1px solid var(--row-line);
+    padding-block: 0.4667rem;
+  }
+  .portal-sheet dl.gap-x-6.gap-y-3 > dt {
+    padding-right: 1.25rem;
+  }
+  .portal-sheet dl.gap-x-6.gap-y-3 > :is(dt, dd):first-of-type {
+    padding-top: 0;
+  }
+  .portal-sheet dl.gap-x-6.gap-y-3 > :is(dt, dd):last-of-type {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* ================================================================ filters */
+
+/* A field is as tall as the filters and the buttons. */
+.portal-sheet :is(input, select).control.h-10 {
+  height: var(--ctl-h);
+  border-radius: var(--ctl-r);
+  font-size: var(--f-text);
+}
+/* A dialog is a card that opens over the page: the same band, the same heading,
+   fields and buttons of the same size. */
+:root:has(.portal-frame) [role="dialog"] > .glass {
+  background: var(--card-head);
+  padding-block: 0.875rem;
+  backdrop-filter: none;
+}
+:root:has(.portal-frame) [role="dialog"] :is(h2, h3) {
+  color: var(--title);
+  font-size: var(--f-head);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+:root:has(.portal-frame) [role="dialog"] :is(input, select).control.h-10 {
+  height: var(--ctl-h);
+  font-size: var(--f-text);
+}
+:root:has(.portal-frame)
+  [role="dialog"]
+  :is(a, button).inline-flex.rounded-full.font-medium.h-9 {
+  height: var(--ctl-h);
+  font-weight: 600;
+}
+/* A choice beside a button is a pill of the filters' own kind. */
+.portal-sheet select.control.rounded-full {
+  height: var(--ctl-h);
+  border-color: var(--border);
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: var(--f-text);
+  font-weight: 600;
+}
+
+/* ================================================================ buttons */
+
+/* A button is a pill, as the filters are; dialogs open outside the page and
+   follow it. */
+:is(.portal-sheet, :root:has(.portal-frame) [role="dialog"])
+  :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9, .size-9) {
+  border-radius: 999px;
+}
+.portal-sheet [data-testid="page-actions"] > span.rounded-full {
+  height: var(--ctl-h);
+  border-radius: 999px;
+}
+.portal-sheet :is(a, button).inline-flex.rounded-full.font-medium.h-9 {
+  height: var(--ctl-h);
+  padding-inline: 0.875rem;
+}
+
+/* A page's own buttons, on every page: one size, as tall as the filters beside
+   them, with a short label. The main one is filled, the others white. */
+.portal-frame
+  .portal-sheet
+  [data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9) {
+  height: var(--ctl-h);
+  min-width: 9.0667rem;
+  gap: 0.4375rem;
+  border-radius: 999px;
+  padding-inline: 0.8rem;
+  font-size: var(--f-text);
+  font-weight: 600;
+}
+/* One that takes something away - Retire, Delete - is outlined as its neighbours
+   are; its words are green. */
+.portal-frame
+  .portal-sheet
+  [data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:not(.from-accent, .border) {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.portal-frame
+  .portal-sheet
+  [data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:not(.from-accent, .border):hover {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+}
+/* The icon of a white button is green, as a filter's is. */
+.portal-frame
+  .portal-sheet
+  :is([data-testid="page-actions"] *, .list-tools ~ *):is(a, button).bg-surface
+  > svg {
+  color: var(--accent-icon);
+}
+/* The main button is the green of the page you are on in the sidebar, white on
+   it; so are the buttons drawn without `Button`. White on `--btn` is 3.3:1, so the words are bold; #17824a
+   would make it 4.9:1. */
+:is(.bg-linear-135.from-accent, a.bg-accent, button.bg-accent) {
+  background: var(--btn-fill);
+  color: var(--btn-on);
+}
+.bg-linear-135.from-accent {
+  box-shadow: var(--btn-shadow);
+}
+.portal-frame
+  .portal-sheet
+  :is(a, button).inline-flex.rounded-full.font-medium.from-accent:is(.h-8, .h-9),
+[role="dialog"] .from-accent {
+  font-weight: 700;
+}
+:is(.bg-linear-135.from-accent, a.bg-accent, button.bg-accent):hover {
+  background: var(--btn-fill-press);
+  filter: none;
+}
+/* One that deletes or stops: white, ringed, and filled under the pointer. */
+:is(a, button).inline-flex.border-danger-border.bg-danger-subtle {
+  border-color: var(--danger-border);
+  background: var(--surface);
+}
+:is(a, button).inline-flex.border-danger-border.bg-danger-subtle:hover {
+  background: var(--btn);
+  color: var(--btn-on);
+}
+input[type="file"]::file-selector-button {
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-on);
+}
+/* A file is chosen with the button, so there is no box round it. */
+.portal-sheet input[type="file"]:not(.sr-only) {
+  height: auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  cursor: pointer;
+}
+.portal-sheet input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 0;
+  padding: 0.375rem 0.875rem;
+  font-size: var(--f-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A button of words alone wears the green, so it is seen to be one. */
+:is(.portal-sheet, :root:has(.portal-frame) [role="dialog"])
+  :is(a, button).inline-flex.rounded-full.font-medium.hover\:bg-accent-subtle:is(
+    .h-8,
+    .h-9
+  ) {
+  color: var(--accent-text);
+}
+
+/* ================================================================== empty */
+
+.portal-sheet .grid-texture {
+  opacity: 0.28;
+}
+/* "Nothing here yet" stands where the list would: on the same card. */
+.portal-sheet .px-6.py-14.text-center {
+  padding-block: 2.75rem;
+}
+.portal-sheet .px-6.py-14.text-center:not(.bg-surface *) {
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ================================================================= charts
+   A chart's card comes in just after the one before it, a line is drawn from its
+   first day, a column grows from its foot. base.css stills them all for someone
+   who asked for less motion. */
+@keyframes chart-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes chart-wipe {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+@keyframes chart-rise {
+  from {
+    scale: 1 0;
+  }
+}
+.chart-in {
+  animation: chart-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--place, 0) * 45ms);
+}
+/* On a card of its own white, the icon's disc is the pale green. */
+.portal-sheet .chart-in h2 > svg:first-child {
+  background: var(--accent-subtle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-in {
+    animation-delay: 0s;
+  }
+}
+
+/* ================================================ a record's head */
+
+/* The picture of a kind: the sidebar's mint, its icon in the green. */
+.picture-band {
+  background: linear-gradient(135deg, var(--rail-top), var(--rail-end));
+  color: var(--btn);
+}
+.dark .picture-band {
+  background: linear-gradient(135deg, var(--accent-subtle), var(--rail-end));
+  color: var(--title-end);
+}
+
+/* On a phone the tabs keep to one line: closer, and without their icons. */
+@media (max-width: 40rem) {
+  .portal-sheet [role="tablist"]:is(.bg-bg-subtle, .border-b):not(.tabs-line) {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .portal-sheet
+    [role="tablist"]:is(.bg-bg-subtle, .border-b):not(.tabs-line)
+    > [role="tab"] {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .portal-sheet
+    [role="tablist"]:is(.bg-bg-subtle, .border-b):not(.tabs-line)
+    > [role="tab"]
+    > svg {
+    display: none;
+  }
+}

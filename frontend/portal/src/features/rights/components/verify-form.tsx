@@ -11,9 +11,11 @@
 "use client";
 
 import * as React from "react";
+import { Controller } from "react-hook-form";
 
 import { FormError, useApiForm } from "@/components/forms";
 import { Button, Field, Input } from "@/components/ui/primitives";
+import { CodeField } from "@/components/ui/sign-in-fields";
 import { verifyPublicRequest } from "@/features/rights/api";
 import { ApiError } from "@/lib/errors";
 import {
@@ -73,31 +75,26 @@ export function VerifyForm({
       >
         {(p) => <Input {...p} autoComplete="off" {...form.register("reference")} />}
       </Field>
-      <Field
-        label="The code we sent"
-        hint="Six digits, sent to the contact we hold for you. It expires in ten minutes."
-        required
-        error={form.formState.errors.code?.message}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={10}
-            {...form.register("code")}
+      <Controller
+        control={form.control}
+        name="code"
+        render={({ field }) => (
+          <CodeField
+            label="The code we sent"
+            hint="Six digits, sent to the contact we hold for you. It expires in ten minutes."
+            error={form.formState.errors.code?.message}
+            value={field.value ?? ""}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            inputRef={field.ref}
           />
         )}
-      </Field>
+      />
       {refused && (
         <div className="space-y-1">
           <p className="text-xs text-text-muted">{NEW_CODE}</p>
           {onNewRequest && (
-            <button
-              type="button"
-              className="text-xs text-text-subtle underline underline-offset-2"
-              onClick={onNewRequest}
-            >
+            <button type="button" className="text-link" onClick={onNewRequest}>
               Make the request again
             </button>
           )}

@@ -42,7 +42,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "On the [[Sign in]] page click [[Register]], beside the title.",
+          "On the [[Sign in]] page click [[Create an account]], under [[Send code]].",
           "Fill in [[Full name]], [[Mobile number]] and [[Email address]] (optional), tick [[I confirm I am over 18 years]], then click [[Create account]]. You cannot create an account without ticking it.",
           "On [[Confirm your contacts]], type the code sent to your mobile and, if you gave one, the code sent to your email.",
           "Click [[Confirm and sign in]]. You land on [[Home]].",
@@ -76,9 +76,9 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "list",
         items: [
-          "A code works for ten minutes. If we have no account for the mobile or email you type, we say so and take you to [[Register]].",
+          "A code works for ten minutes. If we have no account for the mobile or email you type, we say so and take you to [[Create your account]].",
           "Signing in with your work email? We first ask the organisation whether you are a current employee and tell you: [[Verification successful]] - click [[Send my code]] - or [[Verification failed]], or that we could not check just now. Either way you carry on and sign in, or register, with a code as anyone does: a former employee keeps every right over their consents.",
-          "You are signed out after 30 minutes without activity. [[Sign out]] is at the bottom of the menu.",
+          "You are signed out after 30 minutes without activity. [[Sign out]] is in the card your initials open, at the top right.",
           "If you have not yet confirmed that you are over 18, we ask you to before you give a new consent. You can still withdraw a consent or make a request without it.",
         ],
       },
@@ -169,7 +169,7 @@ export const SECTIONS: HelpSection[] = [
         kind: "steps",
         items: [
           "Click [[My requests]], then [[Make a request]].",
-          "Choose [[What are you asking for]]: [[Access (s.11)]], [[Erasure (s.12(3))]] or [[Grievance (s.13)]]. A request is about everything we hold about you - every project and every consent.",
+          "Choose [[What are you asking for]]: [[Access (s.11)]], [[Erasure (s.12(3))]] or [[Complaint (grievance) (s.13)]]. A request is about everything we hold about you - every project and every consent.",
           "Say what you want in [[Your request]]. To send documents with it - a proof of who you are, a letter, a screenshot - click [[Add documents]]: PDF, image, text or Word, up to 10 files of 25 MB each.",
           "Click [[Send the request]]. Your documents are sent once the request is recorded; if one is not accepted you are told which, and the request stands.",
           "You are given a reference, [[RR-…]], and the date you will hear by. Signed in, your request counts as verified and the clock starts at once.",
@@ -243,7 +243,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "steps",
         items: [
-          "On [[My requests]], find [[Somebody to act for you]].",
+          "On [[My nominations]], find [[Somebody to act for you]].",
           "Enter [[Their name]], [[Their mobile]] and optionally [[Their email]], and tick [[Which of your rights they may exercise]].",
           "Click [[Nominate]]. It shows [[Waiting for the nominee to accept]]; we send them a link.",
           "When they accept with a code, it shows [[In place]]. Nothing happens until the event you named.",
@@ -268,7 +268,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "list",
         items: [
-          "[[My profile]], in the account menu under your name, shows your name, contacts, status, and when you confirmed you are over 18.",
+          "[[My profile]], in the card your initials open at the top right, shows your name, contacts, status, and when you confirmed you are over 18.",
           "Changing your mobile, or adding a second email, is confirmed with a code sent to it; until then it cannot sign you in.",
           "If you are under 18, your profile says so: we cannot record consent from you.",
         ],

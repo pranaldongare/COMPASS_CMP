@@ -12,20 +12,18 @@
  */
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCheck, Fingerprint, PenLine, UserRoundCheck } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { ChosenHead } from "@/components/data-display/pick-list";
 import { FileInput } from "@/components/forms";
-import { BrandMark } from "@/components/ui/graphics";
+import { CodeField } from "@/components/ui/sign-in-fields";
+import { PublicFoot, PublicMessage, PublicPage } from "@/components/layout/public-page";
 import {
   Alert,
   Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   Select,
@@ -147,35 +145,22 @@ function NomineeForm() {
   }
 
   return (
-    <div className="min-h-dvh bg-bg-subtle">
-      <header className="brand-gradient">
-        <div className="mx-auto max-w-2xl px-4 py-10">
-          <span className="grid size-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <BrandMark className="size-6 text-white" />
-          </span>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white">
-            Acting for someone who nominated you
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
-            Section 14. If the person who nominated you has died or cannot act, you may
-            exercise the rights they granted you. We verify you against the contact they
-            recorded, and we decide whether the event is evidenced before anything runs.
-          </p>
-        </div>
-      </header>
-
-      <main id="main" className="mx-auto max-w-2xl space-y-5 px-4 py-8">
+    <PublicPage
+      doors
+      icon={UserRoundCheck}
+      title="Acting for someone who nominated you"
+      lede="If the person who nominated you has died or cannot act, you may exercise the rights they granted you (section 14). We verify you against the contact they recorded, and decide whether the event is evidenced before anything runs."
+    >
+      <div className="space-y-4">
         {done ? (
-          <Alert tone="success" title={`Recorded as ${done.reference}`}>
+          <PublicMessage icon={CheckCheck} title={`Recorded as ${done.reference}`}>
             <p>{done.message}</p>
-          </Alert>
+          </PublicMessage>
         ) : (
           <>
-            <Card>
-              <CardHeader>
-                <CardTitle>1. Who you are</CardTitle>
-              </CardHeader>
-              <CardBody>
+            <section className="chosen chart-in">
+              <ChosenHead icon={Fingerprint} title="1. Who you are" />
+              <div className="chosen-body">
                 <form method="post" onSubmit={start} noValidate className="space-y-4">
                   {error && !started && <Alert tone="danger">{error}</Alert>}
                   <Field
@@ -227,10 +212,10 @@ function NomineeForm() {
                         </p>
                       )}
                       {resendError && <Alert tone="danger">{resendError}</Alert>}
-                      <div className="flex flex-wrap justify-between gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="secondary"
                           loading={resending}
                           onClick={resend}
                         >
@@ -247,31 +232,16 @@ function NomineeForm() {
                     </Button>
                   )}
                 </form>
-              </CardBody>
-            </Card>
+              </div>
+            </section>
 
             {started && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>2. The request</CardTitle>
-                </CardHeader>
-                <CardBody>
+              <section className="chosen chart-in">
+                <ChosenHead icon={PenLine} title="2. The request" />
+                <div className="chosen-body">
                   <form method="post" onSubmit={submit} noValidate className="space-y-4">
                     {error && <Alert tone="danger">{error}</Alert>}
-                    <Field label="The code we sent" required>
-                      {(p) => (
-                        <Input
-                          {...p}
-                          value={code}
-                          // Digits only, as the server's schema takes them: a
-                          // stray space or letter would be its 422, in its words.
-                          onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={10}
-                        />
-                      )}
-                    </Field>
+                    <CodeField label="The code we sent" value={code} onChange={setCode} />
                     <Field label="What you are asking for on their behalf" required>
                       {(p) => (
                         <Select {...p} value={type} onChange={(e) => setType(e.target.value as RightsRequestType)}>
@@ -313,22 +283,19 @@ function NomineeForm() {
                       Record the request
                     </Button>
                   </form>
-                </CardBody>
-              </Card>
+                </div>
+              </section>
             )}
           </>
         )}
 
-        <p className="mt-4 text-center text-xs">
-          <Link
-            href="/rights"
-            className="inline-flex items-center gap-1 text-text-subtle underline underline-offset-2 hover:text-text-muted"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            Your rights under the Act
-          </Link>
-        </p>
-      </main>
-    </div>
+      </div>
+      <PublicFoot>
+        <Link href="/rights">
+          <ArrowLeft aria-hidden="true" />
+          Your rights under the Act
+        </Link>
+      </PublicFoot>
+    </PublicPage>
   );
 }

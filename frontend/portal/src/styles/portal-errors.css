@@ -1,0 +1,319 @@
+/* ===========================================================================
+   Error pages (2026-12-25): components/errors.
+
+   The code in pale figures of the sidebar's green, and its first zero in the
+   green of what is pressed: a lock for 403, an outline for 404, a cracked ring
+   for 500, the time to the next try for 503. A white disc goes with each, as
+   the discs on the sign-in page do. All of it is the theme's own colours.
+   =========================================================================== */
+
+.err {
+  --size: 10.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - 8rem);
+  padding: 2rem 1rem 4rem;
+  text-align: center;
+}
+.err[data-inside] {
+  --size: 6.5rem;
+  min-height: 0;
+  padding-block: 2.5rem;
+}
+.err-whole {
+  display: grid;
+  min-height: 100dvh;
+  align-content: center;
+  background:
+    radial-gradient(
+      48rem 26rem at 50% 46%,
+      color-mix(in oklab, var(--rail-top) 60%, transparent),
+      transparent 70%
+    ),
+    var(--page-bg);
+}
+.err-brand {
+  position: absolute;
+  top: 1.75rem;
+  left: 0;
+  width: 100%;
+  padding-inline: 2rem;
+}
+
+/* ------------------------------------------------------------- the code */
+
+.err-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--size) * 0.86);
+  margin-bottom: calc(var(--size) * 0.13);
+  color: var(--rail-end);
+  font-size: var(--size);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  user-select: none;
+}
+.err-last {
+  transform-origin: 78% 82%;
+}
+/* As tall as a figure stands, and a little over, as a drawn zero is. */
+.err-zero {
+  position: relative;
+  flex: none;
+  width: calc(var(--size) * 0.555);
+  height: calc(var(--size) * 0.74);
+  margin-inline: calc(var(--size) * 0.045);
+}
+.err-zero > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.err-path {
+  position: absolute;
+  inset: 0;
+}
+.err-chip {
+  position: absolute;
+  top: 74%;
+  left: 88%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--size) * 0.27);
+  height: calc(var(--size) * 0.27);
+  margin: calc(var(--size) * -0.135);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-icon);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 0.5rem 1.25rem -0.5rem color-mix(in oklab, var(--text) 45%, transparent);
+}
+.err-chip > svg {
+  width: 52%;
+  height: 52%;
+  stroke-width: 2.25;
+}
+
+/* 403: the key is tried, and does not turn. */
+.err-hole {
+  fill: var(--surface);
+}
+[data-code="403"] .err-chip {
+  animation: err-key 5s cubic-bezier(0.4, 0, 0.2, 1) 0.5s infinite;
+}
+@keyframes err-key {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-58%, -34%);
+  }
+  16%,
+  24% {
+    transform: translate(-58%, -34%) rotate(-16deg);
+  }
+  20%,
+  28% {
+    transform: translate(-58%, -34%) rotate(12deg);
+  }
+  32% {
+    transform: translate(-58%, -34%);
+  }
+}
+
+/* 404: the glass follows the outline. Two swings a quarter apart make the
+   ellipse, so it stays upright and needs no path. */
+.err-gone {
+  stroke: var(--disc-from);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 11;
+}
+[data-code="404"] .err-path {
+  animation: err-across 6s cubic-bezier(0.37, 0, 0.63, 1) -3s infinite alternate;
+}
+[data-code="404"] .err-chip {
+  top: 50%;
+  left: 50%;
+  animation: err-down 6s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+@keyframes err-across {
+  from {
+    transform: translateX(-34%);
+  }
+  to {
+    transform: translateX(34%);
+  }
+}
+@keyframes err-down {
+  from {
+    transform: translateY(calc(var(--size) * -0.29));
+  }
+  to {
+    transform: translateY(calc(var(--size) * 0.29));
+  }
+}
+
+/* 500: the zero cracks once, and the last figure leans on it. */
+.err-half {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: err-crack 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 250ms both;
+}
+.err-half[data-half="l"] {
+  --to: translate(-5px, 0) rotate(-4deg);
+}
+.err-half[data-half="r"] {
+  --to: translate(5px, 2px) rotate(5deg);
+}
+@keyframes err-crack {
+  from {
+    transform: none;
+  }
+  to {
+    transform: var(--to);
+  }
+}
+[data-code="500"] .err-last {
+  animation: err-lean 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 420ms both;
+}
+@keyframes err-lean {
+  to {
+    transform: rotate(9deg);
+  }
+}
+[data-code="500"] .err-chip {
+  animation: err-mend 4s ease-in-out 1.2s infinite;
+}
+@keyframes err-mend {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  8%,
+  22% {
+    transform: rotate(-22deg);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+}
+
+/* 503: the ring is the time that is left, and the number says it. */
+.err-track,
+.err-time {
+  stroke-width: 26;
+}
+.err-track {
+  stroke: var(--rail-end);
+}
+.err-time {
+  stroke: var(--disc-from);
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 1s linear;
+}
+.err-time[data-state="asking"] {
+  stroke-dasharray: 22 78;
+  animation: err-asking 1.1s linear infinite;
+  transition: none;
+}
+.err-time[data-state="offline"] {
+  stroke-dasharray: 0 100;
+}
+@keyframes err-asking {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.err-left {
+  fill: var(--title);
+  font-size: 33px;
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+[data-code="503"] .err-chip {
+  top: 86%;
+  left: 98%;
+  animation: err-beat 2s ease-in-out infinite;
+}
+@keyframes err-beat {
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+/* ------------------------------------------------------------ the words */
+
+.err-title {
+  color: var(--title);
+  font-size: var(--f-page);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.err[data-inside] .err-title {
+  font-size: var(--f-lead);
+}
+.err-text {
+  max-width: 34rem;
+  margin-top: 0.4375rem;
+  color: var(--text-muted);
+  font-size: var(--f-head);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.err-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 1.375rem;
+}
+.err-ref {
+  margin-top: 1.25rem;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+}
+.err-ref > span {
+  color: var(--text);
+  font-weight: 600;
+  user-select: all;
+}
+
+@media (max-width: 40rem) {
+  .err {
+    --size: 8rem;
+  }
+  .err-brand {
+    display: flex;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .err :is(.err-path, .err-chip, .err-half, .err-last, .err-time) {
+    animation: none !important;
+    transition: none !important;
+  }
+  .err-half {
+    transform: var(--to);
+  }
+  [data-code="404"] .err-chip {
+    top: 82%;
+    left: 80%;
+  }
+  [data-code="500"] .err-last {
+    transform: rotate(9deg);
+  }
+}

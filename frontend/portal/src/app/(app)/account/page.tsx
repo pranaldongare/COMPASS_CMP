@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { Mail, Monitor, UserRound } from "lucide-react";
+import { Mail, Monitor, Phone, UserRound } from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
@@ -17,6 +17,7 @@ import { NameEditor } from "@/features/account/components/name-editor";
 import { SessionsCard } from "@/features/account/components/sessions-card";
 import {
   Alert,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -38,7 +39,7 @@ import {
   useUpdateMe,
   useVerifyContact,
 } from "@/features/account";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 
 const TABS = ["contacts", "sessions"] as const;
@@ -58,7 +59,7 @@ export default function AccountPage() {
         description="Who you are signed in as, and where else you are signed in."
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         {/* `min-w-0`: a grid item's automatic minimum is its content's width, so
             one unbreakable line - a session's user-agent string, truncated on
             one line - stretched this column to 811px on a 412px phone and
@@ -66,7 +67,7 @@ export default function AccountPage() {
             below actually truncate. */}
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onValueChange={setTab} label="My profile" layout="underline">
-            <TabList>
+            <TabList className="tabs-line">
               <Tab value="contacts" icon={Mail}>
                 Contacts
               </Tab>
@@ -88,14 +89,15 @@ export default function AccountPage() {
           </Tabs>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <UserRound className="size-4" aria-hidden="true" />
+        <Card className="chosen order-first min-w-0 lg:order-none">
+          <div className="me-head picture-band">
+            <Avatar name={me.full_name} className="me-face" />
+            <h2 className="part-name justify-center">
+              <UserRound aria-hidden="true" />
               Identity
-            </CardTitle>
-          </CardHeader>
-          <CardBody>
+            </h2>
+          </div>
+          <CardBody className="me-facts">
             <DescriptionList>
               <DescriptionItem term="Name">
                 <NameEditor name={me.full_name} />
@@ -120,7 +122,7 @@ export default function AccountPage() {
               <DescriptionItem term="Person type">
                 {/* Separate from role on purpose: a DPO is also an employee, and
                     a change of employment must not alter permissions. */}
-                {me.person_type ?? "—"}
+                {me.person_type ? humanise(me.person_type) : "—"}
               </DescriptionItem>
               <DescriptionItem term="Status">
                 <StatusBadge kind="user" value={me.status} />
@@ -177,12 +179,8 @@ function ContactsCard({ me }: { me: Me }) {
           <Mail className="size-4" aria-hidden="true" />
           Contacts
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          How we reach you, and how you sign in. A contact you add works only once a code
-          sent to it has come back.
-        </p>
       </CardHeader>
-      <CardBody className="space-y-4">
+      <CardBody className="space-y-2.5">
         {me.email && (
           <ContactRow
             testId="contact-email"
@@ -326,26 +324,30 @@ function ContactRow({
   }
 
   return (
-    <div
-      data-testid={testId}
-      className="space-y-2 border-b border-border pb-4 last:border-0 last:pb-0"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
+    <div data-testid={testId} className="space-y-3 rounded-xl border border-border p-4">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <span aria-hidden="true" className="fact-disc">
+          {inputType === "tel" ? <Phone /> : <Mail />}
+        </span>
+        <div className="min-w-0 flex-1 basis-40">
           <p className="text-xs font-medium text-text-muted">{label}</p>
           {/* A long address wraps inside its box rather than running under the
               buttons, where on a phone it caught the tap meant for them. */}
-          <p className="text-sm break-all">
-            {value ?? <span className="text-text-muted">None given</span>}
+          <p className="text-sm font-semibold break-all">
+            {value ?? <span className="font-normal text-text-muted">None given</span>}
           </p>
           {hint && <p className="mt-0.5 max-w-prose text-xs text-text-subtle">{hint}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {value &&
             (verifiedAt ? (
-              <Badge tone="success">Confirmed</Badge>
+              <Badge tone="success" dot>
+                Confirmed
+              </Badge>
             ) : (
-              <Badge tone="warning">Not confirmed</Badge>
+              <Badge tone="warning" dot>
+                Not confirmed
+              </Badge>
             ))}
           {value && !verifiedAt && mode === "view" && (
             <Button
@@ -360,7 +362,7 @@ function ContactRow({
           {onSave && mode === "view" && (
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={() => {
                 setDraft(value ?? "");
                 setError(null);

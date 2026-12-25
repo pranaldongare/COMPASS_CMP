@@ -9,21 +9,29 @@
  */
 "use client";
 
-import { ShieldAlert } from "lucide-react";
+import {
+  CircleHelp,
+  ListChecks,
+  type LucideIcon,
+  ShieldAlert,
+  UserRound,
+  Wrench,
+} from "lucide-react";
 
+import { ChosenHead } from "@/components/data-display/pick-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { EmptyQueue } from "@/components/ui/graphics";
-import { Alert, Card, CardBody, CardHeader, CardTitle, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Alert, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { useMyBreachNotices } from "@/features/breach-notices";
 import { formatDateTime } from "@/lib/format";
 import type { MyBreachNotice } from "@/types";
 
-const SECTIONS: Array<{ key: keyof MyBreachNotice; heading: string }> = [
-  { key: "what_happened", heading: "What happened" },
-  { key: "consequences", heading: "What it may mean for you" },
-  { key: "measures", heading: "What we have done, and are doing" },
-  { key: "protective_steps", heading: "What you can do" },
-  { key: "contact", heading: "Questions" },
+const SECTIONS: Array<{ key: keyof MyBreachNotice; heading: string; icon: LucideIcon }> = [
+  { key: "what_happened", heading: "What happened", icon: ShieldAlert },
+  { key: "consequences", heading: "What it may mean for you", icon: UserRound },
+  { key: "measures", heading: "What we have done, and are doing", icon: Wrench },
+  { key: "protective_steps", heading: "What you can do", icon: ListChecks },
+  { key: "contact", heading: "Questions", icon: CircleHelp },
 ];
 
 export default function BreachNoticesPage() {
@@ -53,25 +61,34 @@ export default function BreachNoticesPage() {
         </Card>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {notices.map((n) => (
-          <Card key={n.notice_uuid}>
-            <CardHeader>
-              <CardTitle>
-                <ShieldAlert className="mr-2 inline size-4" aria-hidden="true" />
-                {n.reference}
-                {n.version > 1 && ` - update ${n.version - 1}`}
-              </CardTitle>
-              <p className="mt-1 text-xs text-text-muted">Written to your account {formatDateTime(n.delivered_at)}</p>
-            </CardHeader>
-            <CardBody className="space-y-4">
-              {SECTIONS.map((s) => (
-                <section key={s.key}>
-                  <h2 className="text-sm font-semibold">{s.heading}</h2>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(n[s.key])}</p>
+          <Card key={n.notice_uuid} className="chosen">
+            <ChosenHead
+              icon={ShieldAlert}
+              title={
+                <>
+                  {n.reference}
+                  {n.version > 1 && ` - update ${n.version - 1}`}
+                </>
+              }
+              note={`Written to your account ${formatDateTime(n.delivered_at)}`}
+            />
+            <div className="chosen-body grid gap-5">
+              {SECTIONS.map(({ key, heading, icon: Icon }) => (
+                <section key={key} className="told">
+                  <span aria-hidden="true" className="fact-disc">
+                    <Icon />
+                  </span>
+                  <div className="min-w-0">
+                    <h2>{heading}</h2>
+                    <p className="mt-1 max-w-prose text-sm leading-relaxed whitespace-pre-wrap">
+                      {String(n[key])}
+                    </p>
+                  </div>
                 </section>
               ))}
-            </CardBody>
+            </div>
           </Card>
         ))}
       </div>

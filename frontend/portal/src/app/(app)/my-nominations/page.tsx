@@ -19,7 +19,7 @@ export default function MyNominationsPage() {
         title="My nominations"
         description="Name someone to act for you if you die or cannot act, and see who has named you."
       />
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* First: something somebody else needs from you is more pressing
             than something you may one day arrange. Absent when there is none. */}
         <NomineeOfCard />

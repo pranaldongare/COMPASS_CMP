@@ -207,15 +207,11 @@ export function MyRequestForm({
         <DocumentPicker files={documents} onChange={setDocuments} />
 
         {type === "grievance" && (
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
-              {...form.register("about_dpo")}
-            />
+          <label className="tick-box">
+            <input type="checkbox" className="tick" {...form.register("about_dpo")} />
             <span>
               This complaint is about the Data Protection Officer&apos;s own decisions.
-              <span className="block text-xs text-text-subtle">
+              <span className="tick-note">
                 It will be reviewed by somebody independent of the DPO.
               </span>
             </span>

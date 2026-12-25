@@ -18,23 +18,20 @@
  */
 "use client";
 
-import { ArrowLeft, Download, Plus } from "lucide-react";
-import Link from "next/link";
+import { Download, Plus, ShieldQuestion } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { Chosen, PickItem, PickLayout } from "@/components/data-display/pick-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
+import { Alert, Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  Mono,
-  Skeleton,
-} from "@/components/ui/primitives";
-import { REQUEST_TYPE_COPY, RequestStatusBadge } from "@/features/rights/components/copy";
+  REQUEST_ICON,
+  REQUEST_TYPE_COPY,
+  RequestStatusBadge,
+} from "@/features/rights/components/copy";
 import { MyRequestForm } from "@/features/rights/components/request-form";
 import { RequestDetail } from "@/features/rights/components/request-detail";
 import {
@@ -145,11 +142,12 @@ export default function MyRequestsPage() {
       )}
 
       {shown.length > 0 && current && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-          <Card className={cn("overflow-hidden", chosen && "hidden lg:block")}>
-            <ul aria-label="Your requests">
+        <PickLayout
+          open={Boolean(chosen)}
+          list={
+            <ul aria-label="Your requests" className="pick-list">
               {shown.map((r) => (
-                <li key={r.request_uuid} className="border-b border-border last:border-b-0">
+                <li key={r.request_uuid} className="min-w-0">
                   <RequestRow
                     request={r}
                     selected={r.request_uuid === current.request_uuid}
@@ -158,24 +156,14 @@ export default function MyRequestsPage() {
                 </li>
               ))}
             </ul>
-          </Card>
-
-          <Card
+          }
+        >
+          <Chosen
             id="request-detail"
-            className={cn(
-              "scroll-mt-24 p-5 lg:sticky lg:top-6",
-              !chosen && "hidden lg:block",
-            )}
+            open={Boolean(chosen)}
+            back="All requests"
+            onBack={() => setChosen(null)}
           >
-            <Button
-              variant="ghost"
-              size="sm"
-              className="mb-3 lg:hidden"
-              onClick={() => setChosen(null)}
-            >
-              <ArrowLeft className="size-4" />
-              All requests
-            </Button>
             <RequestDetail
               key={current.request_uuid}
               request={current}
@@ -187,22 +175,9 @@ export default function MyRequestsPage() {
               followedBy={followers.get(current.request_uuid) ?? []}
               onJump={choose}
             />
-          </Card>
-        </div>
+          </Chosen>
+        </PickLayout>
       )}
-
-      {/* Nominations have their own page (UX review): below every request
-          was the last place anybody looked for them. */}
-      <p className="mt-8 text-sm text-text-muted">
-        Naming someone to act for you, or acting for someone who named you, is under{" "}
-        <Link
-          href="/my-nominations"
-          className="font-medium text-accent-text underline underline-offset-2"
-        >
-          My nominations
-        </Link>
-        .
-      </p>
 
       <Dialog open={asking} onOpenChange={(next) => !next && stopAsking()}>
         <DialogContent
@@ -234,40 +209,33 @@ function RequestRow({
 }) {
   const closed = r.status === "closed";
   const answered = r.responded_at ?? r.closed_at;
+  const waiting = r.verification_status === "pending" && !closed;
   return (
-    <button
-      type="button"
-      aria-current={selected ? "true" : undefined}
-      onClick={onChoose}
-      className={cn(
-        "block w-full px-4 py-3 text-left transition-colors hover:bg-surface-hover",
-        selected &&
-          "bg-accent-subtle shadow-[inset_3px_0_0_var(--accent)] hover:bg-accent-subtle",
-      )}
-    >
-      <span className="flex items-center justify-between gap-2">
-        <Mono className="text-sm font-semibold">{r.reference}</Mono>
-        <RequestStatusBadge status={r.status} outcome={r.outcome} voice="self" />
-      </span>
-      <span className="mt-0.5 block text-xs text-text-muted">
-        {REQUEST_TYPE_COPY[r.request_type].label} ·{" "}
-        {closed && answered
+    <PickItem
+      icon={REQUEST_ICON[r.request_type]}
+      name={REQUEST_TYPE_COPY[r.request_type].label}
+      note={`${r.reference} · ${
+        closed && answered
           ? `answered ${formatDate(answered)}`
-          : `answer by ${formatDate(r.due_at)}`}
-      </span>
-      <span className="mt-0.5 line-clamp-1 text-xs text-text-subtle">{r.request_text}</span>
-      {r.download_available && (
-        <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent-text">
-          <Download className="size-3" aria-hidden="true" />
-          Ready to download
-          {r.download_expires_at && ` until ${formatDate(r.download_expires_at)}`}
-        </span>
-      )}
-      {r.verification_status === "pending" && !closed && (
-        <span className="mt-1 block text-xs font-medium text-warning-text">
-          Confirm it was you
-        </span>
-      )}
-    </button>
+          : `answer by ${formatDate(r.due_at)}`
+      }`}
+      end={<RequestStatusBadge status={r.status} outcome={r.outcome} voice="self" />}
+      more={
+        r.download_available ? (
+          <>
+            <Download aria-hidden="true" />
+            Ready to download
+            {r.download_expires_at && ` until ${formatDate(r.download_expires_at)}`}
+          </>
+        ) : waiting ? (
+          <>
+            <ShieldQuestion aria-hidden="true" />
+            Confirm it was you
+          </>
+        ) : undefined
+      }
+      selected={selected}
+      onChoose={onChoose}
+    />
   );
 }

@@ -15,22 +15,23 @@
  */
 "use client";
 
-import { ShieldAlert, X } from "lucide-react";
+import {
+  CircleHelp,
+  KeyRound,
+  ListChecks,
+  type LucideIcon,
+  ShieldAlert,
+  Unlink,
+  UserRound,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
-import { BrandMark } from "@/components/ui/graphics";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { ChosenHead } from "@/components/data-display/pick-list";
+import { CodePanel, PublicMessage, PublicPage } from "@/components/layout/public-page";
+import { Button, Skeleton } from "@/components/ui/primitives";
 import {
   NOTICE_SECTIONS,
   getNoticeLink,
@@ -43,6 +44,15 @@ import {
 } from "@/features/breach-notices";
 import { ApiError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
+
+/** Beside the notice's sections, in the Rule's order. */
+const SECTION_ICONS: LucideIcon[] = [
+  ShieldAlert,
+  UserRound,
+  Wrench,
+  ListChecks,
+  CircleHelp,
+];
 
 type Phase = "loading" | "invalid" | "code" | "open";
 
@@ -68,58 +78,44 @@ export default function BreachNoticeLinkPage() {
   const shown: Phase = valid ? phase : "invalid";
 
   return (
-    <div className="min-h-dvh bg-bg-subtle">
-      <header className="brand-gradient">
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
-          <span className="grid size-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <BrandMark className="size-6 text-white" />
-          </span>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            A personal data breach notice
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
-            A personal data breach may affect your personal data. This notice says what
-            happened, what it may mean for you, what we are doing about it, what you can do,
-            and whom to ask.
+    <PublicPage
+      icon={ShieldAlert}
+      title="A personal data breach notice"
+      lede="A personal data breach may affect your personal data. This notice says what happened, what it may mean for you, what we are doing about it, what you can do, and whom to ask."
+    >
+      {shown === "loading" && <Skeleton className="h-48" />}
+
+      {shown === "invalid" && (
+        <PublicMessage icon={Unlink} title="This link is not valid">
+          <p>
+            It may have been cut short when it was copied, or replaced by a newer one. Check
+            the text we sent you, or contact the Privacy Office.
           </p>
-        </div>
-      </header>
+        </PublicMessage>
+      )}
 
-      <main id="main" className="mx-auto max-w-3xl px-4 py-8">
-        {shown === "loading" && <Skeleton className="h-48" />}
+      {shown === "code" && link && (
+        <CodeStep
+          token={token}
+          link={link}
+          onOpened={(opened) => {
+            setNotice(opened);
+            setPhase("open");
+          }}
+          onInvalid={() => setPhase("invalid")}
+        />
+      )}
 
-        {shown === "invalid" && (
-          <Alert tone="warning" title="This link is not valid">
-            <p>
-              It may have been cut short when it was copied, or replaced by a newer one.
-              Check the text we sent you, or contact the Privacy Office.
-            </p>
-          </Alert>
-        )}
-
-        {shown === "code" && link && (
-          <CodeStep
-            token={token}
-            link={link}
-            onOpened={(opened) => {
-              setNotice(opened);
-              setPhase("open");
-            }}
-            onInvalid={() => setPhase("invalid")}
-          />
-        )}
-
-        {shown === "open" && notice && (
-          <NoticeView
-            notice={notice}
-            onClose={() => {
-              setNotice(null);
-              setPhase("code");
-            }}
-          />
-        )}
-      </main>
-    </div>
+      {shown === "open" && notice && (
+        <NoticeView
+          notice={notice}
+          onClose={() => {
+            setNotice(null);
+            setPhase("code");
+          }}
+        />
+      )}
+    </PublicPage>
   );
 }
 
@@ -177,60 +173,34 @@ function CodeStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Breach {link.reference}</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-4 text-sm">
-        <p>
-          The notice is shown once you enter a code we send by text. We will send a
-          six-digit code to <span className="font-medium">{link.code_goes_to}</span>, the
-          mobile we sent this link to.
-        </p>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <Button
-          variant={sent ? "secondary" : "primary"}
-          className="w-full sm:w-auto"
-          loading={pending === "send"}
-          disabled={pending !== null}
-          onClick={send}
-        >
-          {sent ? "Resend code" : "Send code"}
-        </Button>
-        {sent && (
-          <p className="text-text-muted" role="status">
+    <CodePanel
+      icon={KeyRound}
+      title={
+        <>
+          Breach <span className="whitespace-nowrap">{link.reference}</span>
+        </>
+      }
+      sent={
+        sent && (
+          <>
             {sent} It expires in ten minutes, or after five wrong tries; then send a new
             one.
-          </p>
-        )}
-        {sent && (
-          <form method="post" noValidate onSubmit={open} className="space-y-3">
-            <Field label="Six-digit code" required>
-              {(p) => (
-                <Input
-                  {...p}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="000000"
-                  className="text-center font-mono text-lg tracking-[0.4em]"
-                />
-              )}
-            </Field>
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full sm:w-auto"
-              loading={pending === "open"}
-              disabled={code.length !== 6 || pending !== null}
-            >
-              Open the notice
-            </Button>
-          </form>
-        )}
-      </CardBody>
-    </Card>
+          </>
+        )
+      }
+      error={error}
+      code={code}
+      onCode={setCode}
+      onSend={send}
+      onOpen={open}
+      open="Open the notice"
+      sending={pending === "send"}
+      opening={pending === "open"}
+    >
+      The notice is shown once you enter a code we send by text. We will send a six-digit
+      code to <span className="font-semibold">{link.code_goes_to}</span>, the mobile we sent
+      this link to.
+    </CodePanel>
   );
 }
 
@@ -243,38 +213,42 @@ function NoticeView({
 }) {
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <ShieldAlert className="mr-2 inline size-4" aria-hidden="true" />
-            Breach {notice.reference}
-            {notice.version > 1 && ` - update ${notice.version - 1}`}
-          </CardTitle>
-          {notice.approved_at && (
-            <p className="mt-1 text-xs text-text-muted">
-              Issued {formatDate(notice.approved_at)}
-            </p>
-          )}
-        </CardHeader>
-        <CardBody className="space-y-5">
-          {NOTICE_SECTIONS.map((s) => (
-            <section key={s.key} aria-labelledby={`notice-${s.key}`}>
-              {/* Under the card's title, which is the page's second level. */}
-              <h3 id={`notice-${s.key}`} className="text-base font-semibold">
-                {s.heading}
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap">
-                {notice[s.key]}
-              </p>
-            </section>
-          ))}
-        </CardBody>
-      </Card>
+      <section className="chosen chart-in">
+        <ChosenHead
+          icon={ShieldAlert}
+          title={
+            <>
+              Breach <span className="whitespace-nowrap">{notice.reference}</span>
+              {notice.version > 1 && ` - update ${notice.version - 1}`}
+            </>
+          }
+          note={notice.approved_at && `Issued ${formatDate(notice.approved_at)}`}
+        />
+        <div className="chosen-body grid gap-5">
+          {NOTICE_SECTIONS.map((s, i) => {
+            const Icon = SECTION_ICONS[i] ?? CircleHelp;
+            return (
+              <section key={s.key} aria-labelledby={`notice-${s.key}`} className="told">
+                <span aria-hidden="true" className="fact-disc">
+                  <Icon />
+                </span>
+                <div className="min-w-0">
+                  {/* Under the card's title, which is the page's second level. */}
+                  <h3 id={`notice-${s.key}`}>{s.heading}</h3>
+                  <p className="mt-1 max-w-prose text-sm leading-relaxed whitespace-pre-wrap">
+                    {notice[s.key]}
+                  </p>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </section>
       <p className="text-xs text-text-subtle">
         Nothing is saved on this device. To read the notice again, open the link in our text
         and ask for a new code.
       </p>
-      <Button variant="ghost" size="sm" onClick={onClose}>
+      <Button variant="secondary" size="sm" onClick={onClose}>
         <X className="size-4" aria-hidden="true" />
         Close the notice
       </Button>

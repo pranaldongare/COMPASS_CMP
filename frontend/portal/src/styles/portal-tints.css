@@ -1,0 +1,411 @@
+/* ===========================================================================
+   Colour themes (2026-12-24)
+
+   Mint is the portal's own look, in portal-theme.css and portal-content.css.
+   A person may choose another on their account card: components/layout/tint.ts
+   sets `data-tint` on the root. Each theme is a combination of colours chosen by
+   hand for it, and one sheet below that says what they are used for:
+
+     brand   what is filled: a button, the page you are on; white is read on it
+     blend   what a fill runs to: a neighbour as deep as it, so white still reads
+     mate    the partner: the second colour in a chart, the end of a bar
+     lift    the brand's lighter step: the top of an icon, a dot, a line at night
+     deep    names, links and states          ink, quiet   the two text colours
+     page    the ground, nearly neutral       card         what is read on it
+     tint    the band over a table or card    line         every border
+     rail    the sidebar, running to `rail-2`
+
+   The same rules as mint: one theme, one colour for every state, no red. White
+   on `brand` and on `blend` is 4.5:1, `quiet` on a band 5.4:1 and `deep` on one
+   6.4:1, or more. Neighbours in a chart are told apart by a colour-blind eye too.
+
+   The colours are set on any element that names a theme, not only the root, so
+   the circles on the card show the themes' own.
+   =========================================================================== */
+
+/* Mint, for its circle alone. */
+[data-tint="mint"] {
+  --c-brand: #4baa74;
+  --c-blend: #378759;
+  --c-mate: #8ad3a9;
+  --c-rail-2: #c1e8d0;
+}
+
+/* Emerald, blending to sea green; aqua beside it. */
+[data-tint="emerald"] {
+  --c-brand: #08855a;
+  --c-blend: #0a7d86;
+  --c-lift: #2fb886;
+  --c-deep: #0a6545;
+  --c-ink: #17382b;
+  --c-quiet: #4a675a;
+  --c-page: #f7fcf9;
+  --c-card: #ffffff;
+  --c-tint: #e7f7ef;
+  --c-line: #d7eae0;
+  --c-rail: #dcf6e8;
+  --c-rail-2: #c9ecec;
+  --c-mate: #45b8cb;
+}
+:is(.dark[data-tint="emerald"], .dark [data-tint="emerald"]) {
+  --c-brand: #0a875b;
+  --c-blend: #0a7d86;
+  --c-lift: #40c795;
+  --c-deep: #98e6c4;
+  --c-ink: #ecf9f3;
+  --c-quiet: #b3d1c4;
+  --c-page: #11271f;
+  --c-card: #173329;
+  --c-tint: #1f4336;
+  --c-line: #2b5747;
+  --c-rail: #183b2f;
+  --c-rail-2: #1a474a;
+  --c-mate: #57c5d6;
+}
+
+/* Teal, blending to ocean blue; periwinkle beside it. */
+[data-tint="teal"] {
+  --c-brand: #0b8190;
+  --c-blend: #1c72bd;
+  --c-lift: #2db4c0;
+  --c-deep: #0b5f6c;
+  --c-ink: #143841;
+  --c-quiet: #48656d;
+  --c-page: #f6fbfc;
+  --c-card: #ffffff;
+  --c-tint: #e3f5f7;
+  --c-line: #d3e7ea;
+  --c-rail: #d6f3f3;
+  --c-rail-2: #cbe5f9;
+  --c-mate: #6f9df5;
+}
+:is(.dark[data-tint="teal"], .dark [data-tint="teal"]) {
+  --c-brand: #0b8190;
+  --c-blend: #1c72bd;
+  --c-lift: #45bfc9;
+  --c-deep: #9be3ea;
+  --c-ink: #eaf8f9;
+  --c-quiet: #b1ced3;
+  --c-page: #10272d;
+  --c-card: #16343b;
+  --c-tint: #1d444c;
+  --c-line: #295861;
+  --c-rail: #17393f;
+  --c-rail-2: #1b4359;
+  --c-mate: #85aefb;
+}
+
+/* Blue, blending to indigo; cyan beside it. */
+[data-tint="blue"] {
+  --c-brand: #1f6ce4;
+  --c-blend: #5a55ec;
+  --c-lift: #58a1fb;
+  --c-deep: #1650b5;
+  --c-ink: #182d50;
+  --c-quiet: #4f617d;
+  --c-page: #f7faff;
+  --c-card: #ffffff;
+  --c-tint: #e7f0fe;
+  --c-line: #d8e4f5;
+  --c-rail: #e0ebff;
+  --c-rail-2: #c9e6fb;
+  --c-mate: #35bcdc;
+}
+:is(.dark[data-tint="blue"], .dark [data-tint="blue"]) {
+  --c-brand: #2a72e6;
+  --c-blend: #5a55ec;
+  --c-lift: #66a9fd;
+  --c-deep: #aed0ff;
+  --c-ink: #edf4ff;
+  --c-quiet: #b5c6e0;
+  --c-page: #13213a;
+  --c-card: #1a2c4b;
+  --c-tint: #22395f;
+  --c-line: #2f4a74;
+  --c-rail: #1b3054;
+  --c-rail-2: #1d4567;
+  --c-mate: #4fc9e6;
+}
+
+/* Indigo, blending to violet; sky beside it. */
+[data-tint="indigo"] {
+  --c-brand: #5b57ee;
+  --c-blend: #8a45e6;
+  --c-lift: #8f8dff;
+  --c-deep: #403bb8;
+  --c-ink: #23264e;
+  --c-quiet: #585b7b;
+  --c-page: #f9f9ff;
+  --c-card: #ffffff;
+  --c-tint: #eeeeff;
+  --c-line: #e0e1f5;
+  --c-rail: #e9e7ff;
+  --c-rail-2: #d5e4ff;
+  --c-mate: #4bb4f3;
+}
+:is(.dark[data-tint="indigo"], .dark [data-tint="indigo"]) {
+  --c-brand: #635ff2;
+  --c-blend: #8a45e6;
+  --c-lift: #908eff;
+  --c-deep: #c6c7ff;
+  --c-ink: #f0f1ff;
+  --c-quiet: #bcc0de;
+  --c-page: #1a1c35;
+  --c-card: #222546;
+  --c-tint: #2c3058;
+  --c-line: #3a3f6c;
+  --c-rail: #262950;
+  --c-rail-2: #293a6b;
+  --c-mate: #5cc0f6;
+}
+
+/* Violet, blending to orchid; pink beside it. */
+[data-tint="violet"] {
+  --c-brand: #8146e6;
+  --c-blend: #b233c4;
+  --c-lift: #ab80fb;
+  --c-deep: #5f2fb6;
+  --c-ink: #30224e;
+  --c-quiet: #64597a;
+  --c-page: #fcfaff;
+  --c-card: #ffffff;
+  --c-tint: #f3ecff;
+  --c-line: #e8dff6;
+  --c-rail: #efe5ff;
+  --c-rail-2: #f8dff5;
+  --c-mate: #dc7fcf;
+}
+:is(.dark[data-tint="violet"], .dark [data-tint="violet"]) {
+  --c-brand: #8449e8;
+  --c-blend: #b233c4;
+  --c-lift: #b08afe;
+  --c-deep: #dbc8ff;
+  --c-ink: #f6f1ff;
+  --c-quiet: #cbc0e1;
+  --c-page: #221a36;
+  --c-card: #2c2246;
+  --c-tint: #392c59;
+  --c-line: #4a3b6e;
+  --c-rail: #312552;
+  --c-rail-2: #472a60;
+  --c-mate: #e592da;
+}
+
+/* Plum, blending to rose; apricot beside it. */
+[data-tint="plum"] {
+  --c-brand: #b02f8c;
+  --c-blend: #c93a7d;
+  --c-lift: #e070c0;
+  --c-deep: #8a1f6c;
+  --c-ink: #43203a;
+  --c-quiet: #735669;
+  --c-page: #fffafd;
+  --c-card: #ffffff;
+  --c-tint: #fdeaf6;
+  --c-line: #f2dcea;
+  --c-rail: #fde3f3;
+  --c-rail-2: #ffe8d9;
+  --c-mate: #f5a06a;
+}
+:is(.dark[data-tint="plum"], .dark [data-tint="plum"]) {
+  --c-brand: #b8348f;
+  --c-blend: #c93a7d;
+  --c-lift: #e884c9;
+  --c-deep: #ffc6ea;
+  --c-ink: #fff0f9;
+  --c-quiet: #dcbdd0;
+  --c-page: #2d1828;
+  --c-card: #3a2034;
+  --c-tint: #4a2a43;
+  --c-line: #5f3a57;
+  --c-rail: #41233a;
+  --c-rail-2: #57303a;
+  --c-mate: #f7b184;
+}
+
+/* Slate, blending to steel blue; sky beside it. */
+[data-tint="slate"] {
+  --c-brand: #48618a;
+  --c-blend: #2f78a8;
+  --c-lift: #7f9cc6;
+  --c-deep: #334a70;
+  --c-ink: #1f2c42;
+  --c-quiet: #536078;
+  --c-page: #f8fafc;
+  --c-card: #ffffff;
+  --c-tint: #ebf0f6;
+  --c-line: #dce3ec;
+  --c-rail: #e4eaf2;
+  --c-rail-2: #d3e3f2;
+  --c-mate: #4fb3e0;
+}
+:is(.dark[data-tint="slate"], .dark [data-tint="slate"]) {
+  --c-brand: #506b97;
+  --c-blend: #2f78a8;
+  --c-lift: #8fabd4;
+  --c-deep: #c5d7f0;
+  --c-ink: #eff4fb;
+  --c-quiet: #b7c3d6;
+  --c-page: #181f2b;
+  --c-card: #212a39;
+  --c-tint: #2b3648;
+  --c-line: #3a475c;
+  --c-rail: #242e40;
+  --c-rail-2: #27405a;
+  --c-mate: #68c2ea;
+}
+
+/* ============================================================== what for */
+
+:root[data-tint] {
+  --rail-top: var(--c-rail);
+  --rail-end: var(--c-rail-2);
+  --rail-mark: var(--c-brand);
+  --rail-mark-2: var(--c-blend);
+  --title: var(--c-deep);
+  --page-bg: var(--c-page);
+  --bg: var(--c-page);
+  --bg-inset: var(--c-tint);
+  --text: var(--c-ink);
+  --text-muted: var(--c-quiet);
+  --border: var(--c-line);
+  --border-strong: color-mix(in oklab, var(--c-quiet) 28%, var(--c-line));
+  --btn-press: color-mix(in oklab, var(--c-brand) 88%, #000000);
+  --btn-fill: linear-gradient(100deg, var(--c-brand) 20%, var(--c-blend));
+  --btn-fill-press: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--c-brand) 88%, #000000) 20%,
+    color-mix(in oklab, var(--c-blend) 88%, #000000)
+  );
+  --btn-shadow: 0 6px 14px -6px color-mix(in oklab, var(--c-brand) 60%, transparent);
+  --edge-fill: linear-gradient(90deg, var(--c-brand), var(--c-blend) 55%, var(--c-mate));
+  --accent-subtle: var(--c-tint);
+  --accent-border: color-mix(in oklab, var(--c-brand) 38%, var(--c-card));
+  --grad-from: color-mix(in oklab, var(--c-lift) 45%, var(--c-brand));
+  --grad-via: var(--c-brand);
+  --grad-to: var(--c-blend);
+  --disc-from: color-mix(in oklab, var(--c-lift) 55%, var(--c-brand));
+  --disc-to: var(--c-blend);
+  --bar-from: var(--c-mate);
+  --success-border: color-mix(in oklab, var(--c-brand) 34%, var(--c-card));
+  --warning-border: color-mix(in oklab, var(--c-brand) 48%, var(--c-card));
+  --danger-border: color-mix(in oklab, var(--c-brand) 58%, var(--c-card));
+  --info-border: color-mix(in oklab, var(--c-brand) 24%, var(--c-card));
+  --card-head: var(--c-tint);
+  --state-near: var(--c-mate);
+  --state-new: color-mix(in oklab, var(--c-lift) 55%, var(--c-brand));
+  --viz-2: var(--c-mate);
+  --cat-2: var(--c-mate);
+  --viz-grid: var(--c-line);
+}
+:root[data-tint]:not(.dark) {
+  --rail-ring: color-mix(in oklab, var(--c-brand) 24%, transparent);
+  --rail-focus: var(--c-deep);
+  --title-end: var(--c-brand);
+  --bg-subtle: color-mix(in oklab, var(--c-tint) 65%, var(--c-card));
+  --surface-hover: color-mix(in oklab, var(--c-tint) 45%, var(--c-card));
+  --blue: var(--c-brand);
+  --accent: var(--c-brand);
+  --accent-hover: color-mix(in oklab, var(--c-brand) 88%, #000000);
+  --accent-active: var(--c-deep);
+  --accent-icon: var(--c-brand);
+  --focus: var(--c-brand);
+  --brand-deep: var(--c-ink);
+  --on-white: var(--c-deep);
+  --shade: color-mix(in oklab, var(--c-ink) 40%, transparent);
+  --success: var(--c-brand);
+  --success-subtle: color-mix(in oklab, var(--c-brand) 9%, var(--c-card));
+  --warning: var(--c-lift);
+  --warning-subtle: color-mix(in oklab, var(--c-brand) 4%, var(--c-card));
+  --danger: var(--c-brand);
+  --danger-subtle: color-mix(in oklab, var(--c-brand) 13%, var(--c-card));
+  --info: var(--c-lift);
+  --info-subtle: color-mix(in oklab, var(--c-brand) 5%, var(--c-card));
+  --state: var(--c-brand);
+  --state-quiet: color-mix(in oklab, var(--c-quiet) 60%, var(--c-card));
+  --state-quiet-bg: color-mix(in oklab, var(--c-quiet) 7%, var(--c-card));
+  --viz-1: var(--c-brand);
+  --viz-3: color-mix(in oklab, var(--c-lift) 50%, var(--c-card));
+  --viz-neutral: color-mix(in oklab, var(--c-quiet) 78%, var(--c-card));
+  --cat-1: var(--c-brand);
+  --cat-3: color-mix(in oklab, var(--c-lift) 43%, var(--c-card));
+  --cat-4: color-mix(in oklab, var(--c-mate) 55%, var(--c-ink));
+  --cat-5: color-mix(in oklab, var(--c-quiet) 54%, var(--c-card));
+  --viz-one: var(--c-brand);
+  --part-1: var(--c-brand);
+  --part-2: color-mix(in oklab, var(--c-brand) 40%, var(--c-card));
+  --part-3: color-mix(in oklab, var(--c-brand) 76%, var(--c-card));
+  --part-4: color-mix(in oklab, var(--c-brand) 15%, var(--c-card));
+  --viz-track: var(--c-line);
+  --row-line: color-mix(in oklab, var(--c-line) 72%, var(--c-card));
+  --row-hover: color-mix(in oklab, var(--c-tint) 60%, var(--c-card));
+  --row-alt: color-mix(in oklab, var(--c-tint) 28%, var(--c-card));
+  --shadow-xs: 0 1px 2px color-mix(in oklab, var(--c-ink) 6%, transparent);
+  --shadow-card:
+    0 1px 2px color-mix(in oklab, var(--c-ink) 5%, transparent),
+    0 8px 20px -14px color-mix(in oklab, var(--c-ink) 26%, transparent);
+  --shadow-raised:
+    0 2px 4px color-mix(in oklab, var(--c-ink) 6%, transparent),
+    0 14px 28px -14px color-mix(in oklab, var(--c-ink) 32%, transparent);
+  --shadow-pop:
+    0 6px 12px -4px color-mix(in oklab, var(--c-ink) 12%, transparent),
+    0 22px 44px -12px color-mix(in oklab, var(--c-ink) 28%, transparent);
+  --shadow-glow: 0 0 0 3px color-mix(in oklab, var(--c-brand) 20%, transparent);
+}
+:root.dark[data-tint] {
+  --rail-glow: color-mix(in oklab, var(--c-lift) 14%, transparent);
+  --rail-disc-ink: var(--c-deep);
+  --rail-ring: color-mix(in oklab, var(--c-lift) 40%, transparent);
+  --rail-focus: var(--c-deep);
+  --title-end: var(--c-deep);
+  --bg-subtle: var(--c-tint);
+  --surface: var(--c-card);
+  --surface-hover: var(--c-tint);
+  --surface-raised: color-mix(in oklab, var(--c-tint) 45%, var(--c-card));
+  --text-inverse: var(--c-page);
+  --blue: var(--c-lift);
+  --accent: var(--c-lift);
+  --accent-hover: color-mix(in oklab, var(--c-lift) 80%, #ffffff);
+  --accent-active: var(--c-deep);
+  --accent-text: var(--c-deep);
+  --accent-icon: var(--c-deep);
+  --focus: var(--c-deep);
+  --brand-deep: var(--c-page);
+  --on-white: color-mix(in oklab, var(--c-brand) 80%, #000000);
+  --shade: color-mix(in oklab, var(--c-page) 62%, transparent);
+  --success: var(--c-lift);
+  --success-subtle: color-mix(in oklab, var(--c-brand) 34%, var(--c-card));
+  --success-text: var(--c-deep);
+  --warning: var(--c-lift);
+  --warning-subtle: color-mix(in oklab, var(--c-brand) 16%, var(--c-card));
+  --warning-text: var(--c-deep);
+  --danger: var(--c-lift);
+  --danger-subtle: color-mix(in oklab, var(--c-brand) 48%, var(--c-card));
+  --info: var(--c-lift);
+  --info-subtle: color-mix(in oklab, var(--c-brand) 22%, var(--c-card));
+  --info-text: var(--c-deep);
+  --state: var(--c-lift);
+  --state-quiet: var(--c-quiet);
+  --viz-1: color-mix(in oklab, var(--c-lift) 30%, var(--c-brand));
+  --viz-2: color-mix(in oklab, var(--c-mate) 80%, #ffffff);
+  --viz-3: color-mix(in oklab, var(--c-lift) 34%, var(--c-card));
+  --viz-neutral: color-mix(in oklab, var(--c-quiet) 66%, var(--c-card));
+  --cat-1: color-mix(in oklab, var(--c-lift) 30%, var(--c-brand));
+  --cat-2: color-mix(in oklab, var(--c-mate) 80%, #ffffff);
+  --cat-3: color-mix(in oklab, var(--c-lift) 32%, var(--c-card));
+  --cat-4: color-mix(in oklab, var(--c-mate) 65%, var(--c-card));
+  --cat-5: color-mix(in oklab, var(--c-quiet) 92%, var(--c-card));
+  --viz-one: var(--c-lift);
+  --part-ink: var(--c-lift);
+  --viz-track: var(--c-line);
+  --row-line: color-mix(in oklab, var(--c-line) 80%, var(--c-card));
+  --row-hover: var(--c-tint);
+  --row-alt: color-mix(in oklab, var(--c-tint) 35%, var(--c-card));
+  --shadow-glow: 0 0 0 3px color-mix(in oklab, var(--c-lift) 26%, transparent);
+}
+
+/* The small pictures in a form's fields are drawn in mint's green, and a picture
+   cannot be told another colour: here they are the neutral of the page. */
+:root[data-tint] input.control {
+  background-blend-mode: luminosity;
+}

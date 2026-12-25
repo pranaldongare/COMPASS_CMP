@@ -32,7 +32,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Alert, Button, Card, CardBody } from "@/components/ui/primitives";
+import { Alert, Button } from "@/components/ui/primitives";
 import { useUpdateMe } from "@/features/account/mutations";
 import { AdultConfirmation, adultConfirmed } from "@/features/auth/adult-confirmation";
 import { ApiError } from "@/lib/errors";
@@ -104,45 +104,44 @@ export function AdultConfirmationPrompt({ onSaved }: { onSaved?: () => void } = 
   });
 
   return (
-    <div className="mx-auto max-w-lg py-10">
-      <Card>
-        <CardBody className="space-y-4">
-          <div className="flex items-start gap-3">
-            <UserCheck className="mt-0.5 size-5 text-accent-text" aria-hidden="true" />
-            <div>
-              <h1 className="text-lg font-semibold">Confirm you are over 18</h1>
-              <p className="mt-1 text-sm text-text-muted">
-                The law protects people under 18 differently, and we do not have your
-                confirmation yet. We need it before you can give a new consent.
-              </p>
-            </div>
-          </div>
-
-          {error && <Alert tone="danger">{error}</Alert>}
-
-          <form method="post" onSubmit={submit} className="space-y-4" noValidate>
-            <AdultConfirmation
-              error={form.formState.errors.adult_confirmed?.message}
-              inputProps={form.register("adult_confirmed")}
-            />
-            <Button type="submit" variant="primary" disabled={form.formState.isSubmitting}>
-              Save and continue
-            </Button>
-          </form>
-
-          <p className="text-xs text-text-subtle">
-            You can still{" "}
-            <Link href="/my-consents" className="underline underline-offset-2">
-              withdraw a consent
-            </Link>{" "}
-            or{" "}
-            <Link href="/my-requests" className="underline underline-offset-2">
-              make a request
-            </Link>{" "}
-            without it.
+    <section className="chosen chart-in mx-auto max-w-xl">
+      <div className="chosen-head picture-band">
+        <span aria-hidden="true" className="chosen-disc">
+          <UserCheck />
+        </span>
+        <div className="min-w-0 flex-1 basis-56">
+          <h1>Confirm you are over 18</h1>
+          <p className="mt-0.5 text-xs text-text-muted">
+            The law protects people under 18 differently, and we do not have your
+            confirmation yet. We need it before you can give a new consent.
           </p>
-        </CardBody>
-      </Card>
-    </div>
+        </div>
+      </div>
+      <div className="chosen-body space-y-4">
+        {error && <Alert tone="danger">{error}</Alert>}
+
+        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+          <AdultConfirmation
+            error={form.formState.errors.adult_confirmed?.message}
+            inputProps={form.register("adult_confirmed")}
+          />
+          <Button type="submit" variant="primary" disabled={form.formState.isSubmitting}>
+            Save and continue
+          </Button>
+        </form>
+
+        <p className="text-xs text-text-muted">
+          You can still{" "}
+          <Link href="/my-consents" className="underline underline-offset-2">
+            withdraw a consent
+          </Link>{" "}
+          or{" "}
+          <Link href="/my-requests" className="underline underline-offset-2">
+            make a request
+          </Link>{" "}
+          without it.
+        </p>
+      </div>
+    </section>
   );
 }

@@ -16,7 +16,6 @@ import { Search, X } from "lucide-react";
 import * as React from "react";
 
 import { Input } from "@/components/ui/primitives";
-import { cn } from "@/lib/format";
 import type { MyRequest } from "@/types";
 
 /** Below this many requests the list is short enough to read whole. */
@@ -97,10 +96,10 @@ export function RequestFilter({ filter }: { filter: ReturnType<typeof useRequest
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
       {/* Native radios, so the arrow keys and the screen reader's "1 of 3"
           come from the browser; the pills are only their clothes. */}
-      <fieldset className="inline-flex rounded-xl border border-border bg-bg-inset/70 p-1">
+      <fieldset className="view-pills">
         <legend className="sr-only">Show requests</legend>
         {VIEWS.filter(
           // Offered only when there is something to download, or it is chosen.
@@ -108,16 +107,7 @@ export function RequestFilter({ filter }: { filter: ReturnType<typeof useRequest
         ).map((v) => {
           const checked = filter.view === v.value;
           return (
-            <label
-              key={v.value}
-              className={cn(
-                "relative flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors",
-                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent-subtle)]",
-                checked
-                  ? "bg-surface font-medium text-text shadow-[var(--shadow-sm)]"
-                  : "text-text-muted hover:text-text",
-              )}
-            >
+            <label key={v.value} className="view-pill">
               <input
                 type="radio"
                 name={name}
@@ -127,16 +117,7 @@ export function RequestFilter({ filter }: { filter: ReturnType<typeof useRequest
                 className="sr-only"
               />
               {v.label}
-              <span
-                className={cn(
-                  "tabular rounded-full px-1.5 text-2xs",
-                  checked
-                    ? "bg-accent-subtle text-accent-text"
-                    : "bg-surface/70 text-text-subtle",
-                )}
-              >
-                {filter.counts[v.value]}
-              </span>
+              <span className="tabular">{filter.counts[v.value]}</span>
             </label>
           );
         })}
@@ -147,7 +128,7 @@ export function RequestFilter({ filter }: { filter: ReturnType<typeof useRequest
           Search your requests
         </label>
         <Search
-          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-text-subtle"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-text-subtle"
           aria-hidden="true"
         />
         <Input
@@ -163,7 +144,7 @@ export function RequestFilter({ filter }: { filter: ReturnType<typeof useRequest
             }
           }}
           placeholder="Reference, kind or words"
-          className="pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
+          className="rounded-full pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden"
         />
         {filter.query && (
           <button
@@ -174,7 +155,7 @@ export function RequestFilter({ filter }: { filter: ReturnType<typeof useRequest
               filter.setQuery("");
               inputRef.current?.focus();
             }}
-            className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-md text-text-subtle transition-colors hover:bg-bg-inset hover:text-text"
+            className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-full text-text-subtle transition-colors hover:bg-bg-inset hover:text-text"
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
