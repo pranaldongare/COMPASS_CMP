@@ -9,19 +9,7 @@
  */
 "use client";
 
-import {
-  Bell,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  KeyRound,
-  type LucideIcon,
-  Scale,
-  Share2,
-  ShieldAlert,
-  UserRound,
-  UserRoundCheck,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
@@ -33,23 +21,12 @@ import {
 import { EmptyQueue } from "@/components/ui/graphics";
 import { Alert, Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { useNotifications } from "@/features/notifications";
+import { updateIcon } from "@/features/notifications/kind";
 import type { AuditEntry } from "@/types";
 import { formatDateTime, formatRelative, humanise } from "@/lib/format";
 
 /** As many to a page, as on the staff console's lists. */
 const PAGE = 25;
-
-/** What an update is about, in a picture. */
-function iconOf(event: string): LucideIcon {
-  if (/breach|incident/.test(event)) return ShieldAlert;
-  if (/nominat/.test(event)) return UserRoundCheck;
-  if (/right|request|ticket/.test(event)) return Scale;
-  if (/consent|withdraw/.test(event)) return FileText;
-  if (/export|disclos/.test(event)) return Share2;
-  if (/auth|login|session|sign/.test(event)) return KeyRound;
-  if (/user|account|contact|profile/.test(event)) return UserRound;
-  return Bell;
-}
 
 export default function NotificationsPage() {
   const query = useNotifications();
@@ -103,7 +80,7 @@ export default function NotificationsPage() {
             {shown.map((item) => {
               const name = humanise(item.event_type.replace(/\./g, " "));
               const sentence = eventSentence(item);
-              const Icon = iconOf(item.event_type);
+              const Icon = updateIcon(item.event_type);
               return (
                 <li key={item.log_uuid} className="min-w-0">
                   {/* Each entry opens the same detail view the audit trail uses.

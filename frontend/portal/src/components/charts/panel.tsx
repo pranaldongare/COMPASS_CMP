@@ -20,6 +20,10 @@ export function percent(part: number, whole: number): string {
   return share < 1 ? "<1%" : `${Math.round(share)}%`;
 }
 
+/** The note over a mark. */
+export const TIP =
+  "pointer-events-none absolute z-10 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs whitespace-nowrap shadow-[var(--shadow-pop)]";
+
 /** A mark, or a row of a chart's list, that can be pressed. */
 export const PRESS =
   "cursor-pointer hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none";
@@ -62,7 +66,7 @@ export function ChartPanel({
               {title}
             </h2>
             {answer && (
-              <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+              <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5">
                 <span className="tabular text-[1.375rem] leading-none font-bold tracking-tight text-text">
                   {answer.value}
                 </span>

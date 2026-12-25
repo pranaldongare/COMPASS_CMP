@@ -17,7 +17,17 @@
  */
 "use client";
 
-import { Check, FileText, ListChecks, Mail, Share2, X } from "lucide-react";
+import {
+  Check,
+  FileText,
+  Landmark,
+  ListChecks,
+  Mail,
+  Scale,
+  Share2,
+  Undo2,
+  X,
+} from "lucide-react";
 import * as React from "react";
 
 import { ChosenHead } from "@/components/data-display/pick-list";
@@ -29,8 +39,8 @@ import type { LanguageCode, ServedNotice } from "@/types";
 
 import { LanguageSelect } from "@/features/public-consent/components/language-select";
 import { langTag } from "@/features/public-consent/components/languages";
+import { NoticeText } from "@/features/public-consent/components/notice-text";
 import { PurposeChoice } from "@/features/public-consent/components/purpose-choice";
-import { LinkedText } from "@/components/data-display/linked-text";
 
 export function NoticeStep({
   token,
@@ -94,6 +104,10 @@ export function NoticeStep({
     }
   }
 
+  // Side by side on a desk, the short one stays in view while the other is read.
+  const few = purposes.length === 1;
+  const short = notice.rendered_text.length < 1400;
+
   const facts = [
     { icon: Mail, label: "Data Protection Officer", value: notice.notice.dpo_contact },
     ...(notice.notice.recipients_text
@@ -107,16 +121,26 @@ export function NoticeStep({
       : []),
   ];
 
+  const ways = [
+    { icon: Scale, label: "Exercise your rights", href: notice.notice.exercise_rights_url },
+    { icon: Undo2, label: "Withdraw consent", href: notice.notice.withdraw_url },
+    {
+      icon: Landmark,
+      label: "Complain to the Data Protection Board",
+      href: notice.notice.board_complaint_url,
+    },
+  ];
+
   return (
-    <div className="space-y-4">
-      <section className="chosen chart-in">
+    <div className="notice-grid">
+      <section className="chosen chart-in" data-short={short || undefined}>
         <ChosenHead
           icon={FileText}
           title="The notice"
           note={
             <>
               Version {notice.notice.version} · content hash{" "}
-              <Mono>{shortHash(notice.content_hash)}</Mono>
+              <Mono className="whitespace-nowrap">{shortHash(notice.content_hash)}</Mono>
             </>
           }
           actions={
@@ -131,15 +155,10 @@ export function NoticeStep({
             )
           }
         />
-        <div className="chosen-body space-y-5">
-          <div
-            lang={langTag(notice.language_code)}
-            className="text-sm leading-relaxed whitespace-pre-wrap text-text"
-          >
-            <LinkedText text={notice.rendered_text} />
-          </div>
+        <div className="chosen-body">
+          <NoticeText text={notice.rendered_text} lang={langTag(notice.language_code)} />
 
-          <dl className="grid gap-4 border-t border-border pt-5">
+          <dl className="notice-facts">
             {facts.map(({ icon: Icon, label, value }) => (
               <div key={label} className="told text-sm">
                 <span aria-hidden="true" className="fact-disc">
@@ -152,51 +171,50 @@ export function NoticeStep({
               </div>
             ))}
           </dl>
-
-          <ul className="notice-links">
-            <li>
-              <a href={notice.notice.exercise_rights_url}>Exercise your rights</a>
-            </li>
-            <li>
-              <a href={notice.notice.withdraw_url}>Withdraw consent</a>
-            </li>
-            <li>
-              <a href={notice.notice.board_complaint_url}>
-                Complain to the Data Protection Board
+        </div>
+        <ul className="notice-links notice-foot">
+          {ways.map(({ icon: Icon, label, href }) => (
+            <li key={label}>
+              <a href={href}>
+                <Icon aria-hidden="true" />
+                {label}
               </a>
             </li>
-          </ul>
-        </div>
+          ))}
+        </ul>
       </section>
 
-      <section className="chosen chart-in">
+      <section className="chosen chart-in" data-short={few || undefined}>
         <ChosenHead
           icon={ListChecks}
           title="What are you agreeing to?"
-          note="Choose for each purpose separately. You can say yes to some and no to others, and you can change your mind at any time."
+          note="Yes or no. You can change your mind at any time."
         />
-        <div className="chosen-body space-y-3">
-          {purposes.map((purpose) => (
-            <PurposeChoice
-              key={purpose.purpose_uuid}
-              purpose={purpose}
-              value={grants[purpose.purpose_uuid]}
-              onChange={(value) =>
-                setGrants((current) => ({ ...current, [purpose.purpose_uuid]: value }))
-              }
-            />
-          ))}
+        <div className="chosen-body">
+          <div className="notice-purposes">
+            {purposes.map((purpose) => (
+              <PurposeChoice
+                key={purpose.purpose_uuid}
+                purpose={purpose}
+                value={grants[purpose.purpose_uuid]}
+                onChange={(value) =>
+                  setGrants((current) => ({ ...current, [purpose.purpose_uuid]: value }))
+                }
+              />
+            ))}
+          </div>
 
           {mandatory.length > 0 && (
-            <Alert tone="warning">
+            <Alert tone="warning" className="mt-3">
               {mandatory.length === 1 ? "One purpose" : `${mandatory.length} purposes`} on
               this notice cannot be refused. If you are not willing to agree to
               {mandatory.length === 1 ? " it" : " them"}, decline the whole notice below.
             </Alert>
           )}
-
-          {/* Accept and decline are given equal weight on purpose. */}
-          <div className="grid gap-2 pt-2 sm:grid-cols-2">
+        </div>
+        {/* Accept and decline are given equal weight on purpose. */}
+        <div className="notice-foot">
+          <div className="notice-do">
             <Button
               variant="primary"
               loading={busy}
@@ -217,7 +235,7 @@ export function NoticeStep({
           </div>
 
           {!allAnswered && (
-            <p className="text-center text-xs text-text-subtle">
+            <p className="mt-2 text-center text-xs text-text-subtle">
               Answer every purpose above, or decline the whole notice.
             </p>
           )}

@@ -4,18 +4,19 @@
  * The portal used to open on My consents, with a strip of what was waiting
  * above them. This is that strip grown into a page of its own (the role
  * dashboards, 2026-10-11), drawn as the staff console's is (2026-12-25): four
- * figures, what needs her, her consents as a whole, the latest of each list,
- * and what has happened lately. Every number
- * and row is counted here from the same three reads the pages behind them
- * make - her consents, her requests, her updates - and opens the records it
- * counts. Nothing is invented: there is no trend data, so there are no
- * sparklines, and the updates feed has no read state, so nothing is "unread".
+ * figures; what needs her, and how much she allows, beside her year by month; the
+ * latest of each list; how long her requests took; and what happened lately. Every
+ * number and row is counted from the same reads the pages behind them make - her
+ * consents, her requests, her updates (features/home/figures.ts) - and opens the
+ * records it counts. Nothing is invented: the updates feed has no read state, so
+ * nothing is "unread".
  */
 "use client";
 
 import {
   AlertTriangle,
   Bell,
+  CalendarDays,
   ChevronRight,
   CircleCheck,
   Download,
@@ -26,6 +27,7 @@ import {
   Plus,
   Scale,
   ShieldCheck,
+  Timer,
   UserRoundCheck,
 } from "lucide-react";
 import Link from "next/link";
@@ -34,17 +36,26 @@ import * as React from "react";
 import {
   ChartPanel,
   FactTile,
+  MiniColumns,
+  MiniRing,
+  MonthColumns,
   number,
   PRESS,
-  RingChart,
-  type RingRow,
 } from "@/components/charts";
 import { eventSentence } from "@/components/data-display/audit-detail";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Button, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
+import {
+  activityByMonth,
+  Allowed,
+  happenings,
+  RequestClocks,
+  requestClocks,
+} from "@/features/home";
 import { useMyConsents } from "@/features/my-consents";
 import { useNotifications } from "@/features/notifications";
+import { updateIcon } from "@/features/notifications/kind";
 import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
 import { useMyRequests, useNominationsNamingMe } from "@/features/rights/queries";
 import { cn, formatDateTime, formatRelative } from "@/lib/format";
@@ -78,6 +89,7 @@ const BADGE = {
 
 const isOpen = (r: MyRequest) => OPEN.has(r.status);
 const dayMonth = (iso: string) => DAY_MONTH.format(new Date(iso));
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 export default function HomePage() {
   const { me } = useAuth();
@@ -99,7 +111,6 @@ export default function HomePage() {
   // Anything still granted is active - what is left after withdrawing one
   // purpose of several can still be withdrawn, so it counts.
   const active = allConsents.filter((c) => c.granted_count > 0);
-  const [lit, setLit] = React.useState<string | null>(null);
   const projects = new Set(active.map((c) => c.project_uuid)).size;
   const withdrawn = allConsents
     .filter((c) => consentState(c) === "withdrawn")
@@ -107,6 +118,16 @@ export default function HomePage() {
   const open = allRequests.filter(isOpen).sort((a, b) => a.due_at.localeCompare(b.due_at));
   const overdue = open.filter((r) => r.clock.overdue);
   const latestUpdate = updates.data?.items[0];
+  const activity = React.useMemo(
+    () => activityByMonth(updates.data?.items ?? [], updates.data?.total ?? 0, now),
+    [updates.data, now],
+  );
+  const clocks = requestClocks(allRequests, isOpen, now);
+  const answered = clocks.filter((c) => !isOpen(c.request));
+  const usual =
+    answered.length > 0
+      ? Math.round(answered.reduce((n, c) => n + c.days, 0) / answered.length)
+      : null;
 
   /* ---------------------------------------------------- needs attention */
 
@@ -128,6 +149,10 @@ export default function HomePage() {
         overdue.length === 1
           ? "A request is past its deadline"
           : "Requests are past their deadline",
+      note:
+        overdue.length === 1
+          ? `${overdue[0].reference} · ${Math.abs(overdue[0].clock.days_remaining)} days over`
+          : undefined,
       severity: "late",
       icon: AlertTriangle,
       href:
@@ -144,6 +169,7 @@ export default function HomePage() {
         ready.length === 1
           ? "A response is ready to download"
           : "Responses are ready to download",
+      note: ready.length === 1 ? ready[0].reference : undefined,
       severity: readyCloses ? "soon" : "todo",
       icon: Download,
       href:
@@ -179,17 +205,15 @@ export default function HomePage() {
       .sort((a, b) => b.received_at.localeCompare(a.received_at)),
   ].slice(0, ROWS);
 
-  // Each state keeps its colour whichever of them she has.
-  const parts: RingRow[] = (
-    [
-      { key: "active", name: "Active", count: count("active"), slot: 1 },
-      { key: "partial", name: "Partly active", count: count("partial"), slot: 3 },
-      { key: "withdrawn", name: "Withdrawn", count: count("withdrawn"), slot: 2 },
-      { key: "declined", name: "Declined", count: count("declined"), slot: 4 },
-    ] satisfies RingRow[]
-  )
-    // Active and Withdrawn always; the others only when she has any.
-    .filter((p) => p.count > 0 || p.key === "active" || p.key === "withdrawn");
+  // Active and Withdrawn always; the others only when she has any.
+  const standing = [
+    { key: "active", name: "Active", count: count("active") },
+    { key: "partial", name: "Partly", count: count("partial") },
+    { key: "withdrawn", name: "Withdrawn", count: count("withdrawn") },
+    { key: "declined", name: "Declined", count: count("declined") },
+  ].filter((p) => p.count > 0 || p.key === "active" || p.key === "withdrawn");
+  const granted = allConsents.reduce((n, c) => n + c.granted_count, 0);
+  const purposes = allConsents.reduce((n, c) => n + c.purpose_count, 0);
 
   return (
     <>
@@ -211,7 +235,10 @@ export default function HomePage() {
           hint={
             consents.data && active.length > 0
               ? `across ${projects} ${projects === 1 ? "project" : "projects"}`
-              : undefined
+              : consents.data && "none yet"
+          }
+          picture={
+            consents.data && <MiniRing part={active.length} whole={allConsents.length} />
           }
           icon={ShieldCheck}
           href="/my-consents"
@@ -221,7 +248,12 @@ export default function HomePage() {
           name="Withdrawn"
           value={consents.data ? number(withdrawn.length) : "—"}
           hint={
-            withdrawn[0] ? `on ${dayMonth(withdrawn[0].affirmative_action_at)}` : undefined
+            withdrawn[0]
+              ? `on ${dayMonth(withdrawn[0].affirmative_action_at)}`
+              : consents.data && "none so far"
+          }
+          picture={
+            consents.data && <MiniRing part={withdrawn.length} whole={allConsents.length} />
           }
           icon={FileX2}
           href="/my-consents"
@@ -235,7 +267,10 @@ export default function HomePage() {
               ? `${overdue.length} past ${overdue.length === 1 ? "its" : "their"} deadline`
               : open[0]
                 ? `due ${dayMonth(open[0].due_at)}`
-                : undefined
+                : requests.data && "nothing waiting"
+          }
+          picture={
+            requests.data && <MiniRing part={open.length} whole={allRequests.length} />
           }
           alarm={overdue.length > 0}
           icon={Scale}
@@ -246,8 +281,11 @@ export default function HomePage() {
           name="Updates"
           value={updates.data ? number(updates.data.total) : "—"}
           hint={
-            latestUpdate ? `latest ${formatRelative(latestUpdate.occurred_at)}` : undefined
+            latestUpdate
+              ? `latest ${formatRelative(latestUpdate.occurred_at)}`
+              : updates.data && "none yet"
           }
+          picture={updates.data && <MiniColumns values={activity.totals.slice(-6)} />}
           icon={Bell}
           href="/notifications"
           order={3}
@@ -255,63 +293,96 @@ export default function HomePage() {
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-12">
-        <ChartPanel
-          icon={AlertTriangle}
-          title="Needs attention"
-          className="lg:col-span-7"
-          order={4}
-        >
-          {requests.isLoading || naming.isLoading ? (
-            <Rows />
-          ) : attention.length === 0 ? (
-            <Quiet icon={CircleCheck}>Nothing needs you right now.</Quiet>
-          ) : (
-            <ul className="-mx-2">
-              {attention.map((row) => (
-                <Row
-                  key={row.key}
-                  href={row.href}
-                  icon={row.icon}
-                  name={row.label}
-                  end={
-                    <>
-                      <span className="tabular text-base font-bold text-text">
-                        {row.count}
-                      </span>
-                      <span
-                        className={cn(
-                          "flag",
-                          row.severity === "late" && "is-late",
-                          row.severity === "soon" && "is-near",
-                        )}
-                      >
-                        {SEVERITY[row.severity]}
-                      </span>
-                    </>
-                  }
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-4">
+          <ChartPanel icon={AlertTriangle} title="Needs attention" order={4}>
+            {requests.isLoading || naming.isLoading ? (
+              <Rows few={1} />
+            ) : attention.length === 0 && requests.error ? (
+              <Quiet>Could not load your requests.</Quiet>
+            ) : attention.length === 0 ? (
+              <p className="flex items-center gap-3 text-[0.8125rem] text-text-muted">
+                <CircleCheck
+                  className="size-6 shrink-0 text-accent-text"
+                  aria-hidden="true"
                 />
-              ))}
-            </ul>
-          )}
-        </ChartPanel>
+                Nothing needs you right now.
+              </p>
+            ) : (
+              <ul className="-mx-2 -mb-1.5">
+                {attention.map((row) => (
+                  <Row
+                    key={row.key}
+                    href={row.href}
+                    icon={row.icon}
+                    name={row.label}
+                    note={row.note}
+                    whole
+                    end={
+                      <>
+                        {row.count > 1 && (
+                          <span className="tabular text-base font-bold text-text">
+                            {row.count}
+                          </span>
+                        )}
+                        <span
+                          className={cn(
+                            "flag",
+                            row.severity === "late" && "is-late",
+                            row.severity === "soon" && "is-near",
+                          )}
+                        >
+                          {SEVERITY[row.severity]}
+                        </span>
+                      </>
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+          </ChartPanel>
+
+          <ChartPanel
+            icon={ShieldCheck}
+            title="What you allow"
+            className="flex-1"
+            order={5}
+          >
+            {consents.isLoading ? (
+              <Skeleton className="h-36 w-full" />
+            ) : consents.error ? (
+              <Quiet>Could not load your consents.</Quiet>
+            ) : allConsents.length === 0 ? (
+              <Quiet>No consent records yet.</Quiet>
+            ) : (
+              <Allowed granted={granted} asked={purposes} states={standing} />
+            )}
+          </ChartPanel>
+        </div>
 
         <ChartPanel
-          icon={ShieldCheck}
-          title="Your consents"
-          className="lg:col-span-5"
-          order={5}
+          icon={CalendarDays}
+          title="Your activity"
+          answer={
+            activity.total > 0
+              ? {
+                  value: number(activity.total),
+                  words: `${activity.total === 1 ? "update" : "updates"} since ${activity.months[0].name}${activity.busiest ? `, most in ${activity.busiest}` : ""}`,
+                }
+              : undefined
+          }
+          className="lg:col-span-8"
+          order={6}
         >
-          {consents.isLoading ? (
-            <Skeleton className="h-36 w-full" />
-          ) : consents.error ? (
-            <Quiet>Could not load your consents.</Quiet>
+          {updates.isLoading ? (
+            <Skeleton className="h-64 w-full" />
+          ) : updates.error ? (
+            <Quiet>Could not load your updates.</Quiet>
           ) : (
-            <RingChart
-              rows={parts}
-              centre={allConsents.length === 1 ? "record" : "records"}
-              empty="No consent records yet."
-              lit={lit}
-              onLit={setLit}
+            <MonthColumns
+              months={activity.months}
+              layers={activity.layers}
+              name="Updates by month"
+              empty="What happens to your data and your requests is counted here, month by month."
             />
           )}
         </ChartPanel>
@@ -321,7 +392,7 @@ export default function HomePage() {
           title="My consents"
           aside={<More href="/my-consents">See all</More>}
           className="lg:col-span-6"
-          order={6}
+          order={7}
         >
           {consents.isLoading ? (
             <Rows />
@@ -350,7 +421,7 @@ export default function HomePage() {
           title="My requests"
           aside={<More href="/my-requests">See all</More>}
           className="lg:col-span-6"
-          order={7}
+          order={8}
         >
           {requests.isLoading ? (
             <Rows />
@@ -378,11 +449,34 @@ export default function HomePage() {
         </ChartPanel>
 
         <ChartPanel
+          icon={Timer}
+          title="Time taken"
+          answer={
+            usual !== null
+              ? { value: days(usual), words: "to an answer, on average" }
+              : undefined
+          }
+          className="lg:col-span-5"
+          order={9}
+        >
+          {requests.isLoading ? (
+            <Rows />
+          ) : requests.error ? (
+            <Quiet>Could not load your requests.</Quiet>
+          ) : (
+            <RequestClocks
+              rows={clocks.slice(0, ROWS)}
+              empty="The days a request takes are counted here against its deadline."
+            />
+          )}
+        </ChartPanel>
+
+        <ChartPanel
           icon={History}
           title="Recent activity"
           aside={<More href="/notifications">All updates</More>}
-          className="lg:col-span-12"
-          order={8}
+          className="lg:col-span-7"
+          order={10}
         >
           {updates.isLoading ? (
             <Rows />
@@ -392,23 +486,29 @@ export default function HomePage() {
             <Quiet>Events that concern you will appear here as they happen.</Quiet>
           ) : (
             <ul className="-mx-2">
-              {updates.data.items.slice(0, ROWS).map((e) => (
-                <Row
-                  key={e.log_uuid}
-                  href="/notifications"
-                  icon={Bell}
-                  name={eventSentence(e)}
-                  end={
-                    <time
-                      dateTime={e.occurred_at}
-                      title={formatDateTime(e.occurred_at)}
-                      className="text-xs whitespace-nowrap text-text-subtle"
-                    >
-                      {formatRelative(e.occurred_at)}
-                    </time>
-                  }
-                />
-              ))}
+              {happenings(updates.data.items)
+                .slice(0, ROWS)
+                .map(({ entry: e, times }) => (
+                  <Row
+                    key={e.log_uuid}
+                    href={e.entity_href ?? "/notifications"}
+                    icon={updateIcon(e.event_type)}
+                    name={eventSentence(e)}
+                    note={e.entity_label ?? undefined}
+                    end={
+                      <>
+                        {times > 1 && <span className="flag">{times} times</span>}
+                        <time
+                          dateTime={e.occurred_at}
+                          title={formatDateTime(e.occurred_at)}
+                          className="text-xs whitespace-nowrap text-text-subtle"
+                        >
+                          {formatRelative(e.occurred_at)}
+                        </time>
+                      </>
+                    }
+                  />
+                ))}
             </ul>
           )}
         </ChartPanel>
@@ -421,6 +521,8 @@ interface AttentionRow {
   key: string;
   count: number;
   label: string;
+  /** Which one, where there is one. */
+  note?: string;
   severity: "late" | "soon" | "todo";
   icon: LucideIcon;
   href: string;
@@ -448,6 +550,7 @@ function Row({
   icon: Icon,
   name,
   note,
+  whole = false,
   end,
 }: {
   href: string;
@@ -455,6 +558,8 @@ function Row({
   name: string;
   /** Its reference, under the name. */
   note?: string;
+  /** The name in full, on as many lines as it needs. */
+  whole?: boolean;
   end: React.ReactNode;
 }) {
   return (
@@ -473,10 +578,17 @@ function Row({
           <Icon className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium text-text" title={name}>
+          <span
+            className={cn("block font-medium text-text", !whole && "truncate")}
+            title={whole ? undefined : name}
+          >
             {name}
           </span>
-          {note && <span className="block truncate text-xs text-text-muted">{note}</span>}
+          {note && (
+            <span className={cn("block text-xs text-text-muted", !whole && "truncate")}>
+              {note}
+            </span>
+          )}
         </span>
         <span className="flex shrink-0 items-center gap-2.5">{end}</span>
         <ChevronRight
@@ -513,10 +625,10 @@ function Quiet({ icon: Icon, children }: { icon?: LucideIcon; children: React.Re
   );
 }
 
-function Rows() {
+function Rows({ few = 3 }: { few?: number }) {
   return (
     <div className="space-y-2">
-      {Array.from({ length: 3 }).map((_, i) => (
+      {Array.from({ length: few }).map((_, i) => (
         <Skeleton key={i} className="h-10 rounded-xl" />
       ))}
     </div>

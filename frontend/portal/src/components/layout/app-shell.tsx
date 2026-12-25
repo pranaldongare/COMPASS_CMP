@@ -359,6 +359,7 @@ export function PageHeader({
   description,
   actions,
   back,
+  heading = true,
 }: {
   title: string;
   /** What the page is for: said to a screen reader only, as on the console. */
@@ -366,6 +367,9 @@ export function PageHeader({
   actions?: React.ReactNode;
   /** In place of the page's icon, where one page is opened from another. */
   back?: { href: string; label: string };
+  /** False on a record's page, whose own head has its name: the way back stands
+   *  here alone, in words. */
+  heading?: boolean;
 }) {
   const pathname = usePathname() ?? "";
   const Disc = ICONS.find((d) => d.href === pathname)?.icon;
@@ -374,7 +378,7 @@ export function PageHeader({
       <div className="min-w-0">
         <div className="head-name">
           {back ? (
-            <div className="head-back head-back-icon">
+            <div className={cn("head-back", heading && "head-back-icon")}>
               <Link href={back.href}>
                 <ArrowLeft aria-hidden="true" />
                 {back.label}
@@ -387,7 +391,7 @@ export function PageHeader({
               </span>
             )
           )}
-          <h1 className="page-title min-w-0">{title}</h1>
+          {heading && <h1 className="page-title min-w-0">{title}</h1>}
         </div>
         {description && <p className="sr-only">{description}</p>}
       </div>

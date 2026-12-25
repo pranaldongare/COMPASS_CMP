@@ -13,6 +13,7 @@ export function FactTile({
   value,
   hint,
   alarm = false,
+  picture,
   icon: Icon,
   href,
   order,
@@ -22,6 +23,8 @@ export function FactTile({
   hint?: string | null;
   /** The hint says something is late or waiting. */
   alarm?: boolean;
+  /** The number drawn small, at the right of it: a share, or its last months. */
+  picture?: React.ReactNode;
   icon: LucideIcon;
   href?: string;
   order: number;
@@ -45,20 +48,29 @@ export function FactTile({
           />
         )}
       </span>
-      <span className="tabular mt-3 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
-        {value}
-      </span>
-      {hint && (
-        <span
-          className={cn(
-            "mt-2 flex items-center gap-1 text-xs",
-            alarm ? "font-semibold text-accent-text" : "text-text-muted",
+      <span className="mt-3 flex items-end justify-between gap-3">
+        <span className="min-w-0">
+          <span className="tabular block text-[1.875rem] leading-none font-bold tracking-tight text-text">
+            {value}
+          </span>
+          {hint && (
+            <span
+              className={cn(
+                "mt-2 flex items-center gap-1 text-xs",
+                alarm ? "font-semibold text-accent-text" : "text-text-muted",
+              )}
+            >
+              {alarm && <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />}
+              {hint}
+            </span>
           )}
-        >
-          {alarm && <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />}
-          {hint}
         </span>
-      )}
+        {picture && (
+          <span className="shrink-0 max-sm:hidden" aria-hidden="true">
+            {picture}
+          </span>
+        )}
+      </span>
     </>
   );
   const box =

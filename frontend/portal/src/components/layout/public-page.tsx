@@ -28,6 +28,7 @@ export function PublicPage({
   lede,
   wide = false,
   doors = false,
+  fullBar = false,
   children,
 }: {
   icon: LucideIcon;
@@ -39,12 +40,15 @@ export function PublicPage({
   wide?: boolean;
   /** The way to sign in, for somebody who may have an account. */
   doors?: boolean;
+  /** The bar from edge to edge: the product's name in the left corner, Help in the
+   *  right one, and not over the page's own column. */
+  fullBar?: boolean;
   children: React.ReactNode;
 }) {
   const Title = named ? "h1" : "p";
   return (
     <div className="portal-frame min-h-dvh">
-      <header className="portal-bar public-bar no-print">
+      <header className={cn("portal-bar public-bar no-print", fullBar && "is-full")}>
         <div className={cn("public-in", wide && "is-wide")}>
           <Lockup />
           <nav aria-label="Help and signing in" className="flex items-center gap-1.5">
