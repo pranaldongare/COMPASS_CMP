@@ -1193,3 +1193,15 @@ input[type="file"]::file-selector-button {
     animation-delay: 0s;
   }
 }
+
+/* =============================================================== training */
+
+/* The picture over a module's card: the sidebar's mint, its icon in the green. */
+.module-band {
+  background: linear-gradient(135deg, var(--rail-top), var(--rail-end));
+  color: var(--btn);
+}
+.dark .module-band {
+  background: linear-gradient(135deg, var(--accent-subtle), var(--rail-end));
+  color: var(--title-end);
+}

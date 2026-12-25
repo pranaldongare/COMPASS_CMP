@@ -951,6 +951,19 @@ This replaces the colours of the thirty-first pass.
 - `e2e/breaches.spec.ts` and `breach-workflow.spec.ts` look at breaches on the
   dashboard: they are now rows of "Your work".
 
+## Forty-ninth pass, 2026-12-25: training as a shelf of small cards
+
+- After the user's reference: a mint band with the module's own picture, who it is
+  for and how long it takes, its title, where the person is in it, and what a
+  press does. The whole card opens the module.
+- The next module to take has the filled button. A module under way has its share
+  under the band; a finished one has a tick and its date.
+- The course card over the list and its explanation are gone: "1 of 12 modules
+  complete" and what is left stand in one row with "Sort by" and the view.
+- Cards or a list, and the order, are remembered in this browser. The list is the
+  console's folding one, with the summary and the steps inside.
+- The module's own page, the course content and the kept progress are unchanged.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

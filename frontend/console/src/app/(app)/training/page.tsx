@@ -4,59 +4,75 @@
  * Only once signed in - the route is not public, and the server grants the
  * section to every staff role. Which modules a person sees is their role's;
  * where they are in each is kept in their browser (`useTrainingProgress`).
+ *
+ * A shelf of small cards (2026-12-25, the user's reference): how far the course
+ * is at the left, the order and the view at the right, and a card for each.
  */
 "use client";
 
-import {
-  ArrowRight,
-  CheckCircle2,
-  Circle,
-  Clock,
-  ListChecks,
-  PlayCircle,
-} from "lucide-react";
-import Link from "next/link";
+import { LayoutGrid, List, ListChecks, type LucideIcon } from "lucide-react";
 import * as React from "react";
 
+import { counted } from "@/components/data-display/record-card";
+import { FilterSelect } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
-import { Badge, Card, CardBody, EmptyState } from "@/components/ui/primitives";
+import { EmptyState } from "@/components/ui/primitives";
 import { statusLabel } from "@/components/ui/status";
+import { ModuleCards, ModuleList } from "@/features/training/components/module-cards";
 import { modulesFor, type TrainingModule } from "@/features/training/content";
 import {
-  shareOf,
+  type ModuleState,
+  type Progress,
   stateOf,
   useTrainingProgress,
-  type ModuleProgress,
-  type ModuleState,
 } from "@/features/training/progress";
+import { type Order, useOrder, useView, type View } from "@/features/training/view";
 import { cn } from "@/lib/format";
 import { useAuth } from "@/providers";
 
-const STATE: Record<
-  ModuleState,
-  { label: string; tone: "neutral" | "accent" | "success"; cta: string }
-> = {
-  "not-started": { label: "Not started", tone: "neutral", cta: "Start" },
-  "in-progress": { label: "In progress", tone: "accent", cta: "Continue" },
-  complete: { label: "Complete", tone: "success", cta: "Review" },
+const ORDER_NAMES: { value: Order; label: string }[] = [
+  { value: "course", label: "Course order" },
+  { value: "todo", label: "To do first" },
+  { value: "short", label: "Shortest first" },
+];
+
+const VIEW_NAMES: { value: View; name: string; icon: LucideIcon }[] = [
+  { value: "cards", name: "Cards", icon: LayoutGrid },
+  { value: "list", name: "List", icon: List },
+];
+
+const TODO: Record<ModuleState, number> = {
+  "in-progress": 0,
+  "not-started": 1,
+  complete: 2,
 };
+
+/** The course's own order is kept among equals. */
+function ordered(modules: TrainingModule[], order: Order, progress: Progress) {
+  if (order === "course") return modules;
+  const rank = (m: TrainingModule) =>
+    order === "short" ? m.minutes : TODO[stateOf(m, progress[m.id])];
+  return [...modules].sort((a, b) => rank(a) - rank(b));
+}
 
 export default function TrainingPage() {
   const { me } = useAuth();
   const modules = modulesFor(me?.role);
   const { progress } = useTrainingProgress(me?.uuid);
+  const [view, setView] = useView();
+  const [order, setOrder] = useOrder();
 
-  const complete = modules.filter((m) => stateOf(m, progress[m.id]) === "complete").length;
-  const minutes = modules.reduce((sum, m) => sum + m.minutes, 0);
-  const next = modules.find((m) => stateOf(m, progress[m.id]) !== "complete");
-  const share = modules.length ? complete / modules.length : 0;
+  const left = modules.filter((m) => stateOf(m, progress[m.id]) !== "complete");
+  const entries = ordered(modules, order, progress).map((mod) => ({
+    mod,
+    progress: progress[mod.id],
+    next: mod === left[0],
+  }));
+  const Shelf = view === "cards" ? ModuleCards : ModuleList;
 
   return (
     <>
-      <PageHeader
-        title="Training"
-        description="Short courses for your role. Each walks through the work step by step and ends with a few questions."
-      />
+      <PageHeader title="Training" description="Short courses for your role." />
 
       {modules.length === 0 ? (
         <EmptyState
@@ -65,124 +81,88 @@ export default function TrainingPage() {
           description="The Help manual covers everything your role can do."
         />
       ) : (
-        <div className="space-y-6">
-          <Card>
-            <CardBody className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <div className="min-w-0 flex-1 basis-72">
-                <p className="text-xs font-semibold text-accent-text">
-                  Your course · {statusLabel("role", me?.role)}
-                </p>
-                <h2 className="mt-1 text-lg font-semibold text-text">
-                  {complete === modules.length
-                    ? "You have completed every module"
-                    : `${complete} of ${modules.length} modules complete`}
-                </h2>
-                <p className="mt-1 text-sm text-text-muted">
-                  {modules.length} modules, about {minutes} minutes in all. Each walks
-                  through the work step by step and ends with a few questions.
-                </p>
-                <div
-                  className="mt-3 h-2 overflow-hidden rounded-full bg-bg-inset"
-                  role="progressbar"
-                  aria-label="Course progress"
-                  aria-valuemin={0}
-                  aria-valuemax={modules.length}
-                  aria-valuenow={complete}
-                  aria-valuetext={`${complete} of ${modules.length} modules complete`}
-                >
-                  <div
-                    className="h-full rounded-full bg-accent transition-[width]"
-                    style={{ width: `${Math.round(share * 100)}%` }}
-                  />
-                </div>
-              </div>
-              {next && (
-                <Link
-                  href={`/training/${next.id}`}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                >
-                  <PlayCircle className="size-4" aria-hidden="true" />
-                  {stateOf(next, progress[next.id]) === "in-progress"
-                    ? "Continue"
-                    : "Start"}
-                  : {next.title}
-                </Link>
-              )}
-            </CardBody>
-          </Card>
-
-          <ol
-            className="grid [grid-template-columns:repeat(auto-fill,minmax(18rem,1fr))] gap-4"
-            aria-label="Modules"
-          >
-            {modules.map((m, i) => (
-              <li key={m.id}>
-                <ModuleCard mod={m} index={i} progress={progress[m.id]} />
-              </li>
-            ))}
-          </ol>
-        </div>
+        <>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <CourseProgress
+              total={modules.length}
+              done={modules.length - left.length}
+              minutes={left.reduce((sum, m) => sum + m.minutes, 0)}
+            />
+            <div className="flex items-center gap-2.5 max-sm:w-full max-sm:justify-between">
+              <FilterSelect
+                label="Sort by"
+                value={order}
+                onChange={(next) => setOrder(next as Order)}
+                options={ORDER_NAMES}
+                allLabel={null}
+              />
+              <ViewMode value={view} onChange={setView} />
+            </div>
+          </div>
+          <Shelf entries={entries} role={statusLabel("role", me?.role)} />
+        </>
       )}
     </>
   );
 }
 
-function ModuleCard({
-  mod,
-  index,
-  progress,
+function CourseProgress({
+  total,
+  done,
+  minutes,
 }: {
-  mod: TrainingModule;
-  index: number;
-  progress: ModuleProgress | undefined;
+  total: number;
+  done: number;
+  minutes: number;
 }) {
-  const state = stateOf(mod, progress);
-  const s = STATE[state];
-  const share = shareOf(mod, progress);
+  const words = `${done} of ${counted(total, "module")} complete`;
   return (
-    <Link
-      href={`/training/${mod.id}`}
-      className={cn(
-        "group flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-4 transition-colors",
-        "hover:border-accent-border hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-      )}
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+      <p className="text-sm font-semibold text-text">{words}</p>
+      <div
+        className="h-1.5 w-36 overflow-hidden rounded-full bg-bg-inset max-sm:w-20"
+        role="progressbar"
+        aria-label="Course progress"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        aria-valuetext={words}
+      >
+        <div
+          className="h-full rounded-full bg-accent transition-[width]"
+          style={{ width: `${Math.round((done / total) * 100)}%` }}
+        />
+      </div>
+      {minutes > 0 && <p className="text-xs text-text-muted">{minutes} min left</p>}
+    </div>
+  );
+}
+
+function ViewMode({ value, onChange }: { value: View; onChange: (view: View) => void }) {
+  return (
+    <div
+      role="group"
+      aria-label="View mode"
+      className="inline-flex h-9 items-center gap-0.5 rounded-full border border-border bg-surface p-1 shadow-[var(--shadow-xs)]"
     >
-      <div className="flex items-start justify-between gap-3">
-        <span className="text-xs font-medium text-text-subtle">Module {index + 1}</span>
-        <Badge tone={s.tone}>
-          {state === "complete" ? (
-            <CheckCircle2 className="size-3.5" aria-hidden="true" />
-          ) : (
-            <Circle className="size-3.5" aria-hidden="true" />
+      {VIEW_NAMES.map(({ value: option, name, icon: Icon }) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === value}
+          aria-label={name}
+          title={name}
+          onClick={() => onChange(option)}
+          className={cn(
+            "grid size-7 cursor-pointer place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none",
+            option === value
+              ? "bg-accent-subtle text-accent-text"
+              : "text-text-muted hover:text-text",
           )}
-          {s.label}
-        </Badge>
-      </div>
-      <div>
-        <h3 className="font-semibold text-text">{mod.title}</h3>
-        <p className="mt-1 text-sm text-text-muted">{mod.summary}</p>
-      </div>
-      <div className="mt-auto space-y-2">
-        <div className="h-1.5 overflow-hidden rounded-full bg-bg-inset" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-accent"
-            style={{ width: `${Math.round(share * 100)}%` }}
-          />
-        </div>
-        <div className="flex items-center justify-between text-xs text-text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-3.5" aria-hidden="true" />
-            {mod.minutes} min · {mod.steps.length} steps
-          </span>
-          <span className="inline-flex items-center gap-1 font-semibold text-accent-text">
-            {s.cta}
-            <ArrowRight
-              className="size-3.5 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </span>
-        </div>
-      </div>
-    </Link>
+        >
+          <Icon className="size-4" aria-hidden="true" />
+        </button>
+      ))}
+    </div>
   );
 }

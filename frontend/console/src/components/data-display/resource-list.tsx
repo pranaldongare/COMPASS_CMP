@@ -20,6 +20,7 @@
 "use client";
 
 import {
+  ArrowUpDown,
   Building2,
   CalendarDays,
   ChevronLeft,
@@ -152,6 +153,7 @@ export interface FilterOption {
  *  choices without every page naming one. */
 function filterIcon(label: string): LucideIcon {
   const l = label.toLowerCase();
+  if (/^sort/.test(l)) return ArrowUpDown;
   if (/role|owner|person|who|holder|by/.test(l)) return UserRound;
   if (/status|state|stage|clock|ticket/.test(l)) return CircleDot;
   if (/date|received|due|registered|from|to|when|month|period/.test(l)) return CalendarDays;
