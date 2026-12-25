@@ -17,38 +17,15 @@
  */
 "use client";
 
-import { Info, UserRoundCog } from "lucide-react";
+import { Info } from "lucide-react";
 import * as React from "react";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useAssignSiteOwner } from "@/features/projects/mutations";
 import { useCollectionOwners } from "@/features/projects/queries";
-import { formatDate } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { SiteWithOwner } from "@/types";
-
-/** The marker on a site whose owner is a named exception. */
-export function OverrideBadge({ site }: { site: SiteWithOwner }) {
-  if (!site.owner_overridden) return null;
-  return (
-    <span
-      className="inline-flex items-center gap-1 rounded-full border border-accent-border bg-accent-subtle px-2 py-0.5 text-2xs font-medium text-accent-text"
-      title={[
-        site.source_owner_name
-          ? `Runs this site instead of ${site.source_owner_name}, who owns the data source`
-          : "Assigned for this site directly",
-        site.override_by_name ? `Set by ${site.override_by_name}` : null,
-        site.override_at ? formatDate(site.override_at) : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")}
-    >
-      <UserRoundCog className="size-2.5" aria-hidden="true" />
-      assigned here
-    </span>
-  );
-}
 
 export function AssignSiteDcoDialog({
   site,
@@ -175,9 +152,7 @@ function AssignSiteDcoBody({
               )}
 
               {changing && !site.is_primary && (
-                <Alert tone="info">
-                  The project stays with its current owner.
-                </Alert>
+                <Alert tone="info">The project stays with its current owner.</Alert>
               )}
             </>
           )}

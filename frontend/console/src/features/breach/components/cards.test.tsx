@@ -83,7 +83,7 @@ describe("setting CERT-In aside", () => {
     (determination) => {
       render(<DutiesCard breach={breach({ determination })} />);
 
-      const row = screen.getByRole("row", { name: /Report to CERT-In/ });
+      const row = screen.getByText("Report to CERT-In").closest("li") as HTMLElement;
       expect(within(row).getByRole("button", { name: ACTION })).toBeInTheDocument();
     },
   );
@@ -173,7 +173,7 @@ describe("setting CERT-In aside", () => {
       />,
     );
 
-    const row = screen.getByRole("row", { name: /Report to CERT-In/ });
+    const row = screen.getByText("Report to CERT-In").closest("li") as HTMLElement;
     expect(within(row).getByText("A false alarm")).toBeInTheDocument();
     expect(within(row).queryByText("An earlier reason")).not.toBeInTheDocument();
   });

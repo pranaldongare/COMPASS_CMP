@@ -15,21 +15,13 @@
  */
 "use client";
 
-import { ArrowUpRight, History } from "lucide-react";
+import { CalendarClock, CalendarDays, FileText, History, Link2, Reply, UserCheck, Users } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { FactOf, Facts, Section, SectionLink } from "@/components/layout/record-body";
 import { ActivityFeed } from "@/components/data-display/activity-feed";
-import {
-  Badge,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Mono,
-} from "@/components/ui/primitives";
+import { Badge, Mono } from "@/components/ui/primitives";
 import { OUTCOME_COPY, RequestStatusBadge, RequestTypeBadge } from "@/features/rights/components/copy";
 import { useLinkedTrail } from "@/features/rights/queries";
 import { formatDate, formatDateTime, humanise, shortHash } from "@/lib/format";
@@ -74,47 +66,43 @@ export function LinkedRequestCard({ request: r }: { request: RightsRequestDetail
   const returned = linked.response_text ?? linked.refusal_reason;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <CardTitle className="flex flex-wrap items-center gap-2">
-            {titleFor(r, linked)}
-            <Mono>{linked.reference}</Mono>
-          </CardTitle>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-muted">
-            <RequestTypeBadge type={linked.request_type} />
-            <RequestStatusBadge status={linked.status} outcome={linked.outcome} />
-            <span>{humanise(linked.channel)}</span>
-          </p>
-        </div>
-        {linked.in_scope ? (
-          <Link href={`/requests/${linked.request_uuid}`} className="inline-flex items-center gap-1 text-sm text-accent-text underline underline-offset-2">
-            Open {linked.reference} in full
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        ) : (
-          <span className="max-w-xs text-xs text-text-subtle">
+    <Section
+      icon={Link2}
+      title={titleFor(r, linked)}
+      actions={
+        linked.in_scope && (
+          <SectionLink href={`/requests/${linked.request_uuid}`}>Open {linked.reference} in full</SectionLink>
+        )
+      }
+    >
+      <div className="space-y-4">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+          {!linked.in_scope && <span className="font-semibold">{linked.reference}</span>}
+          <RequestTypeBadge type={linked.request_type} />
+          <RequestStatusBadge status={linked.status} outcome={linked.outcome} />
+          <span>{humanise(linked.channel)}</span>
+        </p>
+        {!linked.in_scope && (
+          <p className="text-xs text-text-subtle">
             The full record is outside your scope. What is here, and its trail below, is what the grievance carries.
-          </span>
+          </p>
         )}
-      </CardHeader>
-      <CardBody className="space-y-4">
-        <DescriptionList>
-          <DescriptionItem term="Asked">{formatDateTime(linked.received_at)}</DescriptionItem>
-          <DescriptionItem term="Due">{formatDate(linked.due_at)}</DescriptionItem>
-          <DescriptionItem term="Answered">
+        <Facts>
+          <FactOf icon={CalendarDays} label="Asked">{formatDateTime(linked.received_at)}</FactOf>
+          <FactOf icon={CalendarClock} label="Due">{formatDate(linked.due_at)}</FactOf>
+          <FactOf icon={Reply} label="Answered">
             {linked.responded_at ? formatDateTime(linked.responded_at) : "Not yet"}
             <Badge tone={timeliness.late ? "danger" : "success"} dot={false} className="ml-2">
               {timeliness.text}
             </Badge>
-          </DescriptionItem>
-          <DescriptionItem term="Identity">
+          </FactOf>
+          <FactOf icon={UserCheck} label="Identity">
             {linked.verification_method
               ? `${humanise(linked.verification_method)}${linked.verified_at ? ` · ${formatDateTime(linked.verified_at)}` : ""}`
               : "Never verified"}
-          </DescriptionItem>
+          </FactOf>
           {linked.request_type !== "grievance" && (
-            <DescriptionItem term="Holders">
+            <FactOf icon={Users} label="Holders">
               {linked.holder_count === 0
                 ? "None named"
                 : `${linked.tickets_issued} of ${linked.holder_count} asked · ${linked.tickets_returned} returned`}
@@ -123,12 +111,12 @@ export function LinkedRequestCard({ request: r }: { request: RightsRequestDetail
                   {unreturned} never returned
                 </Badge>
               )}
-            </DescriptionItem>
+            </FactOf>
           )}
           {linked.response_file_hash && (
-            <DescriptionItem term="File released">sha256 {shortHash(linked.response_file_hash, 12)}</DescriptionItem>
+            <FactOf icon={FileText} label="File released">sha256 {shortHash(linked.response_file_hash, 12)}</FactOf>
           )}
-        </DescriptionList>
+        </Facts>
 
         <div>
           <p className="text-2xs font-semibold text-text-subtle">What was asked</p>
@@ -168,8 +156,8 @@ export function LinkedRequestCard({ request: r }: { request: RightsRequestDetail
             </div>
           )}
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -183,7 +171,7 @@ function followerCopy(ref: LinkedRef): string {
 export function LinkedFrom({ request: r }: { request: RightsRequestDetail }) {
   if (r.linked_from.length === 0) return null;
   return (
-    <DescriptionItem term="Followed by">
+    <FactOf icon={Link2} label="Followed by" wide>
       <ul className="space-y-1">
         {r.linked_from.map((f) => (
           <li key={f.request_uuid} className="flex flex-wrap items-center gap-2">
@@ -196,6 +184,6 @@ export function LinkedFrom({ request: r }: { request: RightsRequestDetail }) {
           </li>
         ))}
       </ul>
-    </DescriptionItem>
+    </FactOf>
   );
 }

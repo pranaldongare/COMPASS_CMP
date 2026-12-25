@@ -11,20 +11,12 @@
  */
 "use client";
 
-import { ArrowRightLeft, Inbox } from "lucide-react";
+import { ArrowRightLeft, Building2, Inbox } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Textarea,
-} from "@/components/ui/primitives";
+import { Section } from "@/components/layout/record-body";
+import { Alert, Button, Field, Textarea } from "@/components/ui/primitives";
 import { useClaimRequest, useTransferRequest } from "@/features/rights/mutations";
 import { ApiError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -80,18 +72,18 @@ export function OfficeCard({ request: r }: { request: RightsRequestDetail }) {
   const other = r.office === "rnd" ? "hr" : "rnd";
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{r.office ? `With the ${officeTitle(r.office)}` : "In the shared intake"}</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
+    <Section
+      icon={Building2}
+      title={r.office ? `With the ${officeTitle(r.office)}` : "In the shared intake"}
+    >
+      <div className="space-y-3">
         {r.office === null ? (
           <p className="text-sm text-text-muted">
             Nobody could tell on receipt which office holds this person&apos;s data, so both offices
             see it. Verify who it is, then claim it for your office; work starts once it is claimed.
           </p>
         ) : (
-          <p className="text-sm text-text-muted">
+          <p className="text-sm text-text-muted empty:hidden">
             {r.claimed_at && `Claimed from the shared intake on ${formatDateTime(r.claimed_at)}. `}
             {r.transferred_from &&
               `Transferred from the ${officeTitle(r.transferred_from)}${
@@ -171,7 +163,7 @@ export function OfficeCard({ request: r }: { request: RightsRequestDetail }) {
             </div>
           </div>
         )}
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }

@@ -14,6 +14,7 @@ import { z } from "zod";
 import { FormError, useApiForm } from "@/components/forms";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { RowActions, type RowAction } from "@/components/ui/overlay";
 import { Button, Field, Input } from "@/components/ui/primitives";
 import { useDeactivateSite, useUpdateSite } from "@/features/projects/mutations";
 import { ApiError } from "@/lib/errors";
@@ -77,22 +78,26 @@ export function EditSiteForm({
   );
 }
 
-/** The row's two controls on the site itself: correct it, or close it. */
+/** The row's two controls on the site itself: correct it, or close it. With `more`
+ *  - what else the project's page can do with a site - all of them are in one menu. */
 export function SiteRowActions({
   site,
   canEdit,
   canDeactivate,
+  more,
 }: {
   site: SiteWithOwner;
   canEdit: boolean;
   canDeactivate: boolean;
+  more?: RowAction[];
 }) {
   const toast = useToast();
   const confirm = useConfirm();
   const deactivate = useDeactivateSite();
   const [editing, setEditing] = React.useState(false);
 
-  if (site.status !== "active" || (!canEdit && !canDeactivate)) return null;
+  if (site.status !== "active" || (!canEdit && !canDeactivate && !more?.length))
+    return null;
 
   async function close() {
     const links = site.active_links ?? 0;
@@ -118,13 +123,35 @@ export function SiteRowActions({
 
   return (
     <>
-      {canEdit && (
+      {more && (
+        <RowActions
+          label={`Actions for ${site.site_label}`}
+          actions={[
+            ...(canEdit
+              ? [{ label: "Edit site", icon: Pencil, onSelect: () => setEditing(true) }]
+              : []),
+            ...more,
+            ...(canDeactivate
+              ? [
+                  {
+                    label: "Deactivate",
+                    icon: Ban,
+                    destructive: true,
+                    disabled: deactivate.isPending,
+                    onSelect: () => void close(),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+      {!more && canEdit && (
         <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
           <Pencil className="size-4" />
           Edit site
         </Button>
       )}
-      {canDeactivate && (
+      {!more && canDeactivate && (
         <Button
           variant="ghost"
           size="sm"

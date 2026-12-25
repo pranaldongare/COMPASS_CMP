@@ -13,22 +13,39 @@
 
 import {
   ArrowLeft,
+  CalendarClock,
   CalendarDays,
   Copy,
   FileStack,
   FileText,
+  Landmark,
   Languages as LanguagesIcon,
   ListChecks,
+  Mail,
   Pencil,
   Plus,
+  Scale,
   ScrollText,
+  StickyNote,
+  Tags,
+  Target,
   Trash2,
+  Undo2,
   UserRound,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Nothing,
+  Row,
+  Rows,
+  Section,
+} from "@/components/layout/record-body";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
@@ -37,12 +54,6 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
   Field,
   Mono,
   Select,
@@ -70,7 +81,7 @@ import {
 import { AUDIENCES } from "@/features/notices/components/notice-form";
 import { usePurposes } from "@/features/registry";
 import { copyText } from "@/lib/browser";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { LanguageCode, NoticeTemplateDetail, NoticeTemplateLanguage } from "@/types";
 import { LinkedText } from "@/components/data-display/linked-text";
@@ -234,32 +245,30 @@ export default function NoticeTemplatePage() {
           )}
         </TabList>
 
-        <TabPanel value="details" className="space-y-5">
-          <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-            <Details template={t} />
-            {versioned ? (
-              <CurrentText template={t} onVersions={() => setTab("versions")} />
-            ) : (
-              <div id="purposes" className="scroll-mt-20">
-                <Purposes template={t} />
-              </div>
-            )}
-          </div>
+        <TabPanel value="details" className="rb-body">
+          <Details template={t} />
+          {versioned ? (
+            <CurrentText template={t} onVersions={() => setTab("versions")} />
+          ) : (
+            <div id="purposes" className="scroll-mt-20">
+              <Purposes template={t} />
+            </div>
+          )}
         </TabPanel>
         {versioned && (
-          <TabPanel value="versions" className="space-y-5">
+          <TabPanel value="versions" className="rb-body">
             <VersionsPanel
               template={t}
               canWrite={me?.writes.includes("notice_template") ?? false}
             />
           </TabPanel>
         )}
-        <TabPanel value="text" className="space-y-5">
+        <TabPanel value="text" className="rb-body">
           <div id="languages" className="scroll-mt-20">
             <Languages template={t} />
           </div>
         </TabPanel>
-        <TabPanel value="used-by" className="space-y-5">
+        <TabPanel value="used-by" className="rb-body">
           <div id="notices" className="scroll-mt-20">
             <UsedBy template={t} />
           </div>
@@ -324,45 +333,43 @@ function RetireButton({ template: t }: { template: NoticeTemplateDetail }) {
 function Details({ template: t }: { template: NoticeTemplateDetail }) {
   const audience = AUDIENCES.find((a) => a.value === t.applicable_to)?.label;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Details</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Written by {t.created_by_name} on {formatDateTime(t.created_at)} · last changed{" "}
+    <Section icon={ScrollText} title="Details">
+      <Facts>
+        {t.category_uuid && (
+          <FactOf icon={Tags} label="Category">
+            <Link
+              href={`/hr-categories/${t.category_uuid}`}
+              className="text-accent-text hover:underline"
+            >
+              {t.category_name}
+            </Link>
+          </FactOf>
+        )}
+        <FactOf icon={Users} label="Applies to">
+          {audience ?? "Not decided yet"}
+        </FactOf>
+        <FactOf icon={Mail} label="DPO contact">
+          {t.dpo_contact}
+        </FactOf>
+        <FactOf icon={Undo2} label="Withdraw consent">
+          <span className="break-all">{t.withdraw_url}</span>
+        </FactOf>
+        <FactOf icon={Scale} label="Exercise rights">
+          <span className="break-all">{t.exercise_rights_url}</span>
+        </FactOf>
+        <FactOf icon={Landmark} label="Board complaint">
+          <span className="break-all">{t.board_complaint_url}</span>
+        </FactOf>
+        <FactOf icon={CalendarClock} label="Last changed">
           {formatDateTime(t.updated_at)}
-        </p>
-      </CardHeader>
-      <CardBody>
-        <DescriptionList>
-          {t.category_uuid && (
-            <DescriptionItem term="Category">
-              <Link
-                href={`/hr-categories/${t.category_uuid}`}
-                className="hover:text-accent-text hover:underline"
-              >
-                <Mono>{t.category_code}</Mono> · {t.category_name}
-              </Link>
-            </DescriptionItem>
-          )}
-          <DescriptionItem term="Applies to">
-            {audience ?? "Not decided yet"}
-          </DescriptionItem>
-          <DescriptionItem term="DPO contact">{t.dpo_contact}</DescriptionItem>
-          <DescriptionItem term="Withdraw consent">
-            <span className="break-all">{t.withdraw_url}</span>
-          </DescriptionItem>
-          <DescriptionItem term="Exercise rights">
-            <span className="break-all">{t.exercise_rights_url}</span>
-          </DescriptionItem>
-          <DescriptionItem term="Board complaint">
-            <span className="break-all">{t.board_complaint_url}</span>
-          </DescriptionItem>
-          {t.note && (
-            <DescriptionItem term="Note for the collector">{t.note}</DescriptionItem>
-          )}
-        </DescriptionList>
-      </CardBody>
-    </Card>
+        </FactOf>
+        {t.note && (
+          <FactOf icon={StickyNote} label="Note for the collector" text wide>
+            {t.note}
+          </FactOf>
+        )}
+      </Facts>
+    </Section>
   );
 }
 
@@ -389,31 +396,31 @@ function Purposes({ template: t }: { template: NoticeTemplateDetail }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Purposes · {t.purposes.length}</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
-        {t.purposes.length === 0 ? (
-          <p className="text-sm text-text-muted">No purposes yet.</p>
-        ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
-            {t.purposes.map((p) => (
-              <li
-                key={p.purpose_uuid}
-                className="flex flex-wrap items-center gap-2 px-3 py-2"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">
-                    {p.name}{" "}
-                    <Mono className="text-xs text-text-subtle">{p.purpose_code}</Mono>
-                  </p>
-                  <p className="text-xs text-text-muted">
-                    {p.is_mandatory ? "Mandatory" : "Optional"}
-                    {p.data_categories.length > 0 && ` · ${p.data_categories.join(", ")}`}
-                  </p>
-                </div>
-                {p.status !== "active" && <Badge tone="warning">{p.status}</Badge>}
+    <Section icon={ListChecks} title="Purposes" open>
+      {t.purposes.length === 0 ? (
+        <Nothing icon={ListChecks}>No purposes yet</Nothing>
+      ) : (
+        <Rows facts={2}>
+          {t.purposes.map((p) => (
+            <Row
+              key={p.purpose_uuid}
+              icon={Target}
+              title={p.name}
+              line={p.purpose_code}
+              facts={[
+                {
+                  label: "On the notice",
+                  value: p.is_mandatory ? "Mandatory" : "Optional",
+                },
+                {
+                  label: "Data used",
+                  value: p.data_categories.map(humanise).join(", ") || "None",
+                },
+              ]}
+              status={
+                p.status !== "active" ? <Badge tone="warning">{p.status}</Badge> : undefined
+              }
+              actions={
                 <Button
                   variant="ghost"
                   size="sm"
@@ -428,13 +435,15 @@ function Purposes({ template: t }: { template: NoticeTemplateDetail }) {
                   }
                 >
                   <Trash2 className="size-4" />
+                  Remove
                 </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="flex flex-wrap items-end gap-2">
+              }
+            />
+          ))}
+        </Rows>
+      )}
+      <div className="rb-ask">
+        <div className="flex w-full flex-wrap items-end gap-3">
           <div className="min-w-56 flex-1">
             <Field label="Add a purpose">
               {(p) => (
@@ -475,8 +484,8 @@ function Purposes({ template: t }: { template: NoticeTemplateDetail }) {
             Add
           </Button>
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -491,13 +500,11 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
   );
 
   return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <CardTitle>
-            Text · {t.languages.length} language{t.languages.length === 1 ? "" : "s"}
-          </CardTitle>
-        </div>
+    <Section
+      icon={LanguagesIcon}
+      title="Text"
+      open
+      actions={
         <Button
           variant="secondary"
           size="sm"
@@ -507,21 +514,23 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
           <Plus className="size-4" />
           Add a language
         </Button>
-      </CardHeader>
-      <CardBody className="space-y-3">
-        {t.languages.length === 0 ? (
-          <p className="text-sm text-text-muted">No text yet. Add English first.</p>
-        ) : (
-          t.languages.map((l) => (
-            <div key={l.language_code} className="rounded-md border border-border">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
-                <p className="text-sm font-medium">
-                  {labels.get(l.language_code) ?? l.language_code}
-                  <span className="ml-2 text-xs font-normal text-text-muted">
-                    {l.updated_by_name} · {formatDateTime(l.updated_at)}
-                  </span>
-                </p>
-                <div className="flex gap-1">
+      }
+    >
+      {t.languages.length === 0 ? (
+        <Nothing icon={LanguagesIcon}>No text yet. Add English first.</Nothing>
+      ) : (
+        <Rows facts={2}>
+          {t.languages.map((l) => (
+            <Row
+              key={l.language_code}
+              icon={LanguagesIcon}
+              title={labels.get(l.language_code) ?? l.language_code}
+              facts={[
+                { label: "Last changed by", value: l.updated_by_name },
+                { label: "Last changed", value: formatDateTime(l.updated_at) },
+              ]}
+              actions={
+                <>
                   <Button variant="ghost" size="sm" onClick={() => setEditing(l)}>
                     <Pencil className="size-4" />
                     Edit
@@ -540,16 +549,18 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
                     }
                   >
                     <Trash2 className="size-4" />
+                    Remove
                   </Button>
-                </div>
-              </div>
-              <p className="max-h-40 overflow-y-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-text-muted">
+                </>
+              }
+            >
+              <p className="rb-words">
                 <LinkedText text={l.rendered_text} />
               </p>
-            </div>
-          ))
-        )}
-      </CardBody>
+            </Row>
+          ))}
+        </Rows>
+      )}
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent
@@ -566,7 +577,7 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
           )}
         </DialogContent>
       </Dialog>
-    </Card>
+    </Section>
   );
 }
 
@@ -651,41 +662,36 @@ function LanguageEditor({
 
 function UsedBy({ template: t }: { template: NoticeTemplateDetail }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Used by · {t.notices.length}</CardTitle>
-      </CardHeader>
-      <CardBody>
-        {t.notices.length === 0 ? (
-          <p className="text-sm text-text-muted">No project has used it yet.</p>
-        ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
-            {t.notices.map((n) => (
-              <li
-                key={n.notice_uuid}
-                className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm"
-              >
-                <Link
-                  href={`/notices/${n.notice_uuid}`}
-                  className="font-medium text-accent-text hover:underline"
-                >
-                  {n.notice_code} v{n.version}
-                </Link>
-                <Link
-                  href={`/projects/${n.project_uuid}`}
-                  className="text-text-muted hover:text-text hover:underline"
-                >
-                  {n.project_name}
-                </Link>
-                <StatusBadge kind="notice" value={n.status} />
-                <span className="ml-auto text-xs text-text-muted">
-                  {formatDateTime(n.created_at)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardBody>
-    </Card>
+    <Section icon={ScrollText} title="Used by" open>
+      {t.notices.length === 0 ? (
+        <Nothing icon={ScrollText}>No project has used it yet</Nothing>
+      ) : (
+        <Rows facts={2}>
+          {t.notices.map((n) => (
+            <Row
+              key={n.notice_uuid}
+              icon={ScrollText}
+              title={`${n.notice_code} v${n.version}`}
+              href={`/notices/${n.notice_uuid}`}
+              facts={[
+                {
+                  label: "Project",
+                  value: (
+                    <Link
+                      href={`/projects/${n.project_uuid}`}
+                      className="text-accent-text hover:underline"
+                    >
+                      {n.project_name}
+                    </Link>
+                  ),
+                },
+                { label: "Made", value: formatDateTime(n.created_at) },
+              ]}
+              status={<StatusBadge kind="notice" value={n.status} />}
+            />
+          ))}
+        </Rows>
+      )}
+    </Section>
   );
 }

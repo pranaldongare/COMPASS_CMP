@@ -17,7 +17,7 @@
  */
 "use client";
 
-import { Lock, RotateCcw, ShieldAlert, Unlock, Wand2 } from "lucide-react";
+import { ListChecks, Lock, RotateCcw, ShieldAlert, Unlock, Wand2 } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -112,7 +112,10 @@ export function ScopeCard({ request: r }: { request: RightsRequestDetail }) {
     <Card>
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <CardTitle>5–6 · Scope determined; inside the one-year floor?</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+          <ListChecks className="size-4" aria-hidden="true" />
+          5–6 · Scope determined; inside the one-year floor?
+        </CardTitle>
           {r.consent_uuid && <ConfinedNote project={r.consent_project} />}
         </div>
         {canWork && (

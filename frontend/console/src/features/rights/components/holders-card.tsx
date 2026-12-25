@@ -18,20 +18,7 @@
  */
 "use client";
 
-import {
-  AlertTriangle,
-  Check,
-  ChevronRight,
-  ExternalLink,
-  Link2,
-  Mail,
-  Monitor,
-  MoreHorizontal,
-  Plus,
-  Search,
-  Send,
-  Undo2,
-} from "lucide-react";
+import { AlertTriangle, Check, ChevronRight, ExternalLink, Link2, Mail, Monitor, MoreHorizontal, Plus, Search, Send, Undo2, Users } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -236,7 +223,10 @@ export function HoldersCard({ request: r }: { request: RightsRequestDetail }) {
     <Card id="holders" className="scroll-mt-20">
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
-          <CardTitle>{r.request_type === "erasure" ? "7–9 · Holders and tickets" : "6–8 · Holders and tickets"}</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+          <Users className="size-4" aria-hidden="true" />
+          {r.request_type === "erasure" ? "7–9 · Holders and tickets" : "6–8 · Holders and tickets"}
+        </CardTitle>
           {r.consent_uuid && <ConfinedNote project={r.consent_project} />}
           <Stepper holders={r.holders} />
         </div>

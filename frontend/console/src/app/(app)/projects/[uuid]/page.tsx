@@ -14,22 +14,35 @@
 import {
   ArrowLeft,
   ArrowLeftRight,
+  ArrowRight,
   CalendarClock,
   CalendarDays,
+  Check,
   Copy,
   Database,
   Download,
   FileCheck,
   FileStack,
+  Fingerprint,
   FolderKanban,
+  Hash,
   History as HistoryIcon,
   Info,
+  Layers,
   LayoutGrid,
   Link2,
+  Lock,
+  type LucideIcon,
   MapPin,
+  PencilLine,
+  PieChart,
+  Plus,
+  RefreshCw,
   ScrollText,
+  Send,
   Settings2,
-  ShieldCheck,
+  Tag,
+  Target,
   Upload,
   UserCog,
   UserRound,
@@ -39,10 +52,24 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ActionMenu, type MenuChoice } from "@/components/data-display/action-menu";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { counted } from "@/components/data-display/record-card";
 import { ErrorFor } from "@/components/errors";
 import { useReturnTo, withFrom } from "@/lib/navigation/return-to";
 import { PageHeader } from "@/components/layout/app-shell";
+import {
+  FactOf,
+  Facts,
+  Moment,
+  Nothing,
+  Quote,
+  Row,
+  Rows,
+  Section,
+  Strip,
+  Timeline,
+} from "@/components/layout/record-body";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { TransitionControls } from "@/features/projects/components/transition-controls";
@@ -51,12 +78,12 @@ import {
   ApprovalForm,
   AssignSiteDcoDialog,
   AssignSiteOwnerDialog,
-  OverrideBadge,
+  ConsentShares,
   ProjectForm,
   ProjectProcessors,
   SiteForm,
-  SiteOwner,
   SiteRowActions,
+  SiteRunner,
 } from "@/features/projects/components";
 import type { ConsentLink, SiteWithOwner } from "@/types";
 import { ExportForm } from "@/features/exchange/components/export-form";
@@ -72,18 +99,9 @@ import {
 } from "@/features/notices/components";
 import { UseTemplateForm } from "@/features/notice-templates/components/use-template-form";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  Mono,
-  Skeleton,
-} from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { RowActions } from "@/components/ui/overlay";
+import { Alert, Button, Mono, Skeleton } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useLinks } from "@/features/consent";
 import { useNotices, type ExtractedNoticeText } from "@/features/notices";
 import {
@@ -121,8 +139,21 @@ type Sheet =
  * written before the tabs - the dashboard's rows, a notice's way back -
  * landing on the card they meant.
  */
-/** The counts the summary card shows; "At a glance" leaves them out. */
-const SUMMARY_COUNTS = new Set(["notices", "sites", "active_links"]);
+/** The counts the head's card does not show. */
+const COUNTS = [
+  { key: "approvals", label: "Approvals", icon: FileCheck },
+  { key: "purposes", label: "Purposes", icon: Target },
+  { key: "collections", label: "Collections", icon: Layers },
+  { key: "exports", label: "Exports", icon: Upload },
+] as const;
+
+const MOVE_ICON: Partial<Record<string, LucideIcon>> = {
+  in_draft: PencilLine,
+  under_process: PencilLine,
+  pending_approval: Send,
+  approved: Check,
+  closed: Lock,
+};
 
 const TABS = ["overview", "setup", "consent", "exchanges", "activity"] as const;
 type ProjectTab = (typeof TABS)[number];
@@ -136,13 +167,10 @@ const SECTIONS: Record<string, ProjectTab> = {
   exports: "exchanges",
   history: "activity",
 };
-/** Where each "At a glance" figure's records are. */
+/** Where each figure's records are. */
 const COUNT_SECTION: Record<string, string> = {
-  notices: "notices",
   purposes: "notices",
   approvals: "approvals",
-  sites: "sites",
-  active_links: "links",
   collections: "collections",
   exports: "exports",
 };
@@ -287,40 +315,32 @@ export default function ProjectDetailPage() {
   // server copies rather than shares - a notice belongs to one project.
   // Composing one from nothing is the Privacy Office's alone; the API refuses
   // it to anybody else either way.
-  const noticeActions = (primary: boolean) => (
-    <div className={`flex flex-wrap items-center gap-2 ${primary ? "justify-center" : ""}`}>
-      <Button
-        variant={primary ? "primary" : "secondary"}
-        size="sm"
-        onClick={() => setSheet({ kind: "notice-import" })}
-      >
-        <Upload className="size-4" />
-        Upload a notice document
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => setSheet({ kind: "notice-copy" })}
-      >
-        <Copy className="size-4" />
-        Copy an existing notice
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => setSheet({ kind: "notice-template" })}
-      >
-        <FileStack className="size-4" />
-        Use a notice template
-      </Button>
-      {isDpo && (
-        <Button variant="secondary" size="sm" onClick={() => setSheet({ kind: "notice" })}>
-          <ScrollText className="size-4" />
-          New notice
-        </Button>
-      )}
-    </div>
-  );
+  const noticeWays: MenuChoice[] = [
+    {
+      label: "Upload a notice document",
+      icon: Upload,
+      onSelect: () => setSheet({ kind: "notice-import" }),
+    },
+    {
+      label: "Copy an existing notice",
+      icon: Copy,
+      onSelect: () => setSheet({ kind: "notice-copy" }),
+    },
+    {
+      label: "Use a notice template",
+      icon: FileStack,
+      onSelect: () => setSheet({ kind: "notice-template" }),
+    },
+    ...(isDpo
+      ? [
+          {
+            label: "New notice",
+            icon: ScrollText,
+            onSelect: () => setSheet({ kind: "notice" }),
+          },
+        ]
+      : []),
+  ];
 
   const addSite = (
     <Button variant="secondary" size="sm" onClick={() => setSheet({ kind: "site" })}>
@@ -329,7 +349,7 @@ export default function ProjectDetailPage() {
     </Button>
   );
 
-  // Which "At a glance" figures lead somewhere this person can see. A count
+  // Which of the overview's figures lead somewhere this person can see. A count
   // whose records sit in a card their role does not get stays a number.
   const reachable = new Set<string>([
     "notices",
@@ -418,239 +438,142 @@ export default function ProjectDetailPage() {
           </Tab>
         </TabList>
 
-        <TabPanel value="overview">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="min-w-0 space-y-5">
-              {/* The move this person can make next, or exactly what blocks it. */}
-              <TransitionControls
-                projectUuid={uuid}
-                currentStatus={p.project_status}
-                noticeUuid={p.current_notice_uuid ?? notices.data?.[0]?.notice_uuid}
-              />
-              <Card>
-                <CardHeader className="flex items-center gap-2">
-                  <Info className="size-4 text-text-subtle" aria-hidden="true" />
-                  <CardTitle>Project details</CardTitle>
-                </CardHeader>
-                <dl className="grid gap-x-5 gap-y-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {(
-                    [
-                      ["Project ID", <Mono key="no">{p.project_no ?? "—"}</Mono>],
-                      ["Internal name", p.internal_project_name ?? "—"],
-                      ["Requesting team", p.requesting_team ?? "—"],
-                      ["Data Collection Owner", p.dco_name ?? "Not assigned"],
-                      ["Created by", p.created_by_name ?? "—"],
-                      ["Created", formatDateTime(p.created_at)],
-                      ["Reference", <Mono key="ref">{p.project_uuid}</Mono>],
-                    ] as const
-                  ).map(([term, value]) => (
-                    <div key={term} className="min-w-0">
-                      <dt className="mb-1 text-2xs font-semibold text-text-subtle">
-                        {term}
-                      </dt>
-                      <dd className="text-sm break-words">{value}</dd>
-                    </div>
-                  ))}
-                  {p.description && (
-                    <div className="sm:col-span-2 xl:col-span-3">
-                      <dt className="mb-1 text-2xs font-semibold text-text-subtle">
-                        Description
-                      </dt>
-                      <dd className="text-sm text-text-muted">{p.description}</dd>
-                    </div>
-                  )}
-                </dl>
-              </Card>
-              {summary.isLoading ? (
-                <Skeleton className="h-40" />
-              ) : summary.data ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>At a glance</CardTitle>
-                  </CardHeader>
-                  <CardBody className="space-y-4">
-                    {/* Each figure opens the records it counts (UX review
-                    2026-10-05); a number that goes nowhere invites a search. */}
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      {Object.entries(summary.data.counts)
-                        // Notices, sites and active links are in the summary
-                        // card's strip; they are not counted twice.
-                        .filter(([key]) => !SUMMARY_COUNTS.has(key))
-                        .map(([key, value]) => {
-                          const section = COUNT_SECTION[key];
-                          const figure = (
-                            <>
-                              <span className="block text-xs text-text-subtle">
-                                {humanise(key)}
-                              </span>
-                              <span className="tabular block text-lg font-semibold">
-                                {value}
-                              </span>
-                            </>
-                          );
-                          return section && reachable.has(section) ? (
-                            <a
-                              key={key}
-                              href={`#${section}`}
-                              className="-m-1.5 rounded-lg p-1.5 hover:bg-surface-hover"
-                            >
-                              {figure}
-                            </a>
-                          ) : (
-                            <div key={key}>{figure}</div>
-                          );
-                        })}
-                    </div>
-
-                    <div className="border-t border-border pt-3">
-                      <p className="mb-2 text-xs font-medium text-text-subtle">Consent</p>
-                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                        {Object.entries(summary.data.consents).map(([key, value]) => {
-                          const figure = (
-                            <>
-                              <p className="text-xs text-text-subtle">{humanise(key)}</p>
-                              <p className="tabular text-lg font-semibold">{value}</p>
-                            </>
-                          );
-                          // Each figure opens the list below, narrowed to what it counted.
-                          return canReadConsents ? (
-                            <a
-                              key={key}
-                              href="#consents"
-                              onClick={() => setConsentStatus(key === "total" ? "" : key)}
-                              className="-m-1.5 rounded-lg p-1.5 hover:bg-surface-hover"
-                            >
-                              {figure}
-                            </a>
-                          ) : (
-                            <div key={key}>{figure}</div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </CardBody>
-                </Card>
-              ) : null}
-            </div>
-
-            {/* The latest of the project's history, beside the details. */}
-            <Card>
-              <CardHeader className="flex items-center gap-2">
-                <HistoryIcon className="size-4 text-text-subtle" aria-hidden="true" />
-                <CardTitle>Activity</CardTitle>
-              </CardHeader>
-              {history.isLoading ? (
-                <CardBody>
-                  <Skeleton className="h-24" />
-                </CardBody>
-              ) : history.data && history.data.length > 0 ? (
-                <ol className="space-y-3.5 px-5 py-4">
-                  {history.data.slice(0, 5).map((entry) => (
-                    <li key={entry.history_uuid} className="flex gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-1.5 size-2 shrink-0 rounded-full bg-accent ring-4 ring-accent-subtle"
-                      />
-                      <div className="min-w-0 text-sm">
-                        <p>
-                          {entry.from_status
-                            ? `${humanise(entry.from_status)} → ${humanise(entry.to_status)}`
-                            : `Created as ${humanise(entry.to_status)}`}
-                        </p>
-                        <p className="text-xs text-text-subtle">
-                          {formatDateTime(entry.occurred_at)} · {entry.actor_name}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <CardBody className="text-sm text-text-muted">Nothing yet.</CardBody>
-              )}
-              {(history.data?.length ?? 0) > 5 && (
-                <div className="border-t border-border px-5 py-2.5">
-                  <Button variant="ghost" size="sm" onClick={() => setTab("activity")}>
-                    See all {history.data?.length}
-                  </Button>
-                </div>
-              )}
-            </Card>
-          </div>
-        </TabPanel>
-
-        <TabPanel value="setup" className="space-y-6">
-          <ProjectProcessors
+        <TabPanel value="overview" className="rb-body">
+          {/* How far it has come, and the move this person can make next, or exactly
+              what blocks it. */}
+          <TransitionControls
             projectUuid={uuid}
-            projectStatus={p.project_status}
-            canRequest={isOwner}
-            canDecide={isDpo}
+            currentStatus={p.project_status}
+            noticeUuid={p.current_notice_uuid ?? notices.data?.[0]?.notice_uuid}
+            history={history.data}
           />
 
+          <div className="rb-two">
+            {/* Each figure opens the records it counts (UX review 2026-10-05); a
+                number that goes nowhere invites a search. */}
+            <Section
+              icon={PieChart}
+              title="Consents"
+              actions={
+                canReadConsents && (
+                  <a
+                    href="#consents"
+                    className="rb-way"
+                    onClick={() => setConsentStatus("")}
+                  >
+                    See all
+                    <ArrowRight aria-hidden="true" />
+                  </a>
+                )
+              }
+            >
+              {summary.data ? (
+                <ConsentShares
+                  consents={summary.data.consents}
+                  onPick={canReadConsents ? setConsentStatus : undefined}
+                />
+              ) : (
+                <Skeleton className="h-44" />
+              )}
+            </Section>
+
+            <Section icon={Info} title="Project details">
+              {p.description && <p className="rb-text">{p.description}</p>}
+              <Facts>
+                <FactOf icon={Hash} label="Project ID">
+                  {p.project_no ?? "—"}
+                </FactOf>
+                <FactOf icon={Tag} label="Internal name">
+                  {p.internal_project_name ?? "—"}
+                </FactOf>
+                <FactOf icon={UserCog} label="Data Collection Owner">
+                  {p.dco_name ?? "Not assigned"}
+                </FactOf>
+                <FactOf icon={CalendarClock} label="Last changed">
+                  {formatDateTime(p.updated_at)}
+                </FactOf>
+                <FactOf icon={Fingerprint} label="Reference" wide>
+                  <Mono>{p.project_uuid}</Mono>
+                </FactOf>
+              </Facts>
+            </Section>
+          </div>
+
+          {/* Notices, sites and links are in the head's card; not counted twice. */}
+          <Strip
+            items={COUNTS.map(({ key, label, icon }) => {
+              const section = COUNT_SECTION[key];
+              return {
+                icon,
+                label,
+                value: summary.data?.counts[key] ?? "—",
+                href: reachable.has(section) ? `#${section}` : undefined,
+              };
+            })}
+          />
+        </TabPanel>
+
+        <TabPanel value="setup" className="rb-body">
           {/* `#notices`: where a notice opened from this project comes back to. */}
-          <Card id="notices" className="scroll-mt-20">
-            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>Notices</CardTitle>
-              {/* Once there is a notice, a new version starts here. Before
-                  that the empty state below offers the same, and one place to
-                  start is enough. */}
-              {canAuthorNotice && Boolean(notices.data?.length) && noticeActions(false)}
-            </CardHeader>
+          <Section
+            id="notices"
+            icon={ScrollText}
+            title="Notices"
+            open
+            actions={
+              canAuthorNotice &&
+              Boolean(notices.data?.length) && (
+                <ActionMenu label="Add notice" icon={Plus} choices={noticeWays} />
+              )
+            }
+          >
             {notices.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-16" />
-              </CardBody>
+              <Skeleton className="h-16" />
             ) : notices.isError ? (
               /* A failed query is not an empty project. Without this branch the
                  two were the same screen, and a 500 on this list read as "the
                  notice you just uploaded was not saved" - which sent people
                  looking for the fault in the upload. */
-              <CardBody>
-                <Alert tone="danger" title="Could not load this project's notices">
-                  {notices.error.userMessage()}
-                </Alert>
-              </CardBody>
+              <Alert tone="danger" title="Could not load this project's notices">
+                {notices.error.userMessage()}
+              </Alert>
             ) : !notices.data?.length ? (
-              <EmptyState
-                title="No notice yet"
-                description={
-                  canAuthorNotice
-                    ? "Upload the filled-in notice document and its purposes are created with it. A project cannot leave draft without a notice carrying at least one purpose and every Rule 3 element."
-                    : "A project cannot leave draft without a notice carrying at least one purpose and every Rule 3 element."
+              <Nothing
+                icon={ScrollText}
+                action={
+                  canAuthorNotice && (
+                    <ActionMenu label="Add notice" icon={Plus} choices={noticeWays} />
+                  )
                 }
-                action={canAuthorNotice ? noticeActions(true) : undefined}
-              />
+              >
+                No notice yet
+              </Nothing>
             ) : (
-              <ul className="divide-y divide-border">
+              <Rows facts={3}>
                 {notices.data.map((notice) => (
-                  <li
+                  <Row
                     key={notice.notice_uuid}
-                    className="flex flex-col sm:flex-row sm:items-center"
-                  >
-                    <Link
-                      href={withFrom(
-                        `/notices/${notice.notice_uuid}`,
-                        `/projects/${uuid}#notices`,
-                      )}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-4 px-5 py-3 hover:bg-surface-hover"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">
-                          {notice.notice_code}{" "}
-                          <span className="text-text-subtle">v{notice.version}</span>
-                        </p>
-                        <p className="mt-0.5 text-xs text-text-muted">
-                          {notice.purpose_count ?? 0}{" "}
-                          {notice.purpose_count === 1 ? "purpose" : "purposes"} ·{" "}
-                          {notice.language_count ?? 0} language(s)
-                          {notice.published_at &&
-                            ` · published ${formatDateTime(notice.published_at)}`}
-                        </p>
-                      </div>
-                      <StatusBadge kind="notice" value={notice.status} />
-                    </Link>
-                    {/* Edit or delete a draft; start the next version of a
-                        published one (testing, 2026-12-11). */}
-                    <div className="flex flex-wrap items-center gap-1 px-5 pb-3 sm:px-3 sm:pb-0">
+                    icon={ScrollText}
+                    title={notice.notice_code}
+                    href={withFrom(
+                      `/notices/${notice.notice_uuid}`,
+                      `/projects/${uuid}#notices`,
+                    )}
+                    line={`Version ${notice.version}`}
+                    facts={[
+                      { label: "Purposes", value: notice.purpose_count ?? 0 },
+                      { label: "Languages", value: notice.language_count ?? 0 },
+                      {
+                        label: "Published",
+                        value: notice.published_at
+                          ? formatDate(notice.published_at)
+                          : "Not yet",
+                      },
+                    ]}
+                    status={<StatusBadge kind="notice" value={notice.status} />}
+                    actions={
+                      /* Edit or delete a draft; start the next version of a
+                         published one (testing, 2026-12-11). */
                       <NoticeRowActions
                         notice={notice}
                         projectUuid={uuid}
@@ -662,12 +585,12 @@ export default function ProjectDetailPage() {
                             (o.status === "draft" || o.status === "approved"),
                         )}
                       />
-                    </div>
-                  </li>
+                    }
+                  />
                 ))}
-              </ul>
+              </Rows>
             )}
-          </Card>
+          </Section>
 
           <ApprovalsCard
             projectUuid={uuid}
@@ -678,200 +601,193 @@ export default function ProjectDetailPage() {
             projectStatus={p.project_status}
             onUpload={() => setSheet({ kind: "approval" })}
           />
+
+          <ProjectProcessors
+            projectUuid={uuid}
+            projectStatus={p.project_status}
+            canRequest={isOwner}
+            canDecide={isDpo}
+          />
         </TabPanel>
 
-        <TabPanel value="consent" className="space-y-6">
+        <TabPanel value="consent" className="rb-body">
           {/* `#sites`: where a dashboard row about a site lands. */}
-          <Card id="sites" className="scroll-mt-20">
-            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>Collection sites</CardTitle>
-              {canAddSite && Boolean(sites.data?.length) && addSite}
-            </CardHeader>
+          <Section
+            id="sites"
+            icon={MapPin}
+            title="Collection sites"
+            open
+            actions={canAddSite && Boolean(sites.data?.length) && addSite}
+          >
             {sites.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-16" />
-              </CardBody>
+              <Skeleton className="h-16" />
             ) : !sites.data?.length ? (
-              <EmptyState
-                title="No sites yet"
-                description="Sites are the recipients named in the notice. Collection cannot start at a site that is not registered here, and a notice with none says so in its recipient line."
-                action={canAddSite ? addSite : undefined}
-              />
+              <Nothing icon={MapPin} action={canAddSite ? addSite : undefined}>
+                No sites yet
+              </Nothing>
             ) : (
-              <ul className="divide-y divide-border">
-                {sites.data.map((site) => (
-                  <li
-                    key={site.site_uuid}
-                    className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{site.site_label}</p>
-                      <p className="mt-0.5 text-xs text-text-muted">
-                        {site.location ?? "Location not recorded"}
-                        {site.processor_name && ` · operated by ${site.processor_name}`}
-                      </p>
-                      {/* Who is accountable, and whether this is the site the
-                          project follows. A project spanning three campuses run
-                          by three people needs to say which one decides. */}
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <SiteOwner site={site} />
-                        {/* Says the owner is a named exception rather than the
-                            source's. Without it the two read identically and
-                            nobody can tell the rig has a different owner. */}
-                        <OverrideBadge site={site} />
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {typeof site.active_links === "number" && site.active_links > 0 && (
-                        <span className="text-xs text-text-subtle">
-                          {site.active_links} active link(s)
-                        </span>
-                      )}
-                      <StatusBadge kind="record" value={site.status} />
-                      {/* Correct the name or location, or close the site
-                          (testing, 2026-12-11). Closing is for whoever is
-                          accountable for collection; the server scopes which
-                          sites each of them reaches. */}
-                      <SiteRowActions
-                        site={site}
-                        canEdit={canAddSite}
-                        canDeactivate={canManageSites}
-                      />
-                      {/* Two controls, deliberately worded apart. "Data source"
-                          attaches the rig and picks its owner; "Who runs it"
-                          names somebody for this site alone and leaves the rig
-                          where it is. Somebody reaching for the wrong one would
-                          move three studies believing they had moved one.
-
-                          A DCO holds neither: reassigning their own sites would
-                          let them hand themselves somebody else's project. */}
-                      {canAssignSiteOwner && site.status === "active" && (
+              <Rows facts={3}>
+                {sites.data.map((site) => {
+                  const active = site.status === "active";
+                  const link = activeLinkFor(site.site_uuid);
+                  // A link may only exist for an approved project, so the
+                  // controls are absent until it is.
+                  const linkable =
+                    canManageSites && active && p.project_status === "approved";
+                  return (
+                    <Row
+                      key={site.site_uuid}
+                      icon={MapPin}
+                      title={site.site_label}
+                      line={site.location ?? "Location not recorded"}
+                      facts={[
+                        {
+                          label: "Operated by",
+                          value: site.processor_name ?? "Our own team",
+                        },
+                        {
+                          label: "Data source",
+                          value: site.source_name ?? site.source_code ?? "None attached",
+                        },
+                        // Who is accountable, and whether this is the site the
+                        // project follows. A project spanning three campuses run by
+                        // three people needs to say which one decides.
+                        {
+                          label: "Run by",
+                          value: <SiteRunner site={site} several={sites.data.length > 1} />,
+                        },
+                      ]}
+                      status={<StatusBadge kind="record" value={site.status} />}
+                      actions={
                         <>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setAssigning(site)}
-                          >
-                            <Database className="size-4" />
-                            {site.source_uuid ? "Change source" : "Attach source"}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setNamingDco(site)}
-                            disabled={!site.source_uuid}
-                            title={
-                              site.source_uuid
-                                ? undefined
-                                : "Attach a data source first — that picks the owner"
-                            }
-                          >
-                            <UserCog className="size-4" />
-                            Who runs it
-                          </Button>
-                        </>
-                      )}
-                      {/* A link may only exist for an approved project, so the
-                          control is absent until it is.
-
-                          Which control depends on whether one already exists.
-                          Minting a second for a site that has a live one leaves
-                          two working URLs and only one of them tracked — the
-                          Links page has always guarded that, and this page did
-                          not.
-
-                          The token is shown once at mint and never stored, so
-                          "I need the URL again" has exactly one honest answer:
-                          replace it. The button says so rather than leaving
-                          somebody hunting for a copy affordance that cannot
-                          exist. */}
-                      {canManageSites &&
-                        site.status === "active" &&
-                        p.project_status === "approved" &&
-                        (activeLinkFor(site.site_uuid) ? (
-                          <>
-                            {/* Copy without leaving the project. Falls back to
-                                "URL not kept" for links minted before they were
-                                recoverable, which offers the replace instead. */}
-                            <CopyLinkButton
-                              link={activeLinkFor(site.site_uuid)!}
-                              onReplace={() => setReplacing(activeLinkFor(site.site_uuid)!)}
-                            />
+                          {/* Only where there is no live link: a second for a site
+                              that has one leaves two working URLs and only one of
+                              them tracked. */}
+                          {linkable && !link && (
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => setReplacing(activeLinkFor(site.site_uuid)!)}
-                              title="Revoke this link and issue a fresh one. Use it if the URL has circulated further than intended."
+                              onClick={() =>
+                                setSheet({
+                                  kind: "agent",
+                                  siteUuid: site.site_uuid,
+                                  siteLabel: site.site_label,
+                                })
+                              }
                             >
                               <Link2 className="size-4" />
-                              Replace link
+                              Create link
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setChanging(activeLinkFor(site.site_uuid)!)}
-                              title="Move the date it stops working, or its use limit. The URL stays the same."
-                            >
-                              <CalendarClock className="size-4" />
-                              Change expiry
-                            </Button>
-                          </>
-                        ) : (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setSheet({
-                                kind: "agent",
-                                siteUuid: site.site_uuid,
-                                siteLabel: site.site_label,
-                              })
-                            }
-                          >
-                            <Link2 className="size-4" />
-                            Create link
-                          </Button>
-                        ))}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                          )}
+                          {/* Correct the name or location, or close the site
+                              (testing, 2026-12-11). Closing is for whoever is
+                              accountable for collection; the server scopes which
+                              sites each of them reaches.
+
+                              Two of the rest are deliberately worded apart. "Data
+                              source" attaches the rig and picks its owner; "Who runs
+                              it" names somebody for this site alone and leaves the
+                              rig where it is. Somebody reaching for the wrong one
+                              would move three studies believing they had moved one.
+                              A DCO holds neither: reassigning their own sites would
+                              let them hand themselves somebody else's project. */}
+                          <SiteRowActions
+                            site={site}
+                            canEdit={canAddSite}
+                            canDeactivate={canManageSites}
+                            more={[
+                              ...(canAssignSiteOwner && active
+                                ? [
+                                    {
+                                      label: site.source_uuid
+                                        ? "Change source"
+                                        : "Attach source",
+                                      icon: Database,
+                                      onSelect: () => setAssigning(site),
+                                    },
+                                    {
+                                      // Attach a data source first: that picks the owner.
+                                      label: "Who runs it",
+                                      icon: UserCog,
+                                      disabled: !site.source_uuid,
+                                      onSelect: () => setNamingDco(site),
+                                    },
+                                  ]
+                                : []),
+                            ]}
+                          />
+                        </>
+                      }
+                    />
+                  );
+                })}
+              </Rows>
             )}
-          </Card>
+          </Section>
 
           {canReadLinks && (
-            <Card id="links" className="scroll-mt-20">
-              <CardHeader>
-                <CardTitle>Consent links</CardTitle>
-              </CardHeader>
+            <Section id="links" icon={Link2} title="Consent links" open>
               {links.isLoading ? (
-                <CardBody>
-                  <Skeleton className="h-16" />
-                </CardBody>
+                <Skeleton className="h-16" />
               ) : !links.data?.length ? (
-                <CardBody className="text-sm text-text-muted">
+                <Nothing icon={Link2}>
                   {p.project_status === "approved"
                     ? "No link yet. Create one from a site above."
-                    : "A link can only be created once the project is approved."}
-                </CardBody>
+                    : "A link can be created once the project is approved."}
+                </Nothing>
               ) : (
-                <ul className="divide-y divide-border">
+                <Rows facts={3}>
                   {links.data.map((link) => (
-                    <li key={link.link_uuid} className="px-5 py-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-medium">{link.site_label}</p>
-                        <StatusBadge kind="link" value={link.status} />
-                      </div>
-                      <p className="mt-1 text-xs text-text-muted">
-                        {link.use_count}
-                        {link.max_uses !== null && ` of ${link.max_uses}`} used · expires{" "}
-                        {formatDateTime(link.expires_at)}
-                      </p>
-                    </li>
+                    <Row
+                      key={link.link_uuid}
+                      icon={Link2}
+                      title={link.site_label}
+                      line={`Created ${formatDate(link.created_at)}`}
+                      facts={[
+                        { label: "Used", value: counted(link.use_count, "time") },
+                        {
+                          label: "Limit",
+                          value: link.max_uses === null ? "No limit" : link.max_uses,
+                        },
+                        { label: "Expires", value: formatDateTime(link.expires_at) },
+                      ]}
+                      status={<StatusBadge kind="link" value={link.status} />}
+                      actions={
+                        canManageSites &&
+                        link.status === "active" && (
+                          <>
+                            {/* Falls back to "URL not kept" for a link minted before
+                                they were recoverable, which offers the replace. */}
+                            <CopyLinkButton
+                              link={link}
+                              onReplace={() => setReplacing(link)}
+                            />
+                            <RowActions
+                              label={`Actions for the link of ${link.site_label}`}
+                              actions={[
+                                {
+                                  // Revokes this one and issues a fresh one, for a URL
+                                  // that has gone further than intended.
+                                  label: "Replace link",
+                                  icon: RefreshCw,
+                                  onSelect: () => setReplacing(link),
+                                },
+                                {
+                                  // Or its use limit. The URL stays the same.
+                                  label: "Change expiry",
+                                  icon: CalendarClock,
+                                  onSelect: () => setChanging(link),
+                                },
+                              ]}
+                            />
+                          </>
+                        )
+                      }
+                    />
                   ))}
-                </ul>
+                </Rows>
               )}
-            </Card>
+            </Section>
           )}
 
           {canReadConsents && (
@@ -884,7 +800,7 @@ export default function ProjectDetailPage() {
           )}
         </TabPanel>
 
-        <TabPanel value="exchanges" className="space-y-6">
+        <TabPanel value="exchanges" className="rb-body">
           {canReadCollections && (
             <CollectionsCard projectUuid={uuid} from={`/projects/${uuid}#collections`} />
           )}
@@ -896,62 +812,42 @@ export default function ProjectDetailPage() {
             />
           )}
           {!canReadCollections && !canExport && (
-            <Card>
-              <CardBody className="text-sm text-text-muted">
-                Collections and exports are handled by the collection owners for this
-                project.
-              </CardBody>
-            </Card>
+            <Nothing icon={ArrowLeftRight}>
+              The collection owners look after this project&apos;s collections and exports.
+            </Nothing>
           )}
         </TabPanel>
 
-        <TabPanel value="activity">
-          <Card id="history" className="scroll-mt-20">
-            <CardHeader className="flex items-center justify-between">
-              <div>
-                <CardTitle>History</CardTitle>
-              </div>
-              <HistoryIcon className="size-4 text-text-subtle" aria-hidden="true" />
-            </CardHeader>
+        <TabPanel value="activity" className="rb-body">
+          <Section id="history" icon={HistoryIcon} title="Activity">
             {history.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-24" />
-              </CardBody>
+              <Skeleton className="h-24" />
             ) : (
-              <ol className="divide-y divide-border">
+              <Timeline>
                 {history.data?.map((entry) => (
-                  <li key={entry.history_uuid} className="px-5 py-3">
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      {entry.from_status ? (
-                        <>
-                          <StatusBadge
-                            kind="project"
-                            value={entry.from_status}
-                            dot={false}
-                          />
-                          <span aria-hidden="true" className="text-text-subtle">
-                            →
+                  <Moment
+                    key={entry.history_uuid}
+                    icon={MOVE_ICON[entry.to_status] ?? Check}
+                    title={
+                      <>
+                        {entry.from_status ? "Moved to" : "Created as"}{" "}
+                        <StatusBadge kind="project" value={entry.to_status} />
+                        {entry.from_status && (
+                          <span className="rb-line">
+                            from {statusLabel("project", entry.from_status)}
                           </span>
-                        </>
-                      ) : (
-                        <span className="text-text-subtle">Created as</span>
-                      )}
-                      <StatusBadge kind="project" value={entry.to_status} dot={false} />
-                    </div>
-                    <p className="mt-1 text-xs text-text-muted">
-                      {entry.actor_name} ({humanise(entry.actor_role)}) ·{" "}
-                      {formatDateTime(entry.occurred_at)}
-                    </p>
-                    {entry.reason && (
-                      <p className="mt-1 rounded bg-bg-inset px-2 py-1 text-xs text-text">
-                        “{entry.reason}”
-                      </p>
-                    )}
-                  </li>
+                        )}
+                      </>
+                    }
+                    by={`${entry.actor_name} · ${statusLabel("role", entry.actor_role)}`}
+                    at={formatDateTime(entry.occurred_at)}
+                  >
+                    {entry.reason && <Quote>{entry.reason}</Quote>}
+                  </Moment>
                 ))}
-              </ol>
+              </Timeline>
             )}
-          </Card>
+          </Section>
         </TabPanel>
       </Tabs>
 
@@ -1055,18 +951,17 @@ export default function ProjectDetailPage() {
   );
 }
 
+/** The page's own places, held. */
 function DetailSkeleton() {
   return (
-    <div className="min-w-0 space-y-6">
-      <Skeleton className="h-8 w-72" />
-      <Skeleton className="h-4 w-96" />
-      <Skeleton className="h-10 w-full max-w-xl" />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 space-y-6 lg:col-span-2">
-          <Skeleton className="h-40" />
-          <Skeleton className="h-48" />
-        </div>
-        <Skeleton className="h-64" />
+    <div className="min-w-0 space-y-5">
+      <Skeleton className="h-8 w-52" />
+      <Skeleton className="h-52" />
+      <Skeleton className="h-9 w-full max-w-xl" />
+      <Skeleton className="h-32" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-60" />
+        <Skeleton className="h-60" />
       </div>
     </div>
   );
@@ -1130,45 +1025,34 @@ function ApprovalsCard({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex items-center justify-between">
-        <CardTitle>Approvals</CardTitle>
-        <div className="flex items-center gap-2">
-          <span className="tabular rounded-full bg-bg-inset px-2.5 py-0.5 text-xs font-medium text-text-muted">
-            {items.length}
-          </span>
-          {/* With none yet, the empty state below offers it instead. */}
-          {canUpload && items.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={onUpload}>
-              <FileCheck className="size-4" />
-              Upload
-            </Button>
-          )}
-        </div>
-      </CardHeader>
-
+    // `#approvals`: where "No approval with a proof file" leads.
+    <Section
+      id="approvals"
+      icon={FileCheck}
+      title="Approvals"
+      open
+      actions={
+        // With none yet, the empty state below offers it instead.
+        canUpload &&
+        items.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={onUpload}>
+            <Upload className="size-4" />
+            Upload an approval
+          </Button>
+        )
+      }
+    >
       {approvals.isLoading ? (
-        <CardBody>
-          <Skeleton className="h-16" />
-        </CardBody>
+        <Skeleton className="h-16" />
       ) : approvals.error ? (
-        <CardBody>
-          <Alert tone={approvals.error.isForbidden ? "info" : "danger"}>
-            {approvals.error.isForbidden
-              ? "Your role does not permit the approvals list."
-              : approvals.error.userMessage()}
-          </Alert>
-        </CardBody>
+        <Alert tone={approvals.error.isForbidden ? "info" : "danger"}>
+          {approvals.error.isForbidden
+            ? "Your role does not permit the approvals list."
+            : approvals.error.userMessage()}
+        </Alert>
       ) : items.length === 0 ? (
-        <EmptyState
-          title="No approval uploaded"
-          description={
-            canUpload
-              ? "A security approval with its proof file is what unlocks the move to pending approval."
-              : projectStatus === "in_draft"
-                ? "The R&D User who owns this project uploads the security approval and its proof. It is the last thing between the project and review."
-                : "Approvals are added while a project is in draft or under review. This one has moved past that."
-          }
+        <Nothing
+          icon={FileCheck}
           action={
             canUpload ? (
               <Button variant="primary" size="sm" onClick={onUpload}>
@@ -1176,51 +1060,55 @@ function ApprovalsCard({
               </Button>
             ) : undefined
           }
-        />
+        >
+          {canUpload || projectStatus !== "in_draft"
+            ? "No approval uploaded"
+            : "The project's owner has not uploaded an approval yet"}
+        </Nothing>
       ) : (
-        <ul className="divide-y divide-border">
+        <Rows facts={3}>
           {items.map((approval) => (
-            <li
+            <Row
               key={approval.approval_uuid}
-              className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-medium">
-                  {humanise(approval.approval_type)}
-                  <span className="ml-1.5 font-normal text-text-muted">
-                    {approval.reference_no}
-                  </span>
-                </p>
-                <p className="mt-0.5 text-xs text-text-muted">
-                  Approved {formatDate(approval.approved_on)} · uploaded{" "}
-                  {formatDateTime(approval.uploaded_at)}
-                  {approval.uploaded_by_name && ` by ${approval.uploaded_by_name}`}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-2xs text-text-subtle">
-                  <ShieldCheck className="size-3" aria-hidden="true" />
-                  <span className="font-mono">{shortHash(approval.proof_file_hash)}</span>
-                </p>
-              </div>
-
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={busy === approval.approval_uuid}
-                onClick={() =>
-                  download(
-                    approval.approval_uuid,
-                    approval.reference_no,
-                    approval.proof_file_hash,
-                  )
-                }
-              >
-                <Download className="size-4" />
-                Proof
-              </Button>
-            </li>
+              icon={FileCheck}
+              title={humanise(approval.approval_type)}
+              line={approval.reference_no}
+              facts={[
+                { label: "Approved on", value: formatDate(approval.approved_on) },
+                {
+                  label: "Uploaded",
+                  value: approval.uploaded_by_name
+                    ? `${formatDate(approval.uploaded_at)} by ${approval.uploaded_by_name}`
+                    : formatDate(approval.uploaded_at),
+                },
+                {
+                  label: "File check",
+                  value: (
+                    <span className="font-mono">{shortHash(approval.proof_file_hash)}</span>
+                  ),
+                },
+              ]}
+              actions={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={busy === approval.approval_uuid}
+                  onClick={() =>
+                    download(
+                      approval.approval_uuid,
+                      approval.reference_no,
+                      approval.proof_file_hash,
+                    )
+                  }
+                >
+                  <Download className="size-4" />
+                  Proof
+                </Button>
+              }
+            />
           ))}
-        </ul>
+        </Rows>
       )}
-    </Card>
+    </Section>
   );
 }

@@ -17,7 +17,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, ChevronRight, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { ArrowRight, ChevronRight, LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -25,6 +25,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ConsoleAuth } from "@/components/layout/console-auth";
+import { SignArt } from "@/components/layout/sign-art";
 import { AuthPageGate } from "@/components/security";
 import { Alert, Button } from "@/components/ui/primitives";
 import { EntryField, EntryInput, PasswordInput } from "@/components/ui/sign-in-fields";
@@ -46,15 +47,13 @@ export default function SignInPage() {
   return (
     <ConsoleAuth
       title={`Sign in to ${config.productName}`}
-      icon={LockKeyhole}
+      art="pass"
       subtitle="The staff console. Use your work account."
       footer={
         <>
           <p className="auth-or">Not a member of staff?</p>
           <a href={config.subjectPortalUrl} className="auth-door">
-            <span className="auth-door-tile">
-              <UserRound aria-hidden="true" />
-            </span>
+            <SignArt of="phone" />
             <span className="flex-1">
               <b>Go to the consent portal</b> See your consents and exercise your rights
             </span>

@@ -16,21 +16,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, MailCheck } from "lucide-react";
+import { ArrowRightLeft, Building2, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { Section } from "@/components/layout/record-body";
 import { useConfirm } from "@/components/ui/confirm";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Textarea,
-} from "@/components/ui/primitives";
+import { Alert, Button, Field, Textarea } from "@/components/ui/primitives";
 import { acknowledgeReporter, transferBreach } from "@/features/breach/api";
 import { messageOf } from "@/features/breach/components/record-breach";
 import { formatDateTime } from "@/lib/format";
@@ -68,11 +60,25 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
   const mayMove = b.status === "open" && Boolean(me?.office);
 
   return (
-    <Card data-testid="breach-office">
-      <CardHeader>
-        <CardTitle>With the {officeTitle(b.office)}</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
+    <Section
+      icon={Building2}
+      title={`With the ${officeTitle(b.office)}`}
+      actions={
+        mayMove &&
+        !moving && (
+          <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
+            <ArrowRightLeft className="size-4" aria-hidden="true" />
+            Reassign to the {officeTitle(other)}
+          </Button>
+        )
+      }
+    >
+      <div className="space-y-3" data-testid="breach-office">
+        {!b.transferred && !moving && (
+          <p className="text-sm text-text-muted">
+            Its officers do the work on this {what}, and nobody has reassigned it.
+          </p>
+        )}
         {b.transferred && (
           <>
             <p className="text-sm text-text-muted">
@@ -83,12 +89,6 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
               {b.transferred.transfer_reason}
             </p>
           </>
-        )}
-        {mayMove && !moving && (
-          <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-            <ArrowRightLeft className="size-4" aria-hidden="true" />
-            Reassign to the {officeTitle(other)}
-          </Button>
         )}
         {moving && (
           <div className="space-y-2">
@@ -119,8 +119,8 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
             </div>
           </div>
         )}
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 

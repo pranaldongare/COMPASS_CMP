@@ -207,7 +207,10 @@ export function RequestDataVaultCard({
     <Card>
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <CardTitle>DataVault</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <DatabaseZap className="size-4" aria-hidden="true" />
+            DataVault
+          </CardTitle>
         </div>
         {d.may_check && (
           <Button

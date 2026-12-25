@@ -19,34 +19,32 @@ import {
   Database,
   FileText,
   Globe,
+  Handshake,
   LayoutGrid,
   Pencil,
   Shapes,
   ShieldCheck,
+  Tag,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Nothing,
+  Row,
+  Rows,
+  Section,
+} from "@/components/layout/record-body";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Skeleton,
-  Table,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+
+import { Button, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
@@ -188,103 +186,63 @@ export default function ProcessorDetailPage() {
 
         {/* One column (2026-10-10): the facts above already carry what a side
             card would, so the processor's card has the width to itself. */}
-        <TabPanel value="overview">
-          <Card>
-            <CardHeader>
-              <CardTitle>The processor</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <DescriptionList>
-                <DescriptionItem term="Type">{humanise(p.type)}</DescriptionItem>
-                <DescriptionItem term="Collects for">
-                  {p.is_in_house ? "Us - the organisation itself" : "Us, as a third party"}
-                </DescriptionItem>
-                <DescriptionItem term="Country">
-                  {p.location_country ? (
-                    <span className="font-mono">{p.location_country}</span>
-                  ) : (
-                    <span className="text-warning-text">
-                      Not recorded - an export to this processor is refused until it is
-                    </span>
-                  )}
-                </DescriptionItem>
-                <DescriptionItem term="Contract">
-                  <span className="font-mono">{p.contract_ref}</span>
-                </DescriptionItem>
-                <DescriptionItem term="Security confirmed">
-                  {formatDate(p.security_confirmed_at)}
-                </DescriptionItem>
-                <DescriptionItem term="Registered">
-                  {formatDateTime(p.created_at)}
-                </DescriptionItem>
-              </DescriptionList>
-            </CardBody>
-          </Card>
+        <TabPanel value="overview" className="rb-body">
+          <Section icon={Building2} title="The processor">
+            <Facts columns={3}>
+              <FactOf icon={Tag} label="Type">
+                {humanise(p.type)}
+              </FactOf>
+              <FactOf icon={Handshake} label="Collects for">
+                {p.is_in_house ? "Us - the organisation itself" : "Us, as a third party"}
+              </FactOf>
+              <FactOf icon={Globe} label="Country">
+                {p.location_country ??
+                  "Not recorded - an export to this processor is refused until it is"}
+              </FactOf>
+              <FactOf icon={FileText} label="Contract">
+                {p.contract_ref}
+              </FactOf>
+              <FactOf icon={ShieldCheck} label="Security confirmed">
+                {formatDate(p.security_confirmed_at)}
+              </FactOf>
+              <FactOf icon={CalendarDays} label="Registered">
+                {formatDateTime(p.created_at)}
+              </FactOf>
+            </Facts>
+          </Section>
         </TabPanel>
 
-        <TabPanel value="sources">
-          <Card>
-            <CardHeader className="flex items-center justify-between">
-              <CardTitle>Data sources it operates</CardTitle>
-              <span className="tabular rounded-full bg-bg-inset px-2.5 py-0.5 text-xs font-medium text-text-muted">
-                {sources.data?.total ?? 0}
-              </span>
-            </CardHeader>
-            <CardBody>
-              {sources.isLoading ? (
-                <Skeleton className="h-24" />
-              ) : operated.length === 0 ? (
-                <p className="text-sm text-text-muted">
-                  No data source names this processor.
-                </p>
-              ) : (
-                <Table>
-                  <caption className="sr-only">
-                    Data sources this processor operates
-                  </caption>
-                  <thead>
-                    <tr>
-                      <Th>Source</Th>
-                      <Th>Role</Th>
-                      <Th>Status</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {operated.map((s) => (
-                      <Tr key={s.source_uuid}>
-                        <Td>
-                          <Link
-                            href={`/sources/${s.source_uuid}`}
-                            className="font-medium text-text hover:text-accent-text hover:underline"
-                          >
-                            {s.name}
-                          </Link>
-                          <p className="mt-0.5 font-mono text-xs text-text-subtle">
-                            {s.source_code}
-                          </p>
-                        </Td>
-                        <Td className="text-text-muted">{humanise(s.source_role)}</Td>
-                        <Td>
-                          <StatusBadge kind="record" value={s.status} />
-                        </Td>
-                      </Tr>
-                    ))}
-                  </tbody>
-                </Table>
-              )}
-            </CardBody>
-          </Card>
+        <TabPanel value="sources" className="rb-body">
+          <Section icon={Database} title="Data sources it operates" open>
+            {sources.isLoading ? (
+              <Skeleton className="h-24" />
+            ) : operated.length === 0 ? (
+              <Nothing icon={Database}>No data source names this processor</Nothing>
+            ) : (
+              <Rows facts={2}>
+                {operated.map((s) => (
+                  <Row
+                    key={s.source_uuid}
+                    icon={Database}
+                    title={s.name}
+                    href={`/sources/${s.source_uuid}`}
+                    line={s.source_code}
+                    facts={[
+                      { label: "Role", value: humanise(s.source_role) },
+                      { label: "Accountable", value: s.owner_name ?? "Nobody yet" },
+                    ]}
+                    status={<StatusBadge kind="record" value={s.status} />}
+                  />
+                ))}
+              </Rows>
+            )}
+          </Section>
         </TabPanel>
 
-        <TabPanel value="respondents">
-          <Card>
-            <CardHeader>
-              <CardTitle>Who answers rights tickets</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <RespondentsPanel processor={p} />
-            </CardBody>
-          </Card>
+        <TabPanel value="respondents" className="rb-body">
+          <Section icon={Users} title="Who answers rights tickets">
+            <RespondentsPanel processor={p} />
+          </Section>
         </TabPanel>
       </Tabs>
 

@@ -20,14 +20,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ArrowLeft,
-  ArrowRight,
-  KeyRound,
-  LockKeyhole,
-  Mail,
-  MailCheck,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, LockKeyhole, Mail, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -65,7 +58,7 @@ export default function ResetPage() {
 
 function ResetSkeleton() {
   return (
-    <ConsoleAuth icon={KeyRound} title="Reset your password">
+    <ConsoleAuth art="key" title="Reset your password">
       <div className="space-y-4" aria-hidden="true">
         <div className="shimmer h-16 rounded-lg" />
         <div className="shimmer h-10 rounded-lg" />
@@ -112,7 +105,7 @@ function ResetFlow() {
 
   return (
     <ConsoleAuth
-      icon={sentTo ? MailCheck : KeyRound}
+      art={sentTo ? "mail" : "key"}
       title={title}
       subtitle={subtitle}
       tall={Boolean(sentTo)}

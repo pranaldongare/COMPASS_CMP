@@ -15,12 +15,13 @@ import {
   CircleHelp,
   KeyRound,
   LockKeyhole,
-  ShieldCheck,
   type LucideIcon,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { type Art, SignArt } from "@/components/layout/sign-art";
 import { SignInPoster } from "@/components/layout/sign-in-scene";
 import { BrandMark } from "@/components/ui/graphics";
 import { TwoTone } from "@/components/ui/two-tone";
@@ -28,7 +29,7 @@ import { config } from "@/lib/config";
 import "@/styles/console-fonts";
 
 export function ConsoleAuth({
-  icon: Icon,
+  art,
   title,
   subtitle,
   children,
@@ -42,9 +43,9 @@ export function ConsoleAuth({
   footer?: React.ReactNode;
   /** What is true of this step; the console's own three by default. */
   assurances?: string[];
-  /** What this page is about, drawn over its title. */
-  icon: LucideIcon;
-  /** The form is a long one, so both sides start higher up the page. */
+  /** What this page is about, in 3D beside its title. */
+  art: Art;
+  /** The form is a long one, so it starts higher up the page. */
   tall?: boolean;
 }) {
   const [lead, tail] = config.pitch.heading.split(/,\s+(.+)/).filter(Boolean);
@@ -72,37 +73,30 @@ export function ConsoleAuth({
       {/* One edge: everything starts at the form's left and ends at its right.
           The name (on a phone) and the help link share the line at the top. */}
       <section className="auth-sheet relative flex min-h-dvh flex-col px-6 sm:px-8 lg:min-h-0">
-        <div className="absolute inset-x-6 top-6 flex h-9 items-center justify-between sm:inset-x-10 lg:top-7 lg:justify-end">
+        <div className="auth-top">
           <div className="lg:hidden">
             <Lockup />
           </div>
-          <Link
-            href="/help"
-            className="inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-accent-text hover:underline"
-          >
-            <CircleHelp className="size-4" aria-hidden="true" />
+          <Link href="/help" className="auth-help">
+            <CircleHelp aria-hidden="true" />
             Need help?
           </Link>
         </div>
-        <div className="auth-block animate-in mx-auto w-full max-w-[23.5rem]">
-          <div className="relative">
-            <span className="auth-emblem" aria-hidden="true">
-              <Icon />
-            </span>
-            <h1 className="auth-title">
-              {/* "Sign in to" stays whole; the product's name takes the green. */}
-              <TwoTone tail={title.endsWith(` ${config.productName}`) ? 1 : undefined}>
-                {title}
-              </TwoTone>
-            </h1>
+        <div className="auth-block animate-in">
+          <div className="auth-head">
+            <div className="min-w-0 flex-1">
+              <h1 className="auth-title">
+                {/* "Sign in to" stays whole; the product's name takes the green. */}
+                <TwoTone tail={title.endsWith(` ${config.productName}`) ? 1 : undefined}>
+                  {title}
+                </TwoTone>
+              </h1>
+              {subtitle && <p className="auth-lede">{subtitle}</p>}
+            </div>
+            <SignArt of={art} />
           </div>
-          {subtitle && (
-            <p className="mt-1.5 text-[0.8125rem] leading-5 text-text-muted">{subtitle}</p>
-          )}
-          <div className="auth-form mt-6">{children}</div>
-          {footer && (
-            <div className="mt-5 text-xs leading-[1.125rem] text-text-subtle">{footer}</div>
-          )}
+          <div className="auth-form">{children}</div>
+          {footer && <div className="auth-after">{footer}</div>}
           {assurances && (
             <ul className="mt-5 space-y-1.5 border-t border-border pt-4 text-xs text-text-subtle">
               {assurances.map((t) => (
@@ -119,7 +113,7 @@ export function ConsoleAuth({
         </div>
         {/* At the foot of the page, not of the form; a long form needs the room. */}
         {!assurances && !tall && (
-          <ul className="mx-auto mt-auto flex w-full max-w-[23.5rem] flex-wrap justify-between gap-x-3 gap-y-1.5 pb-5 text-xs whitespace-nowrap text-text-subtle">
+          <ul className="auth-foot">
             {config.pitch.trust.map((t, i) => {
               const Mark = TRUST_ICONS[i] ?? Check;
               return (

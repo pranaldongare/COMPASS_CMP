@@ -20,42 +20,47 @@
 
 import {
   ArrowLeft,
+  CalendarClock,
+  CalendarDays,
+  Check,
   Database,
+  Eye,
   FileCheck,
+  Fingerprint,
   FolderKanban,
+  Hash,
+  IdCard,
   Languages,
   LayoutGrid,
+  ListChecks,
+  Mail,
   MapPin,
   MousePointerClick,
+  Phone,
   ScrollText,
+  ShieldCheck,
+  UserRound,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Nothing,
+  Row,
+  Rows,
+  Section,
+} from "@/components/layout/record-body";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
-import { StackedBar, type Segment } from "@/components/ui/charts";
-import { EmptyRecords } from "@/components/ui/graphics";
+
 import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Badge,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
-  Mono,
-  Skeleton,
-  Table,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Badge, Skeleton, Table, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { useConsent, useConsentAssets, useConsentGrants } from "@/features/consent";
@@ -125,11 +130,6 @@ export default function ConsentDetailPage() {
           ? "consented"
           : "partial";
 
-  const composition: Segment[] = [
-    { key: "granted", label: "Agreed", value: granted, color: "var(--viz-1)" },
-    { key: "refused", label: "Not agreed", value: refused, color: "var(--viz-neutral)" },
-  ];
-
   return (
     <>
       {/* The trail, then the record's summary card (2026-10-10, the detail
@@ -181,7 +181,12 @@ export default function ConsentDetailPage() {
             value: formatDate(record.affirmative_action_at),
             icon: MousePointerClick,
           },
-          { label: "Project", value: record.project_name, icon: FolderKanban },
+          {
+            label: "Project",
+            value: record.project_name,
+            icon: FolderKanban,
+            href: `/projects/${record.project_uuid}`,
+          },
           { label: "Site", value: record.site_label, icon: MapPin },
           { label: "Language", value: humanise(record.language_code), icon: Languages },
         ]}
@@ -197,148 +202,99 @@ export default function ConsentDetailPage() {
           </Tab>
         </TabList>
 
-        <TabPanel value="overview">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="min-w-0 space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Purposes</CardTitle>
-                </CardHeader>
-                <CardBody>
-                  {grants.isLoading ? (
-                    <Skeleton className="h-40" />
-                  ) : grants.error ? (
-                    <Alert tone="danger">{grants.error.userMessage()}</Alert>
-                  ) : (grants.data ?? []).length === 0 ? (
-                    <EmptyState
-                      illustration={<EmptyRecords />}
-                      title="No purposes recorded"
-                      description="This record carries no purpose grants, which should not happen — raise it with the Privacy Office."
-                    />
-                  ) : (
-                    <>
-                      <StackedBar
-                        segments={composition}
-                        caption={`${granted} of ${granted + refused} purposes agreed.`}
-                      />
-                      <ul className="mt-5 divide-y divide-border">
-                        {(grants.data ?? []).map((grant) => (
-                          <GrantRow key={grant.purpose_uuid} grant={grant} />
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </CardBody>
-              </Card>
-            </div>
+        <TabPanel value="overview" className="rb-body">
+          {/* How many were agreed to is the head's own figure. */}
+          <Section icon={ListChecks} title="Purposes" open>
+            {grants.isLoading ? (
+              <Skeleton className="h-40" />
+            ) : grants.error ? (
+              <Alert tone="danger">{grants.error.userMessage()}</Alert>
+            ) : (grants.data ?? []).length === 0 ? (
+              <Nothing icon={ListChecks}>
+                This record carries no purposes, which should not happen. Tell the Privacy
+                Office.
+              </Nothing>
+            ) : (
+              <Rows facts={2}>
+                {(grants.data ?? []).map((grant) => (
+                  <GrantRow key={grant.purpose_uuid} grant={grant} />
+                ))}
+              </Rows>
+            )}
+          </Section>
 
-            {/* ------------------------------------------------------ the evidence */}
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Evidence</CardTitle>
-                </CardHeader>
-                <CardBody className="space-y-4">
-                  <DescriptionList>
-                    <DescriptionItem term="Notice">
-                      <Link
-                        href={`/notices/${record.notice_uuid}`}
-                        className="text-accent-text underline underline-offset-2"
-                      >
-                        {record.notice_code}
-                      </Link>{" "}
-                      <span className="text-text-subtle">v{record.version}</span>
-                    </DescriptionItem>
-                    <DescriptionItem term="Language">
-                      {humanise(record.language_code)}
-                    </DescriptionItem>
-                    <DescriptionItem term="Content hash">
-                      <Mono title={record.notice_content_hash}>
-                        {shortHash(record.notice_content_hash)}
-                      </Mono>
-                    </DescriptionItem>
-                    <DescriptionItem term="Served at">
-                      {formatDateTime(record.served_at)}
-                    </DescriptionItem>
-                    <DescriptionItem term="Acted at">
-                      {formatDateTime(record.affirmative_action_at)}
-                    </DescriptionItem>
-                    <DescriptionItem term="Action">
-                      {humanise(record.action_type)}
-                    </DescriptionItem>
-                  </DescriptionList>
-                </CardBody>
-              </Card>
+          {/* The notice's language, the site and the project are in the head's card. */}
+          <Section icon={ShieldCheck} title="Evidence">
+            <Facts columns={3}>
+              <FactOf icon={ScrollText} label="Notice">
+                <Link
+                  href={`/notices/${record.notice_uuid}`}
+                  className="text-accent-text hover:underline"
+                >
+                  {record.notice_code}
+                </Link>{" "}
+                v{record.version}
+              </FactOf>
+              <FactOf icon={MousePointerClick} label="Action">
+                {humanise(record.action_type)}
+              </FactOf>
+              <FactOf icon={Eye} label="Served at">
+                {formatDateTime(record.served_at)}
+              </FactOf>
+              <FactOf icon={CalendarClock} label="Acted at">
+                {formatDateTime(record.affirmative_action_at)}
+              </FactOf>
+              <FactOf icon={Fingerprint} label="Content hash">
+                <span title={record.notice_content_hash}>
+                  {shortHash(record.notice_content_hash)}
+                </span>
+              </FactOf>
+              <FactOf icon={CalendarDays} label="Recorded">
+                {formatDateTime(record.created_at)}
+              </FactOf>
+            </Facts>
+          </Section>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Data subject</CardTitle>
-                </CardHeader>
-                <CardBody>
-                  <DescriptionList>
-                    {/* The three numbers the Data Collection Tool is given,
-                        and a collection owner quotes (2026-11-12). */}
-                    <DescriptionItem term="Consent ID">
-                      <Mono>{record.consent_no}</Mono>
-                    </DescriptionItem>
-                    <DescriptionItem term="Person ID">
-                      <Mono>{record.person_no}</Mono>
-                    </DescriptionItem>
-                    <DescriptionItem term="Project ID">
-                      <Mono>{record.project_no}</Mono>
-                    </DescriptionItem>
-                    <DescriptionItem term="Name">{record.subject_name}</DescriptionItem>
-                    <DescriptionItem term="Email">{record.subject_email}</DescriptionItem>
-                    <DescriptionItem term="Mobile">
-                      {record.subject_mobile ?? "—"}
-                    </DescriptionItem>
-                    <DescriptionItem term="Site">{record.site_label}</DescriptionItem>
-                    <DescriptionItem term="Project">
-                      <Link
-                        href={`/projects/${record.project_uuid}`}
-                        className="text-accent-text underline underline-offset-2"
-                      >
-                        {record.project_name}
-                      </Link>
-                    </DescriptionItem>
-                    <DescriptionItem term="Record">
-                      <Mono title={record.consent_uuid}>
-                        {shortHash(record.consent_uuid)}
-                      </Mono>
-                    </DescriptionItem>
-                    <DescriptionItem term="Recorded">
-                      {formatDateTime(record.created_at)}
-                    </DescriptionItem>
-                  </DescriptionList>
-                </CardBody>
-              </Card>
-            </div>
-          </div>
+          <Section icon={UserRound} title="Data subject">
+            <Facts columns={3}>
+              <FactOf icon={Mail} label="Email">
+                {record.subject_email}
+              </FactOf>
+              <FactOf icon={Phone} label="Mobile">
+                {record.subject_mobile ?? "—"}
+              </FactOf>
+              {/* The three numbers the Data Collection Tool is given, and a
+                    collection owner quotes (2026-11-12). */}
+              <FactOf icon={FileCheck} label="Consent ID">
+                {record.consent_no}
+              </FactOf>
+              <FactOf icon={IdCard} label="Person ID">
+                {record.person_no}
+              </FactOf>
+              <FactOf icon={FolderKanban} label="Project ID">
+                {record.project_no}
+              </FactOf>
+              <FactOf icon={Hash} label="Record">
+                <span title={record.consent_uuid}>{shortHash(record.consent_uuid)}</span>
+              </FactOf>
+            </Facts>
+          </Section>
         </TabPanel>
 
-        <TabPanel value="assets">
-          <Card id="assets" className="scroll-mt-20">
-            <CardHeader>
-              <CardTitle>Assets containing this person</CardTitle>
-            </CardHeader>
+        <TabPanel value="assets" className="rb-body">
+          <Section id="assets" icon={Database} title="Assets containing this person" open>
             {assets.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-24" />
-              </CardBody>
+              <Skeleton className="h-24" />
             ) : assets.error ? (
-              <CardBody>
-                <Alert tone={assets.error.isForbidden ? "info" : "danger"}>
-                  {assets.error.isForbidden
-                    ? "Your role does not permit the asset lookup."
-                    : assets.error.userMessage()}
-                </Alert>
-              </CardBody>
+              <Alert tone={assets.error.isForbidden ? "info" : "danger"}>
+                {assets.error.isForbidden
+                  ? "Your role does not permit the asset lookup."
+                  : assets.error.userMessage()}
+              </Alert>
             ) : (assets.data ?? []).length === 0 ? (
-              <EmptyState
-                illustration={<EmptyRecords />}
-                title="No assets mapped"
-                description="Nothing collected has been mapped to this person yet."
-              />
+              <Nothing icon={Database}>
+                Nothing collected has been mapped to this person yet
+              </Nothing>
             ) : (
               <Table>
                 <caption className="sr-only">
@@ -384,7 +340,7 @@ export default function ConsentDetailPage() {
                 </tbody>
               </Table>
             )}
-          </Card>
+          </Section>
         </TabPanel>
       </Tabs>
     </>
@@ -393,37 +349,24 @@ export default function ConsentDetailPage() {
 
 function GrantRow({ grant }: { grant: PurposeGrant }) {
   return (
-    <li className="py-3 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium">{grant.name}</p>
-          <p className="text-xs text-text-subtle">{grant.purpose_code}</p>
-        </div>
-        {/* The word carries the meaning; the colour only reinforces it. */}
+    <Row
+      icon={grant.granted ? Check : X}
+      title={grant.name}
+      line={grant.purpose_code}
+      facts={[
+        { label: "Lawful basis", value: humanise(grant.lawful_basis) },
+        { label: "Kept for", value: formatDuration(grant.retention_period) },
+      ]}
+      // The word carries the meaning; the colour only reinforces it.
+      status={
         <Badge tone={grant.granted ? "success" : "neutral"} dot>
           {grant.granted ? "Agreed" : "Not agreed"}
         </Badge>
-      </div>
-
-      <p className="mt-1.5 text-sm leading-relaxed text-text-muted">{grant.description}</p>
-
-      <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-text-subtle">
-        <div className="flex gap-1.5">
-          <dt>Lawful basis:</dt>
-          <dd className="text-text-muted">{humanise(grant.lawful_basis)}</dd>
-        </div>
-        <div className="flex gap-1.5">
-          <dt>Retention:</dt>
-          <dd className="text-text-muted">{formatDuration(grant.retention_period)}</dd>
-        </div>
-        <div className="flex gap-1.5">
-          <dt>Categories:</dt>
-          <dd className="text-text-muted">
-            {grant.data_categories.map(humanise).join(", ")}
-          </dd>
-        </div>
-      </dl>
-    </li>
+      }
+    >
+      <p>{grant.description}</p>
+      <p>Data used: {grant.data_categories.map(humanise).join(", ")}</p>
+    </Row>
   );
 }
 

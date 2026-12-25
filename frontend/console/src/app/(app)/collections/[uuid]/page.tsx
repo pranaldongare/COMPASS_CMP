@@ -15,40 +15,32 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  CalendarClock,
   CalendarDays,
   Database,
   FileWarning,
   FolderKanban,
   Layers,
   ListOrdered,
+  MapPin,
+  Scale,
+  Upload,
+  UserRound,
+  Waypoints,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { FactOf, Facts, Nothing, Section } from "@/components/layout/record-body";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Meter } from "@/components/ui/charts";
-import { EmptyRecords } from "@/components/ui/graphics";
+
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Badge,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
-  Mono,
-  Skeleton,
-  Table,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Badge, Mono, Skeleton, Table, Td, Tr } from "@/components/ui/primitives";
 import {
   useCollection,
   useCollectionAssets,
@@ -158,7 +150,12 @@ export default function CollectionDetailPage() {
                 : 0,
             icon: FileWarning,
           },
-          { label: "Project", value: record.project_name, icon: FolderKanban },
+          {
+            label: "Project",
+            value: record.project_name,
+            icon: FolderKanban,
+            href: `/projects/${record.project_uuid}`,
+          },
           { label: "Source", value: record.source_name, icon: Database },
           {
             label: "Collected",
@@ -168,158 +165,120 @@ export default function CollectionDetailPage() {
         ]}
       />
 
-      {!declared ? (
-        <Alert tone="info" title="This collection carries no declaration" className="mb-5">
-          The manifest did not say how many assets there should be. Ask the source to add a{" "}
-          <code className="font-mono text-xs">declared_asset_count</code> column.
-        </Alert>
-      ) : !reconciled ? (
+      {declared && !reconciled && (
         <Alert tone="warning" title="This collection does not reconcile" className="mb-5">
           <strong>{record.unaccounted}</strong> of {record.declared_asset_count} declared
           assets have nothing recording who is in them. Ask the source for the missing
           manifest rows.
         </Alert>
-      ) : null}
+      )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="min-w-0 space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Reconciliation</CardTitle>
-            </CardHeader>
-            <CardBody>
-              {declared ? (
-                <Meter
-                  label="Assets mapped"
-                  value={record.mapped_asset_count}
-                  max={record.declared_asset_count}
-                  caption={
-                    reconciled
-                      ? "Every declared asset has a manifest row behind it."
-                      : "The gap is assets collected with nobody recorded in them."
-                  }
-                />
-              ) : (
-                // A ratio needs a denominator. Drawing a meter against zero would
-                // invent a limit the source never gave.
-                <p className="text-sm leading-relaxed text-text-muted">
-                  <strong className="text-text">{record.mapped_asset_count}</strong> mapped,
-                  with no declared count to compare against.
-                </p>
-              )}
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex items-center justify-between">
-              <CardTitle>Assets</CardTitle>
-              <span className="tabular rounded-full bg-bg-inset px-2.5 py-0.5 text-xs font-medium text-text-muted">
-                {assets.data?.length ?? 0}
-              </span>
-            </CardHeader>
-
-            {assets.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-32" />
-              </CardBody>
-            ) : assets.error ? (
-              <CardBody>
-                <Alert tone="danger">{assets.error.userMessage()}</Alert>
-              </CardBody>
-            ) : (assets.data ?? []).length === 0 ? (
-              <EmptyState
-                illustration={<EmptyRecords />}
-                title="No assets mapped"
-                description="Nothing from this collection has been mapped to a subject yet."
+      <div className="rb-body">
+        <div className="rb-two">
+          <Section icon={Scale} title="Reconciliation">
+            {declared ? (
+              <Meter
+                label="Assets mapped"
+                value={record.mapped_asset_count}
+                max={record.declared_asset_count}
+                caption={
+                  reconciled
+                    ? "Every declared asset has a manifest row behind it."
+                    : "The gap is assets collected with nobody recorded in them."
+                }
               />
             ) : (
-              <Table>
-                <caption className="sr-only">
-                  Assets in {record.source_collection_ref}
-                </caption>
-                <thead>
-                  <tr>
-                    <Th>Asset</Th>
-                    <Th>Type</Th>
-                    <Th className="text-right">Subjects</Th>
-                    <Th className="text-right">Bystanders</Th>
-                    <Th>State</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(assets.data ?? []).map((asset) => (
-                    <Tr key={asset.asset_uuid}>
-                      <Td>
-                        <p className="font-medium">{asset.source_asset_ref}</p>
-                        <Mono className="text-2xs">{asset.storage_ref}</Mono>
-                      </Td>
-                      <Td>{humanise(asset.asset_type)}</Td>
-                      <Td className="tabular text-right">{asset.subject_count}</Td>
-                      <Td className="tabular text-right">
-                        {asset.bystander_count > 0 ? (
-                          <span className="text-warning-text">{asset.bystander_count}</span>
-                        ) : (
-                          asset.bystander_count
-                        )}
-                      </Td>
-                      <Td>
-                        {asset.has_unmapped_subjects ? (
-                          <Badge tone="warning" dot>
-                            Unmapped subjects
-                          </Badge>
-                        ) : (
-                          <Badge tone="success" dot>
-                            Accounted for
-                          </Badge>
-                        )}
-                      </Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </Table>
+              // A ratio needs a denominator. Drawing a meter against zero would
+              // invent a limit the source never gave.
+              <p className="text-sm leading-relaxed text-text-muted">
+                <strong className="text-text">{record.mapped_asset_count}</strong> mapped,
+                with no declared count to compare against. The source gives one in the
+                manifest&apos;s <Mono>declared_asset_count</Mono> column.
+              </p>
             )}
-          </Card>
+          </Section>
+
+          <Section icon={Waypoints} title="Provenance">
+            {/* The project, the source and the day are in the head's card. */}
+            <Facts>
+              <FactOf icon={Database} label="Source code">
+                {record.source_code}
+              </FactOf>
+              <FactOf icon={MapPin} label="Site">
+                {record.site_label ?? "—"}
+              </FactOf>
+              <FactOf icon={UserRound} label="Agent">
+                {record.agent_ref ?? "—"}
+              </FactOf>
+              <FactOf icon={Upload} label="Import batch">
+                <Link
+                  href={`/imports/${record.batch_uuid}`}
+                  className="text-accent-text hover:underline"
+                >
+                  View batch
+                </Link>
+              </FactOf>
+              <FactOf icon={CalendarClock} label="Recorded">
+                {formatDateTime(record.created_at)}
+              </FactOf>
+            </Facts>
+          </Section>
         </div>
 
-        <div className="min-w-0 space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Provenance</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <DescriptionList>
-                <DescriptionItem term="Source">
-                  {record.source_name}
-                  <span className="ml-1.5 text-text-subtle">{record.source_code}</span>
-                </DescriptionItem>
-                <DescriptionItem term="Project">
-                  <Link
-                    href={`/projects/${record.project_uuid}`}
-                    className="text-accent-text underline underline-offset-2"
-                  >
-                    {record.project_name}
-                  </Link>
-                </DescriptionItem>
-                <DescriptionItem term="Site">{record.site_label ?? "—"}</DescriptionItem>
-                <DescriptionItem term="Collected on">
-                  {formatDate(record.collected_on)}
-                </DescriptionItem>
-                <DescriptionItem term="Agent">{record.agent_ref ?? "—"}</DescriptionItem>
-                <DescriptionItem term="Import batch">
-                  <Link
-                    href={`/imports/${record.batch_uuid}`}
-                    className="text-accent-text underline underline-offset-2"
-                  >
-                    View batch
-                  </Link>
-                </DescriptionItem>
-                <DescriptionItem term="Recorded">
-                  {formatDateTime(record.created_at)}
-                </DescriptionItem>
-              </DescriptionList>
-            </CardBody>
-          </Card>
-        </div>
+        <Section icon={Layers} title="Assets" open>
+          {assets.isLoading ? (
+            <Skeleton className="h-32" />
+          ) : assets.error ? (
+            <Alert tone="danger">{assets.error.userMessage()}</Alert>
+          ) : (assets.data ?? []).length === 0 ? (
+            <Nothing icon={Layers}>No assets mapped</Nothing>
+          ) : (
+            <Table>
+              <caption className="sr-only">
+                Assets in {record.source_collection_ref}
+              </caption>
+              <thead>
+                <tr>
+                  <Th>Asset</Th>
+                  <Th>Type</Th>
+                  <Th className="text-right">Subjects</Th>
+                  <Th className="text-right">Bystanders</Th>
+                  <Th>State</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {(assets.data ?? []).map((asset) => (
+                  <Tr key={asset.asset_uuid}>
+                    <Td>
+                      <p className="font-medium">{asset.source_asset_ref}</p>
+                      <Mono className="text-2xs">{asset.storage_ref}</Mono>
+                    </Td>
+                    <Td>{humanise(asset.asset_type)}</Td>
+                    <Td className="tabular text-right">{asset.subject_count}</Td>
+                    <Td className="tabular text-right">
+                      {asset.bystander_count > 0 ? (
+                        <span className="text-warning-text">{asset.bystander_count}</span>
+                      ) : (
+                        asset.bystander_count
+                      )}
+                    </Td>
+                    <Td>
+                      {asset.has_unmapped_subjects ? (
+                        <Badge tone="warning" dot>
+                          Unmapped subjects
+                        </Badge>
+                      ) : (
+                        <Badge tone="success" dot>
+                          Accounted for
+                        </Badge>
+                      )}
+                    </Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </Section>
       </div>
     </>
   );

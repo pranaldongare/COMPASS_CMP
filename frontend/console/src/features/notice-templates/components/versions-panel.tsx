@@ -10,47 +10,16 @@
  */
 "use client";
 
-import { ArrowDown, ArrowUp, CheckCircle2, Eye, Plus, Trash2, XCircle } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, Eye, FileText, History as HistoryIcon, Landmark, ListChecks, Lock, Mail, Plus, RefreshCw, Scale, ScrollText, TextCursorInput, Trash2, Undo2, Users, XCircle } from "lucide-react";
 import * as React from "react";
 
+import { FactOf, Facts, Section } from "@/components/layout/record-body";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
-  Field,
-  Input,
-  Mono,
-  Select,
-  Skeleton,
-  Table,
-  Td,
-  Textarea,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Badge, Button, Card, CardBody, CardHeader, CardTitle, EmptyState, Field, Input, Mono, Select, Skeleton, Table, Td, Textarea, Tr } from "@/components/ui/primitives";
 import { useEnums } from "@/features/meta";
-import {
-  useApproveTemplateVersion,
-  useOpenTemplateVersion,
-  useRemoveVersionLanguage,
-  useRetireTemplateVersion,
-  useSetVersionLanguage,
-  useSetVersionPurposes,
-  useUpdateTemplateVersion,
-} from "@/features/notice-templates/mutations";
-import {
-  useTemplateVersion,
-  useTemplateVersions,
-  useVersionPreview,
-} from "@/features/notice-templates/queries";
+import { useApproveTemplateVersion, useOpenTemplateVersion, useRemoveVersionLanguage, useRetireTemplateVersion, useSetVersionLanguage, useSetVersionPurposes, useUpdateTemplateVersion } from "@/features/notice-templates/mutations";
+import { useTemplateVersion, useTemplateVersions, useVersionPreview } from "@/features/notice-templates/queries";
 import { AUDIENCES } from "@/features/notices/components/notice-form";
 import { usePurposes } from "@/features/registry";
 import { formatDateTime } from "@/lib/format";
@@ -145,12 +114,7 @@ export function VersionsPanel({
           action={openButton}
         />
       ) : (
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-3">
-            <CardTitle>Versions</CardTitle>
-            {openButton}
-          </CardHeader>
-          <CardBody>
+        <Section icon={HistoryIcon} title="Versions" open actions={openButton}>
             <Table>
               <caption className="sr-only">Versions of {template.template_code}</caption>
               <thead>
@@ -191,8 +155,7 @@ export function VersionsPanel({
                 ))}
               </tbody>
             </Table>
-          </CardBody>
-        </Card>
+        </Section>
       )}
       {shown !== null && (
         <VersionView templateUuid={template.template_uuid} n={shown} canWrite={canWrite} />
@@ -228,24 +191,23 @@ export function CurrentText({
   const text = languages.find((l) => l.code === "english") ?? languages[0];
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
-        <div>
-          <CardTitle>Notice text</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            {current
-              ? `Version ${current.version}${current.status === "draft" ? ", not yet approved" : ""}.`
-              : text
-                ? "Written with the template. Version 1 starts from it when you open it."
-                : "Written in a version, and approved with it."}
-          </p>
-        </div>
-        <Button variant="secondary" size="sm" onClick={onVersions}>
-          {current ? "All versions" : "Versions"}
-        </Button>
-      </CardHeader>
-      <CardBody className="space-y-2">
-        {current && <VersionStatusBadge status={current.status} />}
+    <Section
+      icon={FileText}
+      title="Notice text"
+      actions={
+        <>
+          {current && (
+            <>
+              <span className="text-xs text-text-muted">Version {current.version}</span>
+              <VersionStatusBadge status={current.status} />
+            </>
+          )}
+          <Button variant="secondary" size="sm" onClick={onVersions}>
+            {current ? "All versions" : "Versions"}
+          </Button>
+        </>
+      }
+    >
         {versions.isLoading || (current && version.isLoading) ? (
           <Skeleton className="h-32" />
         ) : text ? (
@@ -255,8 +217,7 @@ export function CurrentText({
         ) : (
           <p className="text-sm text-text-muted">No text yet.</p>
         )}
-      </CardBody>
-    </Card>
+    </Section>
   );
 }
 
@@ -386,33 +347,38 @@ function VersionFields({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>The version</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+          <ScrollText className="size-4" aria-hidden="true" />
+          The version
+        </CardTitle>
         </CardHeader>
         <CardBody>
-          <DescriptionList>
-            <DescriptionItem term="Description slot">
-              up to {v.slot_max_length} characters
-              {v.slot_guidance && (
-                <span className="block text-text-muted">{v.slot_guidance}</span>
-              )}
-            </DescriptionItem>
-            <DescriptionItem term="Re-consent">
+          <Facts>
+            <FactOf icon={TextCursorInput} label="Description slot">
+              Up to {v.slot_max_length} characters
+              {v.slot_guidance && <span className="rb-line block">{v.slot_guidance}</span>}
+            </FactOf>
+            <FactOf icon={RefreshCw} label="Re-consent">
               {v.reconsent_required
                 ? "Moving an activity to it asks participants again"
                 : "Not needed"}
-            </DescriptionItem>
-            <DescriptionItem term="Applies to">{audience ?? "Not decided yet"}</DescriptionItem>
-            <DescriptionItem term="Contact">{v.dpo_contact}</DescriptionItem>
-            <DescriptionItem term="Withdraw consent">
+            </FactOf>
+            <FactOf icon={Users} label="Applies to">
+              {audience ?? "Not decided yet"}
+            </FactOf>
+            <FactOf icon={Mail} label="Contact">
+              {v.dpo_contact}
+            </FactOf>
+            <FactOf icon={Undo2} label="Withdraw consent">
               <span className="break-all">{v.withdraw_url}</span>
-            </DescriptionItem>
-            <DescriptionItem term="Exercise rights">
+            </FactOf>
+            <FactOf icon={Scale} label="Exercise rights">
               <span className="break-all">{v.exercise_rights_url}</span>
-            </DescriptionItem>
-            <DescriptionItem term="Board complaint">
+            </FactOf>
+            <FactOf icon={Landmark} label="Board complaint">
               <span className="break-all">{v.board_complaint_url}</span>
-            </DescriptionItem>
-          </DescriptionList>
+            </FactOf>
+          </Facts>
         </CardBody>
       </Card>
     );
@@ -442,7 +408,10 @@ function VersionFields({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>The version</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ScrollText className="size-4" aria-hidden="true" />
+          The version
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-4">
         <Field
@@ -585,7 +554,10 @@ function VersionPurposes({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Purposes an activity may choose</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ListChecks className="size-4" aria-hidden="true" />
+          Purposes an activity may choose
+        </CardTitle>
       </CardHeader>
       <CardBody>
         {list.length === 0 && <p className="text-sm text-text-muted">None yet.</p>}
@@ -762,7 +734,10 @@ function VersionText({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Locked text</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Lock className="size-4" aria-hidden="true" />
+          Locked text
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -859,7 +834,10 @@ function VersionPreview({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Preview</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Eye className="size-4" aria-hidden="true" />
+          Preview
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-end gap-2">

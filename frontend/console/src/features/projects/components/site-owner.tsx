@@ -19,7 +19,7 @@
  */
 "use client";
 
-import { ArrowRightLeft, Home, Star, UserRound } from "lucide-react";
+import { ArrowRightLeft, type LucideIcon, Star, UserRoundCog } from "lucide-react";
 import * as React from "react";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -27,55 +27,47 @@ import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useAssignSiteSource } from "@/features/projects/mutations";
 import { useProjectProcessors } from "@/features/projects/queries";
 import { useAllSources } from "@/features/registry";
+import { formatDate } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { SiteWithOwner, Uuid } from "@/types";
 
-/** The inline display: what stands here, who owns it, and whether it decides. */
-export function SiteOwner({ site }: { site: SiteWithOwner }) {
-  if (!site.source_uuid) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-text-subtle">
-        <UserRound className="size-3.5" aria-hidden="true" />
-        no data source attached
-      </span>
-    );
-  }
-
+/** Who is accountable at a site, and the two things about them that a name does not
+ *  say: that they were named for this site alone, and that the project follows this
+ *  site. Each is a mark with its words under the pointer and read out. */
+export function SiteRunner({
+  site,
+  several,
+}: {
+  site: SiteWithOwner;
+  /** The project has other sites, so it is worth saying which one it follows. */
+  several: boolean;
+}) {
+  if (!site.dco_name) return <>Nobody yet</>;
+  const instead = [
+    site.source_owner_name
+      ? `Runs this site instead of ${site.source_owner_name}, who owns the data source`
+      : "Assigned for this site directly",
+    site.override_by_name && `set by ${site.override_by_name}`,
+    site.override_at && formatDate(site.override_at),
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
-      <UserRound className="size-3.5 shrink-0" aria-hidden="true" />
-      {/* The source is named as well as the person. "Arun Shetty" alone does not
-          say *why* he is accountable here, and the why is the thing somebody
-          checks when it looks wrong. */}
-      {site.source_name ?? site.source_code}
-      {site.dco_name ? (
-        <>
-          <span aria-hidden="true">·</span>
-          {site.dco_name}
-        </>
-      ) : (
-        <span className="text-text-subtle">· nobody owns this source yet</span>
+    <>
+      {site.dco_name}
+      {site.owner_overridden && <Mark icon={UserRoundCog} says={instead} />}
+      {several && site.is_primary && (
+        <Mark icon={Star} says="The project follows this site's owner" />
       )}
-      {site.is_in_house && (
-        <span
-          className="inline-flex items-center gap-1 text-[11px] text-text-subtle"
-          title="Collected in-house, so an R&D Collection Owner is accountable"
-        >
-          <Home className="size-2.5" aria-hidden="true" />
-          in-house
-        </span>
-      )}
-      {site.is_primary && (
-        <span
-          className="inline-flex items-center gap-1 rounded-full bg-accent-subtle px-1.5 py-0.5 text-[11px] font-medium text-accent-text"
-          // Explains itself on hover *and* to a screen reader, because "primary"
-          // is a term this product invented and nobody arrives knowing it.
-          title="This project follows this site's owner"
-        >
-          <Star className="size-2.5" aria-hidden="true" />
-          decides
-        </span>
-      )}
+    </>
+  );
+}
+
+function Mark({ icon: Icon, says }: { icon: LucideIcon; says: string }) {
+  return (
+    <span className="rb-mark" title={says}>
+      <Icon aria-hidden="true" />
+      <span className="sr-only">({says})</span>
     </span>
   );
 }

@@ -20,7 +20,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Download, Paperclip, Send } from "lucide-react";
+import { Download, Paperclip, Reply, Scale, Send } from "lucide-react";
 import * as React from "react";
 
 import { useConfirm } from "@/components/ui/confirm";
@@ -100,7 +100,10 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Response</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+          <Reply className="size-4" aria-hidden="true" />
+          Response
+        </CardTitle>
           <p className="mt-1 text-xs text-text-muted">
             {r.outcome && OUTCOME_COPY[r.outcome].label}
             {r.responded_at && ` · ${formatDateTime(r.responded_at)}`}
@@ -152,7 +155,10 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>6 · Is it upheld?</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+          <Scale className="size-4" aria-hidden="true" />
+          6 · Is it upheld?
+        </CardTitle>
         </CardHeader>
         <CardBody className="space-y-3">
           <Field label="Decision">
@@ -224,7 +230,10 @@ export function RespondCard({ request: r }: { request: RightsRequestDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{r.request_type === "erasure" ? "10 · Respond and close" : "9–10 · Collate, review, release"}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Reply className="size-4" aria-hidden="true" />
+          {r.request_type === "erasure" ? "10 · Respond and close" : "9–10 · Collate, review, release"}
+        </CardTitle>
         <p className="mt-1 text-xs text-text-muted">
           Remove other people&apos;s data before you send.
         </p>

@@ -20,18 +20,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  CheckCircle2,
-  Copy,
-  Download,
-  FilePlus2,
-  FileText,
-  Mail,
-  Paperclip,
-  RotateCcw,
-  Save,
-  Send,
-} from "lucide-react";
+import { CheckCircle2, Copy, Download, FilePlus2, FileText, Mail, Paperclip, RotateCcw, Save, Send } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -1290,7 +1279,10 @@ export function ReportsCard({ breach }: { breach: Breach }) {
   return (
     <Card id="reports" className="scroll-mt-20">
       <CardHeader>
-        <CardTitle>Reports</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <FileText className="size-4" aria-hidden="true" />
+          Reports
+        </CardTitle>
         <p className="mt-1 text-xs text-text-muted">
           The platform does not send reports to the DPDP Board or CERT-In. Send those yourself, then record them here.
         </p>

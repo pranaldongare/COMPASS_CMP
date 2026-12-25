@@ -23,7 +23,7 @@
  */
 "use client";
 
-import { Eraser } from "lucide-react";
+import { Eraser, Inbox } from "lucide-react";
 import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -93,7 +93,10 @@ export function PublicReportsCard({ request: r }: { request: RightsRequestDetail
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Reports from the public link</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Inbox className="size-4" aria-hidden="true" />
+          Reports from the public link
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-4">
         {/* Not looked for, and why: with no address to look by, the reports

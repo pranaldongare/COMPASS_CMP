@@ -15,38 +15,32 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  CalendarClock,
   CalendarDays,
+  ChartNoAxesColumn,
   CheckCircle2,
   CircleDashed,
   Database,
+  FileText,
+  Fingerprint,
+  FolderKanban,
   ListOrdered,
+  ListX,
   Upload,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { FactOf, Facts, Nothing, Section } from "@/components/layout/record-body";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { StackedBar, type Segment } from "@/components/ui/charts";
-import { EmptyQueue } from "@/components/ui/graphics";
+
 import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
-  Mono,
-  Skeleton,
-  Table,
-  Td,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Mono, Skeleton, Table, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { useImportBatch, useImportErrors } from "@/features/exchange";
@@ -150,117 +144,84 @@ export default function ImportDetailPage() {
         </Alert>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="min-w-0 space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Outcome</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <StackedBar segments={outcome} total={record.declared_rows} />
-            </CardBody>
-          </Card>
+      <div className="rb-body">
+        <div className="rb-two">
+          <Section icon={ChartNoAxesColumn} title="Outcome">
+            <StackedBar segments={outcome} total={record.declared_rows} />
+          </Section>
 
-          <Card>
-            <CardHeader className="flex items-center justify-between">
-              <CardTitle>Rejected rows</CardTitle>
-              {wantErrors && (
-                <span className="tabular rounded-full bg-warning-subtle px-2.5 py-0.5 text-xs font-medium text-warning-text">
-                  {record.rejected_rows}
-                </span>
-              )}
-            </CardHeader>
-
-            {!wantErrors ? (
-              <EmptyState
-                illustration={<EmptyQueue />}
-                title="Nothing was rejected"
-                description="Every declared row was accepted."
-              />
-            ) : errors.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-32" />
-              </CardBody>
-            ) : errors.error ? (
-              <CardBody>
-                <Alert tone="danger">{errors.error.userMessage()}</Alert>
-              </CardBody>
-            ) : (errors.data?.errors ?? []).length === 0 ? (
-              <CardBody>
-                <Alert tone="info">
-                  {record.rejected_rows} rows were refused but the report is no longer
-                  stored. Re-run the validation to see the reasons.
-                </Alert>
-              </CardBody>
-            ) : (
-              <Table>
-                <caption className="sr-only">Rejected rows in {record.file_name}</caption>
-                <thead>
-                  <tr>
-                    <Th className="w-20">Row</Th>
-                    <Th className="w-40">Field</Th>
-                    <Th>Reason</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(errors.data?.errors ?? []).map((error, index) => (
-                    <Tr key={index}>
-                      <Td className="tabular text-text-muted">{error.row ?? "—"}</Td>
-                      <Td>
-                        {error.field ? (
-                          <Mono className="text-text">{error.field}</Mono>
-                        ) : (
-                          <span className="text-text-subtle">—</span>
-                        )}
-                      </Td>
-                      <Td className="text-text-muted">
-                        {error.error ?? JSON.stringify(error)}
-                      </Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </Table>
-            )}
-          </Card>
+          <Section icon={FileText} title="The file">
+            <Facts>
+              <FactOf icon={Database} label="Source code">
+                {record.source_code}
+              </FactOf>
+              <FactOf icon={FolderKanban} label="Project">
+                {record.project_uuid ? (
+                  <Link
+                    href={`/projects/${record.project_uuid}`}
+                    className="text-accent-text hover:underline"
+                  >
+                    {record.project_name}
+                  </Link>
+                ) : (
+                  "—"
+                )}
+              </FactOf>
+              <FactOf icon={UserRound} label="Imported by">
+                {record.imported_by_name}
+              </FactOf>
+              <FactOf icon={CalendarClock} label="Received">
+                {formatDateTime(record.received_at)}
+              </FactOf>
+              <FactOf icon={Fingerprint} label="SHA-256">
+                <span title={record.file_hash}>{shortHash(record.file_hash)}</span>
+              </FactOf>
+            </Facts>
+          </Section>
         </div>
 
-        <div className="min-w-0 space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>The file</CardTitle>
-            </CardHeader>
-            <CardBody className="space-y-4">
-              <DescriptionList>
-                <DescriptionItem term="Name">{record.file_name}</DescriptionItem>
-                <DescriptionItem term="SHA-256">
-                  <Mono title={record.file_hash}>{shortHash(record.file_hash)}</Mono>
-                </DescriptionItem>
-                <DescriptionItem term="Source">
-                  {record.source_name}
-                  <span className="ml-1.5 text-text-subtle">{record.source_code}</span>
-                </DescriptionItem>
-                <DescriptionItem term="Project">
-                  {record.project_uuid ? (
-                    <Link
-                      href={`/projects/${record.project_uuid}`}
-                      className="text-accent-text underline underline-offset-2"
-                    >
-                      {record.project_name}
-                    </Link>
-                  ) : (
-                    "—"
-                  )}
-                </DescriptionItem>
-                <DescriptionItem term="Imported by">
-                  {record.imported_by_name}
-                </DescriptionItem>
-                <DescriptionItem term="Received">
-                  {formatDateTime(record.received_at)}
-                </DescriptionItem>
-              </DescriptionList>
-            </CardBody>
-          </Card>
-        </div>
+        <Section icon={ListX} title="Rejected rows" open>
+          {!wantErrors ? (
+            <Nothing icon={CheckCircle2}>Nothing was rejected</Nothing>
+          ) : errors.isLoading ? (
+            <Skeleton className="h-32" />
+          ) : errors.error ? (
+            <Alert tone="danger">{errors.error.userMessage()}</Alert>
+          ) : (errors.data?.errors ?? []).length === 0 ? (
+            <Alert tone="info">
+              {record.rejected_rows} rows were refused but the report is no longer stored.
+              Re-run the validation to see the reasons.
+            </Alert>
+          ) : (
+            <Table>
+              <caption className="sr-only">Rejected rows in {record.file_name}</caption>
+              <thead>
+                <tr>
+                  <Th className="w-20">Row</Th>
+                  <Th className="w-40">Field</Th>
+                  <Th>Reason</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {(errors.data?.errors ?? []).map((error, index) => (
+                  <Tr key={index}>
+                    <Td className="tabular text-text-muted">{error.row ?? "—"}</Td>
+                    <Td>
+                      {error.field ? (
+                        <Mono className="text-text">{error.field}</Mono>
+                      ) : (
+                        <span className="text-text-subtle">—</span>
+                      )}
+                    </Td>
+                    <Td className="text-text-muted">
+                      {error.error ?? JSON.stringify(error)}
+                    </Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </Section>
       </div>
     </>
   );

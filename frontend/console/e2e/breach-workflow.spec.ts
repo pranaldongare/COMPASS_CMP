@@ -592,7 +592,7 @@ test.describe("the DPO's office", () => {
     world.reference = ((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").trim();
 
     await openTab(page, "Duties");
-    const orgBoard = page.getByRole("row", { name: /Organisation's board/ });
+    const orgBoard = page.locator(".rb-row", { hasText: "Organisation's board" });
     await expect(orgBoard.getByText("Outstanding")).toBeVisible();
     await expect(orgBoard.getByText(/^(29|30) min left$/)).toBeVisible();
     await snap(page, "05-duties-after-yes");
@@ -646,7 +646,7 @@ test.describe("the DPO's office", () => {
 
     await page.reload();
     await openTab(page, "Duties");
-    const orgBoard = page.getByRole("row", { name: /Organisation's board/ });
+    const orgBoard = page.locator(".rb-row", { hasText: "Organisation's board" });
     await expect(orgBoard.getByText("Done")).toBeVisible();
     await expect(orgBoard.getByText(new RegExp(`By email: .*${world.boardName}`))).toBeVisible();
     await expect(page.getByRole("button", { name: "Notify Organization Board" })).toHaveCount(0);
@@ -668,7 +668,7 @@ test.describe("the DPO's office", () => {
     page,
   }) => {
     await page.goto(`${world.url}#duties`);
-    await page.getByRole("row", { name: /Board - initial intimation/ }).getByRole("link", { name: "Open the report" }).click();
+    await page.locator(".rb-row", { hasText: "Board - initial intimation" }).getByRole("link", { name: "Open the report" }).click();
     await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
     await snap(page, "07-reports-tab");
 
@@ -681,7 +681,7 @@ test.describe("the DPO's office", () => {
 
     // Still outstanding: finalising is not sending.
     await openTab(page, "Duties");
-    const duty = page.getByRole("row", { name: /Board - initial intimation/ });
+    const duty = page.locator(".rb-row", { hasText: "Board - initial intimation" });
     await expect(duty.getByText("Outstanding")).toBeVisible();
 
     await openTab(page, "Reports");
@@ -701,7 +701,7 @@ test.describe("the DPO's office", () => {
     await expect(page.getByTestId("report-cert_in").getByRole("button", { name: "Draft it" })).toBeDisabled();
     await openTab(page, "Duties");
     await page.getByRole("button", { name: "Mark reportable to CERT-In" }).click();
-    await expect(page.getByRole("row", { name: /Report to CERT-In/ })).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Report to CERT-In" })).toBeVisible();
 
     await openTab(page, "Reports");
     await draft(page, "cert_in", [
@@ -712,7 +712,7 @@ test.describe("the DPO's office", () => {
     await recordSent(page, "cert_in", `CERT-${stamp}`);
 
     await openTab(page, "Duties");
-    const duty = page.getByRole("row", { name: /Report to CERT-In/ });
+    const duty = page.locator(".rb-row", { hasText: "Report to CERT-In" });
     await expect(duty.getByText("Done")).toBeVisible();
     await expect(duty.getByText(`CERT-${stamp}`)).toBeVisible();
   });
@@ -729,7 +729,7 @@ test.describe("the DPO's office", () => {
     await recordSent(page, "board_report", `DPB-72-${stamp}`);
 
     await openTab(page, "Duties");
-    const duty = page.getByRole("row", { name: /Board - detailed report/ });
+    const duty = page.locator(".rb-row", { hasText: "Board - detailed report" });
     await expect(duty.getByText("Done")).toBeVisible();
     await expect(duty.getByText(`DPB-72-${stamp}`)).toBeVisible();
     await openTab(page, "Reports");
@@ -908,7 +908,7 @@ test.describe("the DPO's office", () => {
     await snap(page, "18-notice-sent");
     await page.reload();
     await openTab(page, "Duties");
-    await expect(page.getByRole("row", { name: /Principals notified/ }).getByText("Done")).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Principals notified" }).getByText("Done")).toBeVisible();
   });
 
   test("a ticket is raised with a document, and the mail about it names no breach", async ({ page }) => {
@@ -1215,7 +1215,7 @@ test.describe("what a validation does to the board's duty", () => {
     await validate(page, "no");
     await expect(page.getByText("Validation recorded")).toBeVisible();
     await openTab(page, "Duties");
-    await expect(page.getByRole("row", { name: /Organisation's board/ })).toHaveCount(0);
+    await expect(page.locator(".rb-row", { hasText: "Organisation's board" })).toHaveCount(0);
     const close = page.getByRole("button", { name: "Close the breach" });
     await expect(close).toBeEnabled({ timeout: 15_000 });
   });
@@ -1225,7 +1225,7 @@ test.describe("what a validation does to the board's duty", () => {
     await validate(page, "yes");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^BR-/);
     await openTab(page, "Duties");
-    const orgBoard = page.getByRole("row", { name: /Organisation's board/ });
+    const orgBoard = page.locator(".rb-row", { hasText: "Organisation's board" });
     await expect(orgBoard.getByText(/^(29|30) min left$/)).toBeVisible();
 
     await validate(page, "no");
@@ -1262,7 +1262,7 @@ test.describe("what a validation does to the board's duty", () => {
     await arrivals(mark, (e) => toBoard(e).length >= 2);
     await expect(row.getByText(/Organisation's board: 2 delivered/)).toBeVisible({ timeout: 30_000 });
     await openTab(page, "Duties");
-    const orgBoard = page.getByRole("row", { name: /Organisation's board/ });
+    const orgBoard = page.locator(".rb-row", { hasText: "Organisation's board" });
     await expect(orgBoard.getByText("Not applicable")).toBeVisible();
 
     const again = outboxMark();
@@ -1291,7 +1291,7 @@ test.describe("what a validation does to the board's duty", () => {
     await finalise(page, "board_intimation", "Initial intimation to the DPDP Board");
     await recordSent(page, "board_intimation", `DPB-NO-${stamp}`, { sentAt: minutesAgo(5), aside: true });
     await openTab(page, "Duties");
-    const duty = page.getByRole("row", { name: /Board - initial intimation/ });
+    const duty = page.locator(".rb-row", { hasText: "Board - initial intimation" });
     await expect(duty.getByText("Not applicable")).toBeVisible();
 
     await validate(page, "yes");
@@ -1317,7 +1317,7 @@ test.describe("what a validation does to the board's duty", () => {
     await recordSent(page, "board_intimation", `DPB-L4-${stamp}`, { sentAt: minutesAgo(8) });
 
     await openTab(page, "Duties");
-    const duty = page.getByRole("row", { name: /Board - initial intimation/ });
+    const duty = page.locator(".rb-row", { hasText: "Board - initial intimation" });
     await expect(duty.getByText("Done")).toBeVisible();
     await expect(duty.getByText(`DPB-L4-${stamp}`)).toBeVisible();
   });
@@ -1331,7 +1331,7 @@ test.describe("a report to CERT-In before validation", () => {
     await logged(page, title);
     await openTab(page, "Duties");
     await page.getByRole("button", { name: "Mark reportable to CERT-In" }).click();
-    await expect(page.getByRole("row", { name: /Report to CERT-In/ })).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Report to CERT-In" })).toBeVisible();
     await openTab(page, "Reports");
     const { row, dialog } = await draft(page, "cert_in", [
       [/^Systems affected/, "The shared drive"],
@@ -1381,7 +1381,7 @@ test.describe("a report to CERT-In before validation", () => {
     const { row, mark } = await held(page, `E2E set aside before validation ${stamp}`);
 
     await openTab(page, "Duties");
-    const certIn = page.getByRole("row", { name: /Report to CERT-In/ });
+    const certIn = page.locator(".rb-row", { hasText: "Report to CERT-In" });
     await certIn.getByRole("button", { name: "Not reportable to CERT-In" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText(/is not mailed while it stays set aside/)).toBeVisible();

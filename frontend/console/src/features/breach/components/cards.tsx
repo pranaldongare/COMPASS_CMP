@@ -11,38 +11,15 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CalendarPlus, CircleSlash, FileText, Lock, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarPlus, Check, CircleSlash, Clock, FileText, ListChecks, Lock, Plus, RotateCcw, Scale, ShieldCheck, Trash2 } from "lucide-react";
 import * as React from "react";
 
+import { Row, Rows, Section } from "@/components/layout/record-body";
 import { useConfirm } from "@/components/ui/confirm";
 import { ConfirmDialog, Dialog, DialogContent } from "@/components/ui/dialog";
-import { Th } from "@/components/data-display/column-head";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Field,
-  Input,
-  Mono,
-  Select,
-  Table,
-  Td,
-  Textarea,
-  Tr,
-} from "@/components/ui/primitives";
-import {
-  assessBreach,
-  determineBreach,
-  extendReport,
-  markCertIn,
-  setAsideCertIn,
-  transitionBreach,
-} from "@/features/breach/api";
+
+import { Button, Card, CardBody, CardHeader, CardTitle, DescriptionItem, DescriptionList, Field, Input, Select, Textarea } from "@/components/ui/primitives";
+import { assessBreach, determineBreach, extendReport, markCertIn, setAsideCertIn, transitionBreach } from "@/features/breach/api";
 import { DutyStateBadge, OUTCOME_COPY, clockText } from "@/features/breach/components/copy";
 import { instant, messageOf } from "@/features/breach/components/record-breach";
 import { NotifyBoardButton } from "@/features/breach/components/reports-card";
@@ -194,104 +171,92 @@ export function DutiesCard({ breach }: { breach: Breach }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Duties</CardTitle>
-        {breach.without_delay_target_hours !== null && (
-          <p className="mt-1 text-xs text-text-muted">
+    <Section
+      icon={ListChecks}
+      title="Duties"
+      open
+      actions={
+        breach.without_delay_target_hours !== null && (
+          <p className="text-xs text-text-muted">
             Internal target for “without delay”: {breach.without_delay_target_hours} hours
           </p>
-        )}
-      </CardHeader>
-      <CardBody className="space-y-4">
+        )
+      }
+    >
         {breach.obligations.length === 0 ? (
-          <p className="text-sm text-text-muted">
+          <p className="rb-nothing is-left">
+            <span>
             No duty yet. A validation of yes records it as a personal data breach and creates the organisation&apos;s
             board and DPDP duties (<a href="#validation" className="font-medium text-accent-text hover:underline">record the validation</a>);
             marking a reportable cyber incident creates CERT-In.
+            </span>
           </p>
         ) : (
-          <Table>
-            <thead>
-              <tr>
-                <Th>Duty</Th>
-                <Th>State</Th>
-                <Th>Due</Th>
-                <Th>Clock</Th>
-                {/* Relative, or the hidden word sits outside the table's scroller
-                    and widens the whole page on a phone. */}
-                <Th className="relative">
-                  <span className="sr-only">Actions</span>
-                </Th>
-              </tr>
-            </thead>
-            <tbody>
-              {breach.obligations.map((d) => (
-                <Tr key={d.obligation_uuid} className={cn((d.clock.overdue || d.clock.past_target) && "bg-danger-subtle/40")}>
-                  <Td>
-                    <span className="font-medium">{d.label}</span>
-                    <span className="block text-xs text-text-subtle">{d.basis}</span>
-                  </Td>
-                  <Td>
-                    <DutyStateBadge duty={d} />
-                    {d.state === "done" && (
-                      <span className="block text-xs text-text-subtle">
-                        {formatDateTime(d.completed_at)}
-                        {d.reported_to && <> · {d.reported_to}</>}
-                        {d.reference && (
-                          <>
-                            {" "}
-                            · <Mono>{d.reference}</Mono>
-                          </>
+          <Rows facts={2}>
+            {breach.obligations.map((d) => (
+              <Row
+                key={d.obligation_uuid}
+                icon={d.state === "done" ? Check : d.state === "not_applicable" ? CircleSlash : Clock}
+                title={d.label}
+                line={d.basis}
+                facts={[
+                  {
+                    label: "Due",
+                    value: `${d.due_at ? formatDateTime(d.due_at) : "Without delay"}${
+                      d.extended_until ? ", extended by the Board" : ""
+                    }`,
+                  },
+                  d.state === "done"
+                    ? { label: "Completed", value: formatDateTime(d.completed_at) }
+                    : { label: "Clock", value: clockText(d.state, d.clock) || "—" },
+                ]}
+                status={<DutyStateBadge duty={d} />}
+                // Whatever the duty's state: the button says what it offers, and a
+                // change of duty must not take an open editor with it.
+                actions={
+                  d.duty === "org_board" ? (
+                    <NotifyBoardButton breach={breach} />
+                  ) : (
+                    open &&
+                    d.state === "outstanding" &&
+                    d.duty !== "principals" && (
+                      <>
+                        <Button variant="secondary" size="sm" asChild>
+                          <a href="#reports">
+                            <FileText className="size-4" />
+                            Open the report
+                          </a>
+                        </Button>
+                        {d.duty === "board_report" && (
+                          <Button variant="ghost" size="sm" onClick={() => setExtending(true)}>
+                            <CalendarPlus className="size-4" />
+                            Extension
+                          </Button>
                         )}
-                      </span>
-                    )}
-                    {d.state === "not_applicable" && setAsideBecause(d) && (
-                      <span className="block text-xs break-words whitespace-pre-wrap text-text-subtle">
-                        {setAsideBecause(d)}
-                      </span>
-                    )}
-                  </Td>
-                  <Td>
-                    {d.due_at ? formatDateTime(d.due_at) : "Without delay"}
-                    {d.extended_until && <span className="block text-xs text-text-subtle">extended by the Board</span>}
-                  </Td>
-                  <Td className="text-sm">{clockText(d.state, d.clock)}</Td>
-                  <Td className="text-right">
-                    {/* Whatever the duty's state: the button says what it offers, and a
-                        change of duty must not take an open editor with it. */}
-                    {d.duty === "org_board" && <NotifyBoardButton breach={breach} />}
-                    {open && d.state === "outstanding" && d.duty !== "org_board" && d.duty !== "principals" && (
-                      <Button variant="secondary" size="sm" asChild>
-                        <a href="#reports">
-                          <FileText className="size-4" />
-                          Open the report
-                        </a>
-                      </Button>
-                    )}
-                    {open && d.state === "outstanding" && d.duty === "board_report" && (
-                      <Button variant="ghost" size="sm" onClick={() => setExtending(true)}>
-                        <CalendarPlus className="size-4" />
-                        Extension
-                      </Button>
-                    )}
-                    {open && d.state === "outstanding" && d.duty === "cert_in" && (
-                      <Button variant="ghost" size="sm" onClick={() => setSettingAside(true)}>
-                        <CircleSlash className="size-4" />
-                        Not reportable to CERT-In
-                      </Button>
-                    )}
-                    {open && d.state === "outstanding" && d.duty === "principals" && (
-                      <span className="text-xs text-text-subtle">Completes when every notice is delivered</span>
-                    )}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+                        {d.duty === "cert_in" && (
+                          <Button variant="ghost" size="sm" onClick={() => setSettingAside(true)}>
+                            <CircleSlash className="size-4" />
+                            Not reportable to CERT-In
+                          </Button>
+                        )}
+                      </>
+                    )
+                  )
+                }
+              >
+                {d.state === "done" && (d.reported_to || d.reference)
+                  ? [d.reported_to, d.reference].filter(Boolean).join(" · ")
+                  : d.state === "not_applicable" && setAsideBecause(d)
+                    ? setAsideBecause(d)
+                    : open && d.state === "outstanding" && d.duty === "principals"
+                      ? "Completes when every notice is delivered"
+                      : null}
+              </Row>
+            ))}
+          </Rows>
         )}
         {open && mayMark && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3 text-sm">
+          <div className="rb-ask">
             <span>
               Is this a reportable cyber incident under the CERT-In Directions? CERT-In stands on its own test, apart
               from the DPDP validation.
@@ -302,10 +267,9 @@ export function DutiesCard({ breach }: { breach: Breach }) {
             </Button>
           </div>
         )}
-      </CardBody>
       {extending && <ExtensionDialog breach={breach} onClose={() => setExtending(false)} />}
       {settingAside && <CertInSetAsideDialog breach={breach} onClose={() => setSettingAside(false)} />}
-    </Card>
+    </Section>
   );
 }
 
@@ -387,7 +351,10 @@ export function DeterminationCard({ breach }: { breach: Breach }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Validation - is it a personal data breach under s.2(u)?</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ShieldCheck className="size-4" aria-hidden="true" />
+          Validation - is it a personal data breach under s.2(u)?
+        </CardTitle>
         <p className="mt-1 text-xs text-text-muted">The first yes starts the DPDP duties, with 30 minutes to tell the organisation&apos;s board.</p>
       </CardHeader>
       <CardBody className="space-y-4">
@@ -558,7 +525,10 @@ export function AssessmentCard({ breach }: { breach: Breach }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Assessment</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Scale className="size-4" aria-hidden="true" />
+          Assessment
+        </CardTitle>
         {latest && (
           <p className="mt-1 text-xs text-text-muted">
             Version {latest.revision} of {breach.assessment_revisions}, {formatDateTime(latest.revised_at)} by{" "}
@@ -703,6 +673,7 @@ export function BreachTransitions({ breach }: { breach: Breach }) {
   const write = useBreachWrite(breach, (uuid, a: { to: "open"; reason: string | null }) => transitionBreach(uuid, a));
   const [move] = breach.transitions;
   if (!move) return null;
+  const closing = move.to === "closed";
 
   async function reopen() {
     try {
@@ -715,30 +686,35 @@ export function BreachTransitions({ breach }: { breach: Breach }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{move.to === "closed" ? "Close" : "Reopen"}</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
+    <Section
+      icon={closing ? Lock : RotateCcw}
+      title={closing ? (move.allowed ? "Ready to close" : "Before it can close") : "Reopen"}
+      actions={closing && <CloseBreachButton breach={breach} size="sm" />}
+    >
         {!move.allowed && (
-          <Alert tone="info" title="Not yet">
-            <ul className="list-disc pl-5">
+          <div className="path-needs is-alone">
+            <ul>
               {move.blockers.map((b) => (
-                <li key={b}>{b}</li>
+                <li key={b}>
+                  <AlertTriangle aria-hidden="true" />
+                  <span>{b}</span>
+                </li>
               ))}
             </ul>
-          </Alert>
+          </div>
+        )}
+        {closing && move.allowed && (
+          <p className="text-sm text-text-muted">Nothing stands in the way of closing it.</p>
         )}
         {move.reason_required && (
           <Field label="Reason for reopening" required>
             {(p) => <Textarea {...p} value={reason} onChange={(e) => setReason(e.target.value)} />}
           </Field>
         )}
-        {move.to === "closed" ? (
-          <CloseBreachButton breach={breach} />
-        ) : (
+        {!closing && (
           <Button
             variant="secondary"
+            className="mt-3"
             disabled={!move.allowed || (move.reason_required && !reason.trim())}
             loading={write.isPending}
             onClick={reopen}
@@ -747,7 +723,6 @@ export function BreachTransitions({ breach }: { breach: Breach }) {
             Reopen the breach
           </Button>
         )}
-      </CardBody>
-    </Card>
+    </Section>
   );
 }

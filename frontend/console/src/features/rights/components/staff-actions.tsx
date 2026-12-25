@@ -13,43 +13,16 @@
  */
 "use client";
 
-import { AlertTriangle, ArrowLeft, ArrowRight, Ban, Lock } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ListChecks, Lock, Milestone, UserCheck } from "lucide-react";
 import * as React from "react";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Select,
-  Textarea,
-} from "@/components/ui/primitives";
+import { Section } from "@/components/layout/record-body";
+import { Alert, Button, Card, CardBody, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { type Question, useConfirm } from "@/components/ui/confirm";
 import { REQUEST_TYPE_COPY, STATUS_COPY } from "@/features/rights/components/copy";
 import { ReleaseFiles } from "@/features/rights/components/release-files";
-import {
-  useAssignReviewer,
-  useClassify,
-  useConfirmIntent,
-  useConfirmVerificationCode,
-  useEscalate,
-  useFailVerification,
-  useRecordEvent,
-  useRefuse,
-  useSendVerificationCode,
-  useTransitionRequest,
-  useTreatAsWithdrawal,
-  useVerifyManually,
-} from "@/features/rights/mutations";
-import {
-  AUTOMATIC,
-  holdersNotYetFound,
-  nobodyOnRecord,
-} from "@/features/rights/components/request-summary";
+import { useAssignReviewer, useClassify, useConfirmIntent, useConfirmVerificationCode, useEscalate, useFailVerification, useRecordEvent, useRefuse, useSendVerificationCode, useTransitionRequest, useTreatAsWithdrawal, useVerifyManually } from "@/features/rights/mutations";
+import { holdersNotYetFound, nobodyOnRecord, offeredMoves } from "@/features/rights/components/request-summary";
 import { useUsers } from "@/features/users";
 import { isApiError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -157,7 +130,10 @@ export function VerificationCard({ request: r }: { request: RightsRequestDetail 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>3 · Identity verified?</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <UserCheck className="size-4" aria-hidden="true" />
+          3 · Identity verified?
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
         {r.verification_status === "verified" && (
@@ -355,7 +331,8 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ListChecks className="size-4" aria-hidden="true" />
           4 ·{" "}
           {r.request_type === "erasure"
             ? "Withdrawal, or erasure?"
@@ -630,20 +607,15 @@ export function ClassificationCard({ request: r }: { request: RightsRequestDetai
 export function RequestTransitions({ request: r }: { request: RightsRequestDetail }) {
   const toast = useToast();
   const move = useTransitionRequest(r.request_uuid);
-  // Sending tickets moves a request to awaiting holders by itself; from
-  // collating the same move is the way back (2026-10-08), so it is offered.
-  const generic = r.transitions.filter(
-    (t) => t.via === "transition" && (!AUTOMATIC.includes(t.to) || r.status === "collating"),
-  );
+  const generic = offeredMoves(r);
 
   if (r.status === "closed") {
     return (
-      <Card>
-        <CardBody className="flex items-start gap-3 text-sm text-text-muted">
-          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>Closed. Disagreement with the outcome is a grievance - a new request linked to this one.</p>
-        </CardBody>
-      </Card>
+      <Section icon={Lock} title="Closed">
+        <p className="text-sm text-text-muted">
+          Disagreement with the outcome is a grievance - a new request linked to this one.
+        </p>
+      </Section>
     );
   }
   if (generic.length === 0) return null;
@@ -663,16 +635,10 @@ export function RequestTransitions({ request: r }: { request: RightsRequestDetai
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>What happens next</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Currently {STATUS_COPY[r.status].label.toLowerCase()}
-        </p>
-      </CardHeader>
-      <CardBody className="space-y-3">
+    <Section icon={Milestone} title="What happens next">
+      <div className="rb-options">
         {notFound && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent-border bg-accent-subtle px-4 py-3">
+          <div className="rb-option">
             <div className="min-w-0">
               <p className="text-sm font-medium">
                 {nobody ? "Add who holds the data" : "Find who holds the data"}
@@ -695,7 +661,7 @@ export function RequestTransitions({ request: r }: { request: RightsRequestDetai
           option.reason_required ? (
             <GoBack key={option.to} to={option.to} pending={move.isPending} onGo={(reason) => run(option.to, reason)} />
           ) : (
-          <div key={option.to} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-4 py-3">
+          <div key={option.to} className="rb-option">
             <div className="min-w-0">
               <p className="text-sm font-medium">
                 {notFound && option.to === "collating" && "Nothing to ask anyone? "}
@@ -728,8 +694,8 @@ export function RequestTransitions({ request: r }: { request: RightsRequestDetai
           </div>
           ),
         )}
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -744,7 +710,7 @@ function GoBack({ to, pending, onGo }: { to: RightsRequestDetail["status"]; pend
   const [reason, setReason] = React.useState("");
   const where = STATUS_COPY[to].label.toLowerCase();
   return (
-    <div className="space-y-2 rounded-md border border-border px-4 py-3">
+    <div className="rb-option is-block space-y-2">
       <p className="text-sm font-medium">Back to {where}</p>
       <p className="text-xs text-text-muted">
         Moved to collating too soon? Go back to add a holder or ask a holder for more, then send

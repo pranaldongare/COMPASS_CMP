@@ -17,34 +17,29 @@ import {
   Building2,
   CalendarDays,
   Database,
+  Fingerprint,
+  Handshake,
   ListChecks,
   Pencil,
+  ShieldCheck,
   Tag,
+  Upload,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { FactOf, Facts, Section } from "@/components/layout/record-body";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { Button, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { SourceForm } from "@/features/registry/components/forms";
-import { SourceOwner } from "@/features/registry/components/source-owner";
+
 import { useSource } from "@/features/registry";
 import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import {
@@ -141,74 +136,58 @@ export default function SourceDetailPage() {
         ]}
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Who runs it</CardTitle>
-          </CardHeader>
-          <CardBody>
-            <DescriptionList>
-              <DescriptionItem term="Processor">
-                {s.processor_uuid && s.processor_name ? (
-                  <Link
-                    href={`/processors/${s.processor_uuid}`}
-                    className="text-accent-text hover:underline"
-                  >
-                    {s.processor_name}
-                  </Link>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-text-muted">
-                    <Building2 className="size-3.5" aria-hidden="true" />
-                    First party - the organisation runs it itself
-                  </span>
-                )}
-              </DescriptionItem>
-              <DescriptionItem term="Collected by">
-                {s.is_in_house === null
-                  ? "Not known"
-                  : s.is_in_house
-                    ? "In-house"
-                    : "A third party"}
-              </DescriptionItem>
-              <DescriptionItem term="Accountable">
-                <SourceOwner source={s} />
-              </DescriptionItem>
-            </DescriptionList>
-          </CardBody>
-        </Card>
+      <div className="rb-two">
+        <Section icon={Building2} title="Who runs it">
+          <Facts columns={1}>
+            <FactOf icon={Building2} label="Processor">
+              {s.processor_uuid && s.processor_name ? (
+                <Link
+                  href={`/processors/${s.processor_uuid}`}
+                  className="text-accent-text hover:underline"
+                >
+                  {s.processor_name}
+                </Link>
+              ) : (
+                "First party - the organisation runs it itself"
+              )}
+            </FactOf>
+            <FactOf icon={Handshake} label="Collected by">
+              {s.is_in_house === null
+                ? "Not known"
+                : s.is_in_house
+                  ? "In-house"
+                  : "A third party"}
+            </FactOf>
+            <FactOf icon={UserRound} label="Accountable">
+              {s.owner_name ?? "Nobody yet"}
+              {s.owner_role === "rco" && (
+                <span className="rb-line block">R&amp;D Collection Owner</span>
+              )}
+            </FactOf>
+          </Facts>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>How it exchanges data</CardTitle>
-          </CardHeader>
-          <CardBody>
-            <DescriptionList>
-              <DescriptionItem term="Role">{humanise(s.source_role)}</DescriptionItem>
-              <DescriptionItem term="Exchange">{humanise(s.exchange_mode)}</DescriptionItem>
-              <DescriptionItem term="Identifier scheme">
-                {s.id_scheme ?? "None"}
-              </DescriptionItem>
-              <DescriptionItem term="Authoritative for">
-                {s.is_authoritative_for.length === 0 ? (
-                  <span className="text-text-muted">
-                    Nothing - it never overwrites our values
-                  </span>
-                ) : (
-                  <span className="flex flex-wrap gap-1">
-                    {s.is_authoritative_for.map((field) => (
-                      <Badge key={field} tone="neutral" dot={false}>
-                        {humanise(field)}
-                      </Badge>
-                    ))}
-                  </span>
-                )}
-              </DescriptionItem>
-              <DescriptionItem term="Registered">
-                {formatDateTime(s.created_at)}
-              </DescriptionItem>
-            </DescriptionList>
-          </CardBody>
-        </Card>
+        <Section icon={ArrowLeftRight} title="How it exchanges data">
+          <Facts>
+            <FactOf icon={Tag} label="Role">
+              {humanise(s.source_role)}
+            </FactOf>
+            <FactOf icon={Upload} label="Exchange">
+              {humanise(s.exchange_mode)}
+            </FactOf>
+            <FactOf icon={Fingerprint} label="Identifier scheme">
+              {s.id_scheme ?? "None"}
+            </FactOf>
+            <FactOf icon={CalendarDays} label="Registered">
+              {formatDateTime(s.created_at)}
+            </FactOf>
+            <FactOf icon={ShieldCheck} label="Authoritative for" wide>
+              {s.is_authoritative_for.length === 0
+                ? "Nothing - it never overwrites our values"
+                : s.is_authoritative_for.map(humanise).join(", ")}
+            </FactOf>
+          </Facts>
+        </Section>
       </div>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>

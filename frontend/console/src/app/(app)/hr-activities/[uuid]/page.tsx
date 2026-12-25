@@ -10,18 +10,27 @@
 
 import {
   ArrowLeft,
+  CalendarClock,
   CalendarDays,
+  FileStack,
   FileText,
   Hash,
+  KeyRound,
   Link2,
+  MousePointerClick,
+  ScrollText,
   Sparkles,
+  Tags,
   Upload,
+  UserRound,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { counted } from "@/components/data-display/record-card";
+import { FactOf, Facts, Nothing, Section } from "@/components/layout/record-body";
 import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
@@ -30,12 +39,6 @@ import { ConfirmDialog, Dialog, DialogContent, DialogFooter } from "@/components
 import {
   Alert,
   Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
   Field,
   Mono,
   Select,
@@ -100,7 +103,10 @@ export default function HrActivityPage() {
       <PageHeader
         heading={false}
         breadcrumb={
-          <Link href="/hr-activities" className="inline-flex items-center gap-1 hover:underline">
+          <Link
+            href="/hr-activities"
+            className="inline-flex items-center gap-1 hover:underline"
+          >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             HR activities
           </Link>
@@ -112,9 +118,7 @@ export default function HrActivityPage() {
         title={a.name}
         meta={
           <>
-            <span className="text-2xs font-semibold text-accent-text">
-              HR activity
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">HR activity</span>
             <StatusBadge kind="project" value={a.status} />
           </>
         }
@@ -166,45 +170,32 @@ export default function HrActivityPage() {
             Exports
           </Tab>
         </TabList>
-        <TabPanel value="overview" className="space-y-5">
-          <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-            <Card>
-              <CardHeader>
-                <CardTitle>The activity</CardTitle>
-              </CardHeader>
-              <CardBody>
-                <DescriptionList>
-                  <DescriptionItem term="Category">
-                    {a.category_code} · {a.category_name}
-                  </DescriptionItem>
-                  <DescriptionItem term="Template version">
-                    <Mono>{a.template_code}</Mono> v{a.template_version} · {a.template_title}
-                    {a.version_status !== "approved" && (
-                      <span className="text-xs text-text-muted"> ({a.version_status})</span>
-                    )}
-                  </DescriptionItem>
-                  <DescriptionItem term="Description">
-                    <span className="whitespace-pre-wrap">{a.description}</span>
-                  </DescriptionItem>
-                  <DescriptionItem term="Notice">
-                    {a.notice_uuid ? (
-                      <>
-                        <Mono>{a.notice_code}</Mono> v{a.notice_version}
-                      </>
-                    ) : (
-                      "None"
-                    )}
-                  </DescriptionItem>
-                  <DescriptionItem term="Created">
-                    {formatDateTime(a.created_at)} by {a.created_by_name}
-                  </DescriptionItem>
-                </DescriptionList>
-              </CardBody>
-            </Card>
+        <TabPanel value="overview" className="rb-body">
+          <div className="rb-two">
+            <Section icon={Sparkles} title="The activity">
+              {a.description && (
+                <p className="rb-text whitespace-pre-wrap">{a.description}</p>
+              )}
+              <Facts>
+                <FactOf icon={Tags} label="Category">
+                  {a.category_name}
+                </FactOf>
+                <FactOf icon={FileStack} label="Template version">
+                  {a.template_title}, version {a.template_version}
+                  {a.version_status !== "approved" && ` (${a.version_status})`}
+                </FactOf>
+                <FactOf icon={ScrollText} label="Notice">
+                  {a.notice_uuid ? `${a.notice_code}, version ${a.notice_version}` : "None"}
+                </FactOf>
+                <FactOf icon={UserRound} label="Created by">
+                  {a.created_by_name}
+                </FactOf>
+              </Facts>
+            </Section>
             <LinkCard activity={a} />
           </div>
         </TabPanel>
-        <TabPanel value="consents" className="space-y-5">
+        <TabPanel value="consents" className="rb-body">
           <div id="consents" className="scroll-mt-20">
             <ProjectConsents
               projectUuid={a.activity_uuid}
@@ -214,7 +205,7 @@ export default function HrActivityPage() {
             />
           </div>
         </TabPanel>
-        <TabPanel value="exports" className="space-y-5">
+        <TabPanel value="exports" className="rb-body">
           <ProjectExportsCard
             projectUuid={a.activity_uuid}
             canGenerate={running}
@@ -226,7 +217,11 @@ export default function HrActivityPage() {
       <Dialog open={exporting} onOpenChange={setExporting}>
         <DialogContent title="Export the consented list">
           {exporting && (
-            <ExportForm projectUuid={a.activity_uuid} onDone={() => setExporting(false)} dct={false} />
+            <ExportForm
+              projectUuid={a.activity_uuid}
+              onDone={() => setExporting(false)}
+              dct={false}
+            />
           )}
         </DialogContent>
       </Dialog>
@@ -251,95 +246,105 @@ function LinkCard({ activity: a }: { activity: HrActivityDetail }) {
   const asking = useConfirm();
   const link = a.link;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>The link</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
-        {!link ? (
-          <p className="text-sm text-text-muted">No link.</p>
-        ) : (
-          <>
-            <DescriptionList>
-              <DescriptionItem term="Status">{link.status}</DescriptionItem>
-              <DescriptionItem term="Signs people in">
-                {link.audience_mode === "sso"
-                  ? "employees: with their organisation account once it is connected, with a one-time code until then"
-                  : "with a one-time code"}
-              </DescriptionItem>
-              <DescriptionItem term="Works until">{formatDateTime(link.expires_at)}</DescriptionItem>
-              <DescriptionItem term="Opened">{link.use_count} times</DescriptionItem>
-            </DescriptionList>
-            {link.url_path && (
-              <p className="truncate rounded-md border border-border p-2">
-                <Mono className="text-xs">{link.url_path}</Mono>
-              </p>
-            )}
-            {link.status === "active" && (
-              <div className="flex flex-wrap gap-2">
-                <CopyLinkButton link={{ url_path: link.url_path, status: link.status as "active" }} />
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={remint.isPending}
-                  onClick={async () => {
-                    // The old address dies for everyone holding it (2026-11-12): asked first.
-                    if (
-                      !(await asking.ask({
-                        title: "Replace this activity's link?",
-                        consequence:
-                          "The link in use stops working at once for everyone who holds it, and a new one with a new address takes its place. Whoever was given the old link needs the new one.",
-                        confirmLabel: "Replace the link",
-                        tone: "danger",
-                      }))
-                    )
-                      return;
-                    try {
-                      await remint.mutateAsync(link.link_uuid);
-                      toast.success("Link replaced", "The old one no longer works.");
-                    } catch (err) {
-                      toast.error("Not replaced", messageOf(err, "The server refused."));
-                    }
-                  }}
-                >
-                  Replace
-                </Button>
-                <Button
-                  variant="subtle"
-                  size="sm"
-                  loading={revoke.isPending}
-                  onClick={async () => {
-                    if (
-                      !(await asking.ask({
-                        title: "Revoke this activity's link?",
-                        consequence:
-                          "It stops working at once for everyone who holds it, so nobody can give consent to this activity through it. A revoked link cannot be restored.",
-                        confirmLabel: "Revoke the link",
-                        tone: "danger",
-                      }))
-                    )
-                      return;
-                    try {
-                      await revoke.mutateAsync(link.link_uuid);
-                      toast.success("Link revoked");
-                    } catch (err) {
-                      toast.error("Not revoked", messageOf(err, "The server refused."));
-                    }
-                  }}
-                >
-                  Revoke
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-        {asking.dialog}
-      </CardBody>
-    </Card>
+    <Section
+      icon={Link2}
+      title="The link"
+      actions={link && <StatusBadge kind="link" value={link.status} />}
+    >
+      {!link ? (
+        <Nothing icon={Link2}>No link</Nothing>
+      ) : (
+        <>
+          <Facts>
+            <FactOf icon={KeyRound} label="Signs people in" wide>
+              {link.audience_mode === "sso"
+                ? "Employees: with their organisation account once it is connected, with a one-time code until then"
+                : "With a one-time code"}
+            </FactOf>
+            <FactOf icon={CalendarClock} label="Works until">
+              {formatDateTime(link.expires_at)}
+            </FactOf>
+            <FactOf icon={MousePointerClick} label="Opened">
+              {counted(link.use_count, "time")}
+            </FactOf>
+          </Facts>
+          {link.url_path && (
+            <p className="mt-4 truncate rounded-md bg-bg-subtle px-3 py-2 text-xs">
+              <Mono>{link.url_path}</Mono>
+            </p>
+          )}
+          {link.status === "active" && (
+            <div className="rb-do mt-3 flex-wrap">
+              <CopyLinkButton
+                link={{ url_path: link.url_path, status: link.status as "active" }}
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={remint.isPending}
+                onClick={async () => {
+                  // The old address dies for everyone holding it (2026-11-12): asked first.
+                  if (
+                    !(await asking.ask({
+                      title: "Replace this activity's link?",
+                      consequence:
+                        "The link in use stops working at once for everyone who holds it, and a new one with a new address takes its place. Whoever was given the old link needs the new one.",
+                      confirmLabel: "Replace the link",
+                      tone: "danger",
+                    }))
+                  )
+                    return;
+                  try {
+                    await remint.mutateAsync(link.link_uuid);
+                    toast.success("Link replaced", "The old one no longer works.");
+                  } catch (err) {
+                    toast.error("Not replaced", messageOf(err, "The server refused."));
+                  }
+                }}
+              >
+                Replace
+              </Button>
+              <Button
+                variant="subtle"
+                size="sm"
+                loading={revoke.isPending}
+                onClick={async () => {
+                  if (
+                    !(await asking.ask({
+                      title: "Revoke this activity's link?",
+                      consequence:
+                        "It stops working at once for everyone who holds it, so nobody can give consent to this activity through it. A revoked link cannot be restored.",
+                      confirmLabel: "Revoke the link",
+                      tone: "danger",
+                    }))
+                  )
+                    return;
+                  try {
+                    await revoke.mutateAsync(link.link_uuid);
+                    toast.success("Link revoked");
+                  } catch (err) {
+                    toast.error("Not revoked", messageOf(err, "The server refused."));
+                  }
+                }}
+              >
+                Revoke
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+      {asking.dialog}
+    </Section>
   );
 }
 
-function UpgradeForm({ activity: a, onDone }: { activity: HrActivityDetail; onDone: () => void }) {
+function UpgradeForm({
+  activity: a,
+  onDone,
+}: {
+  activity: HrActivityDetail;
+  onDone: () => void;
+}) {
   const toast = useToast();
   const options = useActivityOptions();
   const upgrade = useUpgradeHrActivity(a.activity_uuid);
