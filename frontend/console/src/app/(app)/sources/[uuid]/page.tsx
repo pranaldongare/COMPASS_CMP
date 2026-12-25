@@ -26,11 +26,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -61,16 +61,13 @@ export default function SourceDetailPage() {
   // As on the register: the DPO and the administrator edit sources.
   const canEdit = me?.role === "dpo" || me?.role === "admin";
 
-  if (source.error) {
+  if (source.error && (!source.data || !source.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Data source" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this data source">
-          {source.error.isForbidden
-            ? "You don't have access to this record."
-            : source.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={source.error}
+        what="data source"
+        back={{ href: "/sources", label: "All data sources" }}
+      />
     );
   }
   if (source.isLoading || !source.data) {

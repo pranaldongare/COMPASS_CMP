@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { useConfirm } from "@/components/ui/confirm";
@@ -79,12 +80,15 @@ export default function HrActivityPage() {
   const [closing, setClosing] = React.useState(false);
 
   if (activity.isLoading) return <Skeleton className="h-96" />;
-  if (activity.error)
+  if (activity.error && (!activity.data || !activity.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this activity">
-        {activity.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={activity.error}
+        what="activity"
+        back={{ href: "/hr-activities", label: "HR activities" }}
+      />
     );
+  }
   const a = activity.data;
   if (!a) return null;
   const running = a.status === "approved";

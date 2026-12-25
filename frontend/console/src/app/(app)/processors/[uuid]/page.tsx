@@ -29,12 +29,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
 import {
-  Alert,
   Button,
   Card,
   CardBody,
@@ -71,16 +71,13 @@ export default function ProcessorDetailPage() {
   const [tab, setTab] = useHashTab(TABS, "overview");
   const canEdit = me?.role === "dpo" || me?.role === "admin";
 
-  if (processor.error) {
+  if (processor.error && (!processor.data || !processor.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Processor" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this processor">
-          {processor.error.isForbidden
-            ? "You don't have access to this record."
-            : processor.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={processor.error}
+        what="processor"
+        back={{ href: "/processors", label: "All processors" }}
+      />
     );
   }
   if (processor.isLoading || !processor.data) {

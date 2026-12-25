@@ -40,6 +40,7 @@ import { useParams } from "next/navigation";
 import * as React from "react";
 
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { ErrorFor } from "@/components/errors";
 import { useReturnTo, withFrom } from "@/lib/navigation/return-to";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
@@ -199,13 +200,13 @@ export default function ProjectDetailPage() {
 
   if (project.isLoading) return <DetailSkeleton />;
 
-  if (project.error) {
+  if (project.error && (!project.data || !project.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this project">
-        {project.error.isNotFound
-          ? "This project does not exist, or it is outside your scope."
-          : project.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={project.error}
+        what="project"
+        back={{ href: "/projects", label: "All projects" }}
+      />
     );
   }
 

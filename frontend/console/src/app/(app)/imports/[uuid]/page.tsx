@@ -26,6 +26,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { StackedBar, type Segment } from "@/components/ui/charts";
@@ -60,16 +61,13 @@ export default function ImportDetailPage() {
   const wantErrors = (batch.data?.rejected_rows ?? 0) > 0;
   const errors = useImportErrors(wantErrors ? uuid : undefined);
 
-  if (batch.error) {
+  if (batch.error && (!batch.data || !batch.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Import batch" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this batch">
-          {batch.error.isForbidden
-            ? "You don't have access to this record. Go back to your dashboard, or ask your administrator if you need it."
-            : batch.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={batch.error}
+        what="import batch"
+        back={{ href: "/imports", label: "All imports" }}
+      />
     );
   }
 

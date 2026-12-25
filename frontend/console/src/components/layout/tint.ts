@@ -74,3 +74,9 @@ export function useTintOnPage() {
     };
   }, [tint]);
 }
+
+/** The same, for a page that is drawn on the server. */
+export function TintOnPage() {
+  useTintOnPage();
+  return null;
+}

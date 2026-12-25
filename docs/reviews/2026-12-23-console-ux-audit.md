@@ -981,6 +981,26 @@ This replaces the colours of the thirty-first pass.
   where a finished one opens), with Start, Continue or Review, and Start again.
 - What is in the tabs is unchanged.
 
+## Fifty-first pass, 2026-12-25: the error pages
+
+- Four pages in `components/errors`: 403, 404, 500, 503. The code stands in large
+  pale figures, and its first zero shows what happened: a lock whose key does not
+  turn, a dotted outline with a glass looking for it, a cracked ring, and the
+  seconds to the next try.
+- 403: a section or a record of another role. Says which role is signed in.
+- 404: no such address (whole window), or no such record (beside the sidebar, with
+  the way back to its register).
+- 500: the page or the server failed. Try again, and the reference to quote. After
+  a release the same page offers the new version instead.
+- 503: nobody answers, or the computer is offline. It asks `/api/ready` after 10,
+  20, 30 and then every 60 seconds, and goes on at the same address. **Before this,
+  an outage sent a signed-in person to the sign-in page.**
+- `ErrorFor` chooses the page from the error. It is used by the route files
+  (`app/error.tsx` is new), the fourteen record pages, every list, the role gate
+  and the session check. A refusal with a reason of its own keeps its sentence.
+- Colours are the theme's own; motion stops for who asked for less.
+- Not done: the portal, whose error screen is a shared file.
+
 ## Open, in order
 
 1. Regenerate the e2e visual baselines; run the unit suite (`shared-files.test.ts`

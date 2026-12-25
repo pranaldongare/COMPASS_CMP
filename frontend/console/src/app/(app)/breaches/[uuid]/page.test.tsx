@@ -316,7 +316,7 @@ describe("the breach page", () => {
     });
 
     expect(queryClient.getQueryState(keys.breach.detail(UUID))?.status).toBe("error");
-    expect(screen.queryByText("Could not load this incident")).not.toBeInTheDocument();
+    expect(screen.queryByText("The service is not answering")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close the breach" })).toBeInTheDocument();
   });
 
@@ -329,7 +329,7 @@ describe("the breach page", () => {
     );
     render(<BreachPage />);
 
-    expect(await screen.findByText("Could not load this incident")).toBeInTheDocument();
+    expect(await screen.findByText("The service is not answering")).toBeInTheDocument();
   });
 
   it("says the breach's trail has its tickets too, and still goes to one ticket's own from Activity", async () => {

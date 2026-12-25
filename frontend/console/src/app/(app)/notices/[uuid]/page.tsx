@@ -40,6 +40,7 @@ import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { ErrorFor } from "@/components/errors";
 import { useReturnTo } from "@/lib/navigation/return-to";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
@@ -167,11 +168,13 @@ export default function NoticeDetailPage() {
   }, [hash, loaded]);
 
   if (notice.isLoading) return <Skeleton className="h-96" />;
-  if (notice.error) {
+  if (notice.error && (!notice.data || !notice.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this notice">
-        {notice.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={notice.error}
+        what="notice"
+        back={{ href: "/notices", label: "All notices" }}
+      />
     );
   }
 

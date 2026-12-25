@@ -35,12 +35,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Th } from "@/components/data-display/column-head";
 import {
-  Alert,
   Button,
   Card,
   CardBody,
@@ -79,16 +79,13 @@ export default function UserDetailPage() {
   const isAdmin = me?.role === "admin";
   const account = useAccountActions();
 
-  if (user.error) {
+  if (user.error && (!user.data || !user.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Account" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this account">
-          {user.error.isForbidden
-            ? "You don't have access to this record."
-            : user.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={user.error}
+        what="account"
+        back={{ href: "/users", label: "All accounts" }}
+      />
     );
   }
   if (user.isLoading || !user.data) {

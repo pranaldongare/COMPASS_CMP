@@ -40,11 +40,11 @@ import * as React from "react";
 
 import { ActivityFeed } from "@/components/data-display/activity-feed";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader, type RecordFact } from "@/components/layout/record-header";
 import { CollapsibleCard } from "@/components/ui/collapsible";
 import {
-  Alert,
   Card,
   CardBody,
   CardHeader,
@@ -130,11 +130,13 @@ export default function RequestDetailPage() {
   }, [hash, loaded]);
 
   if (request.isLoading) return <Skeleton className="h-96" />;
-  if (request.error) {
+  if (request.error && (!request.data || !request.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this request">
-        {request.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={request.error}
+        what="request"
+        back={{ href: "/requests", label: "Rights requests" }}
+      />
     );
   }
   const r = request.data;

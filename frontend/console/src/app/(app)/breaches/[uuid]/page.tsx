@@ -39,11 +39,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { RecordHeader } from "@/components/layout/record-header";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
-  Alert,
   Card,
   CardBody,
   CardHeader,
@@ -121,18 +121,13 @@ export default function BreachPage() {
   if (breach.isLoading) return <Skeleton className="h-96" />;
   // Gone while it was open here: reassigned to the other office (0073). What
   // is cached is not shown as if it could still be worked on.
-  if (breach.error?.status === 404) {
+  if (breach.error && (!breach.data || breach.error.isNotFound)) {
     return (
-      <Alert tone="warning" title="This incident is not in your register">
-        It may have been reassigned to the other office. <Link href="/breaches">Back to incidents and breaches</Link>
-      </Alert>
-    );
-  }
-  if (breach.error && !breach.data) {
-    return (
-      <Alert tone="danger" title="Could not load this incident">
-        {breach.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={breach.error}
+        what="incident"
+        back={{ href: "/breaches", label: "Incidents and breaches" }}
+      />
     );
   }
   const b = breach.data;

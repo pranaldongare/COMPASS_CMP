@@ -542,7 +542,7 @@ test.describe("the public link", () => {
       await expect(page.getByText(world.title)).toHaveCount(0);
       await page.goto(world.url);
       await expect(page.getByRole("heading", { level: 1, name: world.incident })).toHaveCount(0);
-      await expect(page.getByText("Could not load this incident")).toBeVisible();
+      await expect(page.getByText("We can't find this incident")).toBeVisible();
     });
 
     // It is one office's now: the other can neither claim it nor dismiss it.
@@ -1423,7 +1423,7 @@ test.describe("the Legal office's own breach", () => {
 
     await signedIn(browser, "dpo", async (other) => {
       await other.goto(own.url);
-      await expect(other.getByText("Could not load this incident")).toBeVisible();
+      await expect(other.getByText("We can't find this incident")).toBeVisible();
       await other.goto(`/breaches?status=all&q=${own.incident}`);
       await expect(other.getByRole("heading", { name: "Incidents and personal data breaches", level: 1 })).toBeVisible();
       await expect(other.getByText(own.title)).toHaveCount(0);

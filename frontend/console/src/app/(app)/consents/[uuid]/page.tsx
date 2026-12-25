@@ -34,6 +34,7 @@ import { useParams } from "next/navigation";
 import * as React from "react";
 
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { StackedBar, type Segment } from "@/components/ui/charts";
@@ -86,16 +87,13 @@ export default function ConsentDetailPage() {
   // Above the early returns, so the hooks run in the same order every render.
   const [tab, setTab] = useHashTab(TABS, "overview", SECTIONS);
 
-  if (consent.error) {
+  if (consent.error && (!consent.data || !consent.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Consent record" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this record">
-          {consent.error.isForbidden
-            ? "You don't have access to this record. Go back to your dashboard, or ask your administrator if you need it."
-            : consent.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={consent.error}
+        what="consent record"
+        back={{ href: "/consents", label: "All consents" }}
+      />
     );
   }
 

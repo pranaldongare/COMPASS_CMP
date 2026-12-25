@@ -149,7 +149,7 @@ export const SECTIONS: HelpSection[] = [
       {
         kind: "note",
         title: "“Not part of your account”",
-        text: "If you follow a link to a section your role does not have, the console says so and offers [[Back to your dashboard]]. Nothing is wrong; that page belongs to another role.",
+        text: "If you follow a link to a section your role does not have, the console says so and offers [[Go to dashboard]]. Nothing is wrong; that page belongs to another role.",
       },
     ],
   },

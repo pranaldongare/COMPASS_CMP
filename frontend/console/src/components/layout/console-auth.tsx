@@ -145,7 +145,7 @@ export function ConsoleAuth({
 /** Beside `config.pitch.trust`, in its order: the Act, two steps, encryption. */
 const TRUST_ICONS: LucideIcon[] = [ShieldCheck, KeyRound, LockKeyhole];
 
-function Lockup() {
+export function Lockup() {
   return (
     <div className="relative flex items-center gap-2.5">
       <span aria-hidden="true" className="disc size-9">

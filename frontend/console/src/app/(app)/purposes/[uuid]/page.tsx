@@ -31,6 +31,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { ConfirmDialog, Dialog, DialogContent } from "@/components/ui/dialog";
@@ -90,16 +91,13 @@ export default function PurposeDetailPage() {
   // Above the early returns, so the hooks run in the same order every render.
   const [selected, setTab] = useHashTab(TABS, "overview");
 
-  if (purpose.error) {
+  if (purpose.error && (!purpose.data || !purpose.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Purpose" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this purpose">
-          {purpose.error.isForbidden
-            ? "You don't have access to this record. Go back to your dashboard, or ask your administrator if you need it."
-            : purpose.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={purpose.error}
+        what="purpose"
+        back={{ href: "/purposes", label: "All purposes" }}
+      />
     );
   }
 

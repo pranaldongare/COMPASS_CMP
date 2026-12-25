@@ -29,6 +29,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -104,11 +105,13 @@ export default function NoticeTemplatePage() {
   }, [hash, loaded]);
 
   if (template.isLoading) return <Skeleton className="h-96" />;
-  if (template.error) {
+  if (template.error && (!template.data || !template.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this template">
-        {template.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={template.error}
+        what="template"
+        back={{ href: "/notices/templates", label: "Notice templates" }}
+      />
     );
   }
   const t = template.data;

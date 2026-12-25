@@ -26,6 +26,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Meter } from "@/components/ui/charts";
@@ -63,16 +64,13 @@ export default function CollectionDetailPage() {
   const assets = useCollectionAssets(uuid);
   const exceptions = useCollectionExceptions(uuid);
 
-  if (collection.error) {
+  if (collection.error && (!collection.data || !collection.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Collection" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this collection">
-          {collection.error.isForbidden
-            ? "You don't have access to this record. Go back to your dashboard, or ask your administrator if you need it."
-            : collection.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={collection.error}
+        what="collection"
+        back={{ href: "/collections", label: "All collections" }}
+      />
     );
   }
 

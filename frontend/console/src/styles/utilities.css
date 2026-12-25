@@ -13,6 +13,7 @@
 @import "./console-table.css";
 @import "./console-list.css";
 @import "./console-fields.css";
+@import "./console-errors.css";
 @import "./console-tints.css";
 
 @layer utilities {

@@ -45,6 +45,7 @@ import {
   usePaged,
 } from "@/components/data-display/pager";
 import { RecordWait } from "@/components/data-display/record-card";
+import { ErrorFor } from "@/components/errors";
 import {
   Alert,
   Button,
@@ -572,22 +573,22 @@ export function ResourceList<T>({
   const rowKeys = items.map(keyOf);
   const [bodyRef, rememberRow] = useReturnToRow(asList ? [] : rowKeys);
 
-  if (query.error) {
+  // A read that fails behind a list already on screen leaves it there.
+  if (query.error && (!query.data || !query.error.isTransient)) {
     const error = query.error;
+    if (error.isForbidden || error.isTransient) {
+      return (
+        <Card className="list-card">
+          <ErrorFor inside what="list" error={error} />
+        </Card>
+      );
+    }
     return (
       <>
         <Alert tone="danger" title="Could not load this list">
-          {error.isForbidden ? (
-            "You don't have access to this list. Go back to your dashboard, or ask your administrator if you need it."
-          ) : (
-            <>
-              {error.userMessage()}
-              {error.code && error.status > 0 && error.status < 500 && (
-                <span className="ml-1 font-mono text-xs text-text-subtle">
-                  ({error.code})
-                </span>
-              )}
-            </>
+          {error.userMessage()}
+          {error.code && (
+            <span className="ml-1 font-mono text-xs text-text-subtle">({error.code})</span>
           )}
         </Alert>
         {/* A failed page past the first (a stale or tampered cursor in the

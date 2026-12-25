@@ -16,6 +16,7 @@
 
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { AppShell } from "@/components/layout/app-shell";
 import { useTintOnPage } from "@/components/layout/tint";
 import { RequireSection, SessionWarning } from "@/components/security";
@@ -26,7 +27,10 @@ import "@/styles/console-fonts";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   useTintOnPage();
   return (
-    <RequireAuth fallback={<ShellSkeleton />}>
+    <RequireAuth
+      fallback={<ShellSkeleton />}
+      failed={(error) => <ErrorFor whole error={error} />}
+    >
       {/* The shell still renders — the nav, the account menu, the way back —
           because somebody who followed a wrong link needs somewhere to go.
           What does not render is the section. */}

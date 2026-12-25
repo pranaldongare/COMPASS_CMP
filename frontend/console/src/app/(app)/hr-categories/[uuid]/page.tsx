@@ -24,6 +24,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -83,11 +84,13 @@ export default function HrCategoryPage() {
   const readsTemplates = me?.nav.includes("templates") ?? false;
 
   if (category.isLoading) return <Skeleton className="h-96" />;
-  if (category.error) {
+  if (category.error && (!category.data || !category.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this category">
-        {category.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={category.error}
+        what="category"
+        back={{ href: "/hr-categories", label: "HR categories" }}
+      />
     );
   }
   const c = category.data;
