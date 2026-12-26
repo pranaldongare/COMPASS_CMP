@@ -47,44 +47,44 @@
 
   /* The sidebar and the account card: light blue (2026-12-24, the user's
      order). Change it here alone; dark has its own, below. */
-  --rail-top: #dfe8fe;
-  --rail-end: #c8d8fb;
-  --rail-glow: rgb(255 255 255 / 0.45);
+  --rail-top: #eaf4ff;
+  --rail-end: #cde3ff;
+  --rail-glow: rgb(255 255 255 / 0.6);
   /* Its words are the page's: the text, and a heading's blue for its groups. */
   --rail-name: var(--text);
   --rail-text: var(--text);
   --rail-label: var(--title);
-  --rail-disc: rgb(255 255 255 / 0.75);
-  --rail-disc-ink: var(--accent-text);
+  --rail-disc: rgb(255 255 255 / 0.9);
+  --rail-disc-ink: #0b62dc;
   --rail-hover: rgb(255 255 255 / 0.6);
   /* The page you are on, the product's mark, the account and every main button
      (`--btn`, console-content.css): one blue with white on it. */
   --rail-mark: #1428a0;
-  --rail-mark-2: #1428a0;
+  --rail-mark-2: #1260e0;
   --rail-on: #ffffff;
-  --rail-ring: rgb(20 40 160 / 0.32);
+  --rail-ring: rgb(33 137 255 / 0.2);
   --rail-focus: #1428a0;
 
   /* The names of things - a page, a record, a person greeted: blue, not the
      near-black of the text. On the sign-in pages the last word is fresher. */
   --title: #1428a0;
-  --title-end: #0f62dc;
+  --title-end: #0f6ae8;
 }
 /* The same blue after dark, deeper, so the sidebar does not glare. */
 :root.dark {
   --rail-label: var(--title-end);
-  --rail-top: #1a2660;
-  --rail-mark: #3a5fe5;
-  --rail-mark-2: #3a5fe5;
-  --rail-end: #22317a;
-  --rail-glow: rgb(135 177 254 / 0.14);
+  --rail-top: #141f42;
+  --rail-mark: #2359e6;
+  --rail-mark-2: #1a73f0;
+  --rail-end: #1a2f63;
+  --rail-glow: rgb(77 163 255 / 0.12);
   --rail-disc: rgb(255 255 255 / 0.12);
-  --rail-disc-ink: #dbe7fe;
+  --rail-disc-ink: #b9dcff;
   --rail-hover: rgb(255 255 255 / 0.1);
-  --rail-ring: rgb(98 154 255 / 0.4);
-  --rail-focus: #c0d6fe;
-  --title: #f8fafe;
-  --title-end: #c4d8fe;
+  --rail-ring: rgb(77 163 255 / 0.32);
+  --rail-focus: #a9d4ff;
+  --title: #f5f9ff;
+  --title-end: #a9d4ff;
 }
 
 /* The frame's elements: the sidebar, a phone's bar, the corner's buttons with
@@ -121,8 +121,11 @@
 
 /* =================================================================== frame */
 
+/* A little of the sidebar's light falls on the top of the page. */
 .console-frame {
-  background: var(--page-bg);
+  background:
+    radial-gradient(70rem 19rem at 82% -5rem, var(--page-light), transparent) no-repeat,
+    var(--page-bg);
 }
 
 /* A phone's bar: white over the pale ground, with a soft fall of shadow. */
@@ -496,7 +499,7 @@
 }
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   row-gap: 0.625rem;
   padding: 0.5rem 0.0625rem 0.4375rem;
 }
@@ -766,10 +769,10 @@
   overflow: hidden;
   background:
     radial-gradient(70% 55% at 50% 60%, rgb(255 255 255 / 0.75), transparent),
-    linear-gradient(180deg, #f0f5ff 0%, #dde9ff 58%, #c3d8ff 100%);
+    linear-gradient(180deg, #f2f9ff 0%, #d8ebff 58%, #b8daff 100%);
 }
 .dark .auth-ground {
-  background: linear-gradient(180deg, #101e51 0%, #1a2d6c 55%, #253f8d 100%);
+  background: linear-gradient(180deg, #101a3a 0%, #17295a 55%, #1d3f86 100%);
 }
 @media (min-width: 64rem) {
   .auth-ground {
@@ -805,7 +808,7 @@
 /* The form's sheet lies over the panel's edge; on a phone, where the panel is
    gone, its ground comes in from the top. */
 .auth-sheet {
-  background: radial-gradient(130% 15rem at 50% 0, #e9f0ff, transparent) var(--surface);
+  background: radial-gradient(130% 15rem at 50% 0, #e5f2ff, transparent) var(--surface);
 }
 .dark .auth-sheet {
   background: radial-gradient(130% 15rem at 50% 0, #233c8b, transparent) var(--surface);
@@ -813,8 +816,8 @@
 @media (min-width: 64rem) {
   .auth-sheet {
     background:
-      radial-gradient(34rem 26rem at 100% 0, rgb(167 194 244 / 0.28), transparent 70%),
-      radial-gradient(30rem 22rem at 0 100%, rgb(167 194 244 / 0.2), transparent 70%),
+      radial-gradient(34rem 26rem at 100% 0, rgb(155 198 245 / 0.28), transparent 70%),
+      radial-gradient(30rem 22rem at 0 100%, rgb(155 198 245 / 0.2), transparent 70%),
       var(--surface);
     box-shadow: -16px 0 48px -32px rgb(22 43 147 / 0.3);
   }
@@ -1228,7 +1231,7 @@ main.console-auth
   .auth-form
   input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(20 40 160 / 0.16);
+  box-shadow: 0 0 0 4px rgb(33 137 255 / 0.2);
   outline: none;
 }
 /* The browser's own fill would paint the box; keep ours. */
@@ -1375,7 +1378,7 @@ main.console-auth
 .otp:focus-within .otp-box[data-next] {
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 4px rgb(20 40 160 / 0.16);
+  box-shadow: 0 0 0 4px rgb(33 137 255 / 0.2);
 }
 /* The caret the unseen input cannot show. */
 .otp:focus-within .otp-box[data-next]:not([data-filled])::after {

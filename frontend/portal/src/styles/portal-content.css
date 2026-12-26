@@ -16,100 +16,101 @@
   /* Three levels of one blue: the sidebar's pale blue, a very pale body, and white
      for what is read, under a strip between the two (2026-12-24, the user's order).
      The pale blue is `--rail-top` and `--rail-end`, in portal-theme.css. */
-  --page-bg: #f5f8ff;
+  --page-bg: #f4f7fb;
   --bg: var(--page-bg);
-  --bg-subtle: #ecf2fe;
-  --bg-inset: #e3edfe;
-  --surface-hover: #f3f7ff;
+  --bg-subtle: #edf4fc;
+  --bg-inset: #e4effc;
+  --surface-hover: #f5f9ff;
 
   /* Two inks, the sidebar's and the pages' alike: what is read, and what
      stands beside it. One deeper blue for what is a name, a link or a state. */
-  --text: #1f2a5a;
-  --text-muted: #4a5680;
+  --text: #16224a;
+  --text-muted: #52607d;
   --text-subtle: var(--text-muted);
 
-  --border: #cddbf5;
-  --border-strong: #a1b9e4;
+  --border: #dae5f2;
+  --border-strong: #a6bcd9;
 
   --blue: #1428a0;
   --accent: #1428a0;
   --accent-hover: #102084;
   --accent-active: #0c196c;
   --accent-contrast: #ffffff;
-  --accent-subtle: #e5eeff;
-  --accent-border: #a0bef4;
-  --accent-text: var(--title);
-  --accent-icon: #1428a0;
+  --accent-subtle: #e4f1ff;
+  --accent-border: #9fcaf8;
+  --accent-text: #0a56cc;
+  --accent-icon: #0b62dc;
   --btn: var(--rail-mark);
   --btn-press: #102084;
   --btn-on: var(--rail-on);
-  --focus: #1428a0;
-  --grad-from: #2f50cf;
+  --focus: #2189ff;
+  --grad-from: #1f66e8;
   --grad-via: #1428a0;
   --grad-to: #102084;
   --brand-deep: #0b1550;
 
-  --success: #1428a0;
-  --success-subtle: #edf3fe;
-  --success-border: #aec6f3;
+  --success: #1a7af5;
+  --success-subtle: #e6f2ff;
+  --success-border: #a5cdf8;
   --success-text: var(--title);
-  --warning: #5b86f3;
-  --warning-subtle: #f7faff;
-  --warning-border: #81a8ec;
+  --warning: #4da3ff;
+  --warning-subtle: #f6fbff;
+  --warning-border: #86bdf7;
   --warning-text: var(--title);
   --danger: #1428a0;
-  --danger-subtle: #e7effe;
-  --danger-border: #6a94df;
+  --danger-subtle: #dbebff;
+  --danger-border: #62a5f2;
   --danger-text: var(--title);
-  --info: #5b86f3;
-  --info-subtle: #f6f9ff;
-  --info-border: #c7dafd;
+  --info: #4da3ff;
+  --info-subtle: #f0f8ff;
+  --info-border: #c0ddfb;
   --info-text: var(--title);
 
   /* Parts of a whole. Neighbours differ in lightness (checked: 15 and over to
      the eye and to a colour-blind one), and each is named beside it. */
   --viz-1: #1428a0;
-  --viz-2: #b7cbfb;
-  --viz-3: #6d95f6;
-  --viz-neutral: #7a86a0;
+  --viz-2: #a9d4ff;
+  --viz-3: #4da3ff;
+  --viz-neutral: #8a96ad;
   --cat-1: #1428a0;
-  --cat-2: #b7cbfb;
-  --cat-3: #4f7bee;
-  --cat-4: #d9e4fe;
-  --cat-5: #7a86a0;
+  --cat-2: #a9d4ff;
+  --cat-3: #2189ff;
+  --cat-4: #d3e8ff;
+  --cat-5: #8a96ad;
 
   /* The band over a card and over a table is one band. */
-  --card-head: #e6effe;
+  --card-head: #e8f3ff;
   --table-head: var(--card-head);
-  --row-line: #dfe9fb;
-  --row-hover: #f2f6fe;
-  --row-alt: #f9fbff;
+  --row-line: #e4ecf6;
+  --row-hover: #f2f8ff;
+  --row-alt: #f9fbfe;
 
   /* A chart of one series. */
-  --viz-one: #3060dc;
-  --viz-track: #dce5f7;
-  --viz-grid: #d3ddf0;
+  --viz-one: #2189ff;
+  --viz-track: #e0eaf6;
+  --viz-grid: #e0e8f3;
 
-  --shadow-xs: 0 1px 2px rgb(9 21 72 / 0.05);
-  --shadow-card: 0 1px 2px rgb(9 21 72 / 0.04), 0 8px 20px -14px rgb(9 21 72 / 0.22);
-  --shadow-raised: 0 2px 4px rgb(9 21 72 / 0.05), 0 14px 28px -14px rgb(9 21 72 / 0.3);
+  --shadow-xs: 0 1px 2px rgb(16 42 110 / 0.05);
+  --shadow-card: 0 1px 2px rgb(16 42 110 / 0.05), 0 10px 24px -16px rgb(16 42 110 / 0.28);
+  --shadow-raised: 0 2px 4px rgb(16 42 110 / 0.06), 0 16px 30px -14px rgb(16 42 110 / 0.32);
   --shadow-pop: 0 6px 12px -4px rgb(9 21 72 / 0.12), 0 22px 44px -12px rgb(9 21 72 / 0.26);
-  --shadow-glow: 0 0 0 3px rgb(20 40 160 / 0.2);
+  --shadow-glow: 0 0 0 3px rgb(33 137 255 / 0.22);
 }
 
 /* The same by day and after dark: what stands on white, the round icons, and the
    dots and faces that tell a state or a person. */
 :root {
+  --page-light: color-mix(in oklab, var(--accent-subtle) 95%, transparent);
   --on-white: #1428a0;
-  --disc-from: #3f66df;
+  --disc-from: #2189ff;
   --disc-to: #1428a0;
-  --bar-from: #8dadf9;
+  --bar-from: #8ccbff;
   /* Four parts of one ring in one colour, strong and pale by turns, so any two
      side by side are told apart by every eye (measured in all the themes). */
   --part-1: #1428a0;
-  --part-2: #b1c7fb;
-  --part-3: #5480ee;
-  --part-4: #dfe8fe;
+  --part-2: #a9d4ff;
+  --part-3: #2189ff;
+  --part-4: #d9ecff;
   /* How much, in five steps of the one blue; nought is only a mark. */
   --heat-0: color-mix(in oklab, var(--viz-track) 45%, var(--surface));
   --heat-1: color-mix(in oklab, var(--viz-one) 24%, var(--surface));
@@ -118,95 +119,97 @@
   --heat-4: var(--viz-one);
   --heat-5: var(--part-1);
   --tile-deep: var(--part-1);
-  --shade: rgb(17 35 110 / 0.42);
-  --state: #1428a0;
-  --state-near: #6d95f6;
-  --state-new: #3a69e2;
-  --state-quiet: #939eb9;
-  --state-quiet-bg: #f4f6fb;
+  --shade: rgb(10 24 82 / 0.42);
+  --state: #1a7af5;
+  --state-near: #6db4ff;
+  --state-new: #2189ff;
+  --state-quiet: #8a96ad;
+  --state-quiet-bg: #eff3f9;
   /* What a main button, the open tab and the page you are on are filled with,
      and a figure's edge: flat here, a blend in a colour theme. */
-  --btn-fill: var(--btn);
-  --btn-fill-press: var(--btn-press);
-  --btn-shadow: 0 1px 2px rgb(12 26 104 / 0.18);
-  --edge-fill: var(--btn);
+  --btn-fill: linear-gradient(100deg, #1428a0 15%, #1260e0);
+  --btn-fill-press: linear-gradient(100deg, #102084 15%, #0f50bd);
+  --btn-shadow: 0 6px 14px -8px rgb(20 40 160 / 0.55);
+  --edge-fill: linear-gradient(90deg, #1428a0, #2189ff 60%, #8ccbff);
 }
 
 /* After dark it is still blue and white: deep blues, never black. */
 :root.dark {
-  --page-bg: #0c1943;
-  --bg: #0c1943;
-  --bg-subtle: #172862;
-  --bg-inset: #1e3272;
-  --surface: #112055;
-  --surface-hover: #172862;
-  --surface-raised: #14245c;
+  --page-bg: #0c1329;
+  --bg: #0c1329;
+  --bg-subtle: #1a2747;
+  --bg-inset: #203159;
+  --surface: #141d39;
+  --surface-hover: #1a2747;
+  --surface-raised: #18233f;
 
-  --text: #f1f5fe;
-  --text-muted: #cad9f4;
+  --text: #f2f6ff;
+  --text-muted: #bccae4;
   --text-subtle: var(--text-muted);
-  --text-inverse: #0c1943;
+  --text-inverse: #0c1329;
 
-  --border: #253d83;
-  --border-strong: #4568b0;
+  --border: #28375f;
+  --border-strong: #4a659b;
 
-  --blue: #5b80f0;
-  --accent: #7fa3fb;
-  --accent-hover: #9ab7fc;
-  --accent-active: #c3d8ff;
+  --blue: #4da3ff;
+  --accent: #5aabff;
+  --accent-hover: #83c0ff;
+  --accent-active: #b9dcff;
   --accent-contrast: #ffffff;
-  --accent-subtle: #1c3070;
-  --accent-border: #3f5fa6;
-  --accent-text: #c4d8fe;
-  --accent-icon: #c4d8fe;
+  --accent-subtle: #1c3260;
+  --accent-border: #38609f;
+  --accent-text: #a9d4ff;
+  --accent-icon: #8cc6ff;
   --btn: var(--rail-mark);
-  --btn-press: #2f51cc;
+  --btn-press: #1d4cc8;
   --btn-on: var(--rail-on);
-  --focus: #c4d8fe;
-  --grad-from: #4f74ee;
-  --grad-via: #3f62e0;
-  --grad-to: #2c4bc4;
-  --brand-deep: #050b29;
+  --btn-fill: linear-gradient(100deg, #2359e6 15%, #1a73f0);
+  --btn-fill-press: linear-gradient(100deg, #1d4cc8 15%, #1762d0);
+  --focus: #8cc6ff;
+  --grad-from: #3a94ff;
+  --grad-via: #2359e6;
+  --grad-to: #1d4cc8;
+  --brand-deep: #070c1c;
 
-  --success: #72a5ff;
-  --success-subtle: #1f3479;
-  --success-border: #3f5fa6;
-  --success-text: #d0e0ff;
-  --warning: #96bbff;
-  --warning-subtle: #14245c;
-  --warning-border: #4365ae;
-  --warning-text: #dce8ff;
-  --danger: #77a8ff;
-  --danger-subtle: #284494;
-  --danger-border: #699cf7;
+  --success: #5aabff;
+  --success-subtle: #1c3463;
+  --success-border: #38609f;
+  --success-text: #c6e2ff;
+  --warning: #8cc6ff;
+  --warning-subtle: #18233f;
+  --warning-border: #40699f;
+  --warning-text: #d9ecff;
+  --danger: #6db4ff;
+  --danger-subtle: #25457f;
+  --danger-border: #5aabff;
   --danger-text: #ffffff;
-  --info: #77a8ff;
-  --info-subtle: #172862;
-  --info-border: #3f5fa6;
-  --info-text: #d3e2ff;
+  --info: #6db4ff;
+  --info-subtle: #1a2747;
+  --info-border: #38609f;
+  --info-text: #cde5ff;
 
-  --viz-1: #72a5ff;
-  --viz-2: #e7effe;
-  --viz-3: #bcd3ff;
-  --viz-neutral: #7a8daf;
-  --cat-1: #72a5ff;
-  --cat-2: #e7effe;
-  --cat-3: #7da8f2;
-  --cat-4: #d0e1ff;
-  --cat-5: #7a8daf;
+  --viz-1: #3d9bff;
+  --viz-2: #e3f1ff;
+  --viz-3: #a9d4ff;
+  --viz-neutral: #7f8cab;
+  --cat-1: #3d9bff;
+  --cat-2: #e3f1ff;
+  --cat-3: #83c0ff;
+  --cat-4: #bcdcff;
+  --cat-5: #7f8cab;
 
-  --card-head: #172862;
+  --card-head: #1a2747;
   --table-head: var(--card-head);
-  --row-line: #1d316f;
-  --row-hover: #172862;
-  --row-alt: #132359;
+  --row-line: #223054;
+  --row-hover: #1a2747;
+  --row-alt: #162040;
 
-  --viz-one: #83b0ff;
-  --disc-from: #5b80f0;
-  --disc-to: #2f51cc;
-  --state: #7fa3fb;
-  --state-near: #b7cbfb;
-  --state-new: #96bbff;
+  --viz-one: #4da3ff;
+  --disc-from: #3d9bff;
+  --disc-to: #1d4cc8;
+  --state: #5aabff;
+  --state-near: #a9d4ff;
+  --state-new: #83c0ff;
   --part-ink: var(--viz-1);
   --part-1: color-mix(in oklab, var(--part-ink) 20%, #ffffff);
   --part-2: color-mix(in oklab, var(--part-ink) 74%, var(--surface));
@@ -214,10 +217,10 @@
   --part-4: color-mix(in oklab, var(--part-ink) 36%, var(--surface));
   /* So large a thing would glare in the ring's near-white. */
   --tile-deep: var(--viz-one);
-  --viz-track: #203577;
-  --viz-grid: #253d83;
+  --viz-track: #25345b;
+  --viz-grid: #28375f;
 
-  --shadow-glow: 0 0 0 3px rgb(161 194 254 / 0.24);
+  --shadow-glow: 0 0 0 3px rgb(77 163 255 / 0.26);
 }
 
 /* Every blue a component fills by its state is the one blue, white on it. */

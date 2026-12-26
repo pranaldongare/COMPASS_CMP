@@ -1,0 +1,321 @@
+/* ===========================================================================
+   Mint (2026-12-26)
+
+   The portal's look before Samsung blue, kept whole as a colour theme at the user's
+   word: every value is the one it had. The other themes are derived from a few
+   colours (`portal-tints.css`); this one is written out, so it is exact.
+   White on its main button is 3.3:1, so the words there are bold.
+   =========================================================================== */
+
+/* Its circle on the account card. */
+[data-tint="mint"] {
+  --c-brand: #4baa74;
+  --c-blend: #378759;
+  --c-mate: #8ad3a9;
+  --c-rail-2: #c1e8d0;
+}
+
+:root[data-tint="mint"]:not(.dark) {
+  --rail-top: #d6f1e0;
+  --rail-end: #c1e8d0;
+  --rail-glow: rgb(255 255 255 / 0.45);
+  --rail-disc: rgb(255 255 255 / 0.75);
+  --rail-disc-ink: var(--accent-text);
+  --rail-mark: #429e6a;
+  --rail-mark-2: #429e6a;
+  --rail-ring: rgb(23 130 74 / 0.32);
+  --rail-focus: #246940;
+  --title: #1f7046;
+  --title-end: #389561;
+  --page-bg: #f3fbf6;
+  --bg: var(--page-bg);
+  --bg-subtle: #e9f7ee;
+  --bg-inset: #e1f3e8;
+  --surface-hover: #f1faf4;
+  --text: #2b513c;
+  --text-muted: #456353;
+  --border: #cfe6d8;
+  --border-strong: #b0d3bf;
+  --blue: #429e6a;
+  --accent: #429e6a;
+  --accent-hover: #378759;
+  --accent-active: #2d734b;
+  --accent-subtle: #e1f5e8;
+  --accent-border: #aed8bd;
+  --accent-text: var(--title);
+  --accent-icon: #409a67;
+  --btn-press: #378759;
+  --focus: #409a67;
+  --grad-from: #4baa74;
+  --grad-via: #429e6a;
+  --grad-to: #378759;
+  --brand-deep: #153e27;
+  --success: #409a67;
+  --success-subtle: #eaf8ef;
+  --success-border: #b5ddc3;
+  --warning: #6bbd8f;
+  --warning-subtle: #f5fcf8;
+  --warning-border: #97ceac;
+  --danger: #409a67;
+  --danger-subtle: #e3f5ea;
+  --danger-border: #85c49f;
+  --info: #6bbd8f;
+  --info-subtle: #f4fcf6;
+  --info-border: #c8e7d3;
+  --viz-1: #49a470;
+  --viz-2: #bae8ca;
+  --viz-3: #8ad3a9;
+  --viz-neutral: #768c7f;
+  --cat-1: #49a470;
+  --cat-2: #bae8ca;
+  --cat-3: #71b690;
+  --cat-4: #d1f1db;
+  --cat-5: #768c7f;
+  --card-head: #e3f5e9;
+  --row-line: #dfefe5;
+  --row-hover: #f0faf3;
+  --row-alt: #f8fdf9;
+  --viz-one: #55af7e;
+  --viz-track: #dcece3;
+  --viz-grid: #d5e6dc;
+  --shadow-xs: 0 1px 2px rgb(11 51 32 / 0.05);
+  --shadow-card: 0 1px 2px rgb(11 51 32 / 0.04), 0 8px 20px -14px rgb(11 51 32 / 0.22);
+  --shadow-raised: 0 2px 4px rgb(11 51 32 / 0.05), 0 14px 28px -14px rgb(11 51 32 / 0.3);
+  --shadow-pop:
+    0 6px 12px -4px rgb(11 51 32 / 0.12), 0 22px 44px -12px rgb(11 51 32 / 0.26);
+  --shadow-glow: 0 0 0 3px rgb(64 154 103 / 0.2);
+  --on-white: #1f7046;
+  --disc-from: #56b481;
+  --disc-to: #378759;
+  --bar-from: #98d9b2;
+  --part-1: #3a8f5f;
+  --part-2: #ade8c6;
+  --part-3: #5cb585;
+  --part-4: #dff7e9;
+  --shade: rgb(20 80 52 / 0.42);
+  --state: #409a67;
+  --state-near: #79c59a;
+  --state-new: #55af7e;
+  --state-quiet: #8ea598;
+  --state-quiet-bg: #f4f8f5;
+  --btn-fill: var(--btn);
+  --btn-fill-press: var(--btn-press);
+  --btn-shadow: 0 1px 2px rgb(9 70 39 / 0.18);
+  --edge-fill: var(--btn);
+  --page-light: transparent;
+}
+
+:root.dark[data-tint="mint"] {
+  --rail-top: #1f4f3a;
+  --rail-end: #2b684b;
+  --rail-glow: rgb(52 211 133 / 0.14);
+  --rail-disc-ink: #c9f2db;
+  --rail-mark: #429e6a;
+  --rail-mark-2: #429e6a;
+  --rail-ring: rgb(52 190 120 / 0.4);
+  --rail-focus: #a6e6c3;
+  --title: #f5fcf7;
+  --title-end: #a8e9c5;
+  --on-white: #1f7046;
+  --disc-from: #56b481;
+  --disc-to: #378759;
+  --bar-from: #98d9b2;
+  --shade: rgb(20 80 52 / 0.42);
+  --state: #409a67;
+  --state-near: #79c59a;
+  --state-new: #55af7e;
+  --state-quiet: #8ea598;
+  --state-quiet-bg: #f4f8f5;
+  --btn-fill: var(--btn);
+  --btn-fill-press: var(--btn-press);
+  --btn-shadow: 0 1px 2px rgb(9 70 39 / 0.18);
+  --edge-fill: var(--btn);
+  --page-bg: #18392a;
+  --bg: #18392a;
+  --bg-subtle: #23503b;
+  --bg-inset: #295b44;
+  --surface: #1e4632;
+  --surface-hover: #23503b;
+  --surface-raised: #204b37;
+  --text: #eef8f2;
+  --text-muted: #c6dfd1;
+  --text-inverse: #18392a;
+  --border: #32664b;
+  --border-strong: #4b8a69;
+  --blue: #53af7d;
+  --accent: #5fc08c;
+  --accent-hover: #79cea1;
+  --accent-active: #ace7c6;
+  --accent-subtle: #275942;
+  --accent-border: #448262;
+  --accent-text: #a8e9c5;
+  --accent-icon: #a8e9c5;
+  --btn-press: #48aa73;
+  --focus: #a8e9c5;
+  --grad-from: #48aa73;
+  --grad-via: #409e69;
+  --grad-to: #358858;
+  --brand-deep: #0a241b;
+  --success: #5fc08c;
+  --success-subtle: #295e45;
+  --success-border: #448262;
+  --success-text: #b9eed1;
+  --warning: #85d0a4;
+  --warning-subtle: #204b37;
+  --warning-border: #498867;
+  --warning-text: #d0f1de;
+  --danger: #69c191;
+  --danger-subtle: #326e50;
+  --danger-border: #67b68d;
+  --info: #69c191;
+  --info-subtle: #23503b;
+  --info-border: #448262;
+  --info-text: #c2eed6;
+  --viz-1: #5fc08c;
+  --viz-2: #dbf6e6;
+  --viz-3: #a6e3c1;
+  --viz-neutral: #829e8f;
+  --cat-1: #5fc08c;
+  --cat-2: #dbf6e6;
+  --cat-3: #7cbb99;
+  --cat-4: #beedd3;
+  --cat-5: #829e8f;
+  --card-head: #23503b;
+  --row-line: #2a5942;
+  --row-hover: #23503b;
+  --row-alt: #204935;
+  --viz-one: #6dc899;
+  --part-ink: var(--viz-1);
+  --viz-track: #2c5e46;
+  --viz-grid: #32664b;
+  --shadow-glow: 0 0 0 3px rgb(116 219 163 / 0.24);
+  --page-light: transparent;
+}
+
+/* A picture in a stylesheet cannot take a colour from a token: the arrow of a list
+   and the small icons in the fields, in the green they had. */
+:root[data-tint="mint"] :is(input, select).control {
+  background-blend-mode: normal;
+}
+:root[data-tint="mint"]
+  select.control.select-chevron:not(.auth-form *, .list-tools *, .rounded-full) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f8a69' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+}
+:root.dark[data-tint="mint"]
+  select.control.select-chevron:not(.auth-form *, .list-tools *, .rounded-full) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8e9c5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="email"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="email"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23e3f6ea'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%2317824a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></g></svg>");
+}
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="email"]:not(.auth-form input),
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="email"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%231f5a40'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23a0ebc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="tel"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="tel"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23e3f6ea'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%2317824a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/></g></svg>");
+}
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="tel"]:not(.auth-form input),
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="tel"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%231f5a40'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23a0ebc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="date"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="datetime-local"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23e3f6ea'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%2317824a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></g></svg>");
+}
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="date"]:not(.auth-form input),
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="datetime-local"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%231f5a40'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23a0ebc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="password"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23e3f6ea'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%2317824a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></g></svg>");
+}
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[type="password"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%231f5a40'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23a0ebc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="name"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control.of-person:not([aria-invalid="true"]),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="given-name"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="family-name"]:not(
+    .auth-form input
+  ) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23e3f6ea'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%2317824a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></g></svg>");
+}
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="name"]:not(.auth-form input),
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control.of-person:not([aria-invalid="true"]),
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="given-name"]:not(.auth-form input),
+:root.dark[data-tint="mint"]:has(.portal-frame)
+  input.control:not([aria-invalid="true"])[autocomplete="family-name"]:not(
+    .auth-form input
+  ) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%231f5a40'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23a0ebc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[type="email"][aria-invalid="true"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[autocomplete="email"][aria-invalid="true"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23d5f0df'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23146c3d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[type="tel"][aria-invalid="true"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[autocomplete="tel"][aria-invalid="true"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23d5f0df'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23146c3d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[type="date"][aria-invalid="true"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[type="datetime-local"][aria-invalid="true"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23d5f0df'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23146c3d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[type="password"][aria-invalid="true"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23d5f0df'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23146c3d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></g></svg>");
+}
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[autocomplete="name"][aria-invalid="true"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame) input.control.of-person[aria-invalid="true"],
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[autocomplete="given-name"][aria-invalid="true"]:not(.auth-form input),
+:root[data-tint="mint"]:has(.portal-frame)
+  input.control[autocomplete="family-name"][aria-invalid="true"]:not(.auth-form input) {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='14' fill='%23d5f0df'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23146c3d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></g></svg>");
+}
+/* A name that is not her own, so not one the browser may fill in: `of-person` asks for
+   the picture without the autocomplete the shared rule goes by. */
+:root[data-tint="mint"]:has(.portal-frame) input.control.of-person {
+  background-repeat: no-repeat;
+  background-position: 6px center;
+  background-size: 28px 28px;
+  padding-left: 2.75rem;
+}
+
+/* The ground behind a face on a phone's home. */
+@media (max-width: 47.99rem) {
+  :root[data-tint="mint"] .home-float[data-face] {
+    background: linear-gradient(#f2fbf6, #bfe8d0);
+  }
+}

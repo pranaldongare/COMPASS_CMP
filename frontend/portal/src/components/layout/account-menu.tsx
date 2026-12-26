@@ -158,7 +158,7 @@ function Account({
 }
 
 /** Circles in a row, as `.theme-grid` lays them. */
-const ACROSS = 4;
+const ACROSS = 3;
 const STEPS: Record<string, number> = {
   ArrowRight: 1,
   ArrowLeft: -1,

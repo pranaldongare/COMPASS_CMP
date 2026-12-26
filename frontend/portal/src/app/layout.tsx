@@ -52,7 +52,13 @@ export default async function RootLayout({
   const brandFont = brandFontFamily(process.env.BRAND_FONT_FAMILY);
 
   return (
-    <html lang="en" suppressHydrationWarning style={brandFontStyle(brandFont)}>
+    <html
+      lang="en"
+      // The colour theme every page opens in (components/layout/tint.ts).
+      data-tint="blue"
+      suppressHydrationWarning
+      style={brandFontStyle(brandFont)}
+    >
       <head>
         {brandFont && <link rel="stylesheet" href={BRAND_FONT_CSS} />}
         {/* Applies the stored theme before first paint. Without it, a dark-mode
