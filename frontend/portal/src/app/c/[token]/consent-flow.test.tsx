@@ -226,9 +226,10 @@ describe("reading the notice in her language (review UX-4)", () => {
     expect(asked).toBe("hindi");
     expect(text.closest("[lang]")).toHaveAttribute("lang", "hi");
 
-    // A hidden radio shows its focus on the box a person sees.
+    // A hidden radio shows its focus on the box a person sees: the style sheet's
+    // `.purpose-answer > label:has(:focus-visible)`.
     for (const radio of screen.getAllByRole("radio")) {
-      expect(radio.closest("label")?.className).toContain("has-[:focus-visible]:outline");
+      expect(radio.closest("label")?.parentElement).toHaveClass("purpose-answer");
     }
   });
 });

@@ -10,6 +10,7 @@
 import { z } from "zod";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Badge, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import {
@@ -103,12 +104,13 @@ export function CategoryForm({
   return (
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
+      <FormGrid>
+        {" "}
         <Field
           label="Code"
           hint={
             category
-              ? "Fixed once given: templates, activities and the trail name the category by it."
+              ? "Fixed once given."
               : "Short and stable, like WELLNESS, CSR or BGV. It cannot be changed later."
           }
           error={form.formState.errors.category_code?.message}
@@ -133,7 +135,7 @@ export function CategoryForm({
         {category && (
           <Field
             label="Who its links reach"
-            hint="The person type of an account created through one of its activities' code links. Employees signing in by SSO are always employees."
+            hint="The person type of an account made through its links."
           >
             {(p) => (
               <Select {...p} {...form.register("default_person_type")}>
@@ -152,7 +154,7 @@ export function CategoryForm({
         >
           {(p) => <Textarea {...p} {...form.register("description")} rows={3} />}
         </Field>
-      </div>
+      </FormGrid>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={() => onDone()}>
           Cancel

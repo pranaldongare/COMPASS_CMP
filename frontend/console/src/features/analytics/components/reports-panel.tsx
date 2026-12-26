@@ -10,7 +10,17 @@
  */
 "use client";
 
-import { CalendarClock, Download, FilePlus2, Pause, Play, Trash2 } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  Download,
+  FilePlus2,
+  FileText,
+  type LucideIcon,
+  Pause,
+  Play,
+  Trash2,
+} from "lucide-react";
 import * as React from "react";
 
 import {
@@ -19,24 +29,30 @@ import {
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { useLocalStack, usePaged } from "@/components/data-display/pager";
+import {
+  ChipsFact,
+  Fact,
+  RecordCard,
+  RecordWait,
+  StateFact,
+  When,
+  WhenFact,
+} from "@/components/data-display/record-card";
+import { RowActions } from "@/components/data-display/row-actions";
+import { CheckboxGroup, FormError } from "@/components/forms";
+import { FormGrid, Segments } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
   Button,
   Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
   EmptyState,
   Field,
   Input,
   Select,
-  Skeleton,
-  Table,
-  Td,
-  Th,
-  Tr,
 } from "@/components/ui/primitives";
 import {
   FORMAT_LABEL,
@@ -55,7 +71,7 @@ import {
 } from "@/features/analytics/mutations";
 import { useReports, useSchedules } from "@/features/analytics/queries";
 import { isApiError } from "@/lib/errors";
-import { formatBytes, formatDateTime, saveBlob } from "@/lib/format";
+import { formatBytes, humanise, saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
 import type {
   Catalogue,
@@ -89,60 +105,76 @@ export function ReportsPanel({
   const schedulable = catalogue.reports.filter((r) => r.schedulable);
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>Reports</CardTitle>
-          {canWrite && catalogue.reports.length > 0 && !making && (
-            <Button size="sm" variant="primary" onClick={() => setMaking(true)}>
-              <FilePlus2 className="size-4" aria-hidden="true" />
-              New report
-            </Button>
-          )}
-        </CardHeader>
-        {making && (
-          <CardBody className="border-b border-border">
-            <NewReportForm catalogue={catalogue} onDone={() => setMaking(false)} />
-          </CardBody>
-        )}
-        <ReportList catalogue={catalogue} canWrite={canWrite} />
-      </Card>
-
-      {schedulable.length > 0 && (
-        <Card>
-          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <CardTitle>Schedules</CardTitle>
-              <p className="mt-0.5 text-xs text-text-muted">
-                A report made on a cadence and mailed to the roles chosen.
-              </p>
+    <>
+      <ReportList
+        catalogue={catalogue}
+        canWrite={canWrite}
+        actions={
+          canWrite && (
+            <div className="flex flex-wrap items-center gap-2">
+              {schedulable.length > 0 && (
+                <Button onClick={() => setScheduling(true)}>
+                  <CalendarPlus className="size-4" aria-hidden="true" />
+                  New schedule
+                </Button>
+              )}
+              {catalogue.reports.length > 0 && (
+                <Button variant="primary" onClick={() => setMaking(true)}>
+                  <FilePlus2 className="size-4" aria-hidden="true" />
+                  New report
+                </Button>
+              )}
             </div>
-            {canWrite && !scheduling && (
-              <Button size="sm" onClick={() => setScheduling(true)}>
-                <CalendarClock className="size-4" aria-hidden="true" />
-                New schedule
-              </Button>
-            )}
-          </CardHeader>
-          {scheduling && (
-            <CardBody className="border-b border-border">
-              <NewScheduleForm
-                catalogue={catalogue}
-                kinds={schedulable}
-                onDone={() => setScheduling(false)}
-              />
-            </CardBody>
-          )}
-          <ScheduleList catalogue={catalogue} canWrite={canWrite} />
-        </Card>
-      )}
-    </div>
+          )
+        }
+      />
+      {schedulable.length > 0 && <ScheduleList catalogue={catalogue} canWrite={canWrite} />}
+      <Dialog open={making} onOpenChange={setMaking}>
+        <DialogContent icon={FileText} title="New report">
+          <NewReportForm catalogue={catalogue} onDone={() => setMaking(false)} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={scheduling} onOpenChange={setScheduling}>
+        <DialogContent icon={CalendarClock} title="New schedule">
+          <NewScheduleForm
+            catalogue={catalogue}
+            kinds={schedulable}
+            onDone={() => setScheduling(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** What the list under it holds. */
+function ListTitle({
+  icon: Icon,
+  children,
+}: {
+  icon: LucideIcon;
+  children: React.ReactNode;
+}) {
+  return (
+    <h2 className="mb-2.5 flex items-center gap-2 px-1 text-sm font-semibold text-accent-text">
+      <Icon className="size-4" aria-hidden="true" />
+      {children}
+    </h2>
   );
 }
 
 /* =================================================================== list */
 
-function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: boolean }) {
+function ReportList({
+  catalogue,
+  canWrite,
+  actions,
+}: {
+  catalogue: Catalogue;
+  canWrite: boolean;
+  /** At the right end of the filters' row. */
+  actions: React.ReactNode;
+}) {
   const reports = useReports();
   const remove = useDeleteReport();
   const toast = useToast();
@@ -193,30 +225,7 @@ function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: b
     }
   }
 
-  if (reports.isLoading)
-    return (
-      <CardBody>
-        <Skeleton className="h-32" />
-      </CardBody>
-    );
-  if (reports.isError) {
-    return (
-      <CardBody>
-        <Alert tone="danger" title="Could not load the reports">
-          {reports.error.userMessage()}
-        </Alert>
-      </CardBody>
-    );
-  }
   const all = reports.data ?? [];
-  if (all.length === 0) {
-    return (
-      <EmptyState
-        title="No reports yet"
-        description="A report you ask for, or one a schedule makes, is kept here to download."
-      />
-    );
-  }
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = all.filter((r) => {
     if (kind && r.kind !== kind) return false;
@@ -229,118 +238,95 @@ function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: b
       `${r.title} ${kindTitle(r.kind)} ${r.requested_by_name ?? ""}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
+  const { shown, foot } = usePaged(rows, useLocalStack());
   const kinds = [...new Set(all.map((r) => r.kind))];
   const formats = [...new Set(all.map((r) => r.format))];
   return (
-    <>
-      <div className="border-b border-border px-4 py-3">
-        <FilterBar>
-          <SearchBox
-            label="Search"
-            value={find}
-            placeholder="A title, or who asked"
-            onSubmit={setFind}
-          />
-          <FilterSelect
-            label="Kind"
-            value={kind}
-            onChange={setKind}
-            allLabel="Every kind"
-            options={kinds.map((k) => ({ value: k, label: kindTitle(k) }))}
-          />
-          <FilterSelect
-            label="Status"
-            value={state}
-            onChange={setState}
-            allLabel="Any status"
-            options={Object.entries(STATUS).map(([value, v]) => ({
-              value,
-              label: v.label,
-            }))}
-          />
-          <FilterSelect
-            label="Format"
-            value={format}
-            onChange={setFormat}
-            allLabel="Any format"
-            options={formats.map((f) => ({ value: f, label: f.toUpperCase() }))}
-          />
-          <FilterSelect
-            label="Made"
-            value={made}
-            onChange={setMade}
-            allLabel="Asked for or scheduled"
-            options={[
-              { value: "asked", label: "Asked for" },
-              { value: "schedule", label: "By a schedule" },
-            ]}
-          />
-        </FilterBar>
+    <section className="mb-7">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {/* Nothing to find in a list with nothing in it. */}
+        {all.length > 0 && (
+          <FilterBar>
+            <SearchBox
+              label="Search"
+              value={find}
+              placeholder="A title, or who asked"
+              onSubmit={setFind}
+            />
+            <FilterSelect
+              label="Kind"
+              value={kind}
+              onChange={setKind}
+              allLabel="Every kind"
+              options={kinds.map((k) => ({ value: k, label: kindTitle(k) }))}
+            />
+            <FilterSelect
+              label="Status"
+              value={state}
+              onChange={setState}
+              allLabel="Any status"
+              options={Object.entries(STATUS).map(([value, v]) => ({
+                value,
+                label: v.label,
+              }))}
+            />
+            <FilterSelect
+              label="Format"
+              value={format}
+              onChange={setFormat}
+              allLabel="Any format"
+              options={formats.map((f) => ({ value: f, label: f.toUpperCase() }))}
+            />
+            <FilterSelect
+              label="Made"
+              value={made}
+              onChange={setMade}
+              allLabel="Asked for or scheduled"
+              options={[
+                { value: "asked", label: "Asked for" },
+                { value: "schedule", label: "By a schedule" },
+              ]}
+            />
+          </FilterBar>
+        )}
+        <div className="ml-auto">{actions}</div>
       </div>
-      {rows.length === 0 ? (
-        <EmptyState
-          title="No report matches"
-          description="Try other words, or clear a filter."
-        />
+      <ListTitle icon={FileText}>Reports</ListTitle>
+      {reports.isLoading ? (
+        <RecordWait rows={3} />
+      ) : reports.isError ? (
+        <Alert tone="danger" title="Could not load the reports">
+          {reports.error.userMessage()}
+        </Alert>
+      ) : rows.length === 0 ? (
+        <Card className="rounded-2xl">
+          <EmptyState
+            icon={<FileText aria-hidden="true" />}
+            title={all.length === 0 ? "No reports yet" : "No report matches"}
+          />
+        </Card>
       ) : (
-        <Table aria-label="Reports">
-          <thead>
-            <tr>
-              <Th>Report</Th>
-              <Th>Format</Th>
-              <Th>Status</Th>
-              <Th>Asked for by</Th>
-              <Th>Made</Th>
-              <Th className="text-right">Size</Th>
-              <Th>
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
+        <>
+          <div className="record-list" aria-label="Reports">
+            {shown.map((r) => {
               const s = STATUS[r.status] ?? { label: r.status, tone: "info" as const };
+              const by = r.schedule_uuid
+                ? "A schedule"
+                : (r.requested_by_name ?? "Unknown");
               return (
-                <Tr key={r.report_uuid}>
-                  <Td>
-                    <p className="font-medium text-text">{r.title}</p>
-                    <p className="text-xs text-text-subtle">
-                      {kindTitle(r.kind)}
-                      {r.office && <> · {officeLabel(r.office)}</>}
-                    </p>
-                  </Td>
-                  <Td>{FORMAT_LABEL[r.format] ?? r.format}</Td>
-                  <Td>
-                    <Badge tone={s.tone} dot>
-                      {s.label}
-                    </Badge>
-                    {r.status === "failed" && r.error && (
-                      <p className="mt-1 max-w-56 text-xs text-danger-text">{r.error}</p>
-                    )}
-                  </Td>
-                  <Td>
-                    {r.schedule_uuid ? (
-                      <span className="inline-flex items-center gap-1 text-text-muted">
-                        <CalendarClock className="size-3.5" aria-hidden="true" />A schedule
-                      </span>
-                    ) : (
-                      <>
-                        <p>{r.requested_by_name ?? "—"}</p>
-                        <p className="text-xs text-text-subtle">
-                          {roleTitle(r.requested_role)}
-                        </p>
-                      </>
-                    )}
-                  </Td>
-                  <Td className="whitespace-nowrap">{formatDateTime(r.created_at)}</Td>
-                  <Td className="tabular text-right whitespace-nowrap">
-                    {r.file_bytes !== null ? formatBytes(r.file_bytes) : "—"}
-                  </Td>
-                  <Td>
-                    <div className="flex justify-end gap-1.5">
+                <RecordCard
+                  key={r.report_uuid}
+                  icon={FileText}
+                  title={r.title}
+                  nameWidth={17.9}
+                  cols={[[6, 8], [9, 13], 6.5, [9.75, 12.5]]}
+                  endWidth={canWrite ? 9 : 7}
+                  end={
+                    <span className="inline-flex items-center gap-1.5">
                       {r.status === "ready" && (
                         <Button
                           size="sm"
+                          className="row-btn"
                           onClick={() => download(r)}
                           loading={busy === r.report_uuid}
                           aria-label={`Download ${r.title}`}
@@ -350,26 +336,53 @@ function ReportList({ catalogue, canWrite }: { catalogue: Catalogue; canWrite: b
                         </Button>
                       )}
                       {canWrite && (
-                        <Button
-                          size="sm"
-                          variant="subtle"
-                          onClick={() => drop(r)}
-                          aria-label={`Delete ${r.title}`}
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                          Delete
-                        </Button>
+                        <RowActions
+                          onCard
+                          label={`Actions for ${r.title}`}
+                          actions={[
+                            {
+                              label: "Delete",
+                              icon: Trash2,
+                              destructive: true,
+                              onSelect: () => drop(r),
+                            },
+                          ]}
+                        />
                       )}
-                    </div>
-                  </Td>
-                </Tr>
+                    </span>
+                  }
+                  details={[
+                    ["Report", kindTitle(r.kind)],
+                    ...(r.office ? [["Office", officeLabel(r.office)] as const] : []),
+                    [
+                      "Asked for by",
+                      r.schedule_uuid ? by : `${by}, ${roleTitle(r.requested_role)}`,
+                    ],
+                    ["Asked for", <When key="c" at={r.created_at} />],
+                    ["Ready", <When key="r" at={r.ready_at} />],
+                    ["Size", r.file_bytes === null ? "No file" : formatBytes(r.file_bytes)],
+                    ["Why it failed", r.status === "failed" && r.error, "wide"],
+                  ]}
+                >
+                  <Fact label="Format">{FORMAT_LABEL[r.format] ?? r.format}</Fact>
+                  <Fact label="Asked for by" lead="By">
+                    {by}
+                  </Fact>
+                  <StateFact>
+                    <Badge tone={s.tone} dot>
+                      {s.label}
+                    </Badge>
+                  </StateFact>
+                  <WhenFact at={r.created_at} label="Asked for" />
+                </RecordCard>
               );
             })}
-          </tbody>
-        </Table>
+          </div>
+          {foot}
+        </>
       )}
       {dialog}
-    </>
+    </section>
   );
 }
 
@@ -458,9 +471,10 @@ function NewReportForm({
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-4" aria-label="New report">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Field label="Report" error={fe.errors.kind} hint={info?.description}>
+    <form method="post" onSubmit={submit} aria-label="New report">
+      <FormError message={fe.general} />
+      <FormGrid>
+        <Field label="Report" error={fe.errors.kind} hint={info?.description} wide>
           {(p) => (
             <Select {...p} value={kind} onChange={(e) => chooseKind(e.target.value)}>
               {kinds.map((k) => (
@@ -471,19 +485,18 @@ function NewReportForm({
             </Select>
           )}
         </Field>
-        <Field label="Format" error={fe.errors.format}>
-          {(p) => (
-            <Select {...p} value={format} onChange={(e) => setFormat(e.target.value)}>
-              {(info?.formats ?? []).map((f) => (
-                <option key={f} value={f}>
-                  {FORMAT_LABEL[f] ?? f}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Segments
+          label="Format"
+          error={fe.errors.format}
+          options={(info?.formats ?? []).map((k) => ({
+            value: k,
+            label: FORMAT_LABEL[k] ?? k,
+          }))}
+          value={format}
+          onChange={setFormat}
+        />
         {takesPeriod && (
-          <Field label="Period" error={fe.errors.period}>
+          <Field label="Period" error={fe.errors.period} wide>
             {(p) => (
               <Select {...p} value={period} onChange={(e) => setPeriod(e.target.value)}>
                 {catalogue.periods.map((o) => (
@@ -583,16 +596,16 @@ function NewReportForm({
             </Field>
           </>
         )}
-      </div>
-      {fe.general && <Alert tone="danger">{fe.general}</Alert>}
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" loading={create.isPending}>
-          Make report
-        </Button>
+      </FormGrid>
+
+      <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>
-      </div>
+        <Button type="submit" variant="primary" loading={create.isPending}>
+          Make report
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -649,103 +662,81 @@ function ScheduleList({
     }
   }
 
-  if (schedules.isLoading)
-    return (
-      <CardBody>
-        <Skeleton className="h-24" />
-      </CardBody>
-    );
-  if (schedules.isError) {
-    return (
-      <CardBody>
+  const rows = schedules.data ?? [];
+  return (
+    <section>
+      <ListTitle icon={CalendarClock}>Schedules</ListTitle>
+      {schedules.isLoading ? (
+        <RecordWait rows={2} />
+      ) : schedules.isError ? (
         <Alert tone="danger" title="Could not load the schedules">
           {schedules.error.userMessage()}
         </Alert>
-      </CardBody>
-    );
-  }
-  const rows = schedules.data ?? [];
-  if (rows.length === 0) {
-    return (
-      <CardBody className="text-sm text-text-muted">
-        No report is made on a schedule yet.
-      </CardBody>
-    );
-  }
-  return (
-    <>
-      <Table aria-label="Schedules">
-        <thead>
-          <tr>
-            <Th>Report</Th>
-            <Th>When</Th>
-            <Th>Mailed to</Th>
-            <Th>Status</Th>
-            <Th>Next</Th>
-            <Th>
-              <span className="sr-only">Actions</span>
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
+      ) : rows.length === 0 ? (
+        <Card className="rounded-2xl">
+          <EmptyState
+            icon={<CalendarClock aria-hidden="true" />}
+            title="No report is made on a schedule yet"
+          />
+        </Card>
+      ) : (
+        <div className="record-list" aria-label="Schedules">
           {rows.map((s) => (
-            <Tr key={s.schedule_uuid}>
-              <Td>
-                <p className="font-medium text-text">{s.title}</p>
-                <p className="text-xs text-text-subtle">
-                  {FORMAT_LABEL[s.format] ?? s.format}
-                  {s.office && <> · {officeLabel(s.office)}</>}
-                  {s.created_by_name && <> · set up by {s.created_by_name}</>}
-                </p>
-              </Td>
-              <Td>{cadence(s.cadence)}</Td>
-              <Td>{s.recipient_roles.map(roleTitle).join(", ")}</Td>
-              <Td>
+            <RecordCard
+              key={s.schedule_uuid}
+              icon={CalendarClock}
+              title={s.title}
+              cols={[[6, 8], [11, 16], 6, [9.75, 12.5]]}
+              endWidth={canWrite ? 2.5 : 0}
+              end={
+                canWrite && (
+                  <RowActions
+                    onCard
+                    label={`Actions for ${s.title}`}
+                    actions={[
+                      {
+                        label: s.active ? "Pause" : "Resume",
+                        icon: s.active ? Pause : Play,
+                        onSelect: () => toggle(s),
+                      },
+                      {
+                        label: "Remove",
+                        icon: Trash2,
+                        destructive: true,
+                        onSelect: () => drop(s),
+                      },
+                    ]}
+                  />
+                )
+              }
+              details={[
+                ["How often", cadence(s.cadence)],
+                ["Format", FORMAT_LABEL[s.format] ?? s.format],
+                ...(s.office ? [["Office", officeLabel(s.office)] as const] : []),
+                ["Set up by", s.created_by_name],
+                ["Last made", <When key="l" at={s.last_run_at} />],
+                ["Next", s.active ? <When key="n" at={s.next_run_at} /> : "Paused"],
+                ["Mailed to", s.recipient_roles.map(roleTitle).join(", "), "wide"],
+              ]}
+            >
+              <Fact label={cadence(s.cadence)}>{humanise(s.cadence)}</Fact>
+              <ChipsFact items={s.recipient_roles.map(roleTitle)} none="Nobody" />
+              <StateFact>
                 <Badge tone={s.active ? "success" : "neutral"} dot>
                   {s.active ? "Active" : "Paused"}
                 </Badge>
-              </Td>
-              <Td className="whitespace-nowrap">
-                {s.active ? formatDateTime(s.next_run_at) : "—"}
-                {s.last_run_at && (
-                  <p className="text-xs text-text-subtle">
-                    Last {formatDateTime(s.last_run_at)}
-                  </p>
-                )}
-              </Td>
-              <Td>
-                {canWrite && (
-                  <div className="flex justify-end gap-1.5">
-                    <Button
-                      size="sm"
-                      onClick={() => toggle(s)}
-                      aria-label={`${s.active ? "Pause" : "Resume"} ${s.title}`}
-                    >
-                      {s.active ? (
-                        <Pause className="size-4" aria-hidden="true" />
-                      ) : (
-                        <Play className="size-4" aria-hidden="true" />
-                      )}
-                      {s.active ? "Pause" : "Resume"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="subtle"
-                      onClick={() => drop(s)}
-                      aria-label={`Remove ${s.title}`}
-                    >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                      Remove
-                    </Button>
-                  </div>
-                )}
-              </Td>
-            </Tr>
+              </StateFact>
+              {s.active ? (
+                <WhenFact at={s.next_run_at} label="Next" />
+              ) : (
+                <p className="rec-main rec-none">No next date</p>
+              )}
+            </RecordCard>
           ))}
-        </tbody>
-      </Table>
+        </div>
+      )}
       {dialog}
-    </>
+    </section>
   );
 }
 
@@ -770,7 +761,6 @@ function NewScheduleForm({
   const create = useCreateSchedule();
   const toast = useToast();
   const fe = useFieldErrors();
-  const groupId = React.useId();
 
   function chooseKind(next: string) {
     setKind(next);
@@ -801,9 +791,10 @@ function NewScheduleForm({
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-4" aria-label="New schedule">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Field label="Report" error={fe.errors.kind} hint={info?.description}>
+    <form method="post" onSubmit={submit} aria-label="New schedule">
+      <FormError message={fe.general} />
+      <FormGrid>
+        <Field label="Report" error={fe.errors.kind} hint={info?.description} wide>
           {(p) => (
             <Select {...p} value={kind} onChange={(e) => chooseKind(e.target.value)}>
               {kinds.map((k) => (
@@ -814,17 +805,16 @@ function NewScheduleForm({
             </Select>
           )}
         </Field>
-        <Field label="Format" error={fe.errors.format}>
-          {(p) => (
-            <Select {...p} value={format} onChange={(e) => setFormat(e.target.value)}>
-              {(info?.formats ?? []).map((f) => (
-                <option key={f} value={f}>
-                  {FORMAT_LABEL[f] ?? f}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Segments
+          label="Format"
+          error={fe.errors.format}
+          options={(info?.formats ?? []).map((k) => ({
+            value: k,
+            label: FORMAT_LABEL[k] ?? k,
+          }))}
+          value={format}
+          onChange={setFormat}
+        />
         <Field label="How often" error={fe.errors.cadence}>
           {(p) => (
             <Select {...p} value={cadence} onChange={(e) => setCadence(e.target.value)}>
@@ -863,41 +853,23 @@ function NewScheduleForm({
             )}
           </Field>
         )}
-      </div>
-      <fieldset aria-describedby={fe.errors.recipient_roles ? `${groupId}-err` : undefined}>
-        <legend className="text-sm font-medium text-text">Mail it to</legend>
-        <p className="mt-0.5 text-xs text-text-subtle">
-          Everyone active in the roles chosen
-          {catalogue.may_choose_office ? "" : ", in your office"}.
-        </p>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-          {(info?.recipient_roles ?? []).map((r) => (
-            <label
-              key={r}
-              className="inline-flex cursor-pointer items-center gap-2 text-sm"
-            >
-              <input
-                type="checkbox"
-                checked={roles.includes(r)}
-                onChange={(e) =>
-                  setRoles((cur) =>
-                    e.target.checked ? [...cur, r] : cur.filter((x) => x !== r),
-                  )
-                }
-                className="size-4 rounded border-border-strong accent-[var(--accent)]"
-              />
-              {roleTitle(r)}
-            </label>
-          ))}
-        </div>
-        {fe.errors.recipient_roles && (
-          <p id={`${groupId}-err`} role="alert" className="mt-1 text-xs text-danger-text">
-            {fe.errors.recipient_roles}
-          </p>
-        )}
-      </fieldset>
-      {fe.general && <Alert tone="danger">{fe.general}</Alert>}
-      <div className="flex gap-2">
+        <CheckboxGroup
+          label="Mail it to"
+          hint={`Everyone active in the roles chosen${catalogue.may_choose_office ? "" : ", in your office"}.`}
+          error={fe.errors.recipient_roles}
+          options={(info?.recipient_roles ?? []).map((r) => ({
+            value: r,
+            label: roleTitle(r),
+          }))}
+          value={roles}
+          onChange={setRoles}
+        />
+      </FormGrid>
+
+      <DialogFooter>
+        <Button type="button" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
         <Button
           type="submit"
           variant="primary"
@@ -906,10 +878,7 @@ function NewScheduleForm({
         >
           Set up schedule
         </Button>
-        <Button type="button" variant="ghost" onClick={onDone}>
-          Cancel
-        </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

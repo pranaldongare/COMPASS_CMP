@@ -12,6 +12,7 @@
 import { z } from "zod";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormSection, FormSections } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { useEnums } from "@/features/meta";
@@ -126,139 +127,162 @@ export function TemplateForm({
   return (
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
-        {template && template.used_count > 0 && (
-          <Alert tone="info">
-            <p className="text-sm">
-              {template.used_count} project notice{template.used_count === 1 ? " was" : "s were"}{" "}
-              made from this template. They are copies and keep what they were made with;
-              changes here reach only notices made from now on.
-            </p>
-          </Alert>
-        )}
-
-        {needsCategory && (
-          <Field
-            label="Category"
-            hint="The kind of HR activity it is for. It stays with this category."
-            error={form.formState.errors.category_uuid?.message}
-            required
-          >
-            {(p) => (
-              <Select
-                {...p}
-                {...form.register("category_uuid")}
-                disabled={Boolean(category)}
-              >
-                <option value="">Choose a category</option>
-                {(categories.data ?? []).map((c) => (
-                  <option key={c.category_uuid} value={c.category_uuid}>
-                    {c.category_code} · {c.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        )}
-
-        <Field
-          label="Template name"
-          hint="For your list - the kind of study it is for. The data principal never sees it."
-          error={form.formState.errors.title?.message}
-          required
-        >
-          {(p) => (
-            <Input {...p} {...form.register("title")} placeholder="Gait video studies, adults" />
-          )}
-        </Field>
-
-        <Field label="DPO contact" error={form.formState.errors.dpo_contact?.message} required>
-          {(p) => (
-            <Input {...p} {...form.register("dpo_contact")} placeholder="privacy@example.org" />
-          )}
-        </Field>
-
-        <Field
-          label="Applies to"
-          hint="Who a notice made from it addresses. Required before that notice can be published."
-          error={form.formState.errors.applicable_to?.message}
-        >
-          {(p) => (
-            <Select {...p} {...form.register("applicable_to")}>
-              <option value="">Not decided yet</option>
-              {AUDIENCES.map((a) => (
-                <option key={a.value} value={a.value}>
-                  {a.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field
-          label="Note for the collector"
-          hint="Shown to whoever collects against a notice made from it, never to the data principal. Optional."
-          error={form.formState.errors.note?.message}
-        >
-          {(p) => <Textarea {...p} {...form.register("note")} rows={2} />}
-        </Field>
-
-        <Field
-          label="Withdraw consent URL"
-          hint="Withdrawing must be as easy as giving consent was."
-          error={form.formState.errors.withdraw_url?.message}
-          required
-        >
-          {(p) => (
-            <Input {...p} {...form.register("withdraw_url")} placeholder="https://…/withdraw" />
-          )}
-        </Field>
-
-        <Field
-          label="Exercise rights URL"
-          error={form.formState.errors.exercise_rights_url?.message}
-          required
-        >
-          {(p) => (
-            <Input {...p} {...form.register("exercise_rights_url")} placeholder="https://…/rights" />
-          )}
-        </Field>
-
-        <Field
-          label="Board complaint URL"
-          hint="The Data Protection Board portal - not our own grievance form."
-          error={form.formState.errors.board_complaint_url?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("board_complaint_url")}
-              placeholder="https://dpb.gov.in/complaint"
-            />
-          )}
-        </Field>
-
-        {!template && (
-          <>
-            <div className="rule-fade h-px" aria-hidden="true" />
-            <Field label="Language" hint="Which language the text below is. Add others afterwards.">
+      {template && template.used_count > 0 && (
+        <Alert tone="info" className="mb-4">
+          <p className="text-sm">
+            {template.used_count} project notice
+            {template.used_count === 1 ? " was" : "s were"} made from this template and keep
+            what they were made with.
+          </p>
+        </Alert>
+      )}
+      <FormSections>
+        <FormSection title="The template">
+          {needsCategory && (
+            <Field
+              label="Category"
+              hint="The kind of HR activity it is for."
+              wide
+              error={form.formState.errors.category_uuid?.message}
+              required
+            >
               {(p) => (
-                <Select {...p} {...form.register("language_code")}>
-                  {(enums?.language_code ?? [{ value: "english", label: "English" }]).map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                <Select
+                  {...p}
+                  {...form.register("category_uuid")}
+                  disabled={Boolean(category)}
+                >
+                  <option value="">Choose a category</option>
+                  {(categories.data ?? []).map((c) => (
+                    <option key={c.category_uuid} value={c.category_uuid}>
+                      {c.category_code} · {c.name}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
+          )}
+
+          <Field
+            label="Template name"
+            hint="For your list. The data principal never sees it."
+            wide
+            error={form.formState.errors.title?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("title")}
+                placeholder="Gait video studies, adults"
+              />
+            )}
+          </Field>
+          <Field
+            label="Applies to"
+            hint="Needed before a notice can be published."
+            wide
+            error={form.formState.errors.applicable_to?.message}
+          >
+            {(p) => (
+              <Select {...p} {...form.register("applicable_to")}>
+                <option value="">Not decided yet</option>
+                {AUDIENCES.map((a) => (
+                  <option key={a.value} value={a.value}>
+                    {a.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field
+            label="Note for the collector"
+            hint="Optional. The data principal never sees it."
+            error={form.formState.errors.note?.message}
+          >
+            {(p) => <Textarea {...p} {...form.register("note")} rows={2} />}
+          </Field>
+        </FormSection>
+        <FormSection title="Contact and links">
+          <Field
+            label="DPO contact"
+            wide
+            error={form.formState.errors.dpo_contact?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("dpo_contact")}
+                placeholder="privacy@example.org"
+              />
+            )}
+          </Field>
+          <Field
+            label="Withdraw consent URL"
+            hint="Withdrawing must be as easy as giving consent was."
+            error={form.formState.errors.withdraw_url?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("withdraw_url")}
+                placeholder="https://…/withdraw"
+              />
+            )}
+          </Field>
+          <Field
+            label="Exercise rights URL"
+            error={form.formState.errors.exercise_rights_url?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("exercise_rights_url")}
+                placeholder="https://…/rights"
+              />
+            )}
+          </Field>
+          <Field
+            label="Board complaint URL"
+            hint="The Data Protection Board's portal, not our own form."
+            wide
+            error={form.formState.errors.board_complaint_url?.message}
+            required
+          >
+            {(p) => (
+              <Input
+                {...p}
+                {...form.register("board_complaint_url")}
+                placeholder="https://dpb.gov.in/complaint"
+              />
+            )}
+          </Field>
+        </FormSection>
+        {!template && (
+          <FormSection title="Wording">
+            <Field label="Language" hint="Add others afterwards." wide>
+              {(p) => (
+                <Select {...p} {...form.register("language_code")}>
+                  {(enums?.language_code ?? [{ value: "english", label: "English" }]).map(
+                    (o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ),
+                  )}
+                </Select>
+              )}
+            </Field>
             <Field
+              wide
               label="Notice text"
               hint={
                 me?.office === "hr"
-                  ? "Optional now. Version 1 starts from it when you open it on the template's page; it needs {{purposes}} and {{description}} before that version can be approved."
-                  : "What a data principal will read once a project uses it. Optional now; it can be added on the template's page."
+                  ? "Optional now. It needs {{purposes}} and {{description}} before it can be approved."
+                  : "Optional now. It can be added on the template's page."
               }
               error={form.formState.errors.rendered_text?.message}
             >
@@ -272,15 +296,19 @@ export function TemplateForm({
                 />
               )}
             </Field>
-          </>
+          </FormSection>
         )}
-      </div>
+      </FormSections>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={() => onDone()}>
           Cancel
         </Button>
-        <Button type="submit" variant="primary" loading={create.isPending || update.isPending}>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={create.isPending || update.isPending}
+        >
           {template ? "Save changes" : "Create template"}
         </Button>
       </DialogFooter>

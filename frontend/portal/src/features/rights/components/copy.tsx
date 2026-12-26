@@ -8,6 +8,14 @@
  */
 "use client";
 
+import {
+  Eraser,
+  FileSearch,
+  type LucideIcon,
+  MessageSquareWarning,
+  PenLine,
+} from "lucide-react";
+
 import { Badge } from "@/components/ui/primitives";
 import type {
   RightsRequestOutcome,
@@ -44,6 +52,14 @@ export const REQUEST_TYPE_COPY: Record<
     blurb:
       "Complain about how a request, or your data, was handled - late, incomplete, or wrong. Disagreement with an outcome counts.",
   },
+};
+
+/** The picture each right has, in a list and over the request itself. */
+export const REQUEST_ICON: Record<RightsRequestType, LucideIcon> = {
+  access: FileSearch,
+  correction: PenLine,
+  erasure: Eraser,
+  grievance: MessageSquareWarning,
 };
 
 export const STATUS_COPY: Record<RightsRequestStatus, { label: string; tone: BadgeTone }> =
@@ -98,6 +114,13 @@ const SELF_STATUS: Partial<Record<RightsRequestStatus, string>> = {
   collating: "Preparing your response",
 };
 
+export function requestStatusLabel(
+  status: RightsRequestStatus,
+  voice: "staff" | "self" = "staff",
+): string {
+  return (voice === "self" && SELF_STATUS[status]) || STATUS_COPY[status].label;
+}
+
 export function RequestStatusBadge({
   status,
   outcome,
@@ -112,11 +135,17 @@ export function RequestStatusBadge({
   // answer she was given, and "closed" says nothing about it.
   if (status === "closed" && outcome) {
     const copy = OUTCOME_COPY[outcome];
-    return <Badge tone={copy.tone}>{copy.label}</Badge>;
+    return (
+      <Badge tone={copy.tone} dot>
+        {copy.label}
+      </Badge>
+    );
   }
-  const copy = STATUS_COPY[status];
-  const label = (voice === "self" && SELF_STATUS[status]) || copy.label;
-  return <Badge tone={copy.tone}>{label}</Badge>;
+  return (
+    <Badge tone={STATUS_COPY[status].tone} dot>
+      {requestStatusLabel(status, voice)}
+    </Badge>
+  );
 }
 
 export function TicketBadge({ status }: { status: RightsTicketStatus }) {

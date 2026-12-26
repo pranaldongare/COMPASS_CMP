@@ -12,25 +12,23 @@
  */
 "use client";
 
-import { LogOut } from "lucide-react";
+import {
+  CalendarDays,
+  FolderKanban,
+  Hourglass,
+  KeyRound,
+  LogOut,
+  Target,
+  Unlink,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
-import { BrandMark } from "@/components/ui/graphics";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Field,
-  Input,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { ChosenHead, FactGrid } from "@/components/data-display/pick-list";
+import { CodePanel, PublicMessage, PublicPage } from "@/components/layout/public-page";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
 import { AnswerForm } from "@/features/retention/answer-form";
 import {
   answerRetention,
@@ -85,59 +83,46 @@ export default function RetentionLinkPage() {
   }, [token, openAction]);
 
   return (
-    <div className="min-h-dvh bg-bg-subtle">
-      <header className="brand-gradient">
-        <div className="mx-auto max-w-3xl px-4 py-10">
-          <span className="grid size-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <BrandMark className="size-6 text-white" />
-          </span>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white">
-            {link ? `Retention review for ${link.holder_label}` : "A retention review"}
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
-            The time some personal data you hold for us may be kept has passed. The Privacy
-            Office asks what you did with it.
+    <PublicPage
+      icon={Hourglass}
+      title={link ? `Retention review for ${link.holder_label}` : "A retention review"}
+      lede="The time some personal data you hold for us may be kept has passed. The Privacy Office asks what you did with it."
+    >
+      {phase === "loading" && <Skeleton className="h-64" />}
+
+      {phase === "invalid" && (
+        <PublicMessage icon={Unlink} title="This link is not valid">
+          <p>
+            It may have been replaced, or never existed. Ask the Privacy Office for a new
+            link.
           </p>
-        </div>
-      </header>
+        </PublicMessage>
+      )}
 
-      <main id="main" className="mx-auto max-w-3xl px-4 py-8">
-        {phase === "loading" && <Skeleton className="h-64" />}
+      {phase === "code" && link && (
+        <CodeStep token={token} link={link} onOpened={openAction} />
+      )}
 
-        {phase === "invalid" && (
-          <Alert tone="warning" title="This link is not valid">
-            <p>
-              It may have been replaced, or never existed. Ask the Privacy Office for a new
-              link.
-            </p>
-          </Alert>
-        )}
-
-        {phase === "code" && link && (
-          <CodeStep token={token} link={link} onOpened={openAction} />
-        )}
-
-        {phase === "open" && detail && (
-          <div className="space-y-4">
-            <div className="flex justify-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => {
-                  await signOutRetention(token).catch(() => undefined);
-                  setDetail(null);
-                  setPhase("code");
-                }}
-              >
-                <LogOut className="size-4" aria-hidden="true" />
-                Close the review on this device
-              </Button>
-            </div>
-            <Opened token={token} detail={detail} onChange={setDetail} />
+      {phase === "open" && detail && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                await signOutRetention(token).catch(() => undefined);
+                setDetail(null);
+                setPhase("code");
+              }}
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Close the review on this device
+            </Button>
           </div>
-        )}
-      </main>
-    </div>
+          <Opened token={token} detail={detail} onChange={setDetail} />
+        </div>
+      )}
+    </PublicPage>
   );
 }
 
@@ -171,27 +156,37 @@ function Opened({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Review {review.reference}</CardTitle>
-        <p className="mt-1 text-sm text-text-muted">
-          Answer by {formatDate(action.due_at)}
-        </p>
-      </CardHeader>
-      <CardBody className="space-y-5 text-sm">
-        <DescriptionList>
-          <DescriptionItem term={review.is_activity ? "Activity" : "Project"}>
-            {review.project_name}
-          </DescriptionItem>
-          <DescriptionItem term="Purpose">{review.purpose_name}</DescriptionItem>
-          <DescriptionItem term="People">{review.people}</DescriptionItem>
-          <DescriptionItem term="Data due to go">
-            {formatDate(review.first_due_at)}
-            {review.last_due_at && review.last_due_at !== review.first_due_at
-              ? ` – ${formatDate(review.last_due_at)}`
-              : ""}
-          </DescriptionItem>
-        </DescriptionList>
+    <section className="chosen chart-in">
+      <ChosenHead
+        icon={Hourglass}
+        title={
+          <>
+            Review <span className="whitespace-nowrap">{review.reference}</span>
+          </>
+        }
+        note={`Answer by ${formatDate(action.due_at)}`}
+      />
+      <div className="chosen-body fact-pairs space-y-5 text-sm">
+        <FactGrid
+          facts={[
+            {
+              icon: FolderKanban,
+              label: review.is_activity ? "Activity" : "Project",
+              value: review.project_name,
+            },
+            { icon: Target, label: "Purpose", value: review.purpose_name },
+            { icon: Users, label: "People", value: review.people },
+            {
+              icon: CalendarDays,
+              label: "Data due to go",
+              value: `${formatDate(review.first_due_at)}${
+                review.last_due_at && review.last_due_at !== review.first_due_at
+                  ? ` – ${formatDate(review.last_due_at)}`
+                  : ""
+              }`,
+            },
+          ]}
+        />
         <p className="text-text-muted">
           Which people are in the review is in the export you received for this project, by
           their consent IDs. Answer for all of the data you hold for them under this
@@ -219,8 +214,8 @@ function Opened({
               : "Nothing more is needed."}
           </Alert>
         )}
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -267,62 +262,33 @@ function CodeStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Review {link.reference}</CardTitle>
-        <p className="mt-1 text-sm text-text-muted">Answer by {formatDate(link.due_at)}</p>
-      </CardHeader>
-      <CardBody className="space-y-4 text-sm">
-        <p>
-          The review opens once you prove you read the address it was sent to. We send a
-          six-digit code to{" "}
-          <span className="font-medium">{link.code_goes_to ?? "that address"}</span>; it
-          opens the review on this device for an hour.
-        </p>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <Button
-          variant={sent ? "secondary" : "primary"}
-          loading={pending && !sent}
-          onClick={send}
-        >
-          {sent ? "Resend code" : "Send code"}
-        </Button>
-        {sent && (
-          <p className="text-text-muted" role="status">
-            {sent}
-          </p>
-        )}
-        <p className="text-xs text-text-subtle">
-          <Link href="/help#retention-link" className="underline underline-offset-2">
-            How answering a retention review works
-          </Link>
-        </p>
-        {sent && (
-          <form method="post" noValidate onSubmit={verify} className="space-y-3">
-            <Field label="Six-digit code" required>
-              {(p) => (
-                <Input
-                  {...p}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="000000"
-                  className="text-center font-mono text-lg tracking-[0.4em]"
-                />
-              )}
-            </Field>
-            <Button
-              type="submit"
-              variant="primary"
-              loading={pending}
-              disabled={code.length !== 6}
-            >
-              Open the review
-            </Button>
-          </form>
-        )}
-      </CardBody>
-    </Card>
+    <CodePanel
+      icon={KeyRound}
+      title={
+        <>
+          Review <span className="whitespace-nowrap">{link.reference}</span>
+        </>
+      }
+      note={`Answer by ${formatDate(link.due_at)}`}
+      sent={sent}
+      error={error}
+      code={code}
+      onCode={setCode}
+      onSend={send}
+      onOpen={verify}
+      open="Open the review"
+      sending={pending && !sent}
+      opening={pending && Boolean(sent)}
+      foot={
+        <Link href="/help#retention-link" className="underline underline-offset-2">
+          How answering a retention review works
+        </Link>
+      }
+    >
+      The review opens once you prove you read the address it was sent to. We send a
+      six-digit code to{" "}
+      <span className="font-semibold">{link.code_goes_to ?? "that address"}</span>; it opens
+      the review on this device for an hour.
+    </CodePanel>
   );
 }

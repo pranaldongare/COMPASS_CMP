@@ -14,17 +14,31 @@ import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import BreachesPage from "@/app/(app)/breaches/page";
-import { DismissedReportsButton, IntakeCard } from "@/features/breach/components/intake-card";
+import {
+  DismissedReportsButton,
+  IntakeCard,
+} from "@/features/breach/components/intake-card";
 import { keys } from "@/lib/query";
 import { act, render, screen, within } from "@/test/render";
 import { API, server } from "@/test/server";
-import type { DismissedReport, IncidentReport, IncidentReportPage, IncidentReportRow } from "@/types";
+import type {
+  DismissedReport,
+  IncidentReport,
+  IncidentReportPage,
+  IncidentReportRow,
+} from "@/types";
 
 /** A claim cannot be given back, so it is asked about first (2026-11-12): the
  *  pop-up says the other office stops seeing the report. This says yes. */
 async function yesClaim(user: ReturnType<typeof render>["user"]) {
-  const question = await screen.findByRole("dialog", { name: "Claim this report for your office?" });
-  expect(within(question).getByText(/the other office no longer sees it\. A claim cannot be undone\./)).toBeInTheDocument();
+  const question = await screen.findByRole("dialog", {
+    name: "Claim this report for your office?",
+  });
+  expect(
+    within(question).getByText(
+      /the other office no longer sees it\. A claim cannot be undone\./,
+    ),
+  ).toBeInTheDocument();
   await user.click(within(question).getByRole("button", { name: "Claim for this office" }));
 }
 
@@ -55,7 +69,10 @@ const report = (over: Partial<IncidentReport> = {}): IncidentReport => ({
 
 const short = ({ logged: _, ...row }: IncidentReport): IncidentReportRow => row;
 
-const page = (rows: IncidentReport[], over: Partial<IncidentReportPage> = {}): IncidentReportPage => ({
+const page = (
+  rows: IncidentReport[],
+  over: Partial<IncidentReportPage> = {},
+): IncidentReportPage => ({
   items: rows.map(short),
   total: rows.length,
   limit: 50,
@@ -63,7 +80,9 @@ const page = (rows: IncidentReport[], over: Partial<IncidentReportPage> = {}): I
   ...over,
 });
 
-const GONE = { error: { code: "already_claimed", message: "The other office has already claimed it" } };
+const GONE = {
+  error: { code: "already_claimed", message: "The other office has already claimed it" },
+};
 const DOWN = { error: { code: "unavailable", message: "Down for a moment" } };
 
 /** The intake as it stands: the list, and each report in full until it is taken up. */
@@ -124,7 +143,11 @@ describe("IntakeCard", () => {
     const dialog = await openIt(user);
     expect(within(dialog).getByText("asha@example.org")).toBeInTheDocument();
     expect(within(dialog).getByText("Not said")).toBeInTheDocument();
-    expect(await within(dialog).findByText("The participant list was open to anyone with the link")).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText(
+        "The participant list was open to anyone with the link",
+      ),
+    ).toBeInTheDocument();
     // Their word, not the register's: it has started nothing.
     expect(within(dialog).getByText("They say it was")).toBeInTheDocument();
     expect(within(dialog).queryByText(/reportable to CERT-In/)).not.toBeInTheDocument();
@@ -145,7 +168,9 @@ describe("IntakeCard", () => {
     expect(asked).toBe(0);
 
     const dialog = await openIt(user);
-    expect(await within(dialog).findByText(/open to anyone with the link/)).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText(/open to anyone with the link/),
+    ).toBeInTheDocument();
     expect(asked).toBe(1);
   });
 
@@ -170,7 +195,9 @@ describe("IntakeCard", () => {
 
     const dialog = await openIt(user);
     expect(within(dialog).getByText("A file on a public share")).toBeInTheDocument();
-    expect(within(dialog).getByRole("status", { name: "Reading the report" })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("status", { name: "Reading the report" }),
+    ).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Claim for this office" }));
     await yesClaim(user);
@@ -182,7 +209,9 @@ describe("IntakeCard", () => {
     let sent: unknown = null;
     serve([report()]);
     server.use(
-      http.get(`${API}/breaches/intake/${REPORT}`, () => HttpResponse.json(DOWN, { status: 503 })),
+      http.get(`${API}/breaches/intake/${REPORT}`, () =>
+        HttpResponse.json(DOWN, { status: 503 }),
+      ),
       http.post(`${API}/breaches/intake/${REPORT}/dismiss`, async ({ request }) => {
         sent = await request.json();
         return HttpResponse.json({ message: "Dismissed" });
@@ -191,15 +220,23 @@ describe("IntakeCard", () => {
     const { user } = render(<IntakeCard />);
 
     const dialog = await openIt(user);
-    expect(await within(dialog).findByText("The rest of this report could not be read")).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText("The rest of this report could not be read"),
+    ).toBeInTheDocument();
     expect(within(dialog).getByText(/Something went wrong at our end/)).toBeInTheDocument();
     // What the row knows is still there.
     expect(within(dialog).getByText("asha@example.org")).toBeInTheDocument();
 
-    server.use(http.get(`${API}/breaches/intake/${REPORT}`, () => HttpResponse.json(report())));
+    server.use(
+      http.get(`${API}/breaches/intake/${REPORT}`, () => HttpResponse.json(report())),
+    );
     await user.click(within(dialog).getByRole("button", { name: "Retry" }));
-    expect(await within(dialog).findByText(/open to anyone with the link/)).toBeInTheDocument();
-    expect(within(dialog).queryByText("The rest of this report could not be read")).not.toBeInTheDocument();
+    expect(
+      await within(dialog).findByText(/open to anyone with the link/),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("The rest of this report could not be read"),
+    ).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Dismiss" }));
     await user.type(within(dialog).getByLabelText(/reason for dismissal/i), "A drill");
@@ -214,12 +251,20 @@ describe("IntakeCard", () => {
     const dialog = await openIt(user);
     await within(dialog).findByText(/open to anyone with the link/);
 
-    server.use(http.get(`${API}/breaches/intake/${REPORT}`, () => HttpResponse.json(DOWN, { status: 503 })));
+    server.use(
+      http.get(`${API}/breaches/intake/${REPORT}`, () =>
+        HttpResponse.json(DOWN, { status: 503 }),
+      ),
+    );
     await polled(queryClient);
 
-    expect(queryClient.getQueryState(keys.breach.intakeReport(REPORT))?.status).toBe("error");
+    expect(queryClient.getQueryState(keys.breach.intakeReport(REPORT))?.status).toBe(
+      "error",
+    );
     expect(within(dialog).getByText(/open to anyone with the link/)).toBeInTheDocument();
-    expect(within(dialog).queryByText("The rest of this report could not be read")).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("The rest of this report could not be read"),
+    ).not.toBeInTheDocument();
     expect(toast.warning).not.toHaveBeenCalled();
   });
 
@@ -240,13 +285,18 @@ describe("IntakeCard", () => {
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith(`/breaches/${BREACH}`));
     expect(claimed).toBe(true);
-    expect(toast.success).toHaveBeenCalledWith("INC-2026-0042 is yours", expect.any(String));
+    expect(toast.success).toHaveBeenCalledWith(
+      "INC-2026-0042 is yours",
+      expect.any(String),
+    );
   });
 
   it("says when the other office got there first", async () => {
     serve([report()]);
     server.use(
-      http.post(`${API}/breaches/intake/${REPORT}/claim`, () => HttpResponse.json(GONE, { status: 409 })),
+      http.post(`${API}/breaches/intake/${REPORT}/claim`, () =>
+        HttpResponse.json(GONE, { status: 409 }),
+      ),
     );
     const { user } = render(<IntakeCard />);
 
@@ -255,7 +305,10 @@ describe("IntakeCard", () => {
     await yesClaim(user);
 
     await vi.waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Not claimed", "The other office has already claimed it"),
+      expect(toast.error).toHaveBeenCalledWith(
+        "Not claimed",
+        "The other office has already claimed it",
+      ),
     );
     expect(push).not.toHaveBeenCalled();
   });
@@ -277,7 +330,10 @@ describe("IntakeCard", () => {
     expect(go).toBeDisabled();
     await user.type(within(dialog).getByLabelText(/reason for dismissal/i), "   ");
     expect(go).toBeDisabled();
-    await user.type(within(dialog).getByLabelText(/reason for dismissal/i), "A test by the helpdesk");
+    await user.type(
+      within(dialog).getByLabelText(/reason for dismissal/i),
+      "A test by the helpdesk",
+    );
     await user.click(go);
 
     await vi.waitFor(() => expect(sent).toEqual({ reason: "A test by the helpdesk" }));
@@ -362,10 +418,19 @@ describe("IntakeCard", () => {
 
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(toast.warning).toHaveBeenCalledTimes(1);
-    expect(toast.warning).toHaveBeenCalledWith("That report has been taken up", expect.any(String));
+    expect(toast.warning).toHaveBeenCalledWith(
+      "That report has been taken up",
+      expect.any(String),
+    );
 
     // The next report to arrive is a row in the list, not a window on the screen.
-    world.rows = [report({ report_uuid: crypto.randomUUID(), reference: "INC-2026-0043", title: "Another" })];
+    world.rows = [
+      report({
+        report_uuid: crypto.randomUUID(),
+        reference: "INC-2026-0043",
+        title: "Another",
+      }),
+    ];
     await polled(queryClient);
 
     expect(await screen.findByText("Another")).toBeInTheDocument();
@@ -374,7 +439,11 @@ describe("IntakeCard", () => {
 
   it("says a report was taken up when it goes between the list and the press", async () => {
     serve([report()]);
-    server.use(http.get(`${API}/breaches/intake/${REPORT}`, () => HttpResponse.json(GONE, { status: 409 })));
+    server.use(
+      http.get(`${API}/breaches/intake/${REPORT}`, () =>
+        HttpResponse.json(GONE, { status: 409 }),
+      ),
+    );
     const { user } = render(<IntakeCard />);
 
     await user.click(await screen.findByRole("button", { name: "Open report" }));
@@ -390,10 +459,15 @@ describe("IntakeCard", () => {
     const dialog = await openIt(user);
     await user.click(within(dialog).getByRole("button", { name: "Dismiss" }));
     await user.type(within(dialog).getByLabelText(/reason for dismissal/i), "A reason");
-    world.rows = [report(), report({ report_uuid: crypto.randomUUID(), reference: "INC-2026-0043" })];
+    world.rows = [
+      report(),
+      report({ report_uuid: crypto.randomUUID(), reference: "INC-2026-0043" }),
+    ];
     await polled(queryClient);
 
-    expect(within(screen.getByRole("dialog")).getByLabelText(/reason for dismissal/i)).toHaveValue("A reason");
+    expect(
+      within(screen.getByRole("dialog")).getByLabelText(/reason for dismissal/i),
+    ).toHaveValue("A reason");
     expect(toast.warning).not.toHaveBeenCalled();
   });
 
@@ -420,7 +494,11 @@ describe("IntakeCard", () => {
           const limit = Number(url.searchParams.get("limit"));
           const offset = Number(url.searchParams.get("offset"));
           return HttpResponse.json(
-            page(world.all.slice(offset, offset + limit), { total: world.all.length, limit, offset }),
+            page(world.all.slice(offset, offset + limit), {
+              total: world.all.length,
+              limit,
+              offset,
+            }),
           );
         }),
       );
@@ -429,41 +507,47 @@ describe("IntakeCard", () => {
 
     it("shows the total, not the page, and asks for one page at a time", async () => {
       const world = serveAll([...FIRST, ...SECOND, ...THIRD]);
-      render(<IntakeCard />);
+      const { user } = render(<IntakeCard />);
 
-      expect(await screen.findByRole("heading", { name: /Reported through the public link \(120\)/ })).toBeInTheDocument();
-      expect(screen.getAllByRole("button", { name: "Open report" })).toHaveLength(50);
-      expect(screen.getByText("1 to 50 of 120")).toBeInTheDocument();
-      expect(world.seen).toEqual(["?limit=50&offset=0"]);
+      expect(
+        await screen.findByRole("heading", {
+          name: /Reported through the public link \(120\)/,
+        }),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: "Open report" })).toHaveLength(25);
+      expect(screen.getByText(/1–25 of 120/)).toBeInTheDocument();
+      expect(world.seen).toEqual(["?limit=25&offset=0"]);
+
+      await user.selectOptions(screen.getByLabelText("Rows per page"), "50");
+      expect(await screen.findByText("Report 50")).toBeInTheDocument();
+      expect(world.seen.at(-1)).toBe("?limit=50&offset=0");
     });
 
     it("steps through the pages and back", async () => {
-      serveAll([...FIRST, ...SECOND, ...THIRD]);
+      serveAll([...FIRST, ...SECOND]);
       const { user } = render(<IntakeCard />);
 
       await screen.findByText("Report 1");
-      expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+      await user.selectOptions(screen.getByLabelText("Rows per page"), "50");
+      await screen.findByText("Report 50");
+      expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
 
-      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next page" }));
       expect(await screen.findByText("Report 51")).toBeInTheDocument();
       expect(screen.queryByText("Report 1")).not.toBeInTheDocument();
-      expect(screen.getByText("51 to 100 of 120")).toBeInTheDocument();
+      expect(screen.getByText(/51–100 of 100/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 
-      await user.click(screen.getByRole("button", { name: "Next" }));
-      expect(await screen.findByText("Report 101")).toBeInTheDocument();
-      expect(screen.getByText("101 to 120 of 120")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-
-      await user.click(screen.getByRole("button", { name: "Previous" }));
-      expect(await screen.findByText("Report 51")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Previous page" }));
+      expect(await screen.findByText("Report 1")).toBeInTheDocument();
     });
 
     it("offers no paging while everything fits on one page", async () => {
-      serveAll(rows(1, 50));
+      serveAll(rows(1, 25));
       render(<IntakeCard />);
 
       await screen.findByText("Report 1");
-      expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
     });
 
     it("steps back when reports taken up leave the last page empty", async () => {
@@ -471,26 +555,34 @@ describe("IntakeCard", () => {
       const { user, queryClient } = render(<IntakeCard />);
 
       await screen.findByText("Report 1");
-      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.selectOptions(screen.getByLabelText("Rows per page"), "50");
+      await screen.findByText("Report 50");
+      await user.click(screen.getByRole("button", { name: "Next page" }));
       await screen.findByText("Report 51");
-      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next page" }));
       await screen.findByText("Report 101");
 
       world.all = [...FIRST, ...SECOND];
       await polled(queryClient);
 
       expect(await screen.findByText("Report 51")).toBeInTheDocument();
-      expect(screen.getByText("51 to 100 of 100")).toBeInTheDocument();
+      expect(screen.getByText(/51–100 of 100/)).toBeInTheDocument();
     });
 
     it("keeps a report open when it has only moved to another page", async () => {
       const world = serveAll([...FIRST, ...SECOND, ...THIRD]);
       const opened = SECOND[0];
-      server.use(http.get(`${API}/breaches/intake/${opened.report_uuid}`, () => HttpResponse.json(opened)));
+      server.use(
+        http.get(`${API}/breaches/intake/${opened.report_uuid}`, () =>
+          HttpResponse.json(opened),
+        ),
+      );
       const { user, queryClient } = render(<IntakeCard />);
 
       await screen.findByText("Report 1");
-      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.selectOptions(screen.getByLabelText("Rows per page"), "50");
+      await screen.findByText("Report 50");
+      await user.click(screen.getByRole("button", { name: "Next page" }));
       const row = (await screen.findByText("Report 51")).closest("li") as HTMLElement;
       await user.click(within(row).getByRole("button", { name: "Open report" }));
       await screen.findByRole("dialog");
@@ -505,10 +597,14 @@ describe("IntakeCard", () => {
   });
 
   it("says when the list cannot be read", async () => {
-    server.use(http.get(`${API}/breaches/intake`, () => HttpResponse.json(DOWN, { status: 503 })));
+    server.use(
+      http.get(`${API}/breaches/intake`, () => HttpResponse.json(DOWN, { status: 503 })),
+    );
     render(<IntakeCard />);
 
-    expect(await screen.findByText("Reports from the public link could not be read")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Reports from the public link could not be read"),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Something went wrong at our end/)).toBeInTheDocument();
   });
 });
@@ -549,7 +645,11 @@ describe("Dismissed reports", () => {
     server.use(
       http.get(`${API}/breaches/intake/dismissed`, () =>
         HttpResponse.json([
-          dismissed({ reporter_name: null, reporter_email: null, reporter_erased_at: "2026-11-07T10:00:00Z" }),
+          dismissed({
+            reporter_name: null,
+            reporter_email: null,
+            reporter_erased_at: "2026-11-07T10:00:00Z",
+          }),
         ]),
       ),
     );
@@ -558,7 +658,11 @@ describe("Dismissed reports", () => {
     await user.click(await screen.findByRole("button", { name: "Dismissed reports" }));
 
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText(/^Reporter's name and email erased .*, at their request$/)).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText(
+        /^Reporter's name and email erased .*, at their request$/,
+      ),
+    ).toBeInTheDocument();
     expect(within(dialog).queryByText(/Reported by/)).not.toBeInTheDocument();
     // Never the request that erased them: both offices read this list.
     expect(within(dialog).queryByText(/RR-/)).not.toBeInTheDocument();
@@ -588,7 +692,10 @@ describe("Dismissed reports", () => {
   it("says when they cannot be read", async () => {
     server.use(
       http.get(`${API}/breaches/intake/dismissed`, () =>
-        HttpResponse.json({ error: { code: "unavailable", message: "Down for a moment" } }, { status: 503 }),
+        HttpResponse.json(
+          { error: { code: "unavailable", message: "Down for a moment" } },
+          { status: 503 },
+        ),
       ),
     );
     const { user } = render(<DismissedReportsButton />);

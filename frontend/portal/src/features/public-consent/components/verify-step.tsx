@@ -7,17 +7,12 @@
  */
 "use client";
 
+import { ArrowLeft, ArrowRight, MailCheck, RotateCw, Smartphone } from "lucide-react";
 import * as React from "react";
 
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-} from "@/components/ui/primitives";
+import { ChosenHead } from "@/components/data-display/pick-list";
+import { Button } from "@/components/ui/primitives";
+import { CodeField } from "@/components/ui/sign-in-fields";
 import { requestOtp, verifyOtp } from "@/features/public-consent/api";
 import { ApiError } from "@/lib/errors";
 
@@ -89,40 +84,26 @@ export function VerifyStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{isEmail ? "Confirm your email" : "Confirm your mobile"}</CardTitle>
-        {/* Said to everybody alike: the server refuses a wrong code, a spent
-            one and one never sent in the same words (2026-11-08). */}
-        <p className="mt-1 text-sm text-text-muted">
-          We have sent a six-digit code to <strong>{contact}</strong>. It expires in ten
-          minutes, or after five wrong tries; then send a new one.
-        </p>
-      </CardHeader>
-      <CardBody>
+    <section className="chosen chart-in">
+      {/* Said to everybody alike: the server refuses a wrong code, a spent
+          one and one never sent in the same words (2026-11-08). */}
+      <ChosenHead
+        icon={isEmail ? MailCheck : Smartphone}
+        title={isEmail ? "Confirm your email" : "Confirm your mobile"}
+        note={
+          <>
+            We have sent a six-digit code to{" "}
+            <strong className="wrap-anywhere">{contact}</strong>. It expires in ten minutes, or
+            after five wrong tries; then send a new one.
+          </>
+        }
+      />
+      <div className="chosen-body">
         <form method="post" onSubmit={submit} className="space-y-4" noValidate>
-          <Field label="Six-digit code" required>
-            {(props) => (
-              <Input
-                {...props}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="000000"
-                className="text-center font-mono text-lg tracking-[0.4em]"
-                autoFocus
-              />
-            )}
-          </Field>
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-full"
-            loading={busy}
-            disabled={code.length !== 6}
-          >
+          <CodeField label="Six-digit code" value={code} onChange={setCode} autoFocus />
+          <Button type="submit" variant="primary" loading={busy} disabled={code.length !== 6}>
             Verify and continue
+            <ArrowRight aria-hidden="true" />
           </Button>
         </form>
         {resent && (
@@ -130,15 +111,23 @@ export function VerifyStep({
             A new code is on its way. The earlier one no longer works.
           </p>
         )}
-        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-border-subtle pt-4">
-          <Button type="button" variant="ghost" loading={resending} onClick={resend}>
+        <div className="chosen-foot flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={resending}
+            onClick={resend}
+          >
+            <RotateCw aria-hidden="true" />
             Send a new code
           </Button>
-          <Button type="button" variant="ghost" onClick={onChangeContact}>
+          <Button type="button" variant="secondary" size="sm" onClick={onChangeContact}>
+            <ArrowLeft aria-hidden="true" />
             Use a different contact
           </Button>
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }

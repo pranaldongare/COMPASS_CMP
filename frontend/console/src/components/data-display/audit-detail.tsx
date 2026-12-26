@@ -27,6 +27,7 @@ import {
 import { StatusBadge } from "@/components/ui/status";
 import { breachSentence } from "@/components/data-display/audit-breach-words";
 import { datavaultSentence } from "@/components/data-display/audit-datavault-words";
+import { eventWords } from "@/features/audit/words";
 import type { AuditEntry } from "@/types";
 import { formatDate, formatDateTime, humanise } from "@/lib/format";
 
@@ -179,8 +180,10 @@ export function EntityRef({ entry }: { entry: AuditEntry }) {
 
   const body = (
     <>
-      {entry.entity_noun && <span className="text-text-subtle">{entry.entity_noun}:</span>}
-      <span className="truncate">{entityLabel(entry)}</span>
+      {entry.entity_noun && (
+        <span className="shrink-0 text-text-subtle">{entry.entity_noun}:</span>
+      )}
+      <span className="min-w-0 overflow-hidden text-ellipsis">{entityLabel(entry)}</span>
       {entry.entity_href && (
         <ArrowUpRight
           className="size-3.5 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
@@ -235,7 +238,7 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent title={humanise(entry.event_type.replace(/\./g, " "))} size="md">
+      <DialogContent title={eventWords(entry.event_type)} size="md">
         {distinctSentence(entry) && (
           <p className="text-sm leading-relaxed text-text-muted">
             {distinctSentence(entry)}
@@ -287,9 +290,7 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
         {pairs.length > 0 && (
           <div className="mt-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-2xs font-semibold tracking-wider text-text-subtle uppercase">
-                Recorded details
-              </h3>
+              <h3 className="text-2xs font-semibold text-text-subtle">Recorded details</h3>
               <button
                 type="button"
                 onClick={() => setRaw((v) => !v)}
@@ -320,11 +321,6 @@ function DetailDialogBody({ entry, onClose }: { entry: AuditEntry; onClose: () =
             )}
           </div>
         )}
-
-        <p className="mt-6 text-xs leading-relaxed text-text-subtle">
-          This entry is append-only and part of a hash chain. Nobody — including the Privacy
-          Office — can edit or delete it; the database refuses the statement.
-        </p>
 
         <div className="mt-5 flex justify-end gap-2">
           {entry.entity_href && (

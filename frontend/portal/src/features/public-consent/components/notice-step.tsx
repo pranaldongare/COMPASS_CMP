@@ -17,27 +17,31 @@
  */
 "use client";
 
-import { Check, FileText, Globe, X } from "lucide-react";
+import {
+  Check,
+  FileText,
+  Landmark,
+  ListChecks,
+  Mail,
+  Scale,
+  Share2,
+  Undo2,
+  X,
+} from "lucide-react";
 import * as React from "react";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Mono,
-  Select,
-} from "@/components/ui/primitives";
+import { ChosenHead } from "@/components/data-display/pick-list";
+import { Alert, Button, Mono } from "@/components/ui/primitives";
 import { recordConsent } from "@/features/public-consent/api";
 import { ApiError } from "@/lib/errors";
-import { humanise, shortHash } from "@/lib/format";
+import { shortHash } from "@/lib/format";
 import type { LanguageCode, ServedNotice } from "@/types";
 
-import { LANGUAGE_NAMES, langTag } from "@/features/public-consent/components/languages";
+import { LanguageSelect } from "@/features/public-consent/components/language-select";
+import { langTag } from "@/features/public-consent/components/languages";
+import { NoticeText } from "@/features/public-consent/components/notice-text";
 import { PurposeChoice } from "@/features/public-consent/components/purpose-choice";
-import { RichText } from "@/components/data-display/rich-text";
+import { writtenLength } from "@/lib/rich-text";
 
 export function NoticeStep({
   token,
@@ -101,140 +105,143 @@ export function NoticeStep({
     }
   }
 
+  // Side by side on a desk, the short one stays in view while the other is read.
+  const few = purposes.length === 1;
+  const short = writtenLength(notice.rendered_text) < 1400;
+
+  const facts = [
+    { icon: Mail, label: "Data Protection Officer", value: notice.notice.dpo_contact },
+    ...(notice.notice.recipients_text
+      ? [
+          {
+            icon: Share2,
+            label: "Who else sees your data",
+            value: notice.notice.recipients_text,
+          },
+        ]
+      : []),
+  ];
+
+  const ways = [
+    { icon: Scale, label: "Exercise your rights", href: notice.notice.exercise_rights_url },
+    { icon: Undo2, label: "Withdraw consent", href: notice.notice.withdraw_url },
+    {
+      icon: Landmark,
+      label: "Complain to the Data Protection Board",
+      href: notice.notice.board_complaint_url,
+    },
+  ];
+
   return (
-    <div className="space-y-4">
-      {languages.length > 1 && (
-        <div className="flex items-center gap-2">
-          <Globe className="size-4 text-text-muted" aria-hidden="true" />
-          <label htmlFor="lang" className="text-sm text-text-muted">
-            Read this in
-          </label>
-          <Select
-            id="lang"
-            value={language}
-            onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
-            className="w-44"
-          >
-            {languages.map((code) => (
-              <option key={code} value={code} lang={langTag(code)}>
-                {LANGUAGE_NAMES[code] ?? humanise(code)}
-              </option>
-            ))}
-          </Select>
-        </div>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="size-4" aria-hidden="true" />
-            The notice
-          </CardTitle>
-        </CardHeader>
-        <CardBody>
-          <RichText
-            lang={langTag(notice.language_code)}
-            text={notice.rendered_text}
-            className="text-sm leading-relaxed text-text"
-          />
-
-          <dl className="mt-5 space-y-2 border-t border-border pt-4 text-xs">
-            <div className="flex flex-wrap gap-x-2">
-              <dt className="text-text-subtle">Data Protection Officer:</dt>
-              <dd>{notice.notice.dpo_contact}</dd>
-            </div>
-            {notice.notice.recipients_text && (
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="text-text-subtle">Who else sees your data:</dt>
-                <dd>{notice.notice.recipients_text}</dd>
-              </div>
-            )}
-            <div className="flex flex-wrap gap-x-3 pt-1">
-              <a
-                href={notice.notice.exercise_rights_url}
-                className="text-accent-text underline underline-offset-2"
-              >
-                Exercise your rights
-              </a>
-              <a
-                href={notice.notice.withdraw_url}
-                className="text-accent-text underline underline-offset-2"
-              >
-                Withdraw consent
-              </a>
-              <a
-                href={notice.notice.board_complaint_url}
-                className="text-accent-text underline underline-offset-2"
-              >
-                Complain to the Data Protection Board
-              </a>
-            </div>
-            <div className="pt-1 text-text-subtle">
+    <div className="notice-grid">
+      <section className="chosen chart-in" data-short={short || undefined}>
+        <ChosenHead
+          icon={FileText}
+          title="The notice"
+          note={
+            <>
               Version {notice.notice.version} · content hash{" "}
-              <Mono>{shortHash(notice.content_hash)}</Mono>
-            </div>
-          </dl>
-        </CardBody>
-      </Card>
+              <Mono className="whitespace-nowrap">{shortHash(notice.content_hash)}</Mono>
+            </>
+          }
+          actions={
+            languages.length > 1 && (
+              <LanguageSelect
+                id="lang"
+                label="Read this in"
+                languages={languages}
+                value={language}
+                onChange={onLanguageChange}
+              />
+            )
+          }
+        />
+        <div className="chosen-body">
+          <NoticeText text={notice.rendered_text} lang={langTag(notice.language_code)} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>What are you agreeing to?</CardTitle>
-          <p className="mt-1 text-sm text-text-muted">
-            Choose for each purpose separately. You can say yes to some and no to others,
-            and you can change your mind at any time.
-          </p>
-        </CardHeader>
-        <CardBody className="space-y-3">
-          {purposes.map((purpose) => (
-            <PurposeChoice
-              key={purpose.purpose_uuid}
-              purpose={purpose}
-              value={grants[purpose.purpose_uuid]}
-              onChange={(value) =>
-                setGrants((current) => ({ ...current, [purpose.purpose_uuid]: value }))
-              }
-            />
+          <dl className="notice-facts">
+            {facts.map(({ icon: Icon, label, value }) => (
+              <div key={label} className="told text-sm">
+                <span aria-hidden="true" className="fact-disc">
+                  <Icon />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-xs text-text-muted">{label}</dt>
+                  <dd className="font-medium break-words">{value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <ul className="notice-links notice-foot">
+          {ways.map(({ icon: Icon, label, href }) => (
+            <li key={label}>
+              <a href={href}>
+                <Icon aria-hidden="true" />
+                {label}
+              </a>
+            </li>
           ))}
+        </ul>
+      </section>
+
+      <section className="chosen chart-in" data-short={few || undefined}>
+        <ChosenHead
+          icon={ListChecks}
+          title="What are you agreeing to?"
+          note="Yes or no. You can change your mind at any time."
+        />
+        <div className="chosen-body">
+          <div className="notice-purposes">
+            {purposes.map((purpose) => (
+              <PurposeChoice
+                key={purpose.purpose_uuid}
+                purpose={purpose}
+                value={grants[purpose.purpose_uuid]}
+                onChange={(value) =>
+                  setGrants((current) => ({ ...current, [purpose.purpose_uuid]: value }))
+                }
+              />
+            ))}
+          </div>
 
           {mandatory.length > 0 && (
-            <Alert tone="warning">
+            <Alert tone="warning" className="mt-3">
               {mandatory.length === 1 ? "One purpose" : `${mandatory.length} purposes`} on
               this notice cannot be refused. If you are not willing to agree to
               {mandatory.length === 1 ? " it" : " them"}, decline the whole notice below.
             </Alert>
           )}
-        </CardBody>
-      </Card>
+        </div>
+        {/* Accept and decline are given equal weight on purpose. */}
+        <div className="notice-foot">
+          <div className="notice-do">
+            <Button
+              variant="primary"
+              loading={busy}
+              disabled={!allAnswered}
+              onClick={() => void submit("accept")}
+            >
+              <Check className="size-4" />
+              Record my choices
+            </Button>
+            <Button
+              variant="secondary"
+              loading={busy}
+              onClick={() => void submit("decline")}
+            >
+              <X className="size-4" />
+              Decline everything
+            </Button>
+          </div>
 
-      {/* Accept and decline are given equal weight on purpose. */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          variant="primary"
-          className="flex-1"
-          loading={busy}
-          disabled={!allAnswered}
-          onClick={() => void submit("accept")}
-        >
-          <Check className="size-4" />
-          Record my choices
-        </Button>
-        <Button
-          variant="secondary"
-          className="flex-1"
-          loading={busy}
-          onClick={() => void submit("decline")}
-        >
-          <X className="size-4" />
-          Decline everything
-        </Button>
-      </div>
-
-      {!allAnswered && (
-        <p className="text-center text-xs text-text-subtle">
-          Answer every purpose above, or decline the whole notice.
-        </p>
-      )}
+          {!allAnswered && (
+            <p className="mt-2 text-center text-xs text-text-subtle">
+              Answer every purpose above, or decline the whole notice.
+            </p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

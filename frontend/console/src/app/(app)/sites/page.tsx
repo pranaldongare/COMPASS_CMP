@@ -9,9 +9,16 @@
  */
 "use client";
 
-import Link from "next/link";
+import { FolderKanban, MapPin } from "lucide-react";
 import * as React from "react";
 
+import {
+  counted,
+  Fact,
+  RecordCard,
+  StateFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -21,8 +28,7 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useAllSites } from "@/features/projects";
 import { ProjectFilter } from "@/features/projects/components";
@@ -39,7 +45,7 @@ export default function SitesPage() {
     status: status || undefined,
     project: project || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   return (
@@ -48,12 +54,6 @@ export default function SitesPage() {
         title="Collection sites"
         description="Where collection happens, and who operates it. Active sites become the recipient list printed in the notice."
       />
-
-      <Alert tone="info" className="mb-4">
-        Adding a site to a project whose notice is already published is a material change:
-        it adds a recipient the published text does not name, so it requires a new notice
-        version before collection starts there.
-      </Alert>
 
       <FilterBar>
         <ProjectFilter
@@ -79,7 +79,6 @@ export default function SitesPage() {
         query={query}
         stack={stack}
         caption="Collection sites across all projects in scope"
-        columns={["Site", "Project", "Operated by", "Active links", "Status", "Created"]}
         keyOf={(s) => s.site_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -87,39 +86,46 @@ export default function SitesPage() {
           description:
             "Sites are added from a project. They become the recipient list its notice states at publication; a notice with none says so plainly.",
         }}
+        asList
         row={(s) => (
-          <Tr>
-            <Td>
-              <span className="font-medium">{s.site_label}</span>
-              {s.location && (
-                <p className="mt-0.5 text-xs text-text-subtle">{s.location}</p>
-              )}
-            </Td>
-            <Td>
-              {/* A site's project opens on its sites, where this row's controls are. */}
-              <Link
-                href={`/projects/${s.project_uuid}#sites`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {s.project_name}
-              </Link>
-              <div className="mt-0.5">
-                <StatusBadge kind="project" value={s.project_status} dot={false} />
-              </div>
-            </Td>
-            <Td className="text-text-muted">
-              {s.processor_name ?? (
-                <span className="text-xs text-text-subtle">operated internally</span>
-              )}
-            </Td>
-            <Td className="tabular text-text-muted">{s.active_links}</Td>
-            <Td>
+          // A site's project opens on its sites, where this one's controls are.
+          <RecordCard
+            icon={MapPin}
+            title={s.site_label}
+            href={`/projects/${s.project_uuid}#sites`}
+            line={s.location}
+            lineWidth={[12.2, 14]}
+            lineLeast={12.1}
+            nameWidth={13.4}
+            cols={[[16.2, 23.4], [16.7, 17.5], [5, 12.6], 5.6]}
+            details={[
+              ["Location", s.location],
+              ["Operated by", s.processor_name ?? "Our own team"],
+              ["Status", statusLabel("record", s.status)],
+              ["Active links", s.active_links],
+              ["Project", s.project_name],
+              ["Project status", statusLabel("project", s.project_status)],
+              ["Added", <When key="a" at={s.created_at} />],
+            ]}
+            openLabel="Open project"
+          >
+            <Fact
+              icon={FolderKanban}
+              label={`Project · ${statusLabel("project", s.project_status)}`}
+              both="wide"
+            >
+              {s.project_name}
+            </Fact>
+            <Fact label="Operated by" lead="By">
+              {s.processor_name ?? <span className="rec-none">Our own team</span>}
+            </Fact>
+            <Fact label={`Added ${formatDate(s.created_at)}`} both="wide">
+              {counted(s.active_links, "active link")}
+            </Fact>
+            <StateFact>
               <StatusBadge kind="record" value={s.status} />
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(s.created_at)}
-            </Td>
-          </Tr>
+            </StateFact>
+          </RecordCard>
         )}
       />
     </>

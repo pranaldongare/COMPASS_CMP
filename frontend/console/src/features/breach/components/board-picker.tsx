@@ -87,12 +87,7 @@ export function BoardAddressForm({
   }
 
   return (
-    <form
-      method="post"
-      noValidate
-      className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_auto]"
-      onSubmit={submit}
-    >
+    <form method="post" noValidate className="field-with-button" onSubmit={submit}>
       <Field label="Name" hint="Optional">
         {(p) => (
           <Input
@@ -124,11 +119,9 @@ export function BoardAddressForm({
           />
         )}
       </Field>
-      {/* Level with the boxes, below their labels, whatever is said under them. */}
       <Button
         type="submit"
         variant="secondary"
-        className="sm:mt-7"
         disabled={!person.email.trim() || Boolean(full)}
         loading={pending}
       >
@@ -203,23 +196,17 @@ export function BoardPicker({
   }
 
   return (
-    <fieldset
-      disabled={disabled}
-      className="min-w-0 space-y-3 rounded-md border border-border p-3"
-    >
-      <legend className="px-1 text-sm font-medium">Who it goes to</legend>
+    <fieldset disabled={disabled} className="form-box form-stack min-w-0">
+      <legend className="sr-only">Who it goes to</legend>
+      <p aria-hidden="true" className="form-name">
+        Who it goes to
+      </p>
       {holds && (
         <Alert tone="info" title="The board's mail waits for validation">
-          The incident is not yet validated as a personal data breach. Finalising freezes
-          the report now, and it goes to the addresses chosen here at the first Yes. If the
-          incident is never validated as a personal data breach, the board is not sent it.
+          Finalising freezes the report now. It goes to these addresses at the first Yes,
+          and to nobody if there never is one.
         </Alert>
       )}
-      <p className="text-xs text-text-muted">
-        Everyone on the organisation&apos;s board list is ticked. Untick anyone this report
-        should not go to, or add an address for this report alone. The list itself stays as
-        it is, under Breach settings.
-      </p>
       {board.length > 0 && (
         <ul className="space-y-1.5">
           {board.map((e) => (
@@ -227,10 +214,9 @@ export function BoardPicker({
               key={e.recipient_uuid}
               className="flex min-w-0 flex-wrap items-center gap-2"
             >
-              <label className="flex min-w-0 items-start gap-2 text-sm">
+              <label className="form-tick min-w-0">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
                   checked={e.mandatory || !pick.leftOut.has(e.recipient_uuid)}
                   disabled={e.mandatory}
                   aria-describedby={e.mandatory ? `${ids}-${e.recipient_uuid}` : undefined}

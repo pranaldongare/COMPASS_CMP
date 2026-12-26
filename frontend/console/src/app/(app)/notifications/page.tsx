@@ -12,10 +12,12 @@
 import { ChevronRight } from "lucide-react";
 import * as React from "react";
 
+import { usePaged } from "@/components/data-display/pager";
 import {
   FilterBar,
   FilterSelect,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
@@ -78,6 +80,7 @@ function NotificationsPageView() {
     return words.every((w) => hay.includes(w));
   });
   const narrowed = Boolean(q || group || within);
+  const { shown, foot } = usePaged(items, useCursorStack());
 
   return (
     <>
@@ -149,7 +152,7 @@ function NotificationsPageView() {
       {items.length > 0 && (
         <Card>
           <ul className="divide-y divide-border">
-            {items.map((item) => (
+            {shown.map((item) => (
               <li key={item.log_uuid}>
                 {/* Each entry opens the same detail view the audit trail uses.
                     "Notice published" with no way to see *which* notice, or what
@@ -192,6 +195,7 @@ function NotificationsPageView() {
               </li>
             ))}
           </ul>
+          {foot}
         </Card>
       )}
 

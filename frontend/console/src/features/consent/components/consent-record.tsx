@@ -12,6 +12,7 @@ import { FileDown, FolderDown } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import { downloadConsentRecord, downloadConsentRecords } from "@/features/consent/api";
 import { saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
@@ -94,7 +95,7 @@ function ArchiveButton({ filters }: { filters: ArchiveFilters }) {
       title="One PDF per consent record, withdrawals included, for the project, site and dates chosen. At most 200."
     >
       <FolderDown className="size-4" />
-      Download PDFs (ZIP)
+      <ShortLabel short="Download">Download PDFs (ZIP)</ShortLabel>
     </Button>
   );
 }

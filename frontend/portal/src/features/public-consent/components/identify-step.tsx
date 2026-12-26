@@ -28,27 +28,18 @@
  */
 "use client";
 
-import { Globe } from "lucide-react";
+import { ArrowRight, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Select,
-} from "@/components/ui/primitives";
+import { ChosenHead } from "@/components/data-display/pick-list";
+import { Button, Field, Input } from "@/components/ui/primitives";
 import { handOverContact } from "@/features/auth/contact-handover";
+import { type Medium, MediumChoice } from "@/features/auth/medium-choice";
 import { requestOtp } from "@/features/public-consent/api";
-import { LANGUAGE_NAMES, langTag } from "@/features/public-consent/components/languages";
+import { LanguageSelect } from "@/features/public-consent/components/language-select";
 import { ApiError } from "@/lib/errors";
 import type { LanguageCode } from "@/types";
-
-type Medium = "mobile" | "email";
 
 export function IdentifyStep({
   token,
@@ -100,69 +91,38 @@ export function IdentifyStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your details</CardTitle>
-        <p className="mt-1 text-sm text-text-muted">
-          Confirm your mobile number or email to read the notice and make your choices.
-        </p>
-      </CardHeader>
-      <CardBody>
+    <section className="chosen chart-in">
+      <ChosenHead
+        icon={UserRound}
+        title="Your details"
+        note="Confirm your mobile number or email to read the notice and make your choices."
+        actions={
+          languages.length > 1 &&
+          language &&
+          onLanguageChange && (
+            <LanguageSelect
+              id="notice-language"
+              label="Read the notice in"
+              languages={languages}
+              value={language}
+              onChange={onLanguageChange}
+            />
+          )
+        }
+      />
+      <div className="chosen-body">
         {/* `method="post"`: before React attaches its handler the browser would
             submit natively, and HTML's default is GET - which would put the
             contact in the URL, the access log and the next Referer header. */}
         <form method="post" onSubmit={submit} className="space-y-4" noValidate>
-          {languages.length > 1 && language && onLanguageChange && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Globe className="size-4 text-text-muted" aria-hidden="true" />
-              <label htmlFor="notice-language" className="text-sm text-text-muted">
-                Read the notice in
-              </label>
-              <Select
-                id="notice-language"
-                value={language}
-                onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
-                className="w-44"
-              >
-                {languages.map((code) => (
-                  <option key={code} value={code} lang={langTag(code)}>
-                    {LANGUAGE_NAMES[code] ?? code}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Send my code to</legend>
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="medium"
-                  value="mobile"
-                  checked={medium === "mobile"}
-                  onChange={() => {
-                    setMedium("mobile");
-                    setContact("");
-                  }}
-                />
-                Mobile
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="medium"
-                  value="email"
-                  checked={medium === "email"}
-                  onChange={() => {
-                    setMedium("email");
-                    setContact("");
-                  }}
-                />
-                Email
-              </label>
-            </div>
-          </fieldset>
+          <MediumChoice
+            legend="Send my code to"
+            value={medium}
+            onChange={(next) => {
+              setMedium(next);
+              setContact("");
+            }}
+          />
 
           <Field
             label={medium === "mobile" ? "Mobile number" : "Email address"}
@@ -178,33 +138,27 @@ export function IdentifyStep({
                 autoComplete={medium === "mobile" ? "tel" : "email"}
                 placeholder={medium === "mobile" ? "+91 ..." : "you@example.org"}
                 autoFocus
-                required
               />
             )}
           </Field>
 
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-full"
-            loading={busy}
-            disabled={!contact.trim()}
-          >
+          <Button type="submit" variant="primary" loading={busy} disabled={!contact.trim()}>
             Send the code
+            <ArrowRight aria-hidden="true" />
           </Button>
         </form>
 
-        <p className="border-border-subtle mt-4 border-t pt-4 text-sm text-text-muted">
+        <p className="chosen-foot">
           No account yet?{" "}
           <a
             href={`/sign-up?next=${encodeURIComponent(`/c/${token}`)}`}
-            className="font-medium underline underline-offset-2"
+            className="font-semibold text-accent-text underline underline-offset-2"
           >
             Create one
           </a>{" "}
-          — it takes a minute, and this page will be waiting when you come back.
+          - it takes a minute, and this page will be waiting when you come back.
         </p>
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }

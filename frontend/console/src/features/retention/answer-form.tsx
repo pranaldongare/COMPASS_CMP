@@ -13,29 +13,40 @@
  */
 "use client";
 
+import { Archive, CircleSlash, Eraser, VenetianMask, type LucideIcon } from "lucide-react";
 import * as React from "react";
 
+import { FileInput } from "@/components/forms";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
 import type { Outcome, RetentionAnswer, ReviewKind } from "@/features/retention/types";
-import { cn } from "@/lib/format";
 
-const CHOICES: { value: Outcome; label: string; hint: string }[] = [
+const CHOICES: { value: Outcome; label: string; hint: string; icon: LucideIcon }[] = [
   {
     value: "erased",
     label: "Erased",
-    hint: "Deleted everywhere we hold it, backups included.",
+    hint: "Deleted everywhere, backups included.",
+    icon: Eraser,
   },
   {
     value: "anonymised",
     label: "Anonymised",
-    hint: "Nobody can be identified from what is left. Say why it was not erased.",
+    hint: "Nobody can be identified from what is left.",
+    icon: VenetianMask,
   },
   {
     value: "kept",
     label: "Kept",
-    hint: "A law or a claim needs it kept. Say which, and when it will be looked at again.",
+    hint: "A law or a claim needs it kept.",
+    icon: Archive,
   },
-  { value: "not_held", label: "Not held", hint: "We hold none of these people's data." },
+  {
+    value: "not_held",
+    label: "Not held",
+    hint: "We hold none of these people's data.",
+    icon: CircleSlash,
+  },
 ];
 
 export function AnswerForm({
@@ -91,82 +102,50 @@ export function AnswerForm({
 
   const needsReason = outcome === "anonymised" || outcome === "kept";
   return (
-    <form method="post" noValidate onSubmit={submit} className="space-y-4">
+    <form method="post" noValidate onSubmit={submit} className="form-stack">
       {kind === "validity" ? (
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">
-            Should these people be asked to consent again?
-          </legend>
-          {[
-            {
-              v: true,
-              label: "Yes, invite them",
-              hint: "The project still needs this data. Each person gets the project's consent link once the Privacy Office accepts this answer.",
-            },
-            {
-              v: false,
-              label: "No",
-              hint: "Let the consents run out. What happens to the data then follows the purpose's retention.",
-            },
-          ].map((c) => (
-            <label
-              key={String(c.v)}
-              className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm",
-                reconsent === c.v
-                  ? "border-accent-border bg-accent-subtle"
-                  : "border-border",
-              )}
-            >
-              <input
-                type="radio"
-                name="reconsent"
-                className="mt-1"
-                checked={reconsent === c.v}
-                onChange={() => setReconsent(c.v)}
-              />
-              <span className="font-medium">
-                {c.label}
-                <span className="block text-xs font-normal text-text-muted">{c.hint}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <ChoiceGroup
+          label="Should these people be asked to consent again?"
+          required
+          columns={2}
+        >
+          <Choice
+            name="reconsent"
+            title="Yes, invite them"
+            note="Each person gets the project's consent link."
+            checked={reconsent === true}
+            onChange={() => setReconsent(true)}
+          />
+          <Choice
+            name="reconsent"
+            title="No"
+            note="Let the consents run out."
+            checked={reconsent === false}
+            onChange={() => setReconsent(false)}
+          />
+        </ChoiceGroup>
       ) : (
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">What was done with the data?</legend>
+        <ChoiceGroup label="What was done with the data?" required columns={2}>
           {CHOICES.map((c) => (
-            <label
+            <Choice
               key={c.value}
-              className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm",
-                outcome === c.value
-                  ? "border-accent-border bg-accent-subtle"
-                  : "border-border",
-              )}
-            >
-              <input
-                type="radio"
-                name="outcome"
-                className="mt-1"
-                checked={outcome === c.value}
-                onChange={() => setOutcome(c.value)}
-              />
-              <span className="font-medium">
-                {c.label}
-                <span className="block text-xs font-normal text-text-muted">{c.hint}</span>
-              </span>
-            </label>
+              name="outcome"
+              icon={c.icon}
+              title={c.label}
+              note={c.hint}
+              checked={outcome === c.value}
+              onChange={() => setOutcome(c.value)}
+            />
           ))}
-        </fieldset>
+        </ChoiceGroup>
       )}
       <Field
-        label={needsReason ? "Reason" : "Note (optional)"}
+        label={needsReason ? "Reason" : "Note"}
         required={needsReason}
         hint={
           needsReason
             ? "Kept on the record and shown to the Privacy Office."
-            : "Anything the Privacy Office should know."
+            : "Optional. Anything the Privacy Office should know."
         }
       >
         {(props) => (
@@ -192,24 +171,21 @@ export function AnswerForm({
         </Field>
       )}
       {kind === "retention" && (
-        <Field
-          label="Proof (optional)"
-          hint="A deletion log, a screenshot or a letter: PDF, PNG, JPG, CSV or text, up to 25 MB."
-        >
-          {(props) => (
-            <Input
-              {...props}
-              type="file"
-              accept=".pdf,.png,.jpg,.jpeg,.csv,.txt"
-              onChange={(e) => setProof(e.target.files?.[0] ?? null)}
-            />
-          )}
-        </Field>
+        <FileInput
+          label="Proof"
+          hint="Optional. A deletion log, a screenshot or a letter: PDF, PNG, JPG, CSV or text, up to 25 MB."
+          accept=".pdf,.png,.jpg,.jpeg,.csv,.txt"
+          maxBytes={25 * 1024 * 1024}
+          file={proof}
+          onChange={setProof}
+        />
       )}
       {(local || problem) && <Alert tone="danger">{local ?? problem}</Alert>}
-      <Button type="submit" disabled={pending}>
-        {pending ? "Sending…" : "Send the answer"}
-      </Button>
+      <DialogFooter>
+        <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? "Sending…" : "Send the answer"}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

@@ -16,11 +16,21 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
-import Link from "next/link";
+import { Hourglass, RefreshCw } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
+import {
+  counted,
+  CountFact,
+  Fact,
+  RecordCard,
+  RecordWait,
+  StateFact,
+  When,
+} from "@/components/data-display/record-card";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -33,20 +43,18 @@ import {
   Field,
   Input,
   Skeleton,
-  Table,
-  TableSkeleton,
-  Td,
-  Th,
-  Tr,
 } from "@/components/ui/primitives";
 import {
   FilterBar,
   FilterSelect,
   FilterToggle,
+  RecordList,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
+import { ShortLabel } from "@/components/ui/short-label";
 import {
   KIND_LABEL,
   STATUS_LABEL,
@@ -60,7 +68,7 @@ import {
   type RetentionSettings,
   type ReviewStatus,
 } from "@/features/retention/api";
-import { cn, formatDate, formatDateTime } from "@/lib/format";
+import { cn, formatDate, formatDateTime, formatRelative } from "@/lib/format";
 import { useToast } from "@/providers";
 
 const STATUS_TONE: Record<ReviewStatus, "neutral" | "warning" | "info" | "success"> = {
@@ -111,7 +119,7 @@ function Tiles({
           aria-pressed={status === t.key}
           onClick={() => onPick(status === t.key ? "" : t.key)}
           className={cn(
-            "bg-bg-raised rounded-xl border p-4 text-left transition hover:border-accent-border",
+            "rounded-xl border bg-surface p-4 text-left shadow-[var(--shadow-card)] transition hover:border-accent-border",
             status === t.key
               ? "border-accent-border ring-2 ring-accent-subtle"
               : "border-border",
@@ -131,6 +139,7 @@ function Register() {
   const client = useQueryClient();
   // In the address (2026-11-30): a figure on Analytics opens the register
   // narrowed to its kind and status, and a narrowed list is a link to send.
+  const stack = useCursorStack();
   const [kind, setKind] = useFilterParam("kind");
   const [status, setStatus] = useFilterParam("status");
   const [q, setQ] = useFilterParam("q");
@@ -163,7 +172,7 @@ function Register() {
   return (
     <div className="space-y-4">
       {all.data && <Tiles reviews={all.data} status={status} onPick={setStatus} />}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <FilterBar>
           <SearchBox
             label="Search"
@@ -203,21 +212,19 @@ function Register() {
           disabled={refresh.isPending}
         >
           <RefreshCw className="size-4" aria-hidden="true" />
-          {refresh.isPending ? "Looking…" : "Look again now"}
+          {refresh.isPending ? (
+            "Looking…"
+          ) : (
+            <ShortLabel short="Look again">Look again now</ShortLabel>
+          )}
         </Button>
       </div>
-      <Card>
-        {all.isLoading ? (
-          <CardBody>
-            <TableSkeleton rows={5} cols={6} />
-          </CardBody>
-        ) : all.error ? (
-          <CardBody>
-            <Alert tone="danger">
-              {said(all.error, "The reviews could not be loaded.")}
-            </Alert>
-          </CardBody>
-        ) : rows.length === 0 ? (
+      {all.isLoading ? (
+        <RecordWait />
+      ) : all.error ? (
+        <Alert tone="danger">{said(all.error, "The reviews could not be loaded.")}</Alert>
+      ) : rows.length === 0 ? (
+        <Card className="list-card">
           <CardBody>
             <EmptyState
               title={
@@ -226,78 +233,90 @@ function Register() {
               description="A review appears here when consents for a purpose are about to run out, or their data must go."
             />
           </CardBody>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Reference</Th>
-                  <Th>Project and purpose</Th>
-                  <Th>Kind</Th>
-                  <Th>Falls due</Th>
-                  <Th className="text-right">People</Th>
-                  <Th>Answers</Th>
-                  <Th>Status</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <Tr key={r.review_uuid}>
-                    <Td>
-                      <Link
-                        href={`/retention/${r.review_uuid}`}
-                        className="font-mono text-xs text-accent-text hover:underline"
-                      >
-                        {r.reference}
-                      </Link>
-                    </Td>
-                    <Td>
-                      <p className="font-medium">{r.project_name}</p>
-                      <p className="text-xs text-text-muted">
-                        {r.purpose_code} · {r.purpose_name}
-                      </p>
-                    </Td>
-                    <Td>{KIND_LABEL[r.kind]}</Td>
-                    <Td>
-                      {formatDate(r.first_due_at)}
-                      {r.last_due_at && r.last_due_at !== r.first_due_at && (
-                        <span className="text-text-muted">
-                          {" "}
-                          – {formatDate(r.last_due_at)}
-                        </span>
-                      )}
-                    </Td>
-                    <Td className="text-right tabular-nums">
-                      {r.people}
-                      {r.held > 0 && (
-                        <span className="block text-xs text-text-muted">
-                          {r.held} on hold
-                        </span>
-                      )}
-                    </Td>
-                    <Td className="text-xs">
-                      {r.actions === 0
-                        ? "Nobody asked yet"
-                        : `${r.actions - r.actions_open - r.actions_to_review} of ${r.actions} settled`}
-                      {r.actions_to_review > 0 && (
-                        <span className="block font-medium text-info-text">
-                          {r.actions_to_review} to review
-                        </span>
-                      )}
-                    </Td>
-                    <Td>
-                      <Badge tone={STATUS_TONE[r.status]} dot>
-                        {STATUS_LABEL[r.status]}
-                      </Badge>
-                    </Td>
-                  </Tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
-        )}
-      </Card>
+        </Card>
+      ) : (
+        <RecordList
+          items={rows}
+          stack={stack}
+          label="Retention reviews"
+          keyOf={(r) => r.review_uuid}
+          row={(r) => <ReviewCard review={r} />}
+        />
+      )}
     </div>
+  );
+}
+
+function ReviewCard({ review: r }: { review: RetentionReview }) {
+  return (
+    <RecordCard
+      icon={Hourglass}
+      title={r.project_name}
+      href={`/retention/${r.review_uuid}`}
+      flags={
+        r.actions_to_review > 0 && (
+          <span className="flag is-late">{r.actions_to_review} to review</span>
+        )
+      }
+      code={r.reference}
+      codeWidth={9.8}
+      line={`${r.purpose_name} · ${r.purpose_code}`}
+      lineWidth={[0, 18]}
+      nameWidth={14.8}
+      cols={[7.5, [5, 9], 7.5, 7, [7.5, 13]]}
+      details={[
+        ["Purpose", `${r.purpose_name} (${r.purpose_code})`],
+        ["Kind", KIND_LABEL[r.kind]],
+        ["Status", STATUS_LABEL[r.status]],
+        ["People told before erasure", r.notify_before_erasure ? "Yes" : "No"],
+        ["First due", <When key="f" at={r.first_due_at} dateOnly />],
+        ["Last due", <When key="l" at={r.last_due_at} dateOnly />],
+        ["People", r.people],
+        ["On hold", r.held],
+        [
+          "Answers settled",
+          r.actions === 0
+            ? "Nobody asked yet"
+            : `${r.actions - r.actions_open - r.actions_to_review} of ${r.actions}`,
+        ],
+        ["Answers to review", r.actions_to_review],
+      ]}
+      openLabel="Open review"
+    >
+      <Fact label="Kind">{KIND_LABEL[r.kind]}</Fact>
+      <Fact
+        label={r.held > 0 ? `${r.held} on hold` : "None on hold"}
+        both={r.held > 0 && "wide"}
+      >
+        {counted(r.people, "person", "people")}
+      </Fact>
+      {r.actions === 0 ? (
+        <Fact label="Answers">Nobody asked yet</Fact>
+      ) : (
+        <CountFact
+          value={r.actions - r.actions_open - r.actions_to_review}
+          total={r.actions}
+          one="settled"
+          many="settled"
+        />
+      )}
+      <StateFact>
+        <Badge tone={STATUS_TONE[r.status]} dot>
+          {STATUS_LABEL[r.status]}
+        </Badge>
+      </StateFact>
+      <Fact
+        lead="Due"
+        both={r.last_due_at !== r.first_due_at && "wide"}
+        label={
+          r.last_due_at && r.last_due_at !== r.first_due_at
+            ? `to ${formatDate(r.last_due_at)}`
+            : `Falls due ${formatRelative(r.first_due_at)}`
+        }
+      >
+        {formatDate(r.first_due_at)}
+      </Fact>
+    </RecordCard>
   );
 }
 
@@ -341,68 +360,70 @@ function SettingsForm({ saved }: { saved: RetentionSettings }) {
   }
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="space-y-5">
-      <Field
-        label="Remind the people responsible, days before"
-        hint="For example 90, 30, 7. Each reminder goes once."
-      >
-        {(props) => (
-          <Input {...props} value={days} onChange={(e) => setDays(e.target.value)} />
-        )}
-      </Field>
-      <Field
-        label="Tell each person, hours before their data is erased"
-        hint="Only for purposes that say so; 0 tells nobody."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min={0}
-            max={720}
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Days the people asked have to answer">
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min={1}
-            max={365}
-            value={act}
-            onChange={(e) => setAct(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field
-        label="Tell the Privacy Office when an answer is this many days late"
-        hint="The one asked is reminded on the day it falls due."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min={1}
-            max={365}
-            value={esc}
-            onChange={(e) => setEsc(e.target.value)}
-          />
-        )}
-      </Field>
+    <form method="post" noValidate onSubmit={submit} className="form-stack">
+      <FormGrid>
+        <Field
+          label="Remind the people responsible, days before"
+          hint="For example 90, 30, 7. Each reminder goes once."
+        >
+          {(props) => (
+            <Input {...props} value={days} onChange={(e) => setDays(e.target.value)} />
+          )}
+        </Field>
+        <Field
+          label="Tell each person, hours before their data is erased"
+          hint="Only for purposes that say so; 0 tells nobody."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={0}
+              max={720}
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Days the people asked have to answer">
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={1}
+              max={365}
+              value={act}
+              onChange={(e) => setAct(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label="Tell the Privacy Office when an answer is this many days late"
+          hint="The one asked is reminded on the day it falls due."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={1}
+              max={365}
+              value={esc}
+              onChange={(e) => setEsc(e.target.value)}
+            />
+          )}
+        </Field>
+      </FormGrid>
       {problem && <Alert tone="danger">{problem}</Alert>}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-text-muted">
+      <DialogFooter>
+        <p className="mr-auto text-xs text-text-muted">
           {saved.updated_by_name
             ? `Last changed by ${saved.updated_by_name}, ${formatDateTime(saved.updated_at)}.`
             : "Not changed since it was set up."}
         </p>
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" variant="primary" disabled={save.isPending}>
           {save.isPending ? "Saving…" : "Save"}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -413,12 +434,9 @@ function Settings() {
     queryFn: getRetentionSettings,
   });
   return (
-    <Card className="max-w-2xl">
+    <Card>
       <CardHeader>
         <CardTitle>Reminders, notice and deadlines</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          The same for both offices. Every change is on the audit trail.
-        </p>
       </CardHeader>
       <CardBody>
         {found.isLoading ? (
@@ -451,16 +469,19 @@ function RetentionPageView() {
   const [tab, setTab] = useHashTab(TABS, "reviews");
   return (
     <>
-      <PageHeader title="Retention" />
+      <PageHeader
+        title="Retention"
+        description="Consents about to run out and data that must go: each review, who has answered for it, and the settings that decide when one starts."
+      />
       <Tabs value={tab} onValueChange={setTab} label="Retention" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="reviews">Reviews</Tab>
           <Tab value="settings">Settings</Tab>
         </TabList>
-        <TabPanel value="reviews" className="pt-4">
+        <TabPanel value="reviews">
           <Register />
         </TabPanel>
-        <TabPanel value="settings" className="pt-4">
+        <TabPanel value="settings">
           <Settings />
         </TabPanel>
       </Tabs>

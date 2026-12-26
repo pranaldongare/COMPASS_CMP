@@ -16,21 +16,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, MailCheck } from "lucide-react";
+import { ArrowRightLeft, Building2, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { Section } from "@/components/layout/record-body";
 import { useConfirm } from "@/components/ui/confirm";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Textarea,
-} from "@/components/ui/primitives";
+import { Alert, Button, Field, Textarea } from "@/components/ui/primitives";
 import { acknowledgeReporter, transferBreach } from "@/features/breach/api";
 import { messageOf } from "@/features/breach/components/record-breach";
 import { formatDateTime } from "@/lib/format";
@@ -68,11 +60,25 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
   const mayMove = b.status === "open" && Boolean(me?.office);
 
   return (
-    <Card data-testid="breach-office">
-      <CardHeader>
-        <CardTitle>With the {officeTitle(b.office)}</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
+    <Section
+      icon={Building2}
+      title={`With the ${officeTitle(b.office)}`}
+      actions={
+        mayMove &&
+        !moving && (
+          <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
+            <ArrowRightLeft className="size-4" aria-hidden="true" />
+            Reassign to the {officeTitle(other)}
+          </Button>
+        )
+      }
+    >
+      <div className="space-y-3" data-testid="breach-office">
+        {!b.transferred && !moving && (
+          <p className="text-sm text-text-muted">
+            Its officers do the work on this {what}, and nobody has reassigned it.
+          </p>
+        )}
         {b.transferred && (
           <>
             <p className="text-sm text-text-muted">
@@ -82,17 +88,6 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
             <p className="rounded-md bg-bg-inset p-3 text-sm break-words whitespace-pre-wrap">
               {b.transferred.transfer_reason}
             </p>
-          </>
-        )}
-        {mayMove && !moving && (
-          <>
-            <p className="text-sm text-text-muted">
-              If this {what} belongs to the other office, reassign it. It goes exactly as it stands.
-            </p>
-            <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
-              <ArrowRightLeft className="size-4" aria-hidden="true" />
-              Reassign to the {officeTitle(other)}
-            </Button>
           </>
         )}
         {moving && (
@@ -124,8 +119,8 @@ export function BreachOfficeCard({ breach: b }: { breach: Breach }) {
             </div>
           </div>
         )}
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -176,9 +171,6 @@ export function AcknowledgeReporter({ breach: b }: { breach: Breach }) {
           {sent ? "Send acknowledgement again" : "Send acknowledgement"}
         </Button>
       )}
-      <p className="text-xs text-text-subtle">
-        Only an acknowledgement goes to the reporter. The breach&apos;s actions and reports are not sent to them.
-      </p>
       {asking.dialog}
     </div>
   );

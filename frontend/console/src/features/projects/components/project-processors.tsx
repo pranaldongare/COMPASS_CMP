@@ -19,18 +19,16 @@
  */
 "use client";
 
-import { Building2, Check, Clock, Home, Plus, Trash2, X } from "lucide-react";
+import { Building2, Check, Home, Plus, Trash2, X } from "lucide-react";
 import * as React from "react";
 
+import { Nothing, Quote, Row, Rows, Section } from "@/components/layout/record-body";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
+  Badge,
   Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
   Field,
   Select,
   Skeleton,
@@ -108,55 +106,55 @@ export function ProjectProcessors({
 
   return (
     <>
-      <Card>
-        <CardHeader className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <CardTitle>Who is collecting</CardTitle>
-            <p className="mt-1 text-xs text-text-muted">
-              {needsApproval
-                ? "Adding one now needs the DPO's agreement before anything can collect under it."
-                : "The DPO reviews these when they approve the project."}
-            </p>
-          </div>
-          {canRequest && projectStatus !== "closed" && (
+      <Section
+        icon={Building2}
+        title="Who is collecting"
+        open
+        actions={
+          canRequest &&
+          projectStatus !== "closed" && (
             <Button variant="secondary" size="sm" onClick={() => setAsking(true)}>
               <Plus className="size-4" />
               {needsApproval ? "Request a collector" : "Add a collector"}
             </Button>
-          )}
-        </CardHeader>
-
+          )
+        }
+      >
+        <p className="sr-only">
+          {needsApproval
+            ? "Adding one now needs the DPO's agreement before anything can collect under it."
+            : "The DPO reviews these when they approve the project."}
+        </p>
         {isLoading ? (
-          <CardBody>
-            <Skeleton className="h-16" />
-          </CardBody>
+          <Skeleton className="h-16" />
         ) : (
           <>
             {canDecide && pending.length > 0 && (
-              <CardBody className="pb-0">
-                <Alert tone="warning" title="Waiting on you">
-                  {pending.length === 1
-                    ? "A new collector has been proposed for this approved project."
-                    : `${pending.length} new collectors have been proposed for this approved project.`}{" "}
-                  Nothing can collect under them until you decide.
-                </Alert>
-              </CardBody>
+              <Alert tone="warning" title="Waiting on you">
+                {pending.length === 1
+                  ? "A new collector has been proposed for this approved project."
+                  : `${pending.length} new collectors have been proposed for this approved project.`}{" "}
+                Nothing can collect under them until you decide.
+              </Alert>
             )}
-
-            <ul className="divide-y divide-border">
-              {(data ?? []).map((p) => (
-                <ProcessorRow
-                  key={p.processor_uuid}
-                  processor={p}
-                  canDecide={canDecide}
-                  onDecide={() => setDeciding(p)}
-                  onRemove={canRemove ? () => void remove(p) : undefined}
-                />
-              ))}
-            </ul>
+            {data?.length ? (
+              <Rows facts={3} even>
+                {data.map((p) => (
+                  <ProcessorRow
+                    key={p.processor_uuid}
+                    processor={p}
+                    canDecide={canDecide}
+                    onDecide={() => setDeciding(p)}
+                    onRemove={canRemove ? () => void remove(p) : undefined}
+                  />
+                ))}
+              </Rows>
+            ) : (
+              <Nothing icon={Building2}>No collector named yet</Nothing>
+            )}
           </>
         )}
-      </Card>
+      </Section>
 
       {asking && (
         <RequestDialog
@@ -191,90 +189,68 @@ function ProcessorRow({
   onRemove?: () => void;
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-          {p.legal_name}
-          <StatusChip status={p.status} />
-        </p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
-          {p.is_in_house ? (
-            <>
-              <Home className="size-3" aria-hidden="true" />
-              collected in-house
-            </>
-          ) : (
-            <>
-              <Building2 className="size-3" aria-hidden="true" />
-              collected by a third party
-            </>
+    <Row
+      icon={p.is_in_house ? Home : Building2}
+      title={p.legal_name}
+      line={p.is_in_house ? "Our own team" : "Another organisation"}
+      facts={[
+        p.status === "pending"
+          ? {
+              label: "Asked by",
+              value: `${p.requested_by_name ?? "—"}, ${formatDate(p.added_at)}`,
+            }
+          : { label: "Added", value: formatDate(p.added_at) },
+        {
+          // The signal its collection owner is waiting on. Nothing else says it: the
+          // site queues cannot show a processor that has no sites.
+          label: "Collection site",
+          value: p.has_site ? "Set up" : "Not set up yet",
+        },
+        { label: "Decided by", value: p.decided_by_name ?? "—" },
+      ]}
+      status={
+        <Badge tone={STANDING[p.status].tone} dot>
+          {STANDING[p.status].label}
+        </Badge>
+      }
+      actions={
+        <>
+          {canDecide && p.status === "pending" && (
+            <Button variant="primary" size="sm" onClick={onDecide}>
+              Decide
+            </Button>
           )}
-          {p.status === "approved" && !p.has_site && (
-            // The signal its collection owner is waiting on. Nothing else says
-            // it: the site queues cannot show a processor that has no sites.
-            <span className="text-warning-text">· no collection set up yet</span>
+          {onRemove && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onRemove}
+              aria-label={`Remove ${p.legal_name}`}
+            >
+              <Trash2 className="size-4" />
+              Remove
+            </Button>
           )}
-          {p.status === "pending" && p.requested_by_name && (
-            <span>
-              · asked by {p.requested_by_name} on {formatDate(p.added_at)}
-            </span>
-          )}
-        </p>
-
-        {/* A refusal is kept with its reason rather than deleted, because "we
-            asked and were told no, because X" is a fact somebody will need. */}
-        {p.status === "rejected" && p.decision_reason && (
-          <p className="mt-1 text-xs text-text-subtle italic">
-            &ldquo;{p.decision_reason}&rdquo;
-            {p.decided_by_name ? ` — ${p.decided_by_name}` : ""}
-          </p>
-        )}
-      </div>
-
-      {canDecide && p.status === "pending" && (
-        <Button variant="primary" size="sm" onClick={onDecide}>
-          Decide
-        </Button>
+        </>
+      }
+    >
+      {/* A refusal is kept with its reason rather than deleted, because "we
+          asked and were told no, because X" is a fact somebody will need. */}
+      {p.status === "rejected" && p.decision_reason && (
+        <Quote>
+          {p.decision_reason}
+          {p.decided_by_name && ` (${p.decided_by_name})`}
+        </Quote>
       )}
-      {onRemove && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onRemove}
-          aria-label={`Remove ${p.legal_name}`}
-        >
-          <Trash2 className="size-4" />
-          Remove
-        </Button>
-      )}
-    </li>
+    </Row>
   );
 }
 
-function StatusChip({ status }: { status: ProjectProcessor["status"] }) {
-  if (status === "approved") {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-success-border bg-success-subtle px-2 py-0.5 text-2xs font-medium text-success-text">
-        <Check className="size-2.5" aria-hidden="true" />
-        approved
-      </span>
-    );
-  }
-  if (status === "pending") {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-subtle px-2 py-0.5 text-2xs font-medium text-warning-text">
-        <Clock className="size-2.5" aria-hidden="true" />
-        awaiting the DPO
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-bg-inset px-2 py-0.5 text-2xs font-medium text-text-subtle">
-      <X className="size-2.5" aria-hidden="true" />
-      refused
-    </span>
-  );
-}
+const STANDING = {
+  approved: { tone: "success", label: "Approved" },
+  pending: { tone: "warning", label: "Awaiting the DPO" },
+  rejected: { tone: "neutral", label: "Refused" },
+} as const;
 
 function RequestDialog({
   projectUuid,
@@ -299,7 +275,6 @@ function RequestDialog({
     alreadyNamed.filter((p) => p.status !== "rejected").map((p) => p.processor_uuid),
   );
   const available = (processors ?? []).filter((p) => !settled.has(p.processor_uuid));
-  const chosen = available.find((p) => p.processor_uuid === selected);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -323,6 +298,7 @@ function RequestDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Building2}
         title={needsApproval ? "Request a new collector" : "Add a collector"}
         description={
           needsApproval
@@ -330,7 +306,7 @@ function RequestDialog({
             : "The DPO will review this along with the rest of the project."
         }
       >
-        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="form-stack" noValidate>
           <Field label="Processor" required>
             {(props) => (
               <Select
@@ -351,17 +327,6 @@ function RequestDialog({
 
           {!available.length && (
             <Alert tone="info">Every active processor is already on this project.</Alert>
-          )}
-
-          {/* Where the work lands once it is agreed, said before asking. */}
-          {chosen && needsApproval && (
-            <Alert tone="info">
-              If the DPO agrees, this goes to{" "}
-              {chosen.is_in_house
-                ? "you, to name the data sources and an R&D Collection Owner"
-                : "the DCO Admin, to have its data sources assigned"}
-              .
-            </Alert>
           )}
 
           <DialogFooter>
@@ -425,10 +390,11 @@ function DecisionDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Building2}
         title={`Collect through ${processor.legal_name}?`}
         description="This project is already approved. Agreeing adds a collector to it; nothing else about the project changes."
       >
-        <div className="space-y-4">
+        <div className="form-stack">
           {error && <Alert tone="danger">{error}</Alert>}
 
           <Alert tone="info">

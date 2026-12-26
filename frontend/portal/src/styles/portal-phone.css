@@ -1,0 +1,1943 @@
+/* ===========================================================================
+   The portal on a phone (2026-12-26, the user's order: as clean as a payments app)
+
+   Last of all the sheets, and only under 48rem: a tablet and a desk are not
+   touched. What makes it a phone's:
+
+   - white from edge to edge. A part is told by its name and the space over it,
+     not by a box; only what is one thing - a receipt, a gauge - has a ground;
+   - one bar: the page's name, or the way back, with help and the account;
+   - one left edge and one right edge, 16px in, for everything;
+   - a row is a round icon of 44px, a name, and one quiet line under it;
+   - Home and My profile begin with a picture, and what is most wanted is round and
+     four to a line, as the user's Google Pay reference has it;
+   - the page's main button floats over the bar at the foot, by the thumb.
+
+   Nothing here names a colour; they are the theme's, by day and after dark.
+   =========================================================================== */
+
+/* A phone's only; elsewhere the page has them another way. */
+.me-words,
+.me-icon,
+.land,
+.rec-mark,
+.rec-go {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  :root:has(.portal-frame) {
+    --page-bg: var(--surface);
+    /* A quiet ground, and a line. */
+    --soft: color-mix(in oklab, var(--bg-subtle) 58%, var(--surface));
+    --hair: color-mix(in oklab, var(--border) 62%, var(--surface));
+    --wash: color-mix(in oklab, var(--rail-top) 82%, var(--surface));
+    --top-h: 3.75rem;
+
+    /* The six sizes, as a phone is read: 28, 22, 19, 17, 15 and 13. */
+    --f-figure: 1.75rem;
+    --f-page: 1.375rem;
+    --f-lead: 1.1875rem;
+    --f-head: 1.0625rem;
+    --f-text: 0.9375rem;
+    --f-small: 0.8125rem;
+    --f-mark: 0.6875rem;
+
+    --card-r: 1.25rem;
+    --ctl-r: 0.875rem;
+    --ctl-h: 2.875rem;
+    --ctl-h-row: 2.25rem;
+    --field-h: 3.25rem;
+    --field-r: 0.875rem;
+    --field-bg: var(--surface);
+    --dialog-x: 1.25rem;
+    scroll-padding-top: calc(var(--top-h) + 0.5rem);
+  }
+  .portal-frame {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .portal-sheet > .w-full {
+    padding-bottom: 2rem;
+  }
+
+  /* ================================================================ the bar */
+
+  .phone-bar {
+    display: flex;
+    align-items: center;
+    height: var(--top-h);
+    border: 0;
+    box-shadow: none;
+  }
+  .phone-bar.is-home {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+    justify-items: center;
+    background: var(--wash);
+    padding: 0 0.75rem;
+
+    & > a:not(.bar-btn) {
+      gap: 0.5rem;
+    }
+    & .lockup-name {
+      font-size: var(--f-page);
+      line-height: 1;
+    }
+  }
+  .phone-bar.is-page {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 30;
+    background: none;
+    padding-right: 0.875rem;
+  }
+  .phone-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .phone-bar .bar-btn {
+    border-radius: 999px;
+    color: var(--accent-text);
+  }
+  .phone-bar .account-button {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: var(--f-small);
+  }
+  .phone-bar .account [role="menu"] {
+    width: min(17.5rem, calc(100vw - 1.75rem));
+    border-radius: var(--card-r);
+  }
+  .phone-bar .account-who {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+
+    & > p {
+      line-height: 1.3;
+    }
+  }
+  .phone-bar .brand-tile {
+    width: 2.125rem;
+    height: 2.125rem;
+    box-shadow: none;
+  }
+
+  /* The page's own bar: it stays, and a line comes under it once the page moves. */
+  .page-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-wrap: nowrap;
+    min-height: var(--top-h);
+    margin: 0 -1rem 0.5rem;
+    background: var(--page-bg);
+    padding: 0.375rem 7rem 0.375rem 1rem;
+  }
+  @supports (animation-timeline: scroll()) {
+    .page-top,
+    .phone-bar.is-home {
+      animation: bar-line linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 1.5rem;
+    }
+    .phone-bar.is-home {
+      animation-name: bar-fill;
+    }
+  }
+  .page-top[data-home] {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    clip-path: inset(50%);
+    animation: none;
+  }
+  .page-top .title-disc {
+    display: none;
+  }
+  .page-top .page-title {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  /* Two lines of a long name are as tall as the bar, no taller. */
+  .head-name {
+    gap: 0.25rem;
+  }
+  .head-back > a {
+    gap: 0.25rem;
+    font-size: var(--f-page);
+  }
+  .head-back > a > svg {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -0.75rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0.625rem;
+  }
+  .head-back-icon > a {
+    font-size: 0;
+  }
+
+  /* ========================================================== bar at the foot */
+
+  .portal-frame > .device-nav {
+    z-index: 33;
+    border-top-color: var(--hair);
+    box-shadow: none;
+  }
+  .portal-frame > .device-nav .device-item {
+    gap: 0.25rem;
+    padding: 0;
+    font-size: var(--f-mark);
+    line-height: 1rem;
+  }
+  .portal-frame > .device-nav .device-disc {
+    width: 3.5rem;
+    height: 1.875rem;
+    color: var(--text-muted);
+  }
+  .portal-frame > .device-nav .device-item[aria-current="page"] > .device-disc {
+    background: var(--rail-top);
+    color: var(--accent-text);
+  }
+  .portal-frame > .device-nav .device-disc svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* The menu: a white sheet of round icons, four to a line. */
+  .portal-frame > .app-shade {
+    inset: 0 0 var(--bar-h);
+    z-index: 31;
+  }
+  .portal-frame > .app-drawer {
+    z-index: 32;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: var(--surface);
+  }
+  .portal-frame > .app-drawer .rail-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.125rem 0.25rem;
+    padding: 1.75rem 0.75rem 1.5rem;
+  }
+  .app-drawer.portal-rail::before {
+    content: "";
+    position: absolute;
+    top: 0.625rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--border-strong);
+    translate: -50% 0;
+  }
+  /* Its groups are one grid here; what they are called is still read out. */
+  .portal-frame > .app-drawer .rail-list > div,
+  .portal-frame > .app-drawer .rail-list ul {
+    display: contents;
+  }
+  .portal-frame > .app-drawer .rail-heading {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .portal-frame > .app-drawer .portal-nav-item {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.5rem;
+    border-radius: 1rem;
+    background: none;
+    box-shadow: none;
+    padding: 0.125rem 0.125rem 0.25rem;
+    color: var(--text);
+    font-size: var(--f-small);
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .portal-frame > .app-drawer .portal-nav-item > :last-child {
+    overflow: visible;
+    white-space: normal;
+  }
+  .portal-frame > .app-drawer .nav-disc {
+    width: 3.375rem;
+    height: 3.375rem;
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+  }
+  .portal-frame > .app-drawer .nav-disc > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .portal-frame > .app-drawer .portal-nav-item[aria-current="page"] {
+    color: var(--title);
+    font-weight: 700;
+
+    & > .nav-disc {
+      background: var(--btn-fill);
+      color: var(--btn-on);
+    }
+  }
+
+  /* =================================================================== home */
+
+  /* The picture: she is greeted by people, not by a table. */
+  .home-picture {
+    position: relative;
+    overflow: hidden;
+    height: clamp(12rem, 60.5vw, 17.5rem);
+    margin: 0 -1rem -1.75rem;
+    background:
+      radial-gradient(52% 58% at 50% 56%, rgb(255 255 255 / 0.85), transparent),
+      linear-gradient(var(--wash), var(--rail-top) 62%, var(--rail-end));
+    user-select: none;
+  }
+  .dark .home-picture {
+    background:
+      radial-gradient(52% 58% at 50% 56%, rgb(255 255 255 / 0.1), transparent),
+      linear-gradient(var(--wash), var(--rail-end));
+  }
+  .home-friends {
+    position: absolute;
+    bottom: 2.125rem;
+    left: 50%;
+    width: min(68%, 19.5rem);
+    height: auto;
+    translate: -50% 0;
+  }
+  .home-float {
+    position: absolute;
+    translate: -50% -50%;
+
+    & > img {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 6px 6px rgb(17 35 110 / 0.22));
+    }
+    &[data-face] {
+      overflow: hidden;
+      border: 2.5px solid #ffffff;
+      border-radius: 999px;
+      background: linear-gradient(#f4f9fe, #b9dafe);
+      box-shadow: 0 6px 14px -6px rgb(17 35 110 / 0.45);
+    }
+    &[data-face] > img {
+      filter: none;
+      scale: 1.08;
+      transform-origin: 50% 100%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-friends {
+      animation: home-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .home-float {
+      animation:
+        home-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.15s + var(--i) * 0.07s) both,
+        home-sway 2.2s ease-in-out calc(0.65s + var(--i) * 0.07s) 2 alternate;
+    }
+  }
+
+  /* The sheet over its foot, and the groups on it, a broad band between them. */
+  .home-sheet {
+    position: relative;
+    margin: 0 -1rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: var(--page-bg);
+    box-shadow: 0 -10px 24px -14px rgb(9 21 72 / 0.22);
+    padding: 1.75rem 1rem 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.625rem;
+      left: 50%;
+      width: 2.25rem;
+      height: 0.25rem;
+      border-radius: 999px;
+      background: var(--border-strong);
+      translate: -50% 0;
+    }
+  }
+  .home-group > h2 {
+    margin-bottom: 1rem;
+    color: var(--title);
+    font-size: var(--f-lead);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .home-group + .home-group::before,
+  .fact-row::before,
+  .home-parts > .chart-panel + .chart-panel::before {
+    content: "";
+    display: block;
+    height: 0.5rem;
+    margin: 1.625rem -1rem 1.375rem;
+    background: var(--soft);
+  }
+
+  /* Round things to press, four to a line, each with its name under it. */
+  .faces,
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.125rem 0.25rem;
+    margin-inline: -0.375rem;
+  }
+  .face,
+  .tile {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.5rem;
+    border-radius: 1rem;
+    padding: 0.125rem 0.125rem 0.25rem;
+    text-align: center;
+    outline: none;
+    transition: scale 0.12s ease;
+
+    &:active {
+      scale: 0.95;
+    }
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--focus);
+    }
+  }
+  .face-disc,
+  .tile-box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 999px;
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+
+    & > svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+  .face.is-way > .face-disc,
+  .tile-box {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .tile-box {
+    border-radius: 1.125rem;
+    box-shadow:
+      inset 0 0 0 1px var(--hair),
+      0 6px 14px -8px rgb(9 21 72 / 0.3);
+  }
+  .face-mark {
+    position: absolute;
+    right: -0.125rem;
+    bottom: -0.125rem;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--page-bg);
+    border-radius: 999px;
+    background: var(--btn);
+    color: var(--btn-on);
+
+    & > svg {
+      width: 0.6875rem;
+      height: 0.6875rem;
+      stroke-width: 3.5;
+    }
+    &:is([data-mark="withdrawn"], [data-mark="declined"]) {
+      background: var(--border-strong);
+      color: var(--text);
+    }
+  }
+  .face-name {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: 100%;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--text);
+    font-size: var(--f-small);
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .face-note {
+    margin-top: -0.3125rem;
+    color: var(--text-muted);
+    font-size: var(--f-mark);
+    line-height: 1.25;
+  }
+
+  /* Her four figures: two and two, the icon at the left of the number. */
+  .fact-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+
+    &::before {
+      grid-column: 1 / -1;
+      margin-bottom: 0.75rem;
+    }
+  }
+  .portal-sheet .fact-tile.fact-tile {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-content: center;
+    column-gap: 0.75rem;
+    overflow: visible;
+    min-height: 4.5rem;
+    border-color: var(--hair);
+    border-radius: 1.125rem;
+    box-shadow: none;
+    padding: 0.75rem;
+  }
+  .fact-tile > .fact-top {
+    display: contents;
+  }
+  .portal-sheet .tile-disc.tile-disc {
+    position: relative;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 2.75rem;
+    height: 2.75rem;
+
+    & > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    /* Something of these is late: said on the icon, and in words below. */
+    &[data-alarm]::after {
+      content: "!" / "";
+      position: absolute;
+      top: -0.125rem;
+      right: -0.125rem;
+      display: grid;
+      place-items: center;
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 999px;
+      background: var(--btn);
+      box-shadow: 0 0 0 2px var(--surface);
+      color: var(--btn-on);
+      font-size: var(--f-mark);
+      font-weight: 800;
+      line-height: 1;
+    }
+  }
+  .fact-tile > .tile-value {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0;
+    font-size: var(--f-lead);
+    line-height: 1.2;
+  }
+  .fact-tile .tile-name {
+    grid-column: 2;
+    grid-row: 2;
+    color: var(--text-muted);
+    font-size: var(--f-small);
+    line-height: 1.25;
+  }
+  .fact-tile > .tile-hint {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  /* The parts of the page: a name, and the part, straight on the white. */
+  .home-parts {
+    gap: 0;
+    margin-top: 1.625rem;
+  }
+  .portal-sheet .chart-panel > .rounded-2xl.border.bg-surface {
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .portal-sheet .chart-panel .chart-top {
+    flex-wrap: nowrap;
+    align-items: baseline;
+  }
+  .portal-sheet .chart-panel .chart-top h2 {
+    font-size: var(--f-lead);
+    line-height: 1.3;
+
+    & > svg {
+      display: none;
+    }
+  }
+  .portal-sheet .chart-panel .chart-body {
+    margin-top: 0.75rem;
+  }
+  .portal-sheet .see-all.h-7 {
+    height: auto;
+    margin: -0.5rem -0.25rem;
+    border: 0;
+    padding: 0.5rem 0.25rem;
+    font-size: var(--f-text);
+    white-space: nowrap;
+  }
+
+  /* How much she allows: the gauge at the left, and what is in it beside it. */
+  .allowed {
+    display: grid;
+    grid-template-columns: 8.25rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1.25rem;
+    border-radius: var(--card-r);
+    background: var(--soft);
+    padding: 1rem 1.125rem;
+
+    & > :first-child {
+      grid-row: 1 / 3;
+      max-width: none;
+    }
+    & > :first-child > p {
+      font-size: var(--f-page);
+    }
+    & > p {
+      align-self: end;
+      margin: 0;
+      color: var(--text);
+      font-size: var(--f-text);
+      line-height: 1.3;
+    }
+    & > dl {
+      align-self: start;
+      margin: 0.625rem 0 0;
+      border-color: var(--hair);
+      padding-top: 0.625rem;
+    }
+    & > dl > div {
+      flex: 0 1 auto;
+      flex-direction: row-reverse;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 0 0.3125rem;
+      border: 0;
+      padding: 0;
+      text-align: left;
+    }
+    & > dl {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
+      gap: 0.25rem 1rem;
+    }
+    & > dl dd {
+      font-size: var(--f-text);
+    }
+  }
+
+  /* A row: the icon, the name, one line under it, and its state at the end. */
+  .home-row {
+    border: 0;
+  }
+  .portal-sheet :is(.home-row, .clock-rows > li) > a {
+    min-height: 4rem;
+    gap: 0.875rem;
+    border-radius: 1rem;
+    padding: 0.5rem;
+  }
+  .portal-sheet :is(.home-row, .clock-rows > li) > a > .size-8 {
+    width: 2.75rem;
+    height: 2.75rem;
+
+    & > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  .home-row > a > svg {
+    display: none;
+  }
+  .home-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--f-text);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .home-note {
+    overflow: hidden;
+    margin-top: 0.125rem;
+    font-size: var(--f-small);
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-end {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+  .clock-rows {
+    gap: 0;
+  }
+  .clock-rows > li .text-xs {
+    font-size: var(--f-text);
+  }
+  .clock-rows > li .text-xs .text-xs {
+    font-size: var(--f-small);
+  }
+
+  /* =================================================================== lists */
+
+  .portal-sheet .list-tools {
+    gap: 0.625rem;
+    margin-bottom: 0.5rem;
+  }
+  .portal-sheet .list-tools > .tool-search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .portal-sheet .list-tools [role="search"] > .w-64 {
+    width: 100%;
+  }
+  .portal-sheet .list-tools [role="search"] input.control.control {
+    height: 3rem;
+    border-color: transparent;
+    background: var(--soft);
+    padding-left: 2.875rem;
+    font-size: 1rem;
+  }
+  .portal-sheet .list-tools [role="search"] input.control.control:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .portal-sheet .list-tools [role="search"] svg.left-3\.5 {
+    left: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  /* The filters are behind one round button beside the search. */
+  .portal-sheet .list-tools > .more-filters {
+    position: relative;
+    flex: none;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    background: var(--soft);
+    padding: 0;
+
+    & > .more-words {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    & > svg:first-child {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    & > svg:last-child {
+      display: none;
+    }
+    & > .more-count {
+      position: absolute;
+      top: -0.125rem;
+      right: -0.125rem;
+    }
+    &[aria-expanded="true"] {
+      background: var(--rail-top);
+    }
+  }
+  .portal-sheet .list-tools > .tool-break {
+    height: 0;
+    margin-top: -0.625rem;
+  }
+  /* Open, they stand two and two, and every one ends where the next does. */
+  .portal-sheet .list-tools > .tool[data-tool="filter"]:not([hidden]) {
+    flex: 1 1 calc(50% - 0.3125rem);
+    min-width: 0;
+
+    & > * {
+      width: 100%;
+      border-color: var(--hair);
+    }
+    & select {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+      field-sizing: fixed;
+    }
+    &:has(input[type="date"]) {
+      flex-basis: 100%;
+    }
+    & input[type="date"] {
+      flex: 1 1 0;
+      text-align: right;
+    }
+  }
+  /* What else the page offers is a quiet button on its own line... */
+  .portal-sheet .list-tools > .tool-actions {
+    order: 5;
+    flex: 1 1 100%;
+  }
+  .portal-sheet
+    .list-tools.list-tools
+    > .tool-actions.tool-actions
+    > :is(a, button).inline-flex.rounded-full.font-medium {
+    flex: none;
+    min-width: 0;
+    height: 2.5rem;
+    border-color: var(--border);
+    padding-inline: 1rem;
+  }
+  /* ...and what it is mainly for floats over the bar, by the thumb. */
+  .portal-sheet .list-tools > .tool-actions:has(> .from-accent) {
+    display: contents;
+  }
+  .portal-sheet
+    .list-tools.list-tools
+    > .tool-actions.tool-actions
+    > .from-accent.inline-flex.rounded-full.font-medium {
+    position: fixed;
+    right: 0;
+    left: 0;
+    width: fit-content;
+    margin-inline: auto;
+    bottom: calc(var(--bar-h) + 1rem);
+    z-index: 15;
+    height: 3.375rem;
+    gap: 0.5rem;
+    padding: 0 1.375rem 0 1.125rem;
+    font-size: var(--f-text);
+    box-shadow:
+      0 2px 6px rgb(9 21 72 / 0.18),
+      0 12px 24px -8px rgb(9 21 72 / 0.45);
+
+    & > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  .portal-sheet > .w-full:has(.list-tools .from-accent) {
+    padding-bottom: 5.5rem;
+  }
+
+  /* The records: rows on the white, a hair between them from the name on. */
+  .portal-sheet .record-list {
+    gap: 0;
+  }
+  .portal-sheet .rec {
+    --mark: 2.75rem;
+    --gap: 0.875rem;
+    --edge: 0rem;
+    --tail: 2.25rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .portal-sheet .rec[data-late]::before {
+    content: none;
+  }
+  .portal-sheet li + li > .rec > .rec-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto calc(var(--mark) + var(--gap));
+    height: 1px;
+    background: var(--hair);
+  }
+  .portal-sheet .rec-row {
+    gap: 0.5rem var(--gap);
+    min-height: 4.75rem;
+    padding: 0.875rem 0;
+  }
+  .portal-sheet .rec-disc > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .portal-sheet .rec-disc:has(> .rec-mark) > svg {
+    display: none;
+  }
+  .rec-mark {
+    display: block;
+    font-size: var(--f-text);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .portal-sheet .rec-who {
+    align-self: center;
+    grid-column: 2 / 4;
+  }
+  .portal-sheet .rec-link {
+    -webkit-line-clamp: 2;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .portal-sheet .rec-who > .rec-line {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: var(--f-small);
+    line-height: 1.4;
+  }
+  .portal-sheet .rec-ref {
+    display: block;
+    color: var(--text-muted);
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .portal-sheet .rec-more.rec-more {
+    display: block;
+    max-width: none;
+    margin: 0;
+    line-height: 1.4;
+
+    &::before {
+      content: none;
+    }
+    & > .rec-text {
+      -webkit-line-clamp: 1;
+      line-height: 1.4;
+    }
+    &:empty {
+      display: none;
+    }
+  }
+  .portal-sheet .rec-row > .rec-tail {
+    align-self: start;
+    margin-top: 0.25rem;
+  }
+  .portal-sheet .rec-toggle::after {
+    border-radius: 0;
+  }
+  .portal-sheet .rec-toggle > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .portal-sheet .rec-tail > .rec-open {
+    display: none;
+  }
+  .portal-sheet .rec-facts {
+    min-height: var(--ctl-h-row);
+  }
+  /* Nothing but a day under the name: it is the quiet line, and the only one. */
+  .portal-sheet .rec-row:not(:has(> .rec-end, [data-state])) {
+    row-gap: 0.125rem;
+    align-content: center;
+
+    & > .rec-facts {
+      min-height: 0;
+      color: var(--text-muted);
+      font-size: var(--f-small);
+      line-height: 1.4;
+    }
+    & .rec-main {
+      font-weight: 400;
+    }
+    & .rec-ref ~ .rec-more:has(> .rec-text) {
+      display: none;
+    }
+    & > .rec-disc,
+    & > .rec-tail {
+      grid-row: 1 / 3;
+      align-self: center;
+      margin-top: 0;
+    }
+    & > .rec-who {
+      align-self: end;
+    }
+  }
+  .portal-sheet .row-btn {
+    border-color: transparent;
+    background: var(--accent-subtle);
+    padding-inline: 0.875rem;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  /* How long is left: the words carry the number, so no ring is needed. */
+  .portal-sheet .rec-ring {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  /* Open: everything about it on one quiet ground, and the way in under it. */
+  .portal-sheet .rec-panel {
+    margin-bottom: 1rem;
+    border: 0;
+    border-radius: var(--card-r);
+    background: var(--soft);
+    padding: 1.125rem;
+  }
+  .portal-sheet .rec-details {
+    gap: 1rem;
+  }
+  .portal-sheet .rec-note {
+    border-color: var(--hair);
+  }
+  .portal-sheet .rec-panel > .rec-go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.875rem;
+    margin-top: 1.125rem;
+    border-radius: 999px;
+    background: var(--btn-fill);
+    color: var(--btn-on);
+    font-size: var(--f-text);
+    font-weight: 700;
+  }
+
+  /* The foot: all of it on one page needs no pages. */
+  .portal-sheet .list-foot {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 0.75rem;
+    border-top: 1px solid var(--hair);
+    padding: 1rem 0 0;
+
+    /* She can see that these are all of them; it is still read out. */
+    &[data-one] {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      padding: 0;
+    }
+    &[data-one] > nav,
+    &[data-one] :is(label, .rows-choice) {
+      display: none;
+    }
+  }
+
+  /* What is waiting for her: one quiet block over the list. */
+  .portal-sheet .note-line {
+    gap: 0.875rem;
+    border: 0;
+    border-radius: var(--card-r);
+    background: var(--soft);
+    padding: 0.75rem 0.875rem;
+    line-height: 1.4;
+  }
+  .portal-sheet .note-line > .fact-disc {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--surface);
+  }
+
+  /* ========================================================= a record's page */
+
+  /* As a receipt: what it is in a circle, its name, what can be done, and then the
+     facts, each on a line - what at the left, how much at the right. */
+  .record-head {
+    justify-items: center;
+    gap: 0;
+    margin: 0.5rem 0 2rem;
+    text-align: center;
+  }
+  .record-head > .record-picture {
+    width: 4.5rem;
+    height: 4.5rem;
+    min-height: 0;
+    border-radius: 999px;
+
+    & > svg {
+      width: 2.125rem;
+      height: 2.125rem;
+      stroke-width: 1.75;
+    }
+  }
+  .record-head > .record-name {
+    margin-top: 0.875rem;
+
+    & > div {
+      justify-content: center;
+    }
+  }
+  .record-head > .record-acts {
+    width: 100%;
+    margin-top: 1.25rem;
+    gap: 0.625rem;
+  }
+  .portal-frame
+    .portal-sheet
+    .record-acts[data-testid="page-actions"]
+    :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9):not(.from-accent) {
+    height: 2.875rem;
+    border-color: transparent;
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+  }
+  .portal-sheet .record-head > .record-facts.record-facts.border.bg-surface.rounded-2xl {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    border-color: var(--hair);
+    box-shadow: none;
+    padding: 1.5rem 1.125rem 0.375rem;
+    text-align: left;
+
+    & > :not(dl) {
+      padding-bottom: 1.25rem;
+    }
+    &:not(:has(> :not(dl))) {
+      padding-top: 0.375rem;
+    }
+    & > dl {
+      display: block;
+    }
+    & > dl > div {
+      min-height: 3rem;
+      padding-block: 0.75rem;
+    }
+    & > dl > div > span {
+      display: none;
+    }
+    & > dl > div > div {
+      display: flex;
+      flex: 1 1 0;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+    & > dl > div + div,
+    & > :not(dl) + dl > div {
+      border-top: 1px solid var(--hair);
+    }
+    & dt {
+      flex: none;
+      font-size: var(--f-text);
+    }
+    & dd {
+      min-width: 0;
+      text-align: right;
+    }
+  }
+
+  /* Two or three parts: their words side by side, and a short bar under the open one. */
+  .portal-sheet
+    [role="tablist"][role="tablist"]:is(.bg-bg-subtle, .border-b):not(
+      :has(> :nth-child(4))
+    ) {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: calc(100% + 2rem);
+    max-width: none;
+    margin-inline: -1rem;
+    border: 0;
+    border-bottom: 1px solid var(--hair);
+    border-radius: 0;
+    background: none;
+    padding: 0 1rem;
+
+    & > [role="tab"].cursor-pointer,
+    & > [role="tab"],
+    & > [role="tab"]:not([aria-selected="true"], :disabled):hover {
+      position: relative;
+      flex: 1 1 0;
+      justify-content: center;
+      min-height: 3rem;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      padding: 0.25rem 0.25rem;
+      color: var(--text-muted);
+      font-size: var(--f-text);
+      font-weight: 600;
+    }
+    & > [role="tab"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      width: min(5.5rem, 80%);
+      height: 0.1875rem;
+      margin-inline: auto;
+      border-radius: 999px 999px 0 0;
+      background: transparent;
+    }
+    & > [role="tab"][aria-selected="true"] {
+      color: var(--accent-text);
+    }
+    & > [role="tab"][aria-selected="true"]::after {
+      background: var(--accent);
+    }
+    & > [role="tab"] > svg {
+      display: none;
+    }
+    & > [role="tab"] > .tabular {
+      background: var(--accent-subtle);
+      color: var(--accent-text);
+    }
+  }
+
+  /* A part of a page: its name, and what is in it, with no box round them. */
+  .portal-sheet
+    :is(.rounded-2xl, .rounded-lg).border.bg-surface:has(
+      > .bg-\[var\(--card-head\)\]:first-child
+    ) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .portal-sheet .bg-surface > .bg-\[var\(--card-head\)\].border-b:first-child {
+    border: 0;
+    background: none;
+    padding: 0 0 0.75rem;
+
+    & :is(h2, h3) {
+      font-size: var(--f-lead);
+      line-height: 1.3;
+    }
+    & h2 > svg:first-child {
+      display: none;
+    }
+  }
+  .portal-sheet
+    .bg-surface:has(> .bg-\[var\(--card-head\)\]:first-child)
+    > .bg-\[var\(--card-head\)\]
+    ~ :is(.p-5, .px-5) {
+    padding: 0;
+  }
+  .portal-sheet .space-y-4 > * + section:has(> .bg-surface > .bg-\[var\(--card-head\)\]),
+  .portal-sheet .space-y-4 > .right-cards + .public-split {
+    margin-top: 2rem;
+  }
+  /* What is only told is on the quiet ground, with no line round it. */
+  :is(.portal-sheet, .dialog)
+    .border:is(
+      .bg-info-subtle,
+      .bg-success-subtle,
+      .bg-warning-subtle,
+      .bg-accent-subtle
+    ):not(.inline-flex, a, button, label) {
+    border-color: transparent;
+    border-radius: var(--ctl-r);
+    background: var(--soft);
+  }
+
+  /* A purpose, a contact, a right: rows again, a hair between them. */
+  .portal-sheet .purpose-card {
+    border: 0;
+    border-radius: var(--card-r);
+    background: var(--soft);
+    box-shadow: none;
+    padding: 1.125rem;
+
+    & h2 {
+      font-size: 1rem;
+    }
+  }
+  .portal-sheet .purpose-end > .row-btn,
+  .portal-sheet .purpose-end .border {
+    background-color: var(--surface);
+  }
+  .portal-sheet.portal-sheet [data-testid^="contact-"].rounded-xl.rounded-xl.border {
+    margin: 0;
+    border-width: 0;
+    border-color: var(--hair);
+    border-radius: 0;
+    padding: 1rem 0;
+  }
+  .portal-sheet [data-testid^="contact-"] > .flex {
+    column-gap: 0.875rem;
+
+    & > .min-w-0 > p:first-child {
+      color: var(--text);
+      font-size: var(--f-text);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    & > .min-w-0 > p:nth-child(2) {
+      margin-top: 0.125rem;
+      color: var(--text-muted);
+      font-size: var(--f-text);
+      font-weight: 400;
+      line-height: 1.35;
+    }
+  }
+  .portal-sheet [data-testid^="contact-"] > .flex > :last-child > button.h-8 {
+    border-color: transparent;
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+  }
+  /* Its state and its button stand under the words, not under the icon. */
+  .portal-sheet [data-testid^="contact-"] > .flex > :last-child:has(> .px-2.py-0\.5) {
+    flex-basis: 100%;
+    justify-content: space-between;
+    padding-left: 3.625rem;
+  }
+  .portal-sheet.portal-sheet
+    [data-testid^="contact-"]
+    + [data-testid^="contact-"].rounded-xl.rounded-xl.border {
+    border-top-width: 1px;
+  }
+  .portal-sheet .fact-disc {
+    width: 2.75rem;
+    height: 2.75rem;
+
+    & > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  .portal-sheet .right-tile:not(.tick-box) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0.625rem 0;
+
+    & > .fact-disc {
+      background: var(--accent-subtle);
+    }
+  }
+  .portal-sheet .thirds:has(> .right-tile:not(.tick-box)) {
+    gap: 0;
+  }
+  .portal-sheet .ref-line {
+    border-radius: var(--card-r);
+    background: var(--soft);
+  }
+
+  /* =============================================================== my profile */
+
+  .portal-sheet .chosen.border.bg-surface.rounded-lg:has(> .me-head) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* Who she is: her name and how she is reached, her circle, and a landscape. */
+  .portal-sheet .me-head {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    justify-items: stretch;
+    gap: 0 1rem;
+    margin: -0.5rem -1rem 0;
+    background: linear-gradient(var(--page-bg) 20%, var(--wash));
+    padding: 1rem 1.25rem 6.25rem;
+
+    & > .part-name {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+  .me-words {
+    display: block;
+    grid-row: 1;
+    min-width: 0;
+    padding-top: 0.375rem;
+    color: var(--text-muted);
+    font-size: var(--f-text);
+    line-height: 1.5;
+  }
+  .me-words > .me-name {
+    margin-bottom: 0.25rem;
+    color: var(--title);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .portal-sheet .me-face.me-face {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    width: 5rem;
+    height: 5rem;
+    background: var(--accent-subtle);
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 8px 20px -8px rgb(9 21 72 / 0.4);
+    font-size: var(--f-figure);
+
+    &.is-known::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 2px solid var(--surface);
+      border-radius: 999px;
+      background: var(--btn)
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.6 4.6L19 7.5'/></svg>")
+        center / 0.75rem no-repeat;
+    }
+  }
+  .land {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    width: 100%;
+    height: 6rem;
+
+    & .land-far {
+      fill: color-mix(in oklab, var(--viz-one) 26%, var(--surface));
+    }
+    & .land-near {
+      fill: color-mix(in oklab, var(--viz-one) 48%, var(--surface));
+    }
+    & .land-tree {
+      fill: color-mix(in oklab, var(--viz-one) 66%, var(--surface));
+      stroke: color-mix(in oklab, var(--viz-one) 82%, var(--surface));
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    & .land-tree > ellipse {
+      stroke: none;
+    }
+    & :is(.land-sun, .land-cloud, .land-wall) {
+      fill: #ffffff;
+    }
+    & .land-sun {
+      opacity: 0.7;
+    }
+    & :is(.land-roof, .land-door) {
+      fill: var(--accent);
+    }
+  }
+  .dark .land :is(.land-sun, .land-cloud, .land-wall) {
+    opacity: 0.35;
+  }
+
+  /* What is known of her: the icon, what it is, and under it what it says. */
+  .portal-sheet .bg-surface > .me-facts.p-5 {
+    padding: 0.5rem 0 0;
+  }
+  .me-facts > dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+
+    & > :is(dt, dd) {
+      position: relative;
+      padding-left: 3.625rem;
+      line-height: 1.35;
+    }
+    & > dt {
+      padding-top: 0.875rem;
+      color: var(--text);
+      font-size: var(--f-text);
+      font-weight: 600;
+    }
+    & > dd {
+      min-height: 1.375rem;
+      padding-top: 0.125rem;
+      padding-bottom: 0.875rem;
+      color: var(--text-muted);
+      font-size: var(--f-text);
+    }
+    & > dd ~ dt::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 3.625rem;
+      height: 1px;
+      background: var(--hair);
+    }
+    /* Over the landscape already, and among the contacts below. */
+    & > dt:has(+ dd > .me-told),
+    & > dd:has(> .me-told) {
+      display: none;
+    }
+    & .me-icon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 999px;
+      background: var(--accent-subtle);
+      color: var(--accent-text);
+      translate: 0 -50%;
+
+      & > svg {
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+    }
+    & [data-testid="name-view"] {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    & [data-testid="name-view"] > button.h-8 {
+      height: 2.75rem;
+      margin: -1.75rem -0.75rem -0.75rem 0;
+      padding-inline: 0.75rem;
+      font-size: var(--f-text);
+      font-weight: 600;
+    }
+    /* While it is changed, the form has the whole line. */
+    & > dt:has(+ dd > form),
+    & > dd > .me-icon:has(~ form) {
+      display: none;
+    }
+    & > dd:has(> form) {
+      padding: 0.875rem 0 1rem;
+    }
+  }
+  .portal-sheet .grid > .chosen + *,
+  .portal-sheet .grid:has(> .chosen > .me-head) {
+    row-gap: 1.75rem;
+  }
+  /* Where she is signed in: a line to each, what it is over when it was used. */
+  .portal-sheet [role="tabpanel"] .scroll-x:has(> table) {
+    overflow: visible;
+    background: none;
+
+    & > table,
+    & > table > tbody {
+      display: block;
+    }
+    & > table > thead {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    & > table > tbody > tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.125rem 1rem;
+      min-height: 4.25rem;
+      padding-block: 0.75rem;
+    }
+    & > table > tbody > tr + tr {
+      border-top: 1px solid var(--hair);
+    }
+    & > table > tbody > tr > td {
+      border: 0;
+      padding: 0;
+    }
+    & > table > tbody > tr > td:first-child {
+      font-size: var(--f-text);
+    }
+    & > table > tbody > tr > td:nth-child(3) {
+      grid-row: 2;
+      font-size: var(--f-small);
+    }
+    & > table > tbody > tr > td:last-child {
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+  }
+  /* The open tab says it already. */
+  .portal-sheet .grid:has(> .chosen > .me-head) [role="tabpanel"] h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* ================================================================== sheets */
+
+  .portal-frame ~ * .dialog.dialog-in,
+  :root:has(.portal-frame) .dialog.dialog-in {
+    border: 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+  }
+  :root:has(.portal-frame) .dialog.dialog-in > .dialog-head {
+    border: 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    padding: 1.5rem 1.25rem 0.5rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.625rem;
+      left: 50%;
+      width: 2.25rem;
+      height: 0.25rem;
+      border-radius: 999px;
+      background: var(--border-strong);
+      translate: -50% 0;
+    }
+    & > .form-disc {
+      display: none;
+    }
+    & h2 {
+      font-size: var(--f-page);
+      line-height: 1.25;
+    }
+  }
+  :root:has(.portal-frame) .dialog-body .form-foot {
+    border: 0;
+
+    & > :is(button, a).inline-flex.rounded-full.font-medium {
+      height: 3.125rem;
+      font-size: var(--f-text);
+    }
+  }
+
+  /* ======================================================= pages without signing in */
+
+  .portal-bar.public-bar {
+    background: var(--page-bg);
+  }
+  .public-bar .public-in > :is(:first-child, nav),
+  .public-bar .public-in > :is(:first-child, nav) * {
+    white-space: nowrap;
+  }
+  .public-bar .public-link.is-door {
+    background: var(--accent-subtle);
+    box-shadow: none;
+  }
+  .public-body {
+    padding-block: 0.75rem 2rem;
+  }
+  .public-head {
+    display: block;
+    margin-bottom: 1.5rem;
+
+    & > .title-disc {
+      display: none;
+    }
+    & .page-title {
+      padding: 0;
+      font-size: var(--f-figure);
+      line-height: 1.2;
+    }
+  }
+  .public-lede {
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+  /* A heading and its part, straight on the white. */
+  .portal-sheet .chosen.chosen:not(.side-note) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .portal-sheet .chosen > .chosen-head {
+    display: block;
+    background: none;
+    padding: 0 0 1rem;
+
+    & > .chosen-disc {
+      display: none;
+    }
+    & :is(h1, h2) {
+      font-size: var(--f-page);
+      line-height: 1.25;
+    }
+  }
+  /* What goes with it - the language it is read in - on a line of its own. */
+  .portal-sheet .chosen-head > .flex:last-child:not(:first-child, .min-w-0) {
+    margin-top: 1rem;
+
+    & > * {
+      width: 100%;
+    }
+    & select {
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto;
+    }
+  }
+  .portal-sheet .chosen > .chosen-body {
+    padding: 0;
+  }
+  .portal-sheet .chosen + .chosen {
+    margin-top: 2.25rem;
+  }
+  .public-split,
+  .notice-grid {
+    gap: 2.25rem;
+
+    & > .chosen + .chosen {
+      margin-top: 0;
+    }
+  }
+  /* One thing to do is as wide as the screen; two share it. */
+  .portal-sheet .chosen-body > :is(a, button).inline-flex.rounded-full,
+  .portal-sheet .chosen-body > form > :is(a, button).inline-flex.rounded-full.from-accent {
+    width: 100%;
+  }
+  .portal-sheet
+    :is(.chosen-body, .public-message)
+    .flex-wrap
+    > :is(a, button).inline-flex.rounded-full.font-medium {
+    flex: 1 1 auto;
+  }
+  .portal-sheet
+    :is(.chosen-body, .public-message, .notice-foot)
+    :is(a, button).inline-flex.rounded-full.font-medium.h-9 {
+    height: 3rem;
+  }
+  .public-message {
+    padding: 1.5rem 0;
+
+    & > .flex {
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+  }
+  .public-body .flex.justify-end:has(> button:only-child) {
+    justify-content: flex-start;
+  }
+  .portal-sheet :is(.otp, .otp-boxes) {
+    max-width: none;
+  }
+  .portal-sheet .purpose-answer > label {
+    min-height: 2.875rem;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .portal-sheet .notice-facts {
+    gap: 0;
+
+    & > div {
+      border: 0;
+      border-top: 1px solid var(--hair);
+      border-radius: 0;
+      padding: 0.875rem 0;
+    }
+  }
+  .portal-sheet .notice-foot {
+    margin-top: 1rem;
+    border-color: var(--hair);
+    background: none;
+    padding: 1rem 0 0;
+  }
+  .portal-sheet .notice-links a {
+    padding: 0.5625rem 1rem;
+  }
+  .portal-sheet .item-line {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.25rem 0.875rem;
+    border: 0;
+    border-top: 1px solid var(--hair);
+    border-radius: 0;
+    padding: 0.875rem 0;
+  }
+  /* What can be asked for, and the other ways on: rows. */
+  .right-cards {
+    gap: 0;
+  }
+  .portal-sheet .right-card {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.125rem 0.875rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0.75rem 0;
+
+    & > .pick-disc {
+      grid-row: 1 / 3;
+    }
+    & > h2 {
+      flex-wrap: nowrap;
+      font-size: 1rem;
+    }
+    & > p {
+      font-size: var(--f-small);
+      line-height: 1.45;
+    }
+  }
+  .portal-sheet .pick-disc {
+    width: 2.75rem;
+    height: 2.75rem;
+
+    & > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  .portal-sheet .side-fill {
+    gap: 0;
+
+    & > :is(.pick, .side-note) {
+      border: 0;
+      border-top: 1px solid var(--hair);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      padding: 1rem 0;
+    }
+    & > .pick {
+      grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+      column-gap: 0.875rem;
+    }
+    & .pick-name {
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+    & .pick-end {
+      align-self: center;
+    }
+  }
+  .portal-sheet .side-note h2 {
+    font-size: 1rem;
+
+    & > svg:first-child {
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: 0.25rem;
+      padding: 0.75rem;
+    }
+  }
+  .portal-sheet .side-note > :not(h2) {
+    display: block;
+    margin-left: 3.625rem;
+  }
+  .portal-sheet .side-note h2 {
+    align-items: flex-start;
+    min-height: 2.75rem;
+    margin-bottom: -1.25rem;
+    line-height: 1.4;
+  }
+  .portal-sheet :is(.told, .told-steps > li) {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  .portal-sheet .chosen > .chosen-body ~ p.px-5 {
+    margin-top: 1.25rem;
+    padding: 0;
+  }
+
+  /* The manual: chapters one under the other, a line between them. */
+  .portal-help > header {
+    background: var(--page-bg);
+    border-color: transparent;
+  }
+  .portal-help .aurora {
+    display: none;
+  }
+  .portal-help main section.border-b > .text-center {
+    padding: 1rem 1rem 1.5rem;
+    text-align: left;
+
+    & > p:first-child {
+      display: none;
+    }
+    & > h1 {
+      margin: 0;
+      font-size: var(--f-figure);
+      line-height: 1.2;
+    }
+    & > h1 + p {
+      margin-top: 0.5rem;
+      font-size: var(--f-text);
+      line-height: 1.5;
+    }
+    & > .mt-8 {
+      margin-top: 1.25rem;
+    }
+  }
+  .portal-help main section[id].border.bg-surface {
+    border-width: 1px 0 0;
+    border-color: var(--hair);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    padding: 1.5rem 0 0.5rem;
+  }
+  .ask-foot > :is(button, div:has(> button)),
+  .ask-foot .from-accent {
+    width: 100%;
+  }
+}
+
+/* The narrowest phones. */
+@media (max-width: 23.99rem) {
+  .portal-frame .face-name {
+    font-size: 0.75rem;
+  }
+  .portal-frame :is(.face, .tile) {
+    padding-inline: 0;
+  }
+  .portal-frame .portal-sheet .fact-tile.fact-tile {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.625rem;
+
+    & .tile-disc.tile-disc {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+  .portal-frame .allowed {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-inline: 1rem;
+
+    & > dl {
+      column-gap: 0.625rem;
+    }
+    & > dl dt {
+      font-size: 0.75rem;
+    }
+    & > :first-child > p {
+      font-size: var(--f-head);
+    }
+  }
+  .portal-frame .purpose-answer {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    & > label {
+      padding-inline: 1rem;
+    }
+  }
+}
+
+/* The line that comes under a bar when the page has moved under it. */
+@keyframes bar-line {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    box-shadow: 0 1px 0 var(--hair);
+  }
+}
+@keyframes bar-fill {
+  to {
+    background-color: var(--page-bg);
+    box-shadow: 0 1px 0 var(--hair);
+  }
+}
+/* The picture on Home: its people come up, what floats comes in and sways a little. */
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+@keyframes home-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes home-sway {
+  to {
+    transform: translateY(-0.4375rem);
+  }
+}

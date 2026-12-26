@@ -32,6 +32,9 @@ interface AuthContextValue {
   isResolved: boolean;
   /** Password accepted, MFA outstanding. */
   needsMfa: boolean;
+  /** Why it is not known whether anybody is signed in: the server failed, or
+   *  did not answer. Not the same as nobody, so not a reason to sign in again. */
+  failure: ApiError | null;
   role: Role | null;
   can: (section: string) => boolean;
   refresh: () => Promise<void>;
@@ -116,6 +119,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // query already holds the answer, and a copy of it is a second source of truth
   // that is briefly wrong on every transition.
   const needsMfa = query.error instanceof ApiError && query.error.needsMfa;
+  const failure =
+    query.error instanceof ApiError && query.error.isTransient ? query.error : null;
 
   // One redirect for the whole app, wired into the HTTP client so a 401 from any
   // request lands here rather than in thirty catch blocks.
@@ -162,12 +167,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isLoading: query.isLoading,
       isResolved: !query.isLoading && (query.isFetched || isPublic(pathname)),
       needsMfa,
+      failure,
       role: me?.role ?? null,
       can,
       refresh,
       signOut,
     }),
-    [me, query.isLoading, query.isFetched, pathname, needsMfa, can, refresh, signOut],
+    [
+      me,
+      query.isLoading,
+      query.isFetched,
+      pathname,
+      needsMfa,
+      failure,
+      can,
+      refresh,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -184,12 +200,15 @@ export function RequireAuth({
   children,
   roles,
   fallback,
+  failed,
 }: {
   children: React.ReactNode;
   roles?: Role[];
   fallback?: React.ReactNode;
+  /** In place of everything, while who is signed in cannot be asked. */
+  failed: (error: ApiError) => React.ReactNode;
 }) {
-  const { me, isResolved, needsMfa, signOut } = useAuth();
+  const { me, isResolved, needsMfa, failure, signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -201,10 +220,12 @@ export function RequireAuth({
       router.replace(`/sign-in/verify?next=${encodeURIComponent(pathname)}`);
       return;
     }
-    if (!me) {
+    if (!me && !failure) {
       router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
     }
-  }, [isResolved, me, needsMfa, router, pathname]);
+  }, [isResolved, me, needsMfa, failure, router, pathname]);
+
+  if (isResolved && !me && failure) return <>{failed(failure)}</>;
 
   if (!isResolved || !me) return <>{fallback ?? null}</>;
 
@@ -222,7 +243,7 @@ export function RequireAuth({
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
             href={config.subjectPortalUrl}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white"
+            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white"
           >
             Go to the consent portal
           </a>

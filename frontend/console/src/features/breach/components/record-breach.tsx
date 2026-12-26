@@ -13,6 +13,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { FormGrid, FormSection, FormSections } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { addBreachAttachment, recordBreach } from "@/features/breach/api";
 import { AttachmentRows, type PendingAttachment } from "@/features/breach/components/attachments";
@@ -84,7 +86,7 @@ function Choose({
   onChange: (uuid: string) => void;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <FormGrid>
       <Field label={`Find the ${label.toLowerCase()}`} hint="Name or code">
         {(p) => <Input {...p} value={q} onChange={(e) => setQ(e.target.value)} />}
       </Field>
@@ -100,7 +102,7 @@ function Choose({
           </Select>
         )}
       </Field>
-    </div>
+    </FormGrid>
   );
 }
 
@@ -203,57 +205,65 @@ export function RecordBreachForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-4">
-      <Field label="Title" hint="A few words the office will know it by" required>
-        {(p) => <Input {...p} value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />}
-      </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="First noticed" hint="When it was detected. Starts the CERT-In clock" required>
-          {(p) => (
-            <Input {...p} type="datetime-local" value={detected} max={nowLocal()} onChange={(e) => setDetected(e.target.value)} />
-          )}
-        </Field>
-        <Field label="Began" hint="If known. An assessment can revise it">
-          {(p) => <Input {...p} type="datetime-local" value={began} max={detected || nowLocal()} onChange={(e) => setBegan(e.target.value)} />}
-        </Field>
-      </div>
-      <Field label="Where it occurred" required>
-        {(p) => (
-          <Select
-            {...p}
-            value={kind}
-            onChange={(e) => {
-              setKind(e.target.value as BreachLocationKind);
-              setTarget("");
-            }}
+    <form method="post" onSubmit={submit}>
+      <FormSections>
+        <FormSection title="The incident">
+          <Field label="Title" hint="A few words the office will know it by" required wide>
+            {(p) => <Input {...p} value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />}
+          </Field>
+          <Field label="First noticed" hint="When it was detected. Starts the CERT-In clock" required>
+            {(p) => (
+              <Input {...p} type="datetime-local" value={detected} max={nowLocal()} onChange={(e) => setDetected(e.target.value)} />
+            )}
+          </Field>
+          <Field label="Began" hint="If known. An assessment can revise it">
+            {(p) => <Input {...p} type="datetime-local" value={began} max={detected || nowLocal()} onChange={(e) => setBegan(e.target.value)} />}
+          </Field>
+        </FormSection>
+        <FormSection title="Where">
+          <Field label="Where it occurred" required wide>
+            {(p) => (
+              <Select
+                {...p}
+                value={kind}
+                onChange={(e) => {
+                  setKind(e.target.value as BreachLocationKind);
+                  setTarget("");
+                }}
+              >
+                {places.map((k) => (
+                  <option key={k} value={k}>
+                    {LOCATION_COPY[k]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          {kind === "processor" && <ProcessorPicker value={target} onChange={setTarget} />}
+          {kind === "data_source" && <SourcePicker value={target} onChange={setTarget} />}
+          <Field
+            label="Location details"
+            hint={kind === "other" ? "Which store or system" : "Optional: the system, the file, the device"}
+            required={kind === "other"}
           >
-            {places.map((k) => (
-              <option key={k} value={k}>
-                {LOCATION_COPY[k]}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      {kind === "processor" && <ProcessorPicker value={target} onChange={setTarget} />}
-      {kind === "data_source" && <SourcePicker value={target} onChange={setTarget} />}
-      <Field
-        label="Location details"
-        hint={kind === "other" ? "Which store or system" : "Optional: the system, the file, the device"}
-        required={kind === "other"}
-      >
-        {(p) => <Textarea {...p} value={detail} onChange={(e) => setDetail(e.target.value)} />}
-      </Field>
-      <LoggedFields value={logged} onChange={setLogged} cyber={cyber} onCyber={setCyber} />
-      <AttachmentRows rows={files} onChange={setFiles} />
-      <div className="flex justify-end gap-2">
+            {(p) => <Textarea {...p} rows={2} value={detail} onChange={(e) => setDetail(e.target.value)} />}
+          </Field>
+        </FormSection>
+        <FormSection title="What is known so far">
+          <LoggedFields value={logged} onChange={setLogged} cyber={cyber} onCyber={setCyber} />
+        </FormSection>
+        <FormSection title="Attachments" columns={1}>
+          <AttachmentRows rows={files} onChange={setFiles} />
+        </FormSection>
+      </FormSections>
+      <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>
         <Button type="submit" variant="primary" disabled={!ready} loading={record.isPending}>
           Log the incident
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

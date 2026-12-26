@@ -62,10 +62,10 @@ beforeEach(() => {
 });
 
 describe("RequestPage", () => {
-  it("opens on the next step, ahead of the request; identity and holders have tabs", async () => {
+  it("names the next step above the tabs, and offers it once; identity and holders have tabs", async () => {
     serve(verified);
     render(<RequestPage />);
-    const next = await screen.findByRole("heading", { name: "Next step" });
+    const next = await screen.findByRole("region", { name: "Next step" });
     const theRequest = screen.getByRole("heading", { name: "The request" });
     const follows = (a: Element, b: Element) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -78,11 +78,11 @@ describe("RequestPage", () => {
       screen.getByRole("tab", { name: /Identity & classification/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Holders/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /In progress/ })).toBeEnabled();
-    expect(screen.getByRole("link", { name: /Move to in progress/i })).toHaveAttribute(
-      "href",
-      "#actions",
-    );
+    // The bar makes the one move open, so it is not offered again under the tabs.
+    expect(screen.getAllByRole("button", { name: /In progress/i })).toHaveLength(1);
+    expect(
+      screen.queryByRole("heading", { name: "What happens next" }),
+    ).not.toBeInTheDocument();
   });
 
   it("says there is nothing to respond with yet, rather than an empty form", async () => {
@@ -218,7 +218,7 @@ describe("RequestPage", () => {
       window.history.replaceState(null, "", `/requests/${UUID}`);
       serve({ ...verified, ...over });
       const { unmount } = render(<RequestPage />);
-      await screen.findByRole("heading", { name: "Next step" });
+      await screen.findByRole("heading", { name: "The request" });
       expect(
         screen.queryByRole("heading", { name: "Reports from the public link" }),
       ).not.toBeInTheDocument();

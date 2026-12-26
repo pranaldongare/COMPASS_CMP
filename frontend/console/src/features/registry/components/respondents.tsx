@@ -13,7 +13,8 @@
 import { Building2, Monitor, Plus, UserRoundX } from "lucide-react";
 import * as React from "react";
 
-import { useDialogPart } from "@/components/ui/dialog";
+import { Choice, ChoiceGroup, FormGrid } from "@/components/forms/layout";
+import { DialogFooter, useDialogPart } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -23,6 +24,7 @@ import {
   Select,
   Skeleton,
 } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { useAddRespondent, useRemoveRespondent, useRespondents } from "@/features/registry";
 import { useStaff } from "@/features/users/queries";
 import { humanise } from "@/lib/format";
@@ -78,14 +80,6 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
 
   return (
     <div className="space-y-4">
-      <Alert tone="info">
-        <p className="text-sm">
-          {processor.is_in_house
-            ? "In-house: a respondent is a CMP account. A ticket addressed to them is in their console the moment it is issued, and they return it there."
-            : "Third party: usually a name and an address there, mailed and tracked by hand on the request. Where one of our own people represents this processor, name their account instead and the ticket goes to their console."}
-        </p>
-      </Alert>
-
       {respondents.isLoading && <Skeleton className="h-16" />}
       {respondents.error && <Alert tone="danger">{respondents.error.userMessage()}</Alert>}
       {respondents.data && respondents.data.length === 0 && (
@@ -94,12 +88,9 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
         </p>
       )}
       {respondents.data && respondents.data.length > 0 && (
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="kept">
           {respondents.data.map((rs) => (
-            <li
-              key={rs.respondent_uuid}
-              className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-            >
+            <li key={rs.respondent_uuid} className="flex-wrap justify-between">
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {rs.name}
@@ -115,7 +106,7 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
                     </Badge>
                   )}
                 </p>
-                <p className="text-xs text-text-muted">{rs.contact}</p>
+                <p className="text-xs text-text-muted">{softBreak(rs.contact)}</p>
               </div>
               {canEdit && (
                 <Button
@@ -146,40 +137,29 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
           method="post"
           onSubmit={submit}
           noValidate
-          className="space-y-3 border-t border-border pt-4"
+          className="form-stack border-t border-border pt-4"
         >
           {error && <Alert tone="danger">{error}</Alert>}
           {!processor.is_in_house && (
-            <fieldset className="space-y-1">
-              <legend className="text-sm font-medium">Who answers for them</legend>
-              <div className="flex flex-wrap gap-4 text-sm">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="respondent-shape"
-                    checked={!asAccount}
-                    onChange={() => setAsAccount(false)}
-                  />
-                  Somebody at the third party, by email
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="respondent-shape"
-                    checked={asAccount}
-                    onChange={() => setAsAccount(true)}
-                  />
-                  One of our own accounts, in the console
-                </label>
-              </div>
-            </fieldset>
+            <ChoiceGroup label="Who answers for them" columns={2}>
+              <Choice
+                name="respondent-shape"
+                icon={Building2}
+                title="Somebody at the third party, by email"
+                checked={!asAccount}
+                onChange={() => setAsAccount(false)}
+              />
+              <Choice
+                name="respondent-shape"
+                icon={Monitor}
+                title="One of our own accounts, in the console"
+                checked={asAccount}
+                onChange={() => setAsAccount(true)}
+              />
+            </ChoiceGroup>
           )}
           {useAccount ? (
-            <Field
-              label="Account"
-              hint="An active member of staff. Their name and address follow from the account."
-              required
-            >
+            <Field label="Account" hint="An active member of staff." required>
               {(p) => (
                 <Select
                   {...p}
@@ -196,7 +176,7 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
               )}
             </Field>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <FormGrid>
               <Field label="Name" required>
                 {(p) => (
                   <Input
@@ -218,18 +198,19 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
                   />
                 )}
               </Field>
-            </div>
+            </FormGrid>
           )}
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            loading={add.isPending}
-            disabled={useAccount ? !userUuid : !name.trim() || !contact.trim()}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Add respondent
-          </Button>
+          <DialogFooter>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={add.isPending}
+              disabled={useAccount ? !userUuid : !name.trim() || !contact.trim()}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Add respondent
+            </Button>
+          </DialogFooter>
         </form>
       )}
     </div>

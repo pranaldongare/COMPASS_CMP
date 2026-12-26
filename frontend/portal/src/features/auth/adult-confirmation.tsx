@@ -33,10 +33,10 @@ export function AdultConfirmation({
   const errorId = "adult-confirmed-error";
   return (
     <div>
-      <label className="flex items-start gap-2 text-sm">
+      <label className="tick-box">
         <input
           type="checkbox"
-          className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
+          className="tick"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           aria-required="true"
@@ -44,14 +44,14 @@ export function AdultConfirmation({
         />
         <span>
           {ADULT_CONFIRMATION_TEXT}
-          <span className="block text-xs text-text-subtle">
+          <span className="tick-note">
             The law protects people under 18 differently, and we cannot open an account or
             record a consent for them.
           </span>
         </span>
       </label>
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-sm text-danger-text">
+        <p id={errorId} role="alert" className="mt-1.5 text-xs text-danger-text">
           {error}
         </p>
       )}

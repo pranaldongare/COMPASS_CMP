@@ -15,25 +15,28 @@
  */
 "use client";
 
-import { Download, MessageSquare, Send } from "lucide-react";
+import {
+  ClipboardList,
+  Download,
+  FileStack,
+  Inbox,
+  ListChecks,
+  MessageSquare,
+  Send,
+} from "lucide-react";
 import * as React from "react";
 
 import { ChangeDate } from "@/components/data-display/change-date";
+import { ChosenHead, Part } from "@/components/data-display/pick-list";
 import { FileInput } from "@/components/forms";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
   Field,
-  Table,
-  Td,
   Textarea,
-  Th,
-  Tr,
 } from "@/components/ui/primitives";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import {
@@ -110,25 +113,25 @@ export function TicketView({
   );
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <CardTitle className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm">{t.reference}</span>
-              <Badge tone={TONE[t.state] ?? "neutral"} dot={false}>
-                {t.state_label}
-              </Badge>
-            </CardTitle>
-            <p className="mt-1 text-xs text-text-muted">For {t.label}</p>
-          </div>
-          {t.due_at && (
-            <p className={t.overdue ? "text-sm font-medium text-danger-text" : "text-sm text-text-muted"}>
-              Answer by {formatDate(t.due_at)}
-            </p>
-          )}
-        </CardHeader>
-        <CardBody className="space-y-4">
+    <div className="space-y-4">
+      <section className="chosen chart-in">
+        <ChosenHead
+          icon={Inbox}
+          title={t.reference}
+          note={
+            <>
+              For {t.label}
+              {t.due_at && ` · answer by ${formatDate(t.due_at)}`}
+              {t.overdue && " · overdue"}
+            </>
+          }
+          state={
+            <Badge tone={TONE[t.state] ?? "neutral"} dot>
+              {t.state_label}
+            </Badge>
+          }
+        />
+        <div className="chosen-body space-y-5">
           <StateNote detail={detail} />
           {/* More time, with the reason, as a holder in the console has
               (2026-11-12): no approval is asked, and the office is told. */}
@@ -153,13 +156,14 @@ export function TicketView({
               }}
             />
           )}
-          <section>
-            <h2 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">What you are asked</h2>
-            <p className="mt-1 text-sm whitespace-pre-wrap">{t.instruction ?? "See the messages below."}</p>
-          </section>
+          <Part icon={ClipboardList} title="What you are asked">
+            <p className="text-sm whitespace-pre-wrap">
+              {t.instruction ?? "See the messages below."}
+            </p>
+          </Part>
           <Items items={detail.items} />
           {t.return_summary && (
-            <section className="rounded-md bg-bg-inset p-3 text-sm">
+            <section className="said is-mine text-sm">
               <p className="flex flex-wrap items-center gap-2 font-medium">
                 Your answer{t.returned_at && ` · ${formatDateTime(t.returned_at)}`}
                 {t.return_outcome && (
@@ -174,12 +178,12 @@ export function TicketView({
               <p className="mt-1 whitespace-pre-wrap">{t.return_summary}</p>
             </section>
           )}
-        </CardBody>
-      </Card>
+        </div>
+      </section>
 
       {open ? (
-        <Card>
-          <CardBody>
+        <section className="chosen chart-in">
+          <div className="chosen-body">
             <Tabs
               value={tab}
               onValueChange={(next) => setTab(next as "answer" | "messages")}
@@ -201,15 +205,13 @@ export function TicketView({
                 {messages}
               </TabPanel>
             </Tabs>
-          </CardBody>
-        </Card>
+          </div>
+        </section>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Messages</CardTitle>
-          </CardHeader>
-          <CardBody>{messages}</CardBody>
-        </Card>
+        <section className="chosen chart-in">
+          <ChosenHead icon={MessageSquare} title="Messages" />
+          <div className="chosen-body">{messages}</div>
+        </section>
       )}
     </div>
   );
@@ -251,35 +253,25 @@ function whatToDo(i: HolderItem): string {
 function Items({ items }: { items: HolderItem[] }) {
   if (items.length === 0) return null;
   return (
-    <section className="space-y-2">
-      <h2 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">
-        What to do with each item · {items.length}
-      </h2>
-      <Table>
-        <caption className="sr-only">What to do with each item</caption>
-        <thead>
-          <tr>
-            <Th>Item</Th>
-            <Th>Collected</Th>
-            <Th>What to do</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((i) => (
-            <Tr key={i.item_uuid}>
-              <Td>
-                <span className="font-mono text-xs">{i.source_asset_ref}</span>
-                <span className="block text-xs text-text-muted">
-                  {i.asset_type} · {i.source_name} · {i.project_name}
-                </span>
-              </Td>
-              <Td className="whitespace-nowrap text-text-muted">{formatDate(i.collected_on)}</Td>
-              <Td className="font-medium">{whatToDo(i)}</Td>
-            </Tr>
-          ))}
-        </tbody>
-      </Table>
-    </section>
+    <Part icon={ListChecks} title={`What to do with each item · ${items.length}`}>
+      <ul className="space-y-2">
+        {items.map((i) => (
+          <li key={i.item_uuid} className="item-line">
+            <span aria-hidden="true" className="fact-disc">
+              <FileStack />
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold wrap-anywhere">{i.source_asset_ref}</p>
+              <p className="text-xs text-text-muted">
+                {i.asset_type} · {i.source_name} · {i.project_name} · collected{" "}
+                {formatDate(i.collected_on)}
+              </p>
+            </div>
+            <p className="item-do">{whatToDo(i)}</p>
+          </li>
+        ))}
+      </ul>
+    </Part>
   );
 }
 
@@ -298,10 +290,10 @@ function Thread({ token, messages }: { token: string; messages: HolderMessage[] 
           key={m.message_uuid}
           className={
             m.author_side === "holder"
-              ? "ml-8 rounded-md border border-accent-border bg-accent-subtle p-3 text-sm"
+              ? "said is-mine ml-8"
               : m.author_side === "system"
-                ? "rounded-md bg-bg-inset p-3 text-sm"
-                : "mr-8 rounded-md border border-border p-3 text-sm"
+                ? "said is-system"
+                : "said mr-8"
           }
         >
           <p className="text-xs text-text-muted">
@@ -313,7 +305,7 @@ function Thread({ token, messages }: { token: string; messages: HolderMessage[] 
           {m.evidence_hash && (
             <button
               type="button"
-              className="mt-2 inline-flex items-center gap-1 text-xs text-accent-text underline underline-offset-2"
+              className="text-link mt-2 inline-flex items-center gap-1"
               onClick={async () => {
                 const got = await downloadFile(token, m.message_uuid);
                 saveBlob(got.blob, m.evidence_name ?? got.filename);
@@ -339,7 +331,7 @@ function MessageBox({ token, onSent }: { token: string; onSent: (next: HolderTic
     <form
       method="post"
       noValidate
-      className="space-y-3"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!body.trim()) return;
@@ -362,13 +354,13 @@ function MessageBox({ token, onSent }: { token: string; onSent: (next: HolderTic
         {(p) => <Textarea {...p} rows={3} maxLength={20_000} value={body} onChange={(e) => setBody(e.target.value)} />}
       </Field>
       <FileInput label="Attach a file" hint="Optional. PDF, image, CSV or text, up to 25 MB." accept={ACCEPT} maxBytes={MAX} file={file} onChange={setFile} />
-      <div className="flex flex-wrap items-center gap-3">
+      <DialogFooter>
+        {note && <span className="text-xs text-text-muted" role="status">{note}</span>}
         <Button type="submit" variant="secondary" loading={pending} disabled={!body.trim()}>
           <MessageSquare className="size-4" aria-hidden="true" />
           Send message
         </Button>
-        {note && <span className="text-xs text-text-muted" role="status">{note}</span>}
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -393,7 +385,7 @@ function AnswerForm({
     <form
       method="post"
       noValidate
-      className="space-y-4 rounded-md border border-accent-border bg-accent-subtle/40 p-4"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!outcome || !summary.trim()) return;
@@ -408,38 +400,33 @@ function AnswerForm({
         }
       }}
     >
-      <div>
-        <h2 className="text-sm font-semibold">Your answer to the Privacy Office</h2>
-        <p className="mt-0.5 text-xs text-text-muted">
-          This is what answers the ticket. The office reviews it, then accepts it or sends it back.
-        </p>
-      </div>
       {sentBack && (
         <Alert tone="warning" title="Sent back to you">
           {sentBack}
         </Alert>
       )}
       {error && <Alert tone="danger">{error}</Alert>}
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">1 · What was done?</legend>
+      <ChoiceGroup label="1 · What was done?" hint="Only “Completed” counts as done." columns={2}>
         {(Object.keys(OUTCOME_COPY) as ReturnOutcome[]).map((o) => (
-          <label key={o} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="outcome" className="size-4" checked={outcome === o} onChange={() => setOutcome(o)} />
-            {OUTCOME_COPY[o]}
-          </label>
+          <Choice
+            key={o}
+            name="outcome"
+            title={OUTCOME_COPY[o]}
+            checked={outcome === o}
+            onChange={() => setOutcome(o)}
+          />
         ))}
-        <p className="text-xs text-text-muted">Only “Completed” counts as done. If it is partially done or not applicable, say why below.</p>
-      </fieldset>
+      </ChoiceGroup>
       <Field label="2 · What you hold, and what you did" required>
         {(p) => <Textarea {...p} rows={4} maxLength={20_000} value={summary} onChange={(e) => setSummary(e.target.value)} />}
       </Field>
       <FileInput label="3 · Proof" hint="Optional. PDF, image, CSV or text, up to 25 MB." accept={ACCEPT} maxBytes={MAX} file={file} onChange={setFile} />
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button type="submit" variant="primary" loading={pending} disabled={!outcome || !summary.trim()}>
           <Send className="size-4" aria-hidden="true" />
           Submit answer
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

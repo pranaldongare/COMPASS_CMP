@@ -7,10 +7,11 @@
  */
 "use client";
 
-import { Check, Lock } from "lucide-react";
+import { Building2, Lock, Target, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { Choice, ChoiceGroup, FormGrid, FormSteps } from "@/components/forms/layout";
 import { DialogFooter, useDialogSaved } from "@/components/ui/dialog";
 import {
   Alert,
@@ -30,7 +31,12 @@ import { todayLocal } from "@/lib/dates";
 import { RichEditor } from "@/components/rich-editor";
 import { writtenLength } from "@/lib/rich-text";
 
-const STEPS = ["What", "Purposes", "Description", "Link"] as const;
+const STEPS = [
+  { label: "What" },
+  { label: "Purposes" },
+  { label: "Description" },
+  { label: "Link" },
+] as const;
 
 function messageOf(err: unknown, fallback: string): string {
   return err && typeof err === "object" && "userMessage" in err
@@ -55,42 +61,35 @@ export function PurposePicker({
   chosen: string[];
   onChange: (next: string[]) => void;
 }) {
+  const fixed = version.purposes.some((p) => p.is_mandatory);
   return (
-    <fieldset className="space-y-1.5">
-      <legend className="mb-2 text-sm text-text-muted">
-        A purpose marked with a lock is mandatory on this version and is always included.
-      </legend>
+    <ChoiceGroup
+      label="Purposes"
+      hint={fixed ? "A locked one is always included." : undefined}
+      columns={1}
+    >
       {version.purposes.map((p) => {
         const on = p.is_mandatory || chosen.includes(p.purpose_uuid);
         return (
-          <label
+          <Choice
             key={p.purpose_uuid}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-sm has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle"
-          >
-            <input
-              type="checkbox"
-              checked={on}
-              disabled={p.is_mandatory}
-              onChange={() =>
-                onChange(
-                  on
-                    ? chosen.filter((u) => u !== p.purpose_uuid)
-                    : [...chosen, p.purpose_uuid],
-                )
-              }
-              className="size-4 rounded border-border-strong accent-[var(--accent)]"
-            />
-            <span className="flex-1">{p.name}</span>
-            {p.is_mandatory && (
-              <span className="flex items-center gap-1 text-2xs text-text-muted">
-                <Lock className="size-3" aria-hidden="true" />
-                mandatory
-              </span>
-            )}
-          </label>
+            kind="checkbox"
+            icon={p.is_mandatory ? Lock : Target}
+            title={p.name}
+            note={p.is_mandatory ? "Mandatory" : undefined}
+            checked={on}
+            disabled={p.is_mandatory}
+            onChange={() =>
+              onChange(
+                on
+                  ? chosen.filter((u) => u !== p.purpose_uuid)
+                  : [...chosen, p.purpose_uuid],
+              )
+            }
+          />
         );
       })}
-    </fieldset>
+    </ChoiceGroup>
   );
 }
 
@@ -168,7 +167,7 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
             It can be read back from the activity&apos;s page.
           </p>
         </Alert>
-        <div className="flex items-center gap-2 rounded-md border border-border p-2">
+        <div className="link-shown flex items-center gap-2">
           <Mono className="min-w-0 flex-1 truncate text-xs">{made.url_path}</Mono>
           <CopyLinkButton link={{ url_path: made.url_path, status: "active" }} />
         </div>
@@ -194,179 +193,189 @@ export function ActivityWizard({ onDone }: { onDone: () => void }) {
     return (
       <Alert tone="info" title="Nothing to make an activity from yet">
         <p className="text-sm">
-          You are assigned to no active category, or none has an approved template version. The
-          administrator assigns categories; Legal approves the versions.
+          You are assigned to no active category, or none has an approved template version.
+          The administrator assigns categories; Legal approves the versions.
         </p>
       </Alert>
     );
   }
 
   return (
-    <div className="space-y-5">
-      <ol className="flex flex-wrap gap-2 text-xs" aria-label="Steps">
-        {STEPS.map((label, i) => (
-          <li
-            key={label}
-            aria-current={i === step ? "step" : undefined}
-            className={
-              i === step
-                ? "rounded-full bg-accent-subtle px-2.5 py-1 font-semibold text-accent-text"
-                : "rounded-full px-2.5 py-1 text-text-muted"
-            }
-          >
-            {i < step && <Check className="mr-1 inline size-3" aria-hidden="true" />}
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
+    <div>
+      {error && (
+        <Alert tone="danger" className="mb-4">
+          {error}
+        </Alert>
+      )}
 
-      {error && <Alert tone="danger">{error}</Alert>}
-
-      {step === 0 && (
-        <div className="space-y-4">
-          <Field label="Category" required>
-            {(p) => (
-              <Select
-                {...p}
-                value={categoryUuid}
-                onChange={(e) => {
-                  setCategoryUuid(e.target.value);
-                  setVersionUuid("");
-                  setChosen([]);
-                }}
-              >
-                <option value="">Choose a category</option>
-                {categories.map((c) => (
-                  <option key={c.category_uuid} value={c.category_uuid}>
-                    {c.category_code} · {c.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          {category && (
-            <Field
-              label="Template version"
-              hint="The legal text Legal approved. The activity keeps it until you upgrade it."
-              required
-            >
+      <FormSteps steps={STEPS} at={step}>
+        {step === 0 && (
+          <FormGrid columns={1}>
+            <Field label="Category" required>
               {(p) => (
                 <Select
                   {...p}
-                  value={versionUuid}
+                  value={categoryUuid}
                   onChange={(e) => {
-                    setVersionUuid(e.target.value);
+                    setCategoryUuid(e.target.value);
+                    setVersionUuid("");
                     setChosen([]);
                   }}
                 >
-                  <option value="">
-                    {category.versions.length ? "Choose a version" : "No approved version yet"}
-                  </option>
-                  {category.versions.map((v) => (
-                    <option key={v.version_uuid} value={v.version_uuid}>
-                      {v.template_code} · {v.template_title} · v{v.version}
+                  <option value="">Choose a category</option>
+                  {categories.map((c) => (
+                    <option key={c.category_uuid} value={c.category_uuid}>
+                      {c.category_code} · {c.name}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
-          )}
-        </div>
-      )}
-
-      {step === 1 && version && (
-        <PurposePicker version={version} chosen={chosen} onChange={setChosen} />
-      )}
-
-      {step === 2 && version && (
-        <div className="space-y-4">
-          <Field label="Activity name" hint="Shown on the notice and in your registers." required>
-            {(p) => (
-              <Input
-                {...p}
-                value={name}
-                maxLength={200}
-                placeholder="Wellness week, Pune"
-                onChange={(e) => setName(e.target.value)}
-              />
+            {category && (
+              <Field
+                label="Template version"
+                hint="The text Legal approved. The activity keeps it until you upgrade it."
+                required
+              >
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={versionUuid}
+                    onChange={(e) => {
+                      setVersionUuid(e.target.value);
+                      setChosen([]);
+                    }}
+                  >
+                    <option value="">
+                      {category.versions.length
+                        ? "Choose a version"
+                        : "No approved version yet"}
+                    </option>
+                    {category.versions.map((v) => (
+                      <option key={v.version_uuid} value={v.version_uuid}>
+                        {v.template_code} · {v.template_title} · v{v.version}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
             )}
-          </Field>
-          <Field
-            label="Description"
-            hint={
-              version.slot_guidance ??
-              "What the activity is, who runs it and when. No links; Legal's text carries those."
-            }
-            error={
-              tooLong
-                ? `${written} characters; this template allows ${version.slot_max_length}`
-                : undefined
-            }
-            required
-          >
-            {(p) => (
-              <RichEditor
-                {...p}
-                label="Description"
-                profile="light"
-                rows={5}
-                value={description}
-                onChange={setDescription}
-              />
-            )}
-          </Field>
-          <p className="text-right text-xs text-text-muted" aria-live="polite">
-            {written} / {version.slot_max_length}
-          </p>
-        </div>
-      )}
+          </FormGrid>
+        )}
 
-      {step === 3 && (
-        <div className="space-y-4">
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-medium">Who signs in through the link</legend>
-            {(
-              [
-                ["sso", "Employees (their organisation account once it is connected; a one-time code until then)"],
-                ["otp", "Anyone, with a one-time code (candidates, vendors, visitors)"],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="flex items-center gap-2 text-sm">
-                <input
-                  type="radio"
+        {step === 1 && version && (
+          <PurposePicker version={version} chosen={chosen} onChange={setChosen} />
+        )}
+
+        {step === 2 && version && (
+          <FormGrid columns={1}>
+            <Field
+              label="Activity name"
+              hint="Shown on the notice and in your registers."
+              required
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  value={name}
+                  maxLength={200}
+                  placeholder="Wellness week, Pune"
+                  onChange={(e) => setName(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              wide
+              label="Description"
+              aside={
+                <span aria-live="polite">
+                  {written} / {version.slot_max_length}
+                </span>
+              }
+              hint={
+                version.slot_guidance ??
+                "What the activity is, who runs it and when. No links; Legal's text carries those."
+              }
+              error={
+                tooLong
+                  ? `${written} characters; this template allows ${version.slot_max_length}`
+                  : undefined
+              }
+              required
+            >
+              {(p) => (
+                <RichEditor
+                  {...p}
+                  label="Description"
+                  profile="light"
+                  rows={5}
+                  value={description}
+                  onChange={setDescription}
+                />
+              )}
+            </Field>
+          </FormGrid>
+        )}
+
+        {step === 3 && (
+          <FormGrid columns={1}>
+            <ChoiceGroup label="Who signs in through the link" columns={1}>
+              {(
+                [
+                  [
+                    "sso",
+                    Building2,
+                    "Employees",
+                    "With their organisation account once it is connected, and a one-time code until then.",
+                  ],
+                  [
+                    "otp",
+                    Users,
+                    "Anyone",
+                    "With a one-time code: candidates, vendors, visitors.",
+                  ],
+                ] as const
+              ).map(([value, icon, title, note]) => (
+                <Choice
+                  key={value}
                   name="audience"
+                  icon={icon}
+                  title={title}
+                  note={note}
                   checked={audience === value}
                   onChange={() => setAudience(value)}
-                  className="accent-[var(--accent)]"
                 />
-                {label}
-              </label>
-            ))}
-          </fieldset>
-          <Field label="The link works until" required>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                value={expires}
-                min={todayLocal()}
-                onChange={(e) => setExpires(e.target.value)}
-              />
-            )}
-          </Field>
-          <p className="text-xs text-text-muted">
-            Creating the activity publishes its notice and opens its link at once. There is no
-            approval step: Legal approved the version.
-          </p>
-        </div>
-      )}
+              ))}
+            </ChoiceGroup>
+            <Field
+              label="The link works until"
+              hint="Creating the activity publishes its notice and opens the link at once."
+              required
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="date"
+                  value={expires}
+                  min={todayLocal()}
+                  onChange={(e) => setExpires(e.target.value)}
+                />
+              )}
+            </Field>
+          </FormGrid>
+        )}
+      </FormSteps>
 
       <DialogFooter>
         <Button variant="ghost" onClick={step === 0 ? onDone : () => setStep(step - 1)}>
           {step === 0 ? "Cancel" : "Back"}
         </Button>
         {step < STEPS.length - 1 ? (
-          <Button variant="primary" disabled={!ready[step]} onClick={() => setStep(step + 1)}>
+          <Button
+            variant="primary"
+            disabled={!ready[step]}
+            onClick={() => setStep(step + 1)}
+          >
             Next
           </Button>
         ) : (

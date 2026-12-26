@@ -17,16 +17,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowRight, Mail, RotateCw, Smartphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { AuthLayout } from "@/components/layout/auth-layout";
+import { PortalAuth } from "@/components/layout/portal-auth";
 import { AuthPageGate } from "@/components/security";
-import { Alert, Button, Field, Input } from "@/components/ui/primitives";
+import { Alert, Button } from "@/components/ui/primitives";
+import { CodeField, EntryField, EntryInput } from "@/components/ui/sign-in-fields";
 import {
   register as registerAccount,
   registerVerify,
@@ -149,16 +150,18 @@ function SignUpFlow() {
   }
 
   return (
-    <AuthLayout
+    <PortalAuth
+      foot={null}
+      art="person"
       title="Create your account"
-      subtitle="For people whose data is being collected. Staff accounts are issued by your administrator."
-      aside={
-        <>
+      subtitle="For people whose data is being collected."
+      footer={
+        <p className="text-center text-[0.8125rem]">
           Already have an account?{" "}
-          <Link href="/sign-in" className="font-medium text-accent-text underline underline-offset-2">
+          <Link href="/sign-in" className="font-bold text-accent-text hover:underline">
             Sign in
           </Link>
-        </>
+        </p>
       }
     >
       <form method="post" onSubmit={onSubmit} noValidate className="space-y-4">
@@ -166,9 +169,9 @@ function SignUpFlow() {
         {unregistered && !taken && (
           <Alert tone="warning" title="No account exists for that contact">
             <p>
-              We have no account for <strong>{arrivedWith}</strong>. Register below to create
-              one{arrivedByEmail ? "; you will need a mobile number too" : ""}. If you
-              registered with another contact,{" "}
+              We have no account for <strong>{arrivedWith}</strong>. Register below to
+              create one{arrivedByEmail ? "; you will need a mobile number too" : ""}. If
+              you registered with another contact,{" "}
               <Link
                 href="/sign-in"
                 className="font-medium text-accent-text underline underline-offset-2"
@@ -198,38 +201,49 @@ function SignUpFlow() {
           </Alert>
         )}
 
-        <Field label="Full name" error={form.formState.errors.full_name?.message} required>
-          {(p) => <Input {...p} {...form.register("full_name")} autoComplete="name" />}
-        </Field>
-
-        {/* Side by side from a tablet up, as the sign-up screens pair them. */}
-        <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label="Mobile number"
-          hint="Your sign-in codes come here. We will send one now to confirm it."
-          error={form.formState.errors.mobile?.message}
-          required
+        <EntryField
+          label="Full name"
+          icon={UserRound}
+          error={form.formState.errors.full_name?.message}
         >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("mobile")}
-              type="tel"
-              autoComplete="tel"
-              placeholder="+91 ..."
-            />
-          )}
-        </Field>
+          {(p) => <EntryInput {...p} {...form.register("full_name")} autoComplete="name" />}
+        </EntryField>
 
-        <Field
-          label="Email address"
-          hint="Optional. If you give one, we will confirm it too, and you can sign in with either."
-          error={form.formState.errors.email?.message}
-        >
-          {(p) => (
-            <Input {...p} {...form.register("email")} type="email" autoComplete="email" />
-          )}
-        </Field>
+        <div className="entry-pair">
+          <EntryField
+            label="Mobile number"
+            icon={Smartphone}
+            hint="Your sign-in codes come here. We will send one now to confirm it."
+            error={form.formState.errors.mobile?.message}
+          >
+            {(p) => (
+              <EntryInput
+                {...p}
+                {...form.register("mobile")}
+                type="tel"
+                autoComplete="tel"
+                placeholder="+91 ..."
+              />
+            )}
+          </EntryField>
+
+          <EntryField
+            label="Email address"
+            icon={Mail}
+            hint="Optional. If you give one, we will confirm it too, and you can sign in with either."
+            error={form.formState.errors.email?.message}
+            required={false}
+          >
+            {(p) => (
+              <EntryInput
+                {...p}
+                {...form.register("email")}
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.org"
+              />
+            )}
+          </EntryField>
         </div>
 
         <AdultConfirmation
@@ -243,11 +257,11 @@ function SignUpFlow() {
           className="w-full"
           loading={form.formState.isSubmitting}
         >
-          <UserPlus className="size-4" />
           Create account
+          <ArrowRight className="go" aria-hidden="true" />
         </Button>
       </form>
-    </AuthLayout>
+    </PortalAuth>
   );
 }
 
@@ -358,10 +372,10 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
     }
   }
 
-  const digits = (value: string) => value.replace(/\D/g, "").slice(0, 6);
-
   return (
-    <AuthLayout
+    <PortalAuth
+      foot={null}
+      art="mail"
       title="Confirm your contacts"
       subtitle={
         email
@@ -369,7 +383,7 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
           : "A code has gone to your mobile. Enter it below."
       }
       footer={
-        <p className="text-center text-sm text-text-muted">
+        <p className="text-center text-[0.8125rem]">
           If you have already finished signing up,{" "}
           <Link
             // The mobile goes through this tab's storage, not the URL (SEC-6).
@@ -386,54 +400,41 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
       <form method="post" onSubmit={submit} noValidate className="space-y-4">
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <Field label="Code sent to your mobile" hint={mobile} required>
-          {(p) => (
-            <Input
-              {...p}
-              value={mobileCode}
-              onChange={(e) => setMobileCode(digits(e.target.value))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="000000"
-              className="text-center font-mono text-lg tracking-[0.4em]"
-              autoFocus
-            />
-          )}
-        </Field>
+        {/* One beside the other when both were asked for; the words of the second are
+            too long for that when it was not. */}
+        <div className={email ? "entry-pair" : "space-y-3"}>
+          <CodeField
+            label="Code sent to your mobile"
+            hint={mobile}
+            value={mobileCode}
+            onChange={setMobileCode}
+            autoFocus
+          />
 
-        {/* With a mobile alone, still a box for an email's code: a sign-up
+          {/* With a mobile alone, still a box for an email's code: a sign-up
             started before with an email has sent a code there too, and may
             need it to finish. Shown to everybody alike, since the page cannot
             know. It replaces a way back to the details, which could not
             change where the codes go. */}
-        <Field
-          label={
-            email
-              ? "Code sent to your email"
-              : "Code sent to your email, if you gave one before"
-          }
-          hint={
-            email ??
-            "Only if you started signing up before and gave an email then: a code has gone there too. Otherwise leave this empty."
-          }
-          required={Boolean(email)}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              value={emailCode}
-              onChange={(e) => setEmailCode(digits(e.target.value))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="000000"
-              className="text-center font-mono text-lg tracking-[0.4em]"
-            />
-          )}
-        </Field>
+          <CodeField
+            label={
+              email
+                ? "Code sent to your email"
+                : "Code sent to your email, if you gave one before"
+            }
+            hint={
+              email ??
+              "Only if you started signing up before and gave an email then: a code has gone there too. Otherwise leave this empty."
+            }
+            required={Boolean(email)}
+            value={emailCode}
+            onChange={setEmailCode}
+          />
+        </div>
 
         {/* Said to everybody alike: the server's one refusal cannot say that a
             code was cancelled, or which one. */}
-        <p className="text-sm text-text-muted">
+        <p className="text-xs leading-[1.125rem] text-text-muted">
           Each code expires in ten minutes, or after five wrong tries; then send the codes
           again. They go to the contacts given when this sign-up began.
         </p>
@@ -445,8 +446,8 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
           loading={busy}
           disabled={!ready}
         >
-          <ShieldCheck className="size-4" />
           Confirm and sign in
+          <ArrowRight className="go" aria-hidden="true" />
         </Button>
       </form>
       {resent && (
@@ -455,11 +456,16 @@ function VerifyStep({ details }: { details: RegistrationDetails }) {
           earlier ones no longer work.
         </p>
       )}
-      <div className="border-border-subtle mt-4 flex flex-wrap justify-between gap-2 border-t pt-4">
-        <Button type="button" variant="ghost" loading={resending} onClick={resend}>
-          Send the codes again
-        </Button>
-      </div>
-    </AuthLayout>
+      <Button
+        type="button"
+        variant="ghost"
+        className="mt-3 w-full"
+        loading={resending}
+        onClick={resend}
+      >
+        <RotateCw className="size-4" aria-hidden="true" />
+        Send the codes again
+      </Button>
+    </PortalAuth>
   );
 }

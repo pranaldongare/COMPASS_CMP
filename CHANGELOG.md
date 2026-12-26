@@ -7,6 +7,22 @@ as a release yet.
 
 ## [Unreleased]
 
+### Changed (2026-12-26): new design for the console and the portal
+- Both apps take the SPARC redesign: layout, navigation, record cards in place
+  of tables, dashboards and analytics boards, forms, sign-in, and phone
+  screens. The typeface is Figtree, served by the apps. Staff can choose a
+  colour theme on their account card, kept in the browser as `cmp-tint`.
+- No change to the API, the database, sign-in or who may do what.
+- Formatted text (ADR 0052) works in the new forms and pages, and the warnings
+  about what an action does (CERT-In duties, date changes, thresholds,
+  retiring a purpose) are kept in full.
+- Analytics boards show a withheld small count as "< 5" (or the threshold set),
+  never as 0, and a figure can be found by its words or by being off target.
+
+### Fixed (2026-12-26)
+- "Clear filters" is no longer put away behind "More filters".
+- The dashboard's "Versions in draft" opens the notice templates (was a 404).
+
 ### Added (2026-12-24): formatting is kept, as in Word (ADR 0052)
 - Pasting from Word (or Google Docs, or a web page) into a notice template, a
   notice text, a locked text or a project description keeps bold, italic,

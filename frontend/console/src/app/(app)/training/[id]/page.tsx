@@ -1,6 +1,10 @@
 /**
  * One training module (2026-11-24): its steps in order, then its questions.
  *
+ * Under the head every record has (2026-12-25), two ways to take it: Lessons, one
+ * step at a time, which is where it opens, and Overview, the whole of it to read
+ * at once, which is where a finished one opens.
+ *
  * The steps are a stepper - a list down the side, one step at a time beside
  * it - because the work is a sequence, and seeing where you are in it is half
  * of learning it. A step names the page it happens on; "Open" goes there only
@@ -13,11 +17,19 @@
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
+  Clock,
   ExternalLink,
+  GraduationCap,
+  LayoutGrid,
   Lightbulb,
+  ListChecks,
+  MessageCircleQuestionMark,
+  Play,
   RotateCcw,
+  Users,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -26,10 +38,20 @@ import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
 import { labelFor, sectionsFor, type NavItem } from "@/components/layout/nav";
+import { RecordHeader } from "@/components/layout/record-header";
 import { Alert, Button, Card, CardBody, EmptyState } from "@/components/ui/primitives";
+import { statusLabel } from "@/components/ui/status";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import { Rich } from "@/features/help/components/help-manual";
-import { modulesFor, moduleById, type TrainingModule } from "@/features/training/content";
-import { useTrainingProgress } from "@/features/training/progress";
+import {
+  ALL_STAFF,
+  modulesFor,
+  moduleById,
+  type TrainingModule,
+  type TrainingStep,
+} from "@/features/training/content";
+import { iconOf } from "@/features/training/icons";
+import { shareOf, stateOf, useTrainingProgress } from "@/features/training/progress";
 import { cn } from "@/lib/format";
 import { useAuth } from "@/providers";
 
@@ -74,8 +96,11 @@ function ModuleRunner({ mod, course }: { mod: TrainingModule; course: TrainingMo
     p && !p.completedAt ? mod.steps.findIndex((_, i) => !p.done.includes(i)) : 0;
   const at = chosen ?? (resume === -1 ? total : resume);
   const heading = React.useRef<HTMLHeadingElement>(null);
+  const state = stateOf(mod, p);
+  const [tab, setTab] = React.useState(state === "complete" ? "overview" : "lessons");
 
   const go = (index: number) => {
+    setTab("lessons");
     setAt(index);
     // Move focus to the new step's heading, so a keyboard or screen reader
     // user is where the content changed, not left on the button.
@@ -89,88 +114,205 @@ function ModuleRunner({ mod, course }: { mod: TrainingModule; course: TrainingMo
 
   const position = course.findIndex((m) => m.id === mod.id);
   const nextModule = course[position + 1];
+  const done = Math.min(p?.done.length ?? 0, total);
 
   return (
     <>
-      <PageHeader title={mod.title} />
+      <PageHeader heading={false} title={mod.title} />
+      <RecordHeader
+        icon={iconOf(mod.id)}
+        title={mod.title}
+        meta={mod.summary}
+        actions={
+          <>
+            <Button variant="primary" size="sm" onClick={() => go(at)}>
+              <Play className="size-4" aria-hidden="true" />
+              {state === "complete"
+                ? "Review"
+                : state === "in-progress"
+                  ? "Continue"
+                  : "Start"}
+            </Button>
+            {state !== "not-started" && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  reset(mod);
+                  go(0);
+                }}
+              >
+                <RotateCcw className="size-4" aria-hidden="true" />
+                Start again
+              </Button>
+            )}
+          </>
+        }
+        lead={{ label: "Completed", share: shareOf(mod, p) }}
+        facts={[
+          { label: "Time", value: `${mod.minutes} minutes`, icon: Clock },
+          { label: "Steps", value: `${done} of ${total} done`, icon: ListChecks },
+          {
+            label: "Questions",
+            value: p?.passed ? "All right" : mod.check.length,
+            icon: MessageCircleQuestionMark,
+          },
+          {
+            label: "Module",
+            value: `${position + 1} of ${course.length}`,
+            icon: GraduationCap,
+          },
+          {
+            label: "For",
+            value:
+              mod.roles.length === ALL_STAFF.length
+                ? "Everyone"
+                : statusLabel("role", me?.role),
+            icon: Users,
+          },
+        ]}
+      />
 
-      <div className="flex flex-wrap items-start gap-6">
-        {/* The steps, down the side; on a phone, above. */}
-        <nav
-          aria-label="Steps in this module"
-          className="w-full lg:sticky lg:top-20 lg:w-72 lg:flex-none"
-        >
-          <Card>
-            <CardBody className="space-y-3">
-              <div>
-                <p className="text-xs font-medium text-text-subtle">
-                  Module {position + 1} of {course.length} · {mod.minutes} min
-                </p>
-                <p className="mt-1 text-sm text-text-muted">{mod.summary}</p>
-              </div>
-              <ol className="space-y-1">
-                {mod.steps.map((step, i) => {
-                  const done = p?.done.includes(i) ?? false;
-                  return (
-                    <li key={step.title}>
+      <Tabs value={tab} onValueChange={setTab} label="Module" layout="underline">
+        <TabList className="tabs-line">
+          <Tab value="lessons" icon={BookOpen}>
+            Lessons
+          </Tab>
+          <Tab value="overview" icon={LayoutGrid}>
+            Overview
+          </Tab>
+        </TabList>
+        <TabPanel value="overview">
+          <WholeModule mod={mod} />
+        </TabPanel>
+        <TabPanel value="lessons">
+          <div className="flex flex-wrap items-start gap-6">
+            {/* The steps, down the side; on a phone, above. */}
+            <nav
+              aria-label="Steps in this module"
+              className="w-full lg:sticky lg:top-6 lg:w-72 lg:flex-none"
+            >
+              <Card className="rounded-2xl">
+                <CardBody>
+                  <ol className="space-y-1">
+                    {mod.steps.map((step, i) => {
+                      const done = p?.done.includes(i) ?? false;
+                      return (
+                        <li key={step.title}>
+                          <StepButton
+                            number={i + 1}
+                            label={step.title}
+                            done={done}
+                            current={at === i}
+                            onClick={() => go(i)}
+                          />
+                        </li>
+                      );
+                    })}
+                    <li>
                       <StepButton
-                        number={i + 1}
-                        label={step.title}
-                        done={done}
-                        current={at === i}
-                        onClick={() => go(i)}
+                        number={total + 1}
+                        label="Check your understanding"
+                        done={p?.passed ?? false}
+                        current={at === total}
+                        onClick={() => go(total)}
                       />
                     </li>
-                  );
-                })}
-                <li>
-                  <StepButton
-                    number={total + 1}
-                    label="Check your understanding"
-                    done={p?.passed ?? false}
-                    current={at === total}
-                    onClick={() => go(total)}
-                  />
-                </li>
-              </ol>
-            </CardBody>
-          </Card>
-        </nav>
+                  </ol>
+                </CardBody>
+              </Card>
+            </nav>
 
-        <section className="min-w-0 flex-[999_1_32rem]" aria-live="polite">
-          <Card>
-            <CardBody className="space-y-5">
-              {at < total ? (
-                <StepView
-                  mod={mod}
-                  index={at}
-                  heading={heading}
-                  pages={pages}
-                  role={me?.role}
-                  onBack={at > 0 ? () => go(at - 1) : undefined}
-                  onNext={() => {
-                    markStep(mod, at);
-                    go(at + 1);
-                  }}
-                />
-              ) : (
-                <CheckView
-                  mod={mod}
-                  heading={heading}
-                  passed={p?.passed ?? false}
-                  onBack={() => go(total - 1)}
-                  onPass={() => pass(mod)}
-                  onRestart={() => {
-                    reset(mod);
-                    go(0);
-                  }}
-                  nextModule={nextModule}
-                />
-              )}
-            </CardBody>
-          </Card>
-        </section>
-      </div>
+            <section className="min-w-0 flex-[999_1_32rem]" aria-live="polite">
+              <Card className="rounded-2xl">
+                <CardBody className="space-y-5">
+                  {at < total ? (
+                    <StepView
+                      mod={mod}
+                      index={at}
+                      heading={heading}
+                      pages={pages}
+                      role={me?.role}
+                      onBack={at > 0 ? () => go(at - 1) : undefined}
+                      onNext={() => {
+                        markStep(mod, at);
+                        go(at + 1);
+                      }}
+                    />
+                  ) : (
+                    <CheckView
+                      mod={mod}
+                      heading={heading}
+                      passed={p?.passed ?? false}
+                      onBack={() => go(total - 1)}
+                      onPass={() => pass(mod)}
+                      onRestart={() => {
+                        reset(mod);
+                        go(0);
+                      }}
+                      nextModule={nextModule}
+                    />
+                  )}
+                </CardBody>
+              </Card>
+            </section>
+          </div>
+        </TabPanel>
+      </Tabs>
+    </>
+  );
+}
+
+/** Every step on one page, to read through or come back to. */
+function WholeModule({ mod }: { mod: TrainingModule }) {
+  return (
+    <Card className="rounded-2xl">
+      <ol className="divide-y divide-border">
+        {mod.steps.map((step, i) => (
+          <li key={step.title} className="flex gap-4 px-5 py-4 max-sm:px-4">
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-xs font-semibold text-accent-text"
+            >
+              {i + 1}
+            </span>
+            <div className="max-w-[80ch] min-w-0 flex-1 space-y-2 pt-1">
+              <h2 className="text-sm font-semibold">{step.title}</h2>
+              <StepWords step={step} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+function StepWords({ step }: { step: TrainingStep }) {
+  return (
+    <>
+      <p className="text-sm leading-relaxed text-text">
+        <Rich text={step.body} />
+      </p>
+      {step.actions && (
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-text">
+          {step.actions.map((a) => (
+            <li key={a}>
+              <Rich text={a} />
+            </li>
+          ))}
+        </ol>
+      )}
+      {step.tip && (
+        <p className="flex gap-2.5 rounded-xl bg-accent-subtle px-3.5 py-2.5 text-sm text-text">
+          <Lightbulb
+            className="mt-0.5 size-4 shrink-0 text-accent-text"
+            aria-hidden="true"
+          />
+          <span>
+            <Rich text={step.tip} />
+          </span>
+        </p>
+      )}
     </>
   );
 }
@@ -245,7 +387,7 @@ function StepView({
   return (
     <>
       <div>
-        <p className="text-xs font-semibold tracking-wider text-accent-text uppercase">
+        <p className="text-xs font-semibold text-accent-text">
           Step {index + 1} of {mod.steps.length}
         </p>
         <h2
@@ -257,32 +399,7 @@ function StepView({
         </h2>
       </div>
 
-      <p className="text-base leading-relaxed text-text">
-        <Rich text={step.body} />
-      </p>
-
-      {step.actions && (
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-text">
-          {step.actions.map((a) => (
-            <li key={a}>
-              <Rich text={a} />
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {step.tip && (
-        <div className="flex gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3 text-sm text-text">
-          <Lightbulb
-            className="mt-0.5 size-4 flex-none text-warning-text"
-            aria-hidden="true"
-          />
-          <p>
-            <span className="font-semibold">Worth knowing: </span>
-            <Rich text={step.tip} />
-          </p>
-        </div>
-      )}
+      <StepWords step={step} />
 
       {page && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-bg-subtle p-3">
@@ -370,9 +487,7 @@ function CheckView({
       noValidate
     >
       <div>
-        <p className="text-xs font-semibold tracking-wider text-accent-text uppercase">
-          Last step
-        </p>
+        <p className="text-xs font-semibold text-accent-text">Last step</p>
         <h2
           ref={heading}
           tabIndex={-1}
@@ -395,15 +510,7 @@ function CheckView({
               {qi + 1}. <Rich text={q.question} />
             </legend>
             {q.options.map((o, oi) => (
-              <label
-                key={o}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm",
-                  pick === oi
-                    ? "border-accent bg-accent-subtle"
-                    : "border-border hover:bg-bg-subtle",
-                )}
-              >
+              <label key={o} className="choice">
                 <input
                   type="radio"
                   name={`q${qi}`}
@@ -412,9 +519,8 @@ function CheckView({
                     setChecked(false);
                     setChosen((c) => c.map((v, i) => (i === qi ? oi : v)));
                   }}
-                  className="size-4 accent-[var(--accent)]"
                 />
-                <span>
+                <span className="choice-words">
                   <Rich text={o} />
                 </span>
               </label>
@@ -504,7 +610,7 @@ function Complete({
         {nextModule ? (
           <Link
             href={`/training/${nextModule.id}`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
           >
             Next: {nextModule.title}
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -512,7 +618,7 @@ function Complete({
         ) : (
           <Link
             href="/training"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast hover:bg-accent-hover"
           >
             Back to your course
           </Link>

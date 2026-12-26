@@ -3,7 +3,8 @@
  *
  * The dashboard opened on a list of numbers; this is the summary above it: the
  * four figures that say where this role's work stands, each a link to the rows
- * behind it, with one line of context. Chosen per role from the counts the
+ * behind it, with one line of context, on the cards Analytics and the audit
+ * trail have. Chosen per role from the counts the
  * server already sends - nothing new is fetched, and a figure the server did
  * not send for this role is simply not shown.
  */
@@ -24,7 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { StatTile } from "@/components/ui/charts";
+import { FactTile, number } from "@/components/charts";
 import { COUNT_LABELS, COUNT_LINKS } from "@/features/dashboard/components/config";
 
 interface Figure {
@@ -34,14 +35,9 @@ interface Figure {
   href?: string;
   /** A line under the figure, from the other counts. */
   hint?: (counts: Record<string, number>) => string | undefined;
-  /** Shown in amber when this is above zero. */
+  /** The hint says something is late or waiting for this person. */
   alarm?: (counts: Record<string, number>) => boolean;
-  /** The hint chip's colour (2026-10-10): green when the hint is good news,
-   *  red when it says something is late, amber when it is a to-do. */
-  hintTone?: (counts: Record<string, number>) => "good" | "bad" | "warn" | "neutral";
 }
-
-const TINTS = ["blue", "amber", "teal", "violet"] as const;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -52,12 +48,11 @@ const FIGURES: Record<string, Figure[]> = {
       icon: Scale,
       hint: (c) =>
         c.requests_overdue
-          ? `${plural(c.requests_overdue, "overdue")}`
+          ? `${c.requests_overdue} overdue`
           : c.requests_due_7d
             ? `${c.requests_due_7d} due within 7 days`
             : "none overdue",
       alarm: (c) => (c.requests_overdue ?? 0) > 0,
-      hintTone: (c) => (c.requests_overdue ? "bad" : c.requests_due_7d ? "warn" : "good"),
     },
     {
       key: "open_breaches",
@@ -69,7 +64,6 @@ const FIGURES: Record<string, Figure[]> = {
           ? `${plural(c.breach_duties_late, "duty", "duties")} late`
           : "no duty late",
       alarm: (c) => (c.breach_duties_late ?? 0) > 0,
-      hintTone: (c) => (c.breach_duties_late ? "bad" : "good"),
     },
     {
       key: "total_consents",
@@ -84,7 +78,6 @@ const FIGURES: Record<string, Figure[]> = {
         c.unapproved_languages
           ? `${plural(c.unapproved_languages, "notice text")} to approve`
           : undefined,
-      hintTone: () => "warn",
     },
   ],
   dco: [
@@ -92,7 +85,6 @@ const FIGURES: Record<string, Figure[]> = {
       key: "approved_projects",
       icon: CheckCircle2,
       hint: () => "ready to collect",
-      hintTone: () => "good",
     },
     { key: "active_links", icon: Link2 },
     { key: "consents", icon: FileText },
@@ -101,7 +93,6 @@ const FIGURES: Record<string, Figure[]> = {
       icon: Inbox,
       alarm: (c) => (c.tickets_for_me ?? 0) > 0,
       hint: (c) => (c.tickets_for_me ? "waiting on you" : "none waiting"),
-      hintTone: (c) => (c.tickets_for_me ? "warn" : "good"),
     },
   ],
   rco: [
@@ -109,7 +100,6 @@ const FIGURES: Record<string, Figure[]> = {
       key: "approved_projects",
       icon: CheckCircle2,
       hint: () => "ready to collect",
-      hintTone: () => "good",
     },
     { key: "active_links", icon: Link2 },
     { key: "consents", icon: FileText },
@@ -118,7 +108,6 @@ const FIGURES: Record<string, Figure[]> = {
       icon: Inbox,
       alarm: (c) => (c.tickets_for_me ?? 0) > 0,
       hint: (c) => (c.tickets_for_me ? "waiting on you" : "none waiting"),
-      hintTone: (c) => (c.tickets_for_me ? "warn" : "good"),
     },
   ],
   dco_admin: [
@@ -129,14 +118,12 @@ const FIGURES: Record<string, Figure[]> = {
       icon: AlertTriangle,
       alarm: (c) => (c.sites_awaiting_source ?? 0) > 0,
       hint: (c) => (c.sites_awaiting_source ? "needs set-up" : "all set up"),
-      hintTone: (c) => (c.sites_awaiting_source ? "warn" : "good"),
     },
     {
       key: "sources_without_owner",
       icon: UserPlus,
       alarm: (c) => (c.sources_without_owner ?? 0) > 0,
       hint: (c) => (c.sources_without_owner ? "assign an owner" : "all owned"),
-      hintTone: (c) => (c.sources_without_owner ? "warn" : "good"),
     },
   ],
   rnd_user: [
@@ -145,7 +132,6 @@ const FIGURES: Record<string, Figure[]> = {
       key: "in_draft",
       icon: FileText,
       hint: (c) => (c.in_draft ? "finish to submit" : undefined),
-      hintTone: () => "warn",
     },
     {
       key: "pending_approval",
@@ -156,7 +142,6 @@ const FIGURES: Record<string, Figure[]> = {
       key: "approved",
       icon: CheckCircle2,
       hint: (c) => (c.approved ? "collecting" : undefined),
-      hintTone: () => "good",
     },
   ],
   // The Legal office (increment 8): its requests and breaches as the DPO's,
@@ -169,10 +154,9 @@ const FIGURES: Record<string, Figure[]> = {
         c.requests_in_intake
           ? `${c.requests_in_intake} in the shared intake`
           : c.requests_overdue
-            ? `${plural(c.requests_overdue, "overdue")}`
+            ? `${c.requests_overdue} overdue`
             : "none overdue",
       alarm: (c) => (c.requests_overdue ?? 0) > 0,
-      hintTone: (c) => (c.requests_overdue ? "bad" : c.requests_in_intake ? "warn" : "good"),
     },
     {
       key: "open_breaches",
@@ -184,7 +168,6 @@ const FIGURES: Record<string, Figure[]> = {
           ? `${plural(c.breach_duties_late, "duty", "duties")} late`
           : "no duty late",
       alarm: (c) => (c.breach_duties_late ?? 0) > 0,
-      hintTone: (c) => (c.breach_duties_late ? "bad" : "good"),
     },
     {
       key: "activities_live",
@@ -195,7 +178,6 @@ const FIGURES: Record<string, Figure[]> = {
       key: "versions_in_draft",
       icon: FileText,
       hint: (c) => (c.versions_in_draft ? "to approve" : "none waiting"),
-      hintTone: (c) => (c.versions_in_draft ? "warn" : "good"),
     },
   ],
   hr_user: [
@@ -203,21 +185,20 @@ const FIGURES: Record<string, Figure[]> = {
     {
       key: "consents",
       icon: FileText,
-      hint: (c) => (c.withdrawals_7d ? `${c.withdrawals_7d} withdrawn this week` : undefined),
+      hint: (c) =>
+        c.withdrawals_7d ? `${c.withdrawals_7d} withdrawn this week` : undefined,
     },
     {
       key: "links_expiring_7d",
       icon: Link2,
       alarm: (c) => (c.links_expiring_7d ?? 0) > 0,
       hint: (c) => (c.links_expiring_7d ? "extend or let close" : "none ending"),
-      hintTone: (c) => (c.links_expiring_7d ? "warn" : "good"),
     },
     {
       key: "tickets_for_me",
       icon: Inbox,
       alarm: (c) => (c.tickets_for_me ?? 0) > 0,
       hint: (c) => (c.tickets_for_me ? "waiting on you" : "none waiting"),
-      hintTone: (c) => (c.tickets_for_me ? "warn" : "good"),
     },
   ],
   admin: [
@@ -236,7 +217,6 @@ const FIGURES: Record<string, Figure[]> = {
         c.staff_invites_pending
           ? `${plural(c.staff_invites_pending, "invitation")} unanswered`
           : undefined,
-      hintTone: () => "warn",
     },
     {
       key: "grievances_about_dpo",
@@ -244,7 +224,6 @@ const FIGURES: Record<string, Figure[]> = {
       alarm: (c) => (c.grievances_about_dpo ?? 0) > 0,
       hint: (c) =>
         c.grievances_to_escalate ? `${c.grievances_to_escalate} to review` : undefined,
-      hintTone: () => "bad",
     },
     {
       key: "suspended_registry_rows",
@@ -255,6 +234,10 @@ const FIGURES: Record<string, Figure[]> = {
   ],
 };
 
+/** This role's four, of those the server counted. */
+export const figuresOf = (role: string | undefined, counts: Record<string, number>) =>
+  (FIGURES[role ?? ""] ?? []).filter((f) => f.key in counts);
+
 export function KpiRow({
   role,
   counts,
@@ -262,33 +245,29 @@ export function KpiRow({
 }: {
   role: string | undefined;
   counts: Record<string, number>;
-  /** New per day this week, by count key: the line under a figure. */
+  /** New per day this week, by count key: the line in a card. */
   trends?: Record<string, number[]>;
 }) {
-  const figures = (FIGURES[role ?? ""] ?? []).filter((f) => f.key in counts);
+  const figures = figuresOf(role, counts);
   if (figures.length === 0) return null;
   return (
     <section
       aria-label="At a glance"
-      className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none"
     >
-      {figures.map((f, i) => {
-        const Icon = f.icon;
-        return (
-          <StatTile
-            key={f.key}
-            label={f.label ?? COUNT_LABELS[f.key] ?? f.key}
-            value={counts[f.key] ?? 0}
-            hint={f.hint?.(counts)}
-            hintTone={f.hintTone?.(counts) ?? "neutral"}
-            trend={trends[f.key]}
-            tone={f.alarm?.(counts) ? "attention" : "accent"}
-            icon={<Icon />}
-            tint={TINTS[i % TINTS.length]}
-            href={f.href ?? COUNT_LINKS[f.key]}
-          />
-        );
-      })}
+      {figures.map((f, i) => (
+        <FactTile
+          key={f.key}
+          name={f.label ?? COUNT_LABELS[f.key] ?? f.key}
+          value={number(counts[f.key] ?? 0)}
+          hint={f.hint?.(counts)}
+          alarm={f.alarm?.(counts)}
+          icon={f.icon}
+          trend={trends[f.key]}
+          href={f.href ?? COUNT_LINKS[f.key]}
+          order={i}
+        />
+      ))}
     </section>
   );
 }

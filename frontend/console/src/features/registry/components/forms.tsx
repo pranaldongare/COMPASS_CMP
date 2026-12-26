@@ -16,6 +16,7 @@
 import * as React from "react";
 
 import { CheckboxGroup, FormError, useApiForm } from "@/components/forms";
+import { FormGrid, FormSection, FormSections, SwitchRow } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button, Field, Input, Select } from "@/components/ui/primitives";
 import {
@@ -76,12 +77,14 @@ export function ProcessorForm({
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      <div className="space-y-4">
+      <FormGrid>
+        {" "}
         <Field
           label="Registered legal name"
           hint="As it appears on the contract, not a trading name."
           error={form.formState.errors.legal_name?.message}
           required
+          wide
         >
           {(p) => (
             <Input
@@ -91,38 +94,29 @@ export function ProcessorForm({
             />
           )}
         </Field>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Type" error={form.formState.errors.type?.message} required>
-            {(p) => (
-              <Select {...p} {...form.register("type")} disabled={Boolean(processor)}>
-                {enums?.processor_type?.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-
-          <Field
-            label="Contract reference"
-            error={form.formState.errors.contract_ref?.message}
-            required
-          >
-            {(p) => (
-              <Input
-                {...p}
-                {...form.register("contract_ref")}
-                placeholder="CTR-2026-0091"
-              />
-            )}
-          </Field>
-        </div>
-
+        <Field label="Type" error={form.formState.errors.type?.message} required>
+          {(p) => (
+            <Select {...p} {...form.register("type")} disabled={Boolean(processor)}>
+              {enums?.processor_type?.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field
+          label="Contract reference"
+          error={form.formState.errors.contract_ref?.message}
+          required
+        >
+          {(p) => (
+            <Input {...p} {...form.register("contract_ref")} placeholder="CTR-2026-0091" />
+          )}
+        </Field>
         <Field
           label="Country"
-          hint="Where it is, as a two-letter code (IN for India). An export to a processor with no country is refused; one abroad goes only where the law and every purpose allow."
+          hint="Two letters: IN for India. Without one, no export can go to it."
           error={form.formState.errors.location_country?.message}
         >
           {(p) => (
@@ -135,10 +129,9 @@ export function ProcessorForm({
             />
           )}
         </Field>
-
         <Field
           label="Security confirmed on"
-          hint="Rule 6(1)(f). The date the safeguards were verified — not the date they were promised."
+          hint="Rule 6(1)(f): the day the safeguards were verified."
           error={form.formState.errors.security_confirmed_at?.message}
           required
         >
@@ -151,25 +144,16 @@ export function ProcessorForm({
             />
           )}
         </Field>
-
         {/* Its own control rather than a value of `type`, because it answers a
             different question: `type` is what this is, this is whose it is.
             Conflating them would mean a partner lab and an internal one could
             not both be labelled "lab", which is what they both are. */}
-        <label className="flex cursor-pointer flex-wrap items-start gap-x-2.5 gap-y-1 rounded-lg border border-border p-3 transition-colors hover:bg-bg-inset has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle">
-          <input
-            type="checkbox"
-            {...form.register("is_in_house")}
-            className="mt-0.5 size-4 shrink-0 rounded border-border-strong accent-[var(--accent)]"
-          />
-          <span className="text-sm font-medium">We collect this ourselves</span>
-          <span className="basis-full text-xs text-text-muted">
-            Tick this for an internal team. Projects naming it come back to their author
-            after approval, to assign the data sources and an R&amp;D Collection Owner. Left
-            unticked, they go to the DCO Admin instead.
-          </span>
-        </label>
-      </div>
+        <SwitchRow
+          title="We collect this ourselves"
+          note="An internal team. Its projects go back to their author to choose the data sources and an R&amp;D Collection Owner."
+          {...form.register("is_in_house")}
+        />
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
@@ -268,8 +252,8 @@ export function SourceForm({
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      <div className="space-y-4">
-        <div className={source ? "grid gap-4 sm:grid-cols-2" : undefined}>
+      <FormSections>
+        <FormSection title="The source">
           {/* Given by the platform when the source is registered, and fixed. */}
           {source && (
             <Field label="Code" hint="Given by the platform.">
@@ -277,7 +261,12 @@ export function SourceForm({
             </Field>
           )}
 
-          <Field label="Name" error={form.formState.errors.name?.message} required>
+          <Field
+            label="Name"
+            error={form.formState.errors.name?.message}
+            required
+            wide={!source}
+          >
             {(p) => (
               <Input
                 {...p}
@@ -286,9 +275,9 @@ export function SourceForm({
               />
             )}
           </Field>
-        </div>
+        </FormSection>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <FormSection title="How it works">
           <Field label="Role" error={form.formState.errors.source_role?.message} required>
             {(p) => (
               <Select {...p} {...form.register("source_role")} disabled={Boolean(source)}>
@@ -316,9 +305,7 @@ export function SourceForm({
               </Select>
             )}
           </Field>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Identifier scheme"
             hint="How this source names its records. Optional."
@@ -360,16 +347,18 @@ export function SourceForm({
               </Select>
             )}
           </Field>
-        </div>
+        </FormSection>
 
-        <CheckboxGroup
-          label="Authoritative for"
-          hint="The fields this source owns. Anything not ticked here must never be overwritten by an import from it."
-          options={categories?.items ?? []}
-          value={authoritative}
-          onChange={(next) => form.setValue("is_authoritative_for", next)}
-        />
-      </div>
+        <FormSection title="What it owns" columns={1}>
+          <CheckboxGroup
+            label="Authoritative for"
+            hint="An import from it never overwrites what is not chosen here."
+            options={categories?.items ?? []}
+            value={authoritative}
+            onChange={(next) => form.setValue("is_authoritative_for", next)}
+          />
+        </FormSection>
+      </FormSections>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

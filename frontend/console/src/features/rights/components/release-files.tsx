@@ -35,6 +35,7 @@ export function ReleaseFiles({
   const id = React.useId();
   const input = React.useRef<HTMLInputElement>(null);
   const [problem, setProblem] = React.useState<string | null>(null);
+  const [over, setOver] = React.useState(false);
 
   function add(chosen: FileList | null) {
     if (!chosen) return;
@@ -56,24 +57,70 @@ export function ReleaseFiles({
   }
 
   return (
-    <div className="space-y-2">
-      <div>
-        <p id={`${id}-label`} className="text-sm font-medium text-text">
-          {label} <span className="font-normal text-text-subtle">(optional)</span>
-        </p>
-        <p id={`${id}-hint`} className="text-xs text-text-subtle">
-          {hint}
-        </p>
+    <div className="field is-full">
+      <p id={`${id}-label`} className="field-label">
+        {label}
+      </p>
+      {/* The button is the way in by keyboard; the box around it takes a drop. */}
+      <div
+        className="drop"
+        data-over={over || undefined}
+        data-invalid={problem ? "" : undefined}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          add(e.dataTransfer.files);
+        }}
+      >
+        <span aria-hidden="true" className="form-disc">
+          <Upload />
+        </span>
+        <span className="drop-words">
+          <button
+            type="button"
+            className="drop-name"
+            aria-describedby={`${id}-hint`}
+            onClick={() => input.current?.click()}
+          >
+            {files.length ? "Attach more files" : "Attach files"}
+          </button>
+          <span aria-hidden="true" className="drop-note">
+            or drop them here
+          </span>
+        </span>
       </div>
-
+      <input
+        ref={input}
+        id={id}
+        type="file"
+        multiple
+        accept={`${ACCEPT},application/pdf,image/png,image/jpeg,text/csv,text/plain`}
+        className="sr-only"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-hint`}
+        onChange={(e) => add(e.target.files)}
+        tabIndex={-1}
+      />
+      <p id={`${id}-hint`} className="field-hint">
+        {hint}
+      </p>
+      {problem && (
+        <p role="alert" className="field-error">
+          {problem}
+        </p>
+      )}
       {files.length > 0 && (
-        <ul className="space-y-1" aria-labelledby={`${id}-label`}>
+        <ul className="kept mt-2.5" aria-labelledby={`${id}-label`}>
           {files.map((file) => (
-            <li
-              key={`${file.name}-${file.size}`}
-              className="flex items-center gap-2 rounded-md border border-border bg-bg-inset px-3 py-1.5 text-sm"
-            >
-              <Paperclip className="size-3.5 shrink-0 text-text-subtle" aria-hidden="true" />
+            <li key={`${file.name}-${file.size}`}>
+              <span aria-hidden="true" className="form-disc is-small">
+                <Paperclip />
+              </span>
               <span className="min-w-0 flex-1 truncate">{file.name}</span>
               <span className="shrink-0 text-xs text-text-muted">{formatBytes(file.size)}</span>
               <Button
@@ -88,29 +135,6 @@ export function ReleaseFiles({
             </li>
           ))}
         </ul>
-      )}
-
-      <input
-        ref={input}
-        id={id}
-        type="file"
-        multiple
-        accept={`${ACCEPT},application/pdf,image/png,image/jpeg,text/csv,text/plain`}
-        className="sr-only"
-        aria-labelledby={`${id}-label`}
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => add(e.target.files)}
-        tabIndex={-1}
-      />
-      <Button type="button" variant="secondary" onClick={() => input.current?.click()}>
-        <Upload className="size-4" />
-        {files.length ? "Attach more files" : "Attach files"}
-      </Button>
-
-      {problem && (
-        <p role="alert" className="text-xs text-danger-text">
-          {problem}
-        </p>
       )}
     </div>
   );

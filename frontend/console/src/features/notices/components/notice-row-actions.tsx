@@ -12,7 +12,7 @@
  */
 "use client";
 
-import { FilePlus2, Pencil, Trash2 } from "lucide-react";
+import { FilePlus2, Pencil, PencilLine, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
@@ -142,7 +142,12 @@ export function NoticeRowActions({
         </Button>
       )}
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent title={`Edit ${label}`} description="Drafts only." size="lg">
+        <DialogContent
+          icon={PencilLine}
+          title={`Edit ${label}`}
+          description="Drafts only."
+          size="lg"
+        >
           {editing && <NoticeForm notice={notice} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

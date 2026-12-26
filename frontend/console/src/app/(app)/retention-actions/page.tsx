@@ -8,10 +8,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { PAGE_ROWS, usePaged } from "@/components/data-display/pager";
 import {
   FilterBar,
   FilterSelect,
   SearchBox,
+  useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
@@ -171,24 +173,30 @@ function RetentionActionsPageView() {
     if (kind && a.review_kind !== kind) return false;
     return !q || a.reference.toLowerCase().includes(q.toLowerCase());
   });
-  const first = list.find(todo);
+  const { shown, foot } = usePaged(list, useCursorStack());
+  const first = shown.find(todo);
   const current =
-    (picked && list.some((a) => a.action_uuid === picked) ? picked : null) ??
+    (picked && shown.some((a) => a.action_uuid === picked) ? picked : null) ??
     first?.action_uuid ??
-    list[0]?.action_uuid ??
+    shown[0]?.action_uuid ??
     null;
   return (
     <>
-      <PageHeader title="Retention actions" />
+      <PageHeader
+        title="Retention actions"
+        description="What the Privacy Office has asked you about consents running out, or data that must go, on the projects you answer for."
+      />
       {mine.isLoading ? (
         <Skeleton className="h-64" />
       ) : mine.error ? (
         <Alert tone="danger">{said(mine.error, "Your actions could not be loaded.")}</Alert>
       ) : !mine.data?.length ? (
-        <EmptyState
-          title="Nothing to answer"
-          description="When consents for a project you answer for run out, or their data must go, the Privacy Office asks you here."
-        />
+        <Card>
+          <EmptyState
+            title="Nothing to answer"
+            description="When consents for a project you answer for run out, or their data must go, the Privacy Office asks you here."
+          />
+        </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div className="space-y-3">
@@ -226,14 +234,14 @@ function RetentionActionsPageView() {
               <p className="text-sm text-text-muted">Nothing here matches.</p>
             )}
             <ul className="space-y-2" aria-label="Your retention actions">
-              {list.map((a) => (
+              {shown.map((a) => (
                 <li key={a.action_uuid}>
                   <button
                     type="button"
                     aria-current={current === a.action_uuid}
                     onClick={() => setPicked(a.action_uuid)}
                     className={cn(
-                      "bg-bg-raised w-full rounded-lg border p-3 text-left text-sm",
+                      "w-full rounded-lg border bg-surface p-3 text-left text-sm",
                       current === a.action_uuid ? "border-accent-border" : "border-border",
                     )}
                   >
@@ -252,6 +260,7 @@ function RetentionActionsPageView() {
                 </li>
               ))}
             </ul>
+            {list.length > PAGE_ROWS && foot}
           </div>
           {current && <Opened key={current} uuid={current} />}
         </div>

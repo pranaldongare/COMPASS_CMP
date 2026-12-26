@@ -1,11 +1,10 @@
 /**
  * One incident or breach, as one workspace - the project page's shape.
  *
- * Above the tabs, the next move (2026-11-13) and where it stands: closing (or
- * reopening) it, with exactly what still stands in the way, beside the facts
- * it was logged with. Under the tabs, the work in the order it runs: the
- * duties and their clocks first,
- * because they are what runs out; then validation, the reports (0059), the
+ * Above the tabs, the next move (2026-11-13). Under them, the work in the order
+ * it runs: the duties and their clocks first, because they are what runs out,
+ * with what still stands in the way of closing it, whose it is and what it was
+ * logged with (2026-12-25: these pushed the tabs a screen down); then validation, the reports (0059), the
  * people affected and what they are told, the tickets, the assessment, the
  * files kept with it (2026-10-06), and its history. A tab whose duties are
  * late says so from whichever tab is open.
@@ -24,38 +23,52 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  ArrowRight,
+  BellRing,
+  Bug,
+  CalendarClock,
   FileText,
+  Hash,
   History as HistoryIcon,
   Inbox,
   ListChecks,
+  Lock,
+  MailCheck,
+  MapPin,
   Paperclip,
+  RotateCcw,
   Scale,
   ShieldAlert,
   ShieldCheck,
+  UserRound,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Moment,
+  Quote,
+  Row,
+  Rows,
+  Section,
+  Timeline,
+} from "@/components/layout/record-body";
+import { ErrorFor } from "@/components/errors";
 import { RecordHeader } from "@/components/layout/record-header";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { PageHeader } from "@/components/layout/app-shell";
-import {
-  Alert,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { Skeleton } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { listBreachTickets } from "@/features/breach/api";
 import { AffectedCard } from "@/features/breach/components/affected-card";
 import {
-  LoggedDetails,
+  CYBER_ATTACK,
+  LOGGED_FIELDS,
   REPORTED_CYBER_ATTACK,
 } from "@/features/breach/components/logged-details";
 import { AttachmentsCard } from "@/features/breach/components/attachments";
@@ -74,9 +87,12 @@ import { BreachNextBar } from "@/features/breach/components/next-bar";
 import { NoticesCard } from "@/features/breach/components/notices-card";
 import { NotifyBoardButton, ReportsCard } from "@/features/breach/components/reports-card";
 import { TicketsCard } from "@/features/breach/components/tickets-card";
-import { AcknowledgeReporter, BreachOfficeCard } from "@/features/breach/components/office-card";
+import {
+  AcknowledgeReporter,
+  BreachOfficeCard,
+} from "@/features/breach/components/office-card";
 import { useBreach } from "@/features/breach/queries";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { keys } from "@/lib/query";
 import { useAuth } from "@/providers";
 import type { Breach, BreachTicket } from "@/types";
@@ -120,18 +136,13 @@ export default function BreachPage() {
   if (breach.isLoading) return <Skeleton className="h-96" />;
   // Gone while it was open here: reassigned to the other office (0073). What
   // is cached is not shown as if it could still be worked on.
-  if (breach.error?.status === 404) {
+  if (breach.error && (!breach.data || breach.error.isNotFound)) {
     return (
-      <Alert tone="warning" title="This incident is not in your register">
-        It may have been reassigned to the other office. <Link href="/breaches">Back to incidents and breaches</Link>
-      </Alert>
-    );
-  }
-  if (breach.error && !breach.data) {
-    return (
-      <Alert tone="danger" title="Could not load this incident">
-        {breach.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={breach.error}
+        what="incident"
+        back={{ href: "/breaches", label: "Incidents and breaches" }}
+      />
     );
   }
   const b = breach.data;
@@ -166,7 +177,7 @@ export default function BreachPage() {
         title={b.reference}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
+            <span className="text-2xs font-semibold text-accent-text">
               {b.breach_reference ? "Personal data breach" : "Incident, being validated"}
             </span>
             <OutcomeBadge outcome={b.determination} />
@@ -180,33 +191,29 @@ export default function BreachPage() {
             <AuditTrailLink entityType="breach" uuid={b.breach_uuid} label={b.reference} />
           </>
         }
+        lead={{
+          label: late ? `Duties outstanding, ${late} late` : "Duties outstanding",
+          value: outstanding.length,
+          href: "#duties",
+        }}
         facts={[
-          {
-            label: "Duties outstanding",
-            value: late ? `${outstanding.length} · ${late} late` : outstanding.length,
-            icon: ListChecks,
-            tint: 3,
-            href: "#duties",
-          },
+          { label: "Detected", value: formatDate(b.detected_at), icon: CalendarClock },
           {
             label: "Validations",
             value: b.determinations.length,
             icon: ShieldCheck,
-            tint: 2,
             href: "#validation",
           },
           {
             label: "Open tickets",
             value: tickets.data ? openTickets.length : "—",
             icon: Inbox,
-            tint: 0,
             href: "#tickets",
           },
           {
             label: "Attachments",
             value: b.attachments.length,
             icon: Paperclip,
-            tint: 1,
             href: "#attachments",
           },
         ]}
@@ -217,22 +224,8 @@ export default function BreachPage() {
           duty's clock, and left the reader to pick which to take up first. */}
       <BreachNextBar breach={b} tickets={tickets.data} tab={tab} onGo={setTab} />
 
-      {/* Where it stands before anything else: closing it, or exactly what
-          still stands in the way, beside the facts it was logged with.
-          Everything under the tabs is the work behind it. On a phone the
-          facts follow the tabs, so the work is not a screen's scroll away. */}
-      <div className="mb-6 grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
-          <BreachTransitions breach={b} />
-        </div>
-        <div className="hidden min-w-0 space-y-6 lg:block">
-          <DetailsCard breach={b} />
-          <BreachOfficeCard breach={b} />
-        </div>
-      </div>
-
       <Tabs value={tab} onValueChange={setTab} label="Breach sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab
             value="duties"
             icon={ListChecks}
@@ -269,16 +262,24 @@ export default function BreachPage() {
           </Tab>
         </TabList>
 
-        <TabPanel value="duties" className="space-y-6">
+        <TabPanel value="duties" className="rb-body">
           <DutiesCard breach={b} />
+          {/* What still stands in the way of closing it, whose it is, and what
+              it was logged with. */}
+          <div className="rb-two">
+            <BreachTransitions breach={b} />
+            <BreachOfficeCard breach={b} />
+          </div>
+          <Logged breach={b} />
+          <Reported breach={b} />
         </TabPanel>
-        <TabPanel value="validation" className="space-y-6">
+        <TabPanel value="validation" className="rb-body">
           <DeterminationCard breach={b} />
         </TabPanel>
-        <TabPanel value="reports" className="space-y-6">
+        <TabPanel value="reports" className="rb-body">
           <ReportsCard breach={b} />
         </TabPanel>
-        <TabPanel value="people" className="space-y-6">
+        <TabPanel value="people" className="rb-body">
           <div id="affected" className="scroll-mt-20">
             <AffectedCard breach={b} />
           </div>
@@ -286,97 +287,111 @@ export default function BreachPage() {
             <NoticesCard breach={b} />
           </div>
         </TabPanel>
-        <TabPanel value="tickets" className="space-y-6">
+        <TabPanel value="tickets" className="rb-body">
           <TicketsCard breach={b} />
         </TabPanel>
-        <TabPanel value="assessment" className="space-y-6">
+        <TabPanel value="assessment" className="rb-body">
           <AssessmentCard breach={b} />
         </TabPanel>
-        <TabPanel value="attachments" className="space-y-6">
+        <TabPanel value="attachments" className="rb-body">
           <AttachmentsCard breach={b} />
         </TabPanel>
-        <TabPanel value="activity" className="space-y-6">
+        <TabPanel value="activity" className="rb-body">
           <HistoryCard breach={b} tickets={tickets.data ?? []} />
         </TabPanel>
       </Tabs>
-
-      <div className="mt-6 space-y-6 lg:hidden">
-        <DetailsCard breach={b} />
-        <BreachOfficeCard breach={b} />
-      </div>
     </>
   );
 }
 
-function DetailsCard({ breach: b }: { breach: Breach }) {
+function Logged({ breach: b }: { breach: Breach }) {
+  // What was said, the account of it first: it takes the whole width.
+  const said = LOGGED_FIELDS.filter((f) => b.logged?.[f.key]).sort(
+    (a, z) => (z.rows ?? 0) - (a.rows ?? 0),
+  );
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Details</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <DescriptionList>
-          {b.breach_reference && b.incident_reference !== b.breach_reference && (
-            <DescriptionItem term="Logged as">{b.incident_reference}</DescriptionItem>
-          )}
-          {b.reported && (
-            <>
-              <DescriptionItem term="Reported by">
-                {b.reported.reporter_name}
-                <span className="block text-xs text-text-subtle">
-                  {b.reported.reporter_email}
-                </span>
-              </DescriptionItem>
-              <DescriptionItem term="Arrived">
-                {formatDateTime(b.reported.received_at)}
-              </DescriptionItem>
-              <DescriptionItem term="They noticed it">
-                {b.reported.noticed_at ? formatDateTime(b.reported.noticed_at) : "Not said"}
-              </DescriptionItem>
-              {b.reported.cyber_attack && (
-                <DescriptionItem term="Was it a cyber attack?">
-                  {REPORTED_CYBER_ATTACK[b.reported.cyber_attack]}
-                </DescriptionItem>
-              )}
-            </>
-          )}
-          <DescriptionItem term="Recorded as a breach">
-            {b.breach_recorded_at
-              ? `${formatDateTime(b.breach_recorded_at)} by ${b.breach_recorded_by_name ?? "unknown"}`
-              : "Not yet: a validation of yes records it"}
-          </DescriptionItem>
-          <DescriptionItem term="First noticed">
-            {formatDateTime(b.detected_at)}
-          </DescriptionItem>
-          <DescriptionItem term="Became aware">
-            {b.became_aware_at
-              ? formatDateTime(b.became_aware_at)
-              : "Set with a validation of yes"}
-          </DescriptionItem>
-          <DescriptionItem term="Began">
-            {b.began_at ? formatDateTime(b.began_at) : "Not known"}
-          </DescriptionItem>
-          <DescriptionItem term="Where">
-            {locationText(b.location)}
-            {b.location.detail && (
-              <span className="block text-sm whitespace-pre-wrap">{b.location.detail}</span>
-            )}
-          </DescriptionItem>
-          <LoggedDetails logged={b.logged} cyber={b.cyber_attack} />
-          <DescriptionItem term="Logged">
-            {formatDateTime(b.recorded_at)} by {b.recorded_by_name ?? "unknown"}
-          </DescriptionItem>
-        </DescriptionList>
-        {b.reported && (
-          <div className="mt-4 border-t border-border pt-4">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-text-muted uppercase">
-              Acknowledgement to the reporter
-            </p>
-            <AcknowledgeReporter breach={b} />
-          </div>
+    <Section icon={FileText} title="Details">
+      <Facts columns={3}>
+        <FactOf icon={CalendarClock} label="First noticed">
+          {formatDateTime(b.detected_at)}
+        </FactOf>
+        <FactOf icon={CalendarClock} label="Began">
+          {b.began_at ? formatDateTime(b.began_at) : "Not known"}
+        </FactOf>
+        <FactOf icon={BellRing} label="Became aware">
+          {b.became_aware_at
+            ? formatDateTime(b.became_aware_at)
+            : "Set with a validation of yes"}
+        </FactOf>
+        <FactOf icon={ShieldAlert} label="Recorded as a breach">
+          {b.breach_recorded_at
+            ? `${formatDateTime(b.breach_recorded_at)} by ${b.breach_recorded_by_name ?? "unknown"}`
+            : "Not yet: a validation of yes records it"}
+        </FactOf>
+        <FactOf icon={UserRound} label="Logged">
+          {formatDateTime(b.recorded_at)} by {b.recorded_by_name ?? "unknown"}
+        </FactOf>
+        {b.breach_reference && b.incident_reference !== b.breach_reference && (
+          <FactOf icon={Hash} label="Logged as">
+            {b.incident_reference}
+          </FactOf>
         )}
-      </CardBody>
-    </Card>
+        <FactOf icon={MapPin} label="Where">
+          {locationText(b.location)}
+          {b.location.detail && (
+            <span className="block font-normal whitespace-pre-wrap">
+              {b.location.detail}
+            </span>
+          )}
+        </FactOf>
+        {b.cyber_attack && (
+          <FactOf icon={Bug} label="Cyber attack">
+            {CYBER_ATTACK[b.cyber_attack]}
+          </FactOf>
+        )}
+      </Facts>
+      {/* The answers as logged, and only what was said. */}
+      {said.length > 0 && (
+        <div className="rb-apart">
+          <Facts>
+            {said.map((f) => (
+              <FactOf key={f.key} label={f.label} wide={Boolean(f.rows)} text>
+                <span className="whitespace-pre-wrap">{b.logged?.[f.key]}</span>
+              </FactOf>
+            ))}
+          </Facts>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Who reported it, when it came through the public link (0058). */
+function Reported({ breach: b }: { breach: Breach }) {
+  if (!b.reported) return null;
+  return (
+    <Section icon={Inbox} title="Reported through the public link">
+      <Facts columns={3}>
+        <FactOf icon={UserRound} label="Reported by">
+          {b.reported.reporter_name}
+          <span className="rb-line block">{softBreak(b.reported.reporter_email)}</span>
+        </FactOf>
+        <FactOf icon={CalendarClock} label="Arrived">
+          {formatDateTime(b.reported.received_at)}
+        </FactOf>
+        <FactOf icon={CalendarClock} label="They noticed it">
+          {b.reported.noticed_at ? formatDateTime(b.reported.noticed_at) : "Not said"}
+        </FactOf>
+        {b.reported.cyber_attack && (
+          <FactOf icon={Bug} label="Was it a cyber attack?">
+            {REPORTED_CYBER_ATTACK[b.reported.cyber_attack]}
+          </FactOf>
+        )}
+        <FactOf icon={MailCheck} label="Acknowledgement to the reporter">
+          <AcknowledgeReporter breach={b} />
+        </FactOf>
+      </Facts>
+    </Section>
   );
 }
 
@@ -386,74 +401,65 @@ function DetailsCard({ breach: b }: { breach: Breach }) {
 function HistoryCard({ breach: b, tickets }: { breach: Breach; tickets: BreachTicket[] }) {
   const { me } = useAuth();
   return (
-    <Card id="history" className="scroll-mt-20">
-      <CardHeader className="flex items-center justify-between">
-        <div>
-          <CardTitle>History</CardTitle>
-          <p className="mt-0.5 text-xs text-text-muted">
-            Append-only. Every close and reopening, who made it, and why. Everything else
-            done on the breach is in its audit trail: the validation, each report and what
-            became of its mail, the notices, and every ticket - assigned, answered, or its
-            date changed.
-          </p>
-        </div>
-        <HistoryIcon className="size-4 text-text-subtle" aria-hidden="true" />
-      </CardHeader>
-      {b.status_history.length === 0 ? (
-        <CardBody>
+    <div id="history" className="rb-body scroll-mt-20">
+      <Section icon={HistoryIcon} title="History">
+        {b.status_history.length === 0 ? (
           <p className="text-sm text-text-muted">Nothing yet.</p>
-        </CardBody>
-      ) : (
-        <ol className="divide-y divide-border">
-          {[...b.status_history].reverse().map((entry) => (
-            <li key={`${entry.changed_at}-${entry.to_status}`} className="px-5 py-3">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                {entry.from_status ? (
+        ) : (
+          <Timeline>
+            {[...b.status_history].reverse().map((entry) => (
+              <Moment
+                key={`${entry.changed_at}-${entry.to_status}`}
+                icon={
+                  entry.to_status === "closed"
+                    ? Lock
+                    : entry.from_status
+                      ? RotateCcw
+                      : ShieldAlert
+                }
+                title={
                   <>
-                    <BreachStatusBadge status={entry.from_status} />
-                    <span aria-hidden="true" className="text-text-subtle">
-                      →
-                    </span>
+                    {entry.from_status ? (
+                      <>
+                        <BreachStatusBadge status={entry.from_status} />
+                        <ArrowRight aria-hidden="true" className="size-3.5" />
+                      </>
+                    ) : (
+                      <span>Logged as</span>
+                    )}
+                    <BreachStatusBadge status={entry.to_status} />
                   </>
-                ) : (
-                  <span className="text-text-subtle">Logged as</span>
-                )}
-                <BreachStatusBadge status={entry.to_status} />
-              </div>
-              <p className="mt-1 text-xs text-text-muted">
-                {entry.changed_by_name ?? "Unknown"} · {formatDateTime(entry.changed_at)}
-              </p>
-              {entry.reason && (
-                <p className="mt-1 rounded bg-bg-inset px-2 py-1 text-xs text-text">
-                  “{entry.reason}”
-                </p>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      {tickets.length > 0 && me?.nav.includes("audit") && (
-        <CardBody className="border-t border-border">
-          <p className="mb-2 text-sm font-medium">Each ticket&apos;s trail</p>
-          <ul className="space-y-2">
-            {tickets.map((t) => (
-              <li key={t.ticket_uuid} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span>
-                  {t.holder_name ?? "A member of staff"}
-                  <span className="block text-xs text-text-subtle">
-                    Assigned {formatDateTime(t.created_at)}
-                  </span>
-                </span>
-                <AuditTrailLink
-                  entityType="breach_ticket"
-                  uuid={t.ticket_uuid}
-                  label={`Ticket on ${b.reference}`}
-                />
-              </li>
+                }
+                by={entry.changed_by_name ?? "Unknown"}
+                at={formatDateTime(entry.changed_at)}
+              >
+                {entry.reason && <Quote>“{entry.reason}”</Quote>}
+              </Moment>
             ))}
-          </ul>
-        </CardBody>
+          </Timeline>
+        )}
+      </Section>
+      {tickets.length > 0 && me?.nav.includes("audit") && (
+        <Section icon={Inbox} title="Each ticket's trail" open>
+          <Rows>
+            {tickets.map((t) => (
+              <Row
+                key={t.ticket_uuid}
+                person={t.holder_name ?? "Member of staff"}
+                title={t.holder_name ?? "A member of staff"}
+                line={`Assigned ${formatDateTime(t.created_at)}`}
+                actions={
+                  <AuditTrailLink
+                    entityType="breach_ticket"
+                    uuid={t.ticket_uuid}
+                    label={`Ticket on ${b.reference}`}
+                  />
+                }
+              />
+            ))}
+          </Rows>
+        </Section>
       )}
-    </Card>
+    </div>
   );
 }

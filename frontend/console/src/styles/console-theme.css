@@ -1,0 +1,1510 @@
+/* ===========================================================================
+   Console theme (2026-12-24)
+
+   The staff console's own frame, layered over the shared tokens in
+   `themes.css`: the light blue sidebar, the round buttons in the page's top right
+   corner with the account card, the phone's bar, the page headings and the
+   sign-in pages. What is inside a page - its tables, filters, cards, figures,
+   buttons and status chips - is dressed by console-content.css.
+
+   `themes.css`, `primitives.tsx` and `charts.tsx` are shared with the data
+   principal's portal (`frontend/shared-files.txt`, held identical by a test),
+   so the frame's design lives here and the portal is untouched.
+
+   The frame's look follows the reference the user named, with our own name,
+   words and drawings: solid round icon discs. One face throughout: Figtree.
+
+   The colour is blue everywhere (2026-12-24): the sidebar's own values are
+   here, every page's, the sign-in ones included, in console-content.css.
+   Unlayered rules here outrank Tailwind's utilities.
+   =========================================================================== */
+
+:root {
+  /* The one face, on every page and in the frame. */
+  --font-sans:
+    var(--font-brand, "Figtree Variable"), "Figtree Variable", "Inter Variable",
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* One scale for the sidebar, the pages, the tables, the records and the
+     dialogs (2026-12-24, the user's order: one font style, one look). Six
+     sizes, the same in both apps: the number a card is about; a page's name; a
+     greeting; a heading; what is read or pressed; what stands beside it.
+     Tailwind's steps are set to the same six in console-content.css, so a component cannot fall between. */
+  --f-figure: 1.8667rem;
+  --f-page: 1.4667rem;
+  --f-lead: 1.1333rem;
+  --f-head: 0.9333rem;
+  --f-text: 0.8667rem;
+  --f-small: 0.8rem;
+  /* Not words: the initials in a small circle, a count in a dot. */
+  --f-mark: 0.6667rem;
+  /* Three shapes: a card, what stands inside one, and a pill for anything that
+     is pressed. Two heights for what is pressed: on a page, and in a row. */
+  --card-r: 0.75rem;
+  --ctl-r: 0.5rem;
+  --ctl-h: 2.2667rem;
+  --ctl-h-row: 1.8667rem;
+
+  /* The sidebar and the account card: light blue (2026-12-24, the user's
+     order). Change it here alone; dark has its own, below. */
+  --rail-top: #eaf4ff;
+  --rail-end: #cde3ff;
+  --rail-glow: rgb(255 255 255 / 0.6);
+  /* Its words are the page's: the text, and a heading's blue for its groups. */
+  --rail-name: var(--text);
+  --rail-text: var(--text);
+  --rail-label: var(--title);
+  --rail-disc: rgb(255 255 255 / 0.9);
+  --rail-disc-ink: #0b62dc;
+  --rail-hover: rgb(255 255 255 / 0.6);
+  /* The page you are on, the product's mark, the account and every main button
+     (`--btn`, console-content.css): one blue with white on it. */
+  --rail-mark: #1428a0;
+  --rail-mark-2: #1260e0;
+  --rail-on: #ffffff;
+  --rail-ring: rgb(33 137 255 / 0.2);
+  --rail-focus: #1428a0;
+  /* The tile the product's mark stands on (brand.css), the same by night. */
+  --logo-1: #2a5fea;
+  --logo-2: #1b3fc4;
+  --logo-3: #11217f;
+
+  /* The names of things - a page, a record, a person greeted: blue, not the
+     near-black of the text. On the sign-in pages the last word is fresher. */
+  --title: #1428a0;
+  --title-end: #0f6ae8;
+}
+/* The same blue after dark, deeper, so the sidebar does not glare. */
+:root.dark {
+  --rail-label: var(--title-end);
+  --rail-top: #141f42;
+  --rail-mark: #2359e6;
+  --rail-mark-2: #1a73f0;
+  --rail-end: #1a2f63;
+  --rail-glow: rgb(77 163 255 / 0.12);
+  --rail-disc: rgb(255 255 255 / 0.12);
+  --rail-disc-ink: #b9dcff;
+  --rail-hover: rgb(255 255 255 / 0.1);
+  --rail-ring: rgb(77 163 255 / 0.32);
+  --rail-focus: #a9d4ff;
+  --title: #f5f9ff;
+  --title-end: #a9d4ff;
+}
+
+/* The frame's elements: the sidebar, a phone's bar, the corner's buttons with
+   the account card, and the sign-in pages. */
+:is(.console-rail, .console-bar, .corner-tools, .console-auth) {
+  --r-control: 0.5rem;
+  /* Figtree needs none of the tightening Inter is given. */
+  letter-spacing: 0;
+}
+
+/* ==================================================================== size */
+
+/* On a desk the signed-in pages are set one step smaller: everything measured
+   in rem - the rail, rows, buttons, cards, the space between them - follows
+   the root, so the proportions stay as they were. The text sizes are set in
+   console-content.css. The sign-in page sets its own root, and a phone keeps
+   the full size for touch. */
+@media (min-width: 64rem) {
+  html:has(.console-rail, .console-help) {
+    font-size: 93.75%;
+  }
+}
+
+/* Figtree's space is narrow and rounds away at small sizes. Controls do not
+   inherit it by themselves. */
+:is(.console-frame, .console-auth, [role="dialog"], [role="menu"], [role="listbox"]) {
+  text-rendering: geometricPrecision;
+  word-spacing: 0.045em;
+}
+:is(.console-frame, .console-auth, [role="dialog"], [role="menu"], [role="listbox"])
+  :is(button, input, select, textarea) {
+  word-spacing: inherit;
+}
+
+/* =================================================================== frame */
+
+/* A little of the sidebar's light falls on the top of the page. */
+.console-frame {
+  background:
+    radial-gradient(70rem 19rem at 82% -5rem, var(--page-light), transparent) no-repeat,
+    var(--page-bg);
+}
+
+/* A phone's bar: white over the pale ground, with a soft fall of shadow. */
+.console-bar {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 2px 10px -6px rgb(9 21 72 / 0.22);
+}
+.bar-btn {
+  color: var(--text-muted);
+}
+.bar-btn:hover,
+.bar-btn[aria-current="page"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+/* No bar on a desk, so nothing for a page's anchors to clear. */
+@media (min-width: 64rem) {
+  html:has(.console-rail) {
+    scroll-padding-top: 0;
+  }
+}
+
+/* The rail: light blue, paler at its foot. Every destination has a round icon
+   disc; the page you are on is a blue pill, its words and its disc white. */
+.console-rail {
+  background:
+    radial-gradient(130% 34% at 0% 100%, var(--rail-glow), transparent 72%),
+    linear-gradient(180deg, var(--rail-top) 0%, var(--rail-end) 125%);
+}
+/* No scrollbar: it would take the width the longest names need. The fade at the
+   end of the list says there is more below. */
+.rail-list {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+}
+.console-rail .lockup-name {
+  color: var(--rail-name);
+}
+.console-rail .lockup-sub {
+  color: var(--text-muted);
+}
+.console-rail .rail-heading {
+  color: var(--rail-label);
+  font-size: var(--f-small);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* A heading's size at medium weight, so the names are read at a glance. The
+   longest takes two lines rather than lose its end. */
+.console-nav-item {
+  height: auto;
+  min-height: 2.0625rem;
+  padding-block: 0.1875rem;
+  color: var(--rail-text);
+  font-size: var(--f-head);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.console-nav-item > .truncate {
+  line-height: 1.25;
+  white-space: normal;
+}
+.console-nav-item .nav-disc {
+  background: var(--rail-disc);
+  color: var(--rail-disc-ink);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.console-nav-item:hover {
+  background: var(--rail-hover);
+  color: var(--rail-name);
+}
+.console-nav-item[aria-current="page"] {
+  background: var(--btn-fill);
+  color: var(--rail-on);
+  font-weight: 700;
+  box-shadow: 0 6px 14px -10px rgb(9 21 92 / 0.55);
+}
+.console-nav-item[aria-current="page"] .nav-disc {
+  background: #ffffff;
+  color: var(--on-white);
+}
+.console-rail :is(a, button):focus-visible {
+  --tw-ring-color: var(--rail-focus);
+}
+/* Its own shadow would hide the ring, and the ring stands clear of the pill. */
+.console-nav-item[aria-current="page"]:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--rail-top),
+    0 0 0 4px var(--rail-focus);
+}
+/* A page still loading: the sidebar's own places, held. */
+.console-rail .rail-wait {
+  background: var(--rail-disc);
+}
+.console-rail .rail-count {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--rail-ring);
+  color: var(--on-white);
+}
+/* Help, the bell and the account: round, in the page's top right corner. */
+.corner-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  outline: none;
+  box-shadow: 0 4px 12px -6px rgb(9 21 72 / 0.28);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+.corner-btn:hover,
+.corner-btn[aria-current="page"] {
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.corner-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--focus);
+}
+
+/* The account (components/layout/account-menu.tsx). The button wears a ring,
+   and the margin holds it, so the ring - not the disc in it - ends on the
+   page's edge and keeps its distance from the bell. */
+.account {
+  margin: 0 0.1875rem;
+}
+.account-button {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--disc-from), var(--disc-to));
+  color: var(--rail-on);
+  font-size: var(--f-text);
+  font-weight: 700;
+  outline: none;
+  box-shadow:
+    0 0 0 1.5px var(--surface),
+    0 0 0 3px var(--rail-ring);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+/* It answers the hand: the ring opens under the pointer, stays open with the
+   card, and the button gives a little when pressed. */
+.account-button:hover {
+  transform: scale(1.05);
+}
+.account-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--btn);
+}
+.account-button:active {
+  transform: scale(0.95);
+}
+.account [role="menu"] {
+  right: -0.1875rem;
+  width: min(14.5rem, calc(100vw - 1.5rem));
+  margin-top: 0.75rem;
+  padding: 0;
+  border-radius: var(--card-r);
+  animation: account-open 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes account-open {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem) scale(0.94);
+  }
+}
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5625rem 0.75rem;
+  background: linear-gradient(120deg, var(--rail-top) 0%, var(--rail-end) 100%);
+}
+.account-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--disc-from), var(--disc-to));
+  color: var(--rail-on);
+  font-size: var(--f-head);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+/* The three lines share one width, whatever they say, and a longer one ends in
+   dots at the same edge. */
+.account-who {
+  width: 8.4rem;
+}
+.account-who > p {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  line-height: 1.0667rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-who > .account-name {
+  color: var(--rail-name);
+  font-size: var(--f-head);
+  line-height: 1.2rem;
+  font-weight: 700;
+}
+.account-who > .account-role {
+  color: var(--title);
+  font-weight: 600;
+}
+/* Every row: a round icon, its words, and what it does at the right end. */
+.account-list {
+  padding: 0.3125rem;
+}
+.account-list > [role="menuitem"] {
+  display: flex;
+  width: 100%;
+  height: 2rem;
+  align-items: center;
+  gap: 0.5625rem;
+  border-radius: var(--ctl-r);
+  padding: 0 0.5rem 0 0.375rem;
+  color: var(--text);
+  font-size: var(--f-text);
+  font-weight: 500;
+  text-align: left;
+  outline: none;
+  transition: background-color 150ms ease;
+}
+.account-list > .account-choice {
+  padding-left: 0.5rem;
+}
+.account-list > [role="menuitem"]:not(.account-choice) > svg {
+  width: 1.5333rem;
+  height: 1.5333rem;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  padding: 0.3667rem;
+  color: var(--accent-text);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.account-list > [role="menuitem"] > span {
+  transition: transform 150ms ease;
+}
+.account-list > [role="menuitem"]:is(:hover, :focus-visible) {
+  background: var(--bg-subtle);
+  color: var(--accent-text);
+}
+.account-list > [role="menuitem"]:not(.account-choice):is(:hover, :focus-visible) > svg {
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.account-list > [role="menuitem"]:not(.account-choice):is(:hover, :focus-visible) > span {
+  transform: translateX(0.1875rem);
+}
+/* A small arrow says the row leads somewhere; it steps forward with it. */
+.account-list > a[role="menuitem"]::after,
+.account-list
+  > [role="menuitem"]:not(.account-choice, .account-back, .text-danger-text)::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid var(--accent-icon);
+  border-width: 1.5px 1.5px 0 0;
+  opacity: 0;
+  transform: translateX(-0.375rem) rotate(45deg);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+.account-list > [role="menuitem"]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+/* Opened with the mouse, the first row holds the focus but is not chosen. */
+.account-list > [role="menuitem"]:focus:not(:focus-visible, :hover) {
+  background: transparent;
+}
+/* Light or dark: a switch, the sun or the moon riding on it. */
+.account-switch {
+  display: block;
+  flex: none;
+  width: 2.2667rem;
+  height: 1.2667rem;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  padding: 0.1333rem;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  transition: background-color 200ms ease;
+}
+.account-switch > span {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--on-white);
+  box-shadow: 0 1px 3px rgb(9 21 72 / 0.3);
+  transition: transform 220ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.account-switch svg {
+  width: 0.7333rem;
+  height: 0.7333rem;
+}
+.account-switch[data-on] {
+  background: var(--btn);
+  box-shadow: none;
+}
+.account-switch[data-on] > span {
+  transform: translateX(1rem);
+}
+/* The theme in use, and the way to the others. */
+.account-now {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+}
+.account-choice > svg {
+  width: 0.9333rem;
+  height: 0.9333rem;
+  margin-left: -0.25rem;
+  color: var(--accent-icon);
+  transition: transform 150ms ease;
+}
+.account-choice:is(:hover, :focus-visible) > svg {
+  transform: translateX(0.125rem);
+}
+/* The themes: the card's second page, a circle for each. */
+.account-themes {
+  animation: account-page 200ms ease both;
+}
+@keyframes account-page {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+}
+.account-list > .account-back {
+  color: var(--title);
+  font-size: var(--f-head);
+  font-weight: 700;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 0.625rem;
+  padding: 0.5rem 0.0625rem 0.4375rem;
+}
+.theme-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.4375rem;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  font-weight: 500;
+  line-height: 1rem;
+  outline: none;
+}
+.theme-tile:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--text);
+}
+.theme-tile[aria-current] {
+  font-weight: 700;
+}
+/* A theme's colours in one circle, its own (console-tints.css): over, what is
+   filled; under, the partner and the sidebar. Small, beside the row's name. */
+.theme-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(100deg, var(--c-brand), var(--c-blend)) 0 0 / 100% 51% no-repeat,
+    linear-gradient(90deg, var(--c-mate) 50%, var(--c-rail-2) 0);
+}
+.theme-tile > .theme-dot {
+  width: 2.4rem;
+  height: 2.4rem;
+  transition:
+    transform 200ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 180ms ease;
+}
+.theme-dot > svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 0.2667rem;
+  color: var(--c-brand);
+  box-shadow: 0 1px 4px rgb(20 24 40 / 0.28);
+  stroke-width: 4;
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity 160ms ease,
+    transform 200ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.theme-tile:is(:hover, :focus-visible) > .theme-dot {
+  transform: scale(1.1);
+  box-shadow: 0 8px 16px -6px var(--c-brand);
+}
+.theme-tile:active > .theme-dot {
+  transform: scale(0.94);
+}
+.theme-tile:is([aria-current], :focus-visible) > .theme-dot {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--c-brand);
+}
+.theme-tile[aria-current] > .theme-dot > svg {
+  opacity: 1;
+  transform: none;
+}
+.account-list [role="separator"] {
+  margin: 0.3125rem 0.5rem;
+}
+/* A finger needs more room than a pointer. */
+@media (max-width: 63.99rem) {
+  .account [role="menu"] {
+    width: min(17rem, calc(100vw - 1.5rem));
+  }
+  .account-list > [role="menuitem"] {
+    height: 2.75rem;
+  }
+  .theme-tile > .theme-dot {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+/* The page fades from one look to the next (account-menu.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .account [role="menu"],
+  .account-themes {
+    animation: none;
+  }
+  .account :is(button, a, span, svg)::after,
+  .account :is(button, a, span, svg) {
+    transition: none;
+  }
+}
+.console-sheet {
+  color: var(--text);
+}
+
+/* ==================================================================== type */
+
+/* One size and weight for the name of every page, the greeting included. */
+.page-title {
+  color: var(--title);
+  font-size: var(--f-page);
+  line-height: 1.8667rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.title-tail {
+  color: var(--title-end);
+}
+/* The frame's words are one step bolder than a page's. */
+:is(.console-rail, .console-bar, .corner-tools, .console-auth)
+  :is(.font-medium, .font-semibold) {
+  font-weight: 700;
+}
+/* The headings inside a page take the same blue. */
+.console-sheet :is(h2, h3) {
+  color: var(--title);
+}
+/* The dashboard's greeting, under its name. */
+.greeting {
+  color: var(--title);
+  font-size: var(--f-lead);
+  line-height: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+/* The kicker over a title: a pill tag. */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--rail-top);
+  padding: 0.125rem 0.625rem;
+  color: var(--rail-text);
+  font-size: var(--f-small);
+  font-weight: 600;
+}
+/* The way back from a record: an arrow on white, with its list's name. */
+.head-back {
+  display: flex;
+}
+.head-back > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 999px;
+  color: var(--title);
+  font-size: var(--f-lead);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.head-back > a > svg {
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.65rem;
+  color: var(--accent-text);
+  box-shadow: 0 4px 12px -6px rgb(9 21 72 / 0.28);
+}
+.head-back > a:hover > svg {
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.head-back > a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+/* Beside a name of its own the arrow stands alone; its words are still read. */
+.head-back-icon > a {
+  gap: 0;
+  font-size: 0;
+}
+/* The solid round icon disc: the look's one repeated ornament. */
+.disc {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-on);
+}
+/* The top of every page: its icon, or the way back, and its name, as tall as
+   the corner's round buttons, whose line it is on. Nothing is drawn behind
+   them (2026-12-24, the user's order). */
+.head-name {
+  display: flex;
+  min-width: 0;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* The page's own icon, and a record's in its card, drawn as the product's mark
+   is at the head of the sidebar: a solid blue disc in a soft ring. */
+.title-disc {
+  width: 2.1333rem;
+  height: 2.1333rem;
+  margin: 0.2rem;
+  background: linear-gradient(145deg, var(--disc-from), var(--disc-to));
+  box-shadow: 0 0 0 0.2rem var(--rail-top);
+}
+.title-disc > svg {
+  width: 1.0667rem;
+  height: 1.0667rem;
+}
+
+/* ================================================================ sign-in */
+
+/* Buttons and fields: a small radius. */
+.console-auth :is(button, a).inline-flex.rounded-full.select-none {
+  border-radius: var(--r-control);
+}
+/* Primary: the blue, with white words. */
+.console-auth .bg-linear-135.from-accent {
+  box-shadow: 0 1px 1px rgb(12 26 104 / 0.12);
+}
+/* Secondary: white, outlined and lettered in blue. */
+.console-auth :is(button, a).inline-flex.select-none.border.bg-surface {
+  border-color: var(--accent-border);
+  box-shadow: none;
+}
+.console-auth :is(button, a).inline-flex.select-none.border.bg-surface:hover {
+  background: var(--accent-subtle);
+}
+
+.console-auth .control {
+  border-color: var(--border-strong);
+  background-color: var(--surface);
+  border-radius: var(--r-control);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.console-auth .control:focus,
+.console-auth .control:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-glow);
+  outline: none;
+}
+
+/* The console's sign-in frame (components/layout/console-auth.tsx): the
+   picture on the pale ground at the left, the form on white at the right. The
+   fields' own look is the shared auth.css; here they take the console's blue
+   and radius. */
+.console-auth {
+  color: var(--text);
+  background: var(--surface);
+}
+.auth-ground {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 60%, rgb(255 255 255 / 0.75), transparent),
+    linear-gradient(180deg, #f2f9ff 0%, #d8ebff 58%, #b8daff 100%);
+}
+.dark .auth-ground {
+  background: linear-gradient(180deg, #101a3a 0%, #17295a 55%, #1d3f86 100%);
+}
+@media (min-width: 64rem) {
+  .auth-ground {
+    display: block;
+    /* The picture and the words are measured by the poster, not the window. */
+    container-type: size;
+  }
+}
+.auth-corner {
+  position: absolute;
+  top: 1.75rem;
+  left: 2.5rem;
+  display: flex;
+  height: 2.25rem;
+  align-items: center;
+}
+/* What the product is for: over the picture, on one line with the form's title. */
+.auth-words {
+  position: relative;
+  padding: var(--auth-top) 1.5rem 0;
+  text-align: center;
+}
+.auth-words .auth-title {
+  font-size: clamp(1.625rem, 4.5cqw, 2.125rem);
+}
+.auth-lede {
+  margin-top: 0.5rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  text-wrap: balance;
+}
+/* The form's sheet lies over the panel's edge; on a phone, where the panel is
+   gone, its ground comes in from the top. */
+.auth-sheet {
+  background: radial-gradient(130% 15rem at 50% 0, #e5f2ff, transparent) var(--surface);
+}
+.dark .auth-sheet {
+  background: radial-gradient(130% 15rem at 50% 0, #233c8b, transparent) var(--surface);
+}
+@media (min-width: 64rem) {
+  .auth-sheet {
+    background:
+      radial-gradient(34rem 26rem at 100% 0, rgb(155 198 245 / 0.28), transparent 70%),
+      radial-gradient(30rem 22rem at 0 100%, rgb(155 198 245 / 0.2), transparent 70%),
+      var(--surface);
+    box-shadow: -16px 0 48px -32px rgb(22 43 147 / 0.3);
+  }
+}
+@media (min-width: 64rem) {
+  .dark .auth-sheet {
+    background: var(--surface);
+  }
+}
+/* The name (on a phone) and the way to help, along the top. */
+.auth-top {
+  position: absolute;
+  inset: 1.5rem 1.5rem auto;
+  display: flex;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (min-width: 64rem) {
+  .auth-top {
+    inset: 1.75rem 2.5rem auto;
+    justify-content: flex-end;
+  }
+}
+.auth-help {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  gap: 0.4375rem;
+  border-radius: 999px;
+  padding: 0 0.9375rem 0 0.75rem;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: background-color 150ms ease;
+}
+.auth-help:hover {
+  background: var(--accent-border);
+}
+.auth-help svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+.auth-title {
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 64rem) {
+  .auth-title {
+    font-size: 2.125rem;
+  }
+}
+/* The page's own sign beside its title (components/layout/sign-art.tsx). */
+.auth-head {
+  display: flex;
+  min-height: 5rem;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.sign-art {
+  flex: none;
+  width: auto;
+  height: 4.75rem;
+  filter: drop-shadow(0 0.625rem 0.5rem rgb(17 35 110 / 0.2));
+}
+.sign-art[data-of="pass"] {
+  height: 6.25rem;
+  margin: -0.875rem 0.5rem -0.875rem 0;
+  transform-origin: 50% 0;
+  animation: pass-swing 2.6s ease-out 250ms both;
+}
+/* It is hung up once, as the page opens. */
+@keyframes pass-swing {
+  0% {
+    transform: rotate(13deg);
+  }
+  22% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(5deg);
+  }
+  68% {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign-art[data-of="pass"] {
+    animation: none;
+  }
+}
+
+/* The picture (components/layout/sign-in-scene.tsx): the console, its belt and what
+   floats round them, each a picture of its own laid on one sheet by percentages. The
+   sheet is 28 units by 12.4, of which the middle 14.6 are the picture and the rest is
+   belt, so it runs off both ends of any poster. A unit is as large as the poster's
+   width allows, or the height under the words. */
+.auth-ground > * {
+  --unit: min(100cqw / 14.6, (100cqh - var(--auth-top) - 4.75rem) / 10.4);
+  --spare: (100cqh - var(--auth-top) - 4.75rem - 10.4 * var(--unit));
+}
+.scene {
+  position: absolute;
+  bottom: calc(max(0px, var(--spare)) * 0.35);
+  left: calc(50% - 14 * var(--unit));
+  width: calc(28 * var(--unit));
+  aspect-ratio: 28 / 12.4;
+  /* Three papers pass in a lap. */
+  --lap: 13.5s;
+  animation: scene-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+.scene-part {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.scene-part[data-part="sun"] {
+  /* The rings are gone before they reach the words. */
+  mask-image: linear-gradient(180deg, transparent 12%, #000 42%);
+}
+.dark .scene-part[data-part="sun"] {
+  opacity: 0.2;
+}
+/* What floats leans a little after the pointer, the nearer the further. */
+.scene-part:is([data-floats], [data-part="sun"], [data-part="toast"]) {
+  translate: calc(var(--mx, 0) * var(--near) * 1px) calc(var(--my, 0) * var(--near) * 0.6px);
+  transition: translate 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scene-part[data-floats] {
+  animation: scene-float 6s ease-in-out calc(var(--i) * -2.1s) infinite alternate;
+  filter: drop-shadow(0 1.25rem 1rem rgb(17 35 110 / 0.2));
+}
+@keyframes scene-float {
+  from {
+    transform: translateY(3%) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(1.6deg);
+  }
+}
+
+/* The belt: a move, a rest, three times over. The papers of each side are cut off
+   behind the screen; the cleats run the whole way. */
+.scene-side,
+.scene-go {
+  position: absolute;
+  inset: 0;
+}
+.scene-side[data-way="in"] {
+  clip-path: inset(-20% 49.5% -20% 0);
+}
+.scene-side[data-way="out"] {
+  clip-path: inset(-20% 0 -20% 50.5%);
+}
+.scene-go {
+  animation: scene-go var(--lap) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes scene-go {
+  0% {
+    transform: none;
+  }
+  15%,
+  33.333% {
+    transform: translate(10.1144%, 3.3108%);
+  }
+  48.333%,
+  66.667% {
+    transform: translate(20.2287%, 6.6216%);
+  }
+  81.667%,
+  to {
+    transform: translate(30.3431%, 9.9324%);
+  }
+}
+.scene-cleats {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 0.05;
+}
+/* It says so when the consent has come out, and goes as the next paper moves. */
+.scene-part[data-part="toast"] {
+  filter: drop-shadow(0 1rem 0.875rem rgb(17 35 110 / 0.24));
+  transform-origin: 12% 60%;
+  animation: scene-toast var(--lap) ease-in-out infinite;
+}
+@keyframes scene-toast {
+  0%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  34%,
+  79% {
+    opacity: 0;
+    transform: translateY(12%) scale(0.86);
+  }
+  84%,
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.auth-ground[data-paused] :is(.scene-part, .scene-go) {
+  animation-play-state: paused;
+  translate: none;
+}
+.scene-pause {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  opacity: 0.8;
+  transition: opacity 150ms ease;
+}
+.scene-pause:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.scene-pause svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .scene-go,
+  .scene-part[data-part] {
+    animation: none;
+    translate: none;
+  }
+  .scene-pause {
+    display: none;
+  }
+}
+
+/* The page is drawn for a laptop (1366 by 650 of page) and grows in proportion
+   on a larger screen: type, fields, hub and gaps together. Never smaller than
+   the reader's own font size. */
+@media (min-width: 64rem) {
+  html:has(main.console-auth) {
+    font-size: clamp(100%, calc(31.25% + 0.25vw + 0.95vh), 125%);
+  }
+}
+/* Both titles stand on this line, whatever the form holds, and an error under a field
+   pushes down without moving them. */
+.console-auth {
+  --auth-form: 32rem;
+  --auth-top: max(5.25rem, calc((100dvh - var(--auth-form)) / 2 - 1.5rem));
+}
+.console-auth[data-tall] {
+  --auth-form: 37rem;
+}
+.auth-block,
+.auth-foot {
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.auth-block {
+  padding-top: 6rem;
+  padding-bottom: 0.875rem;
+}
+@media (min-width: 64rem) {
+  .auth-block {
+    padding-top: var(--auth-top);
+  }
+}
+.console-auth .auth-form {
+  margin-top: 1.375rem;
+}
+.console-auth .auth-form form {
+  display: grid;
+  gap: 1.125rem;
+}
+.console-auth .auth-form form > * {
+  margin: 0;
+}
+.auth-after {
+  margin-top: 1.375rem;
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+/* What is true of the console, at the foot of the page. */
+.auth-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  margin-top: auto;
+  padding-bottom: 1.5rem;
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* One height and one shape for everything that is pressed or typed in, the portal's own
+   (2026-12-25): the fields and the button. What holds more than a line, and the code's
+   boxes, take a round corner instead. */
+.console-auth {
+  --auth-h: 3.375rem;
+  --auth-r: 999px;
+  /* The disc inside them: a field's icon, the button's arrow. */
+  --auth-disc: calc(var(--auth-h) - 0.875rem);
+}
+/* A low window gives up some air before it scrolls. */
+@media (min-width: 64rem) and (max-height: 43rem) {
+  .console-auth {
+    --auth-h: 3rem;
+    --auth-form: 28rem;
+    --auth-top: max(4.75rem, calc((100dvh - var(--auth-form)) / 2 - 1.5rem));
+  }
+  .console-auth .auth-form {
+    margin-top: 0.75rem;
+  }
+  .console-auth .auth-form form {
+    gap: 0.875rem;
+  }
+  .auth-after {
+    margin-top: 1rem;
+  }
+  .auth-foot {
+    padding-bottom: 1rem;
+  }
+  .sign-art[data-of="pass"] {
+    height: 5rem;
+    margin-block: -0.375rem 0;
+  }
+}
+@media (max-width: 30rem) {
+  .auth-foot {
+    column-gap: 0.5rem;
+    font-size: 0.6875rem;
+  }
+}
+.console-auth .auth-form :is([role="alert"], [role="status"]):not(.entry-note),
+.console-auth .auth-form .otp-box {
+  border-radius: 1rem;
+}
+.console-auth .auth-form label {
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* Every field here has to be filled, so the star tells nobody anything; a
+   screen reader still hears "required". */
+.console-auth .auth-form label > [aria-label="required"] {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* An entry: its name, then the input as the whole box with its icon over it. */
+.entry {
+  position: relative;
+}
+main.console-auth
+  .auth-form
+  input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]) {
+  display: block;
+  width: 100%;
+  height: var(--auth-h);
+  padding: 0 1.25rem 0 3.625rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--auth-r);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(17 35 110 / 0.05);
+  color: var(--text);
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+main.console-auth
+  .auth-form
+  input.entry-input[data-eye]:not([type="radio"]):not([type="checkbox"]):not(
+    [type="date"]
+  ) {
+  padding-right: 3rem;
+}
+.entry-input::placeholder {
+  color: var(--text-subtle);
+  opacity: 0.85;
+}
+main.console-auth
+  .auth-form
+  input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):hover {
+  border-color: var(--accent);
+}
+main.console-auth
+  .auth-form
+  input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(33 137 255 / 0.2);
+  outline: none;
+}
+/* The browser's own fill would paint the box; keep ours. */
+.entry-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: inset 0 0 0 6rem var(--accent-subtle) !important;
+}
+.entry-input::-ms-reveal {
+  display: none;
+}
+/* On a disc of its own, at the start of the field; blue once they are in it. */
+.entry-icon {
+  position: absolute;
+  top: 0.4375rem;
+  left: 0.4375rem;
+  width: var(--auth-disc);
+  height: var(--auth-disc);
+  padding: calc(var(--auth-disc) * 0.27);
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  color: var(--accent-icon);
+  pointer-events: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.entry:focus-within .entry-icon {
+  background: var(--btn);
+  color: var(--btn-on);
+}
+.entry-label {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.375rem;
+  line-height: 1.25rem;
+}
+.entry-note[role="alert"] {
+  font-weight: 700;
+}
+.entry-note {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+main.console-auth
+  .auth-form
+  .entry[data-invalid]
+  input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]) {
+  border-color: var(--danger);
+  background: var(--danger-subtle);
+}
+.entry[data-invalid] .entry-icon {
+  background: none;
+  color: var(--danger-text);
+}
+.entry-eye {
+  position: absolute;
+  top: calc((var(--auth-h) - 2rem) / 2);
+  right: 0.625rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text-subtle);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.entry-eye:hover {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.entry-eye:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.entry-eye svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.entry-caps {
+  position: absolute;
+  top: calc((var(--auth-h) - 1rem) / 2);
+  right: 3rem;
+  color: var(--warning-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  pointer-events: none;
+}
+
+/* The one-time code: six boxes, drawn under one real, unseen input. */
+.otp {
+  position: relative;
+}
+main.console-auth
+  .auth-form
+  .otp
+  input.otp-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  cursor: text;
+  /* Under 16px a phone zooms the page in on focus. */
+  font-size: 1rem;
+}
+.otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.otp-box {
+  display: grid;
+  height: var(--auth-h);
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--auth-r);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+}
+.otp:hover .otp-box {
+  border-color: var(--accent-border);
+}
+.otp-box[data-filled],
+.otp:hover .otp-box[data-filled] {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}
+.otp:focus-within .otp-box[data-next] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px rgb(33 137 255 / 0.2);
+}
+/* The caret the unseen input cannot show. */
+.otp:focus-within .otp-box[data-next]:not([data-filled])::after {
+  content: "";
+  width: 2px;
+  height: 1.25rem;
+  background: var(--accent);
+  animation: otp-caret 1.1s steps(1) infinite;
+}
+.otp[data-invalid] .otp-box,
+.otp[data-invalid]:hover .otp-box {
+  border-color: var(--danger);
+  background: var(--danger-subtle);
+}
+@keyframes otp-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otp-box::after {
+    animation: none !important;
+  }
+}
+@media (max-width: 24rem) {
+  .otp-boxes {
+    gap: 0.375rem;
+  }
+  .otp-box {
+    height: 3rem;
+  }
+}
+
+/* Heavier than the console's own button rule, whose corners are smaller. */
+main.console-auth .auth-form button[type="submit"].inline-flex.select-none {
+  height: var(--auth-h);
+  border-radius: var(--auth-r);
+  background: linear-gradient(180deg, var(--grad-from), var(--btn) 55%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 14px 24px -12px rgb(22 43 147 / 0.6);
+  font-size: 1rem;
+  font-weight: 700;
+}
+main.console-auth
+  .auth-form
+  button[type="submit"].inline-flex.select-none:hover:not(:disabled) {
+  background: var(--btn-press);
+}
+/* Its arrow stands on a white disc at the far end, as the field's icon does at the near
+   one. */
+main.console-auth .auth-form button[type="submit"].inline-flex.select-none {
+  position: relative;
+}
+main.console-auth .auth-form button[type="submit"] .go {
+  position: absolute;
+  right: 0.4375rem;
+  width: var(--auth-disc);
+  height: var(--auth-disc);
+  padding: calc(var(--auth-disc) * 0.27);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1428a0;
+  transition: transform 180ms ease;
+}
+main.console-auth .auth-form button[type="submit"]:hover:not(:disabled) .go {
+  transform: translateX(-4px);
+}
+/* Under 16px an iPhone zooms the page in when a field is pressed. */
+@media (max-width: 47.99rem) {
+  main.console-auth
+    .auth-form
+    input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]) {
+    font-size: 1rem;
+  }
+}
+
+/* For somebody at the wrong door: a rule with the question on it, then the way
+   to the portal as one row. */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.auth-door {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 1.25rem;
+  padding: 0.6875rem 1rem 0.6875rem 1.125rem;
+  background: linear-gradient(160deg, var(--accent-subtle), transparent 130%);
+  color: var(--text-subtle);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.auth-door .sign-art {
+  height: 3.5rem;
+  margin-right: 0.25rem;
+}
+.auth-door > svg {
+  transition: transform 160ms ease;
+}
+.auth-door:hover > svg {
+  transform: translateX(3px);
+}
+
+.auth-door:hover {
+  border-color: var(--accent-border);
+}
+.auth-door b {
+  display: block;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.auth-door svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--accent-icon);
+}

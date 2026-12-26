@@ -9,8 +9,9 @@
 
 import * as React from "react";
 
+import { PickList } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Mono, Skeleton } from "@/components/ui/primitives";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
 import { useSetUserCategories } from "@/features/hr-categories/mutations";
 import { useHrCategories } from "@/features/hr-categories/queries";
 import { useToast } from "@/providers";
@@ -31,12 +32,6 @@ export function UserCategoriesForm({ user, onDone }: { user: User; onDone: () =>
   const offered = (categories.data ?? []).filter(
     (c) => c.status === "active" || held.has(c.category_uuid),
   );
-
-  function toggle(uuid: string) {
-    setChosen((current) =>
-      current.includes(uuid) ? current.filter((u) => u !== uuid) : [...current, uuid],
-    );
-  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -63,31 +58,19 @@ export function UserCategoriesForm({ user, onDone }: { user: User; onDone: () =>
       ) : offered.length === 0 ? (
         <Alert tone="info">The Legal PoC has not written a category yet.</Alert>
       ) : (
-        <fieldset>
-          <legend className="mb-2 text-sm text-text-muted">
-            They see these categories and the activities run under them, and no others.
-          </legend>
-          <div className="grid gap-1.5 sm:grid-cols-2">
-            {offered.map((c) => (
-              <label
-                key={c.category_uuid}
-                className="grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 rounded-lg border border-border px-2.5 py-2 text-sm transition-colors hover:bg-bg-inset has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle"
-              >
-                <input
-                  type="checkbox"
-                  checked={chosen.includes(c.category_uuid)}
-                  onChange={() => toggle(c.category_uuid)}
-                  className="size-4 rounded border-border-strong accent-[var(--accent)]"
-                />
-                <span className="block min-w-0 truncate font-medium">{c.name}</span>
-                <span className="col-start-2 text-2xs text-text-muted">
-                  <Mono>{c.category_code}</Mono>
-                  {c.status === "retired" && " · retired"}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <PickList
+          label="Categories"
+          hint="They see these and the activities run under them, and no others."
+          find="Find a category"
+          items={offered.map((c) => ({
+            value: c.category_uuid,
+            label: c.name,
+            words: c.category_code,
+            note: `${c.category_code}${c.status === "retired" ? " · retired" : ""}`,
+          }))}
+          value={chosen}
+          onChange={setChosen}
+        />
       )}
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

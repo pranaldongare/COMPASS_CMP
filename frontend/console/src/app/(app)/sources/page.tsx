@@ -11,16 +11,23 @@
 import {
   Ban,
   Building2,
+  Database,
   Eye,
   FileSpreadsheet,
   Pencil,
-  Plus,
-  UserRoundCog,
   RotateCcw,
+  UserRoundCog,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import {
+  Fact,
+  PersonFact,
+  RecordCard,
+  StateFact,
+  When,
+} from "@/components/data-display/record-card";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -32,17 +39,15 @@ import {
   useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { SourceForm } from "@/features/registry/components/forms";
-import {
-  AssignSourceOwnerDialog,
-  SourceOwner,
-} from "@/features/registry/components/source-owner";
+import { AssignSourceOwnerDialog } from "@/features/registry/components/source-owner";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
-import { RowActions, Tooltip } from "@/components/ui/overlay";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Badge, Button, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Alert, Button } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
 import {
   useAllProcessors,
@@ -109,7 +114,7 @@ export default function SourcesPage() {
     unmapped: unmapped || undefined,
     unowned: unowned || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const canSuspend = me?.role === "dpo" || me?.role === "admin";
@@ -182,13 +187,13 @@ export default function SourcesPage() {
               {canImport && (
                 <Button variant="secondary" onClick={() => setImporting(true)}>
                   <FileSpreadsheet className="size-4" />
-                  Import from Excel
+                  <ShortLabel short="Import Excel">Import from Excel</ShortLabel>
                 </Button>
               )}
               {canCreate && (
                 <Button variant="primary" onClick={() => setCreating(true)}>
-                  <Plus className="size-4" />
-                  Register source
+                  <Database className="size-4" />
+                  New source
                 </Button>
               )}
             </>
@@ -277,7 +282,6 @@ export default function SourcesPage() {
         query={query}
         stack={stack}
         caption="Registered data sources"
-        columns={["Source", "Processor", "Accountable", "Authoritative for", "Status", ""]}
         keyOf={(s) => s.source_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -285,72 +289,34 @@ export default function SourcesPage() {
             status || q || processor ? "No sources match" : "No data sources registered",
           description: "An import must name the source the manifest came from.",
         }}
-        // Six columns, one line each, one menu (2026-10-10): role and exchange
-        // ride under the name, long names are cut with the whole in a
-        // tooltip, and View / Reassign / Edit / Suspend live in the ⋯ menu.
+        asList
         row={(s) => (
-          <Tr>
-            <Td className="max-w-72">
-              <Link
-                href={`/sources/${s.source_uuid}`}
-                className="block truncate font-medium text-text hover:text-accent-text hover:underline"
-                title={s.name}
-              >
-                {s.name}
-              </Link>
-              <p className="mt-0.5 truncate text-xs text-text-subtle">
-                <span className="font-mono">{s.source_code}</span>
-                {" · "}
-                {humanise(s.source_role)} · {humanise(s.exchange_mode)}
-              </p>
-            </Td>
-            {/* Who operates this source. Optional by design: a source the
-                organisation runs itself has no processor, and requiring one
-                would mean inventing a processor record for yourself. But an
-                absent one is worth *seeing* - a third-party source with no
-                named operator is an s.8(2) contract nobody can point to. */}
-            <Td className="max-w-60">
-              {s.processor_name && s.processor_uuid ? (
-                <Link
-                  href={`/processors/${s.processor_uuid}`}
-                  className="block truncate text-text-muted hover:text-text hover:underline"
-                  title={s.processor_name}
-                >
-                  {s.processor_name}
-                </Link>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs text-text-subtle">
-                  <Building2 className="size-3.5" aria-hidden="true" />
-                  first party
-                </span>
-              )}
-            </Td>
-            <Td className="whitespace-nowrap">
-              <SourceOwner source={s} />
-            </Td>
-            <Td>
-              {s.is_authoritative_for.length === 0 ? (
-                <span className="text-xs text-text-subtle">nothing</span>
-              ) : (
-                <Tooltip content={s.is_authoritative_for.map(humanise).join(", ")}>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <Badge tone="neutral" dot={false}>
-                      {humanise(s.is_authoritative_for[0])}
-                    </Badge>
-                    {s.is_authoritative_for.length > 1 && (
-                      <span className="text-xs text-text-subtle">
-                        +{s.is_authoritative_for.length - 1}
-                      </span>
-                    )}
-                  </span>
-                </Tooltip>
-              )}
-            </Td>
-            <Td>
-              <StatusBadge kind="record" value={s.status} />
-            </Td>
-            <Td className="w-12 text-right">
+          <RecordCard
+            icon={Database}
+            title={s.name}
+            href={`/sources/${s.source_uuid}`}
+            code={s.source_code}
+            codeWidth={7}
+            line={`${humanise(s.source_role)} · ${humanise(s.exchange_mode)}`}
+            lineWidth={[0, 14]}
+            nameWidth={12}
+            cols={[[17.5, 18], [9, 11], [8.25, 11], 5.75]}
+            endWidth={4.2}
+            details={[
+              ["Processor", s.processor_name ?? "First party"],
+              ["Accountable", s.owner_name ?? "Nobody yet"],
+              ["Their role", s.owner_role && statusLabel("role", s.owner_role)],
+              ["Authoritative for", s.is_authoritative_for.map(humanise).join(", ")],
+              ["Source role", humanise(s.source_role)],
+              ["Exchange", humanise(s.exchange_mode)],
+              ["Identifier scheme", s.id_scheme],
+              ["Registered", <When key="r" at={s.created_at} />],
+            ]}
+            openLabel="Open source"
+
+            end={
               <RowActions
+                onCard
                 label={`Actions for ${s.name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/sources/${s.source_uuid}` },
@@ -389,15 +355,51 @@ export default function SourcesPage() {
                     : []),
                 ]}
               />
-            </Td>
-          </Tr>
+            }
+          >
+            {/* Who operates this source. Optional by design: a source the
+                organisation runs itself has no processor, and requiring one
+                would mean inventing a processor record for yourself. But an
+                absent one is worth *seeing* - a third-party source with no
+                named operator is an s.8(2) contract nobody can point to. */}
+            <Fact icon={Building2} label="Processor">
+              {s.processor_name && s.processor_uuid ? (
+                <Link href={`/processors/${s.processor_uuid}`}>{s.processor_name}</Link>
+              ) : (
+                <span className="rec-none">First party</span>
+              )}
+            </Fact>
+            {/* Nobody is not an error: a source can be registered before
+                anyone has taken it on. */}
+            <PersonFact
+              name={s.owner_name}
+              label={s.owner_role === "rco" ? "Accountable · RCO" : "Accountable"}
+              none="Nobody yet"
+            />
+            <Fact label="Authoritative for">
+              {s.is_authoritative_for.length === 0 ? (
+                <span className="rec-none">Nothing</span>
+              ) : (
+                <>
+                  {humanise(s.is_authoritative_for[0])}
+                  {s.is_authoritative_for.length > 1 && (
+                    <span className="rec-unit"> +{s.is_authoritative_for.length - 1}</span>
+                  )}
+                </>
+              )}
+            </Fact>
+            <StateFact>
+              <StatusBadge kind="record" value={s.status} />
+            </StateFact>
+          </RecordCard>
         )}
       />
 
       <Dialog open={importing} onOpenChange={setImporting}>
         <DialogContent
+          icon={FileSpreadsheet}
           title="Import data sources from Excel"
-          description="Check the workbook first: nothing is created until every row is valid."
+          description="Nothing is created until every row is valid."
           size="lg"
         >
           <ImportWorkbook kind="sources" onDone={() => setImporting(false)} />
@@ -405,17 +407,13 @@ export default function SourcesPage() {
       </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="Register a data source"
-          description="Declare which fields it owns — anything else it sends must never overwrite ours."
-          size="lg"
-        >
+        <DialogContent icon={Database} title="Register a data source" size="lg">
           <SourceForm onDone={() => setCreating(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit data source" size="lg">
+        <DialogContent icon={Database} title="Edit data source" size="lg">
           {editing && <SourceForm source={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

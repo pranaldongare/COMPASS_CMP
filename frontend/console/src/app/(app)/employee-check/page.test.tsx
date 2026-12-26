@@ -88,7 +88,7 @@ describe("Employee check", () => {
       await screen.findByText(/The administrator is never checked/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/never refused - a former employee keeps their rights/),
+      screen.getByText(/nobody is refused at sign-in - a former employee keeps their rights/),
     ).toBeInTheDocument();
   });
 

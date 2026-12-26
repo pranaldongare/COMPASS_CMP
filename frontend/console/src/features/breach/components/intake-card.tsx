@@ -13,13 +13,19 @@
  */
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Inbox } from "lucide-react";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Archive, Inbox, Siren } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { PAGE_ROWS, Pager, useLocalStack } from "@/components/data-display/pager";
 import { useConfirm } from "@/components/ui/confirm";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Button,
@@ -33,6 +39,8 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
+import { softBreak } from "@/components/ui/soft-break";
 import {
   claimIncidentReport,
   dismissIncidentReport,
@@ -40,7 +48,10 @@ import {
   listDismissedReports,
   listIncidentReports,
 } from "@/features/breach/api";
-import { LoggedDetails, REPORTED_CYBER_ATTACK } from "@/features/breach/components/logged-details";
+import {
+  LoggedDetails,
+  REPORTED_CYBER_ATTACK,
+} from "@/features/breach/components/logged-details";
 import { messageOf } from "@/features/breach/components/record-breach";
 import { ApiError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -48,12 +59,15 @@ import { keys } from "@/lib/query";
 import { useToast } from "@/providers";
 import type { IncidentReportRow } from "@/types";
 
-/** How many reports the list shows at a time: the server's own default. */
-const PAGE = 50;
-
 /** Everything here but the logged details comes from the list's row, so a
  *  report can be claimed or dismissed even when the rest of it cannot be read. */
-function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose: () => void }) {
+function ReportDialog({
+  report,
+  onClose,
+}: {
+  report: IncidentReportRow;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const qc = useQueryClient();
   const router = useRouter();
@@ -66,7 +80,10 @@ function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose:
     onSuccess: (breach) => {
       refresh();
       void qc.invalidateQueries({ queryKey: ["breaches"] });
-      toast.success(`${breach.reference} is yours`, "It is now an incident in your office's register.");
+      toast.success(
+        `${breach.reference} is yours`,
+        "It is now an incident in your office's register.",
+      );
       onClose();
       router.push(`/breaches/${breach.breach_uuid}`);
     },
@@ -100,24 +117,32 @@ function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose:
   React.useEffect(() => {
     if (!taken || acting) return;
     void qc.invalidateQueries({ queryKey: keys.breach.intake() });
-    toast.warning("That report has been taken up", "An office claimed or dismissed it while it was open here.");
+    toast.warning(
+      "That report has been taken up",
+      "An office claimed or dismissed it while it was open here.",
+    );
     onClose();
   }, [taken, acting, qc, toast, onClose]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Siren}
         size="lg"
         title={`Reported incident ${report.reference}`}
-        description="No clock has started. Claiming it logs it as an incident in your office; the other office then no longer sees it."
+        description="No clock has started."
       >
         <div className="space-y-4">
           <DescriptionList>
             <DescriptionItem term="What">{report.title}</DescriptionItem>
             <DescriptionItem term="Reported by">
               {report.reporter_name}
-              <span className="block text-xs text-text-subtle">{report.reporter_email}</span>
+              <span className="block text-xs text-text-subtle">
+                {softBreak(report.reporter_email)}
+              </span>
             </DescriptionItem>
-            <DescriptionItem term="Arrived">{formatDateTime(report.received_at)}</DescriptionItem>
+            <DescriptionItem term="Arrived">
+              {formatDateTime(report.received_at)}
+            </DescriptionItem>
             <DescriptionItem term="They noticed it">
               {report.noticed_at ? formatDateTime(report.noticed_at) : "Not said"}
             </DescriptionItem>
@@ -138,17 +163,29 @@ function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose:
               <Alert tone="danger" title="The rest of this report could not be read">
                 {messageOf(full.error, "Try again in a moment.")}
               </Alert>
-              <Button variant="secondary" size="sm" loading={full.isFetching} onClick={() => void full.refetch()}>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={full.isFetching}
+                onClick={() => void full.refetch()}
+              >
                 Retry
               </Button>
             </div>
           )}
           {dismissing ? (
-            <div className="space-y-2 border-t border-border pt-3">
+            <div className="form-stack">
               <Field label="Reason for dismissal" hint="Kept with the report" required>
-                {(p) => <Textarea {...p} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
+                {(p) => (
+                  <Textarea
+                    {...p}
+                    rows={3}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                )}
               </Field>
-              <div className="flex justify-end gap-2">
+              <DialogFooter>
                 <Button variant="ghost" onClick={() => setDismissing(false)}>
                   Back
                 </Button>
@@ -160,10 +197,10 @@ function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose:
                 >
                   Dismiss the report
                 </Button>
-              </div>
+              </DialogFooter>
             </div>
           ) : (
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button variant="ghost" onClick={onClose}>
                 Close
               </Button>
@@ -188,7 +225,7 @@ function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose:
               >
                 Claim for this office
               </Button>
-            </div>
+            </DialogFooter>
           )}
         </div>
         {asking.dialog}
@@ -201,10 +238,11 @@ function ReportDialog({ report, onClose }: { report: IncidentReportRow; onClose:
 export function IntakeCard() {
   // The row, not its uuid: it may leave this page while it is open here.
   const [opened, setOpened] = React.useState<IncidentReportRow | null>(null);
-  const [offset, setOffset] = React.useState(0);
+  const stack = useLocalStack();
+  const offset = (stack.page - 1) * stack.limit;
   const query = useQuery({
-    queryKey: keys.breach.intakePage(offset),
-    queryFn: () => listIncidentReports({ limit: PAGE, offset }),
+    queryKey: [...keys.breach.intakePage(offset), stack.limit],
+    queryFn: () => listIncidentReports({ limit: stack.limit, offset }),
     refetchInterval: 60_000,
     // The page on the screen stays until the next has come.
     placeholderData: keepPreviousData,
@@ -214,8 +252,8 @@ export function IntakeCard() {
   const turning = query.isPlaceholderData;
   // Reports taken up can leave the last page with nothing on it. Put right
   // while rendering, so that empty page never reaches the screen.
-  const lastPage = Math.max(Math.floor((total - 1) / PAGE), 0) * PAGE;
-  if (query.data && !turning && offset > lastPage) setOffset(lastPage);
+  const lastPage = Math.max(Math.ceil(total / stack.limit), 1);
+  if (query.data && !turning && stack.page > lastPage) stack.goTo(lastPage);
   return (
     <>
       {query.error && !query.data && (
@@ -232,22 +270,23 @@ export function IntakeCard() {
               <Inbox className="mr-2 inline size-4" aria-hidden="true" />
               Reported through the public link ({total})
             </CardTitle>
-            <p className="mt-1 text-xs text-text-muted">
-              Waiting for an office, the oldest first. The DPO and Legal both see these until one claims or dismisses
-              them.
-            </p>
           </CardHeader>
           <ul className="divide-y divide-border">
             {rows.map((r) => (
-              <li key={r.report_uuid} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+              <li
+                key={r.report_uuid}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
+              >
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{r.title}</p>
                   <p className="text-xs text-text-muted">
-                    <Mono>{r.reference}</Mono> · {r.reporter_name} · {formatDateTime(r.received_at)}
+                    <Mono>{r.reference}</Mono> · {r.reporter_name} ·{" "}
+                    {formatDateTime(r.received_at)}
                   </p>
                   {r.escalated_at && (
                     <p className="text-xs font-medium text-danger-text">
-                      Escalated to management {formatDateTime(r.escalated_at)}: nobody had taken it up
+                      Escalated to management {formatDateTime(r.escalated_at)}: nobody had
+                      taken it up
                     </p>
                   )}
                 </div>
@@ -257,28 +296,15 @@ export function IntakeCard() {
               </li>
             ))}
           </ul>
-          {total > PAGE && (
-            <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={offset === 0 || turning}
-                onClick={() => setOffset(Math.max(offset - PAGE, 0))}
-              >
-                Previous
-              </Button>
-              <span className="text-xs text-text-muted">
-                {offset + 1} to {offset + rows.length} of {total}
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={offset + rows.length >= total || turning}
-                onClick={() => setOffset(offset + PAGE)}
-              >
-                Next
-              </Button>
-            </div>
+          {total > PAGE_ROWS && (
+            <Pager
+              stack={stack}
+              shown={rows.length}
+              total={total}
+              hasNext={stack.page < lastPage}
+              onNext={() => stack.next(null)}
+              refreshing={turning}
+            />
           )}
         </Card>
       )}
@@ -296,6 +322,7 @@ function DismissedDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Archive}
         size="lg"
         title="Dismissed reports"
         description="Reports from the public link that an office did not take up, the latest first, with who dismissed each and why."
@@ -318,15 +345,18 @@ function DismissedDialog({ onClose }: { onClose: () => void }) {
                     both offices read this list, so it is not named. */}
                 {r.reporter_erased_at ? (
                   <p className="text-xs text-text-muted">
-                    Reporter&apos;s name and email erased {formatDateTime(r.reporter_erased_at)}, at their request
+                    Reporter&apos;s name and email erased{" "}
+                    {formatDateTime(r.reporter_erased_at)}, at their request
                   </p>
                 ) : (
                   <p className="text-xs break-words text-text-muted">
-                    Reported by {[r.reporter_name, r.reporter_email].filter(Boolean).join(", ")}
+                    Reported by{" "}
+                    {[r.reporter_name, r.reporter_email].filter(Boolean).join(", ")}
                   </p>
                 )}
                 <p className="text-xs text-text-muted">
-                  Dismissed {formatDateTime(r.dismissed_at)} by {r.dismissed_by_name ?? "unknown"}
+                  Dismissed {formatDateTime(r.dismissed_at)} by{" "}
+                  {r.dismissed_by_name ?? "unknown"}
                 </p>
                 <p className="rounded bg-bg-inset px-2 py-1 text-xs break-words whitespace-pre-wrap text-text">
                   “{r.dismissal_reason}”
@@ -348,7 +378,7 @@ export function DismissedReportsButton() {
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         <Archive className="size-4" />
-        Dismissed reports
+        <ShortLabel short="Dismissed">Dismissed reports</ShortLabel>
       </Button>
       {open && <DismissedDialog onClose={() => setOpen(false)} />}
     </>

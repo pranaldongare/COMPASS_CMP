@@ -10,6 +10,7 @@ import { Mail } from "lucide-react";
 import type * as React from "react";
 
 import { SignalField } from "@/components/ui/graphics";
+import { softBreak } from "@/components/ui/soft-break";
 import { useHelpContact } from "@/features/help/queries";
 
 export function ContactPanel({ children }: { children?: React.ReactNode }) {
@@ -33,11 +34,11 @@ export function ContactPanel({ children }: { children?: React.ReactNode }) {
         </p>
         {contact.data?.dpo_contact && (
           <a
-            href={`mailto:${contact.data.dpo_contact}`}
+            href={`mailto:${softBreak(contact.data.dpo_contact)}`}
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur-sm transition-[background-color,transform] hover:-translate-y-px hover:bg-white/25"
           >
             <Mail className="size-4" aria-hidden="true" />
-            {contact.data.dpo_contact}
+            {softBreak(contact.data.dpo_contact)}
           </a>
         )}
         {children && (

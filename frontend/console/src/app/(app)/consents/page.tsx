@@ -8,9 +8,19 @@
  */
 "use client";
 
+import { FolderKanban } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { humanise } from "@/lib/format";
+import {
+  CountFact,
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { ConsentRecordsById, DownloadConsentRecords } from "@/features/consent/components";
 import {
@@ -23,13 +33,12 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyConsent } from "@/components/ui/graphics";
-import { Button, Td, Tr, PersonCell } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Button } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useAllConsents } from "@/features/consent";
 import { useSites } from "@/features/projects";
 import { ProjectFilter } from "@/features/projects/components";
 import type { ConsentListRow } from "@/types";
-import { formatDateTime } from "@/lib/format";
 
 /** Not from /meta/enums: these are derived states, not a database enum. */
 const STATUS_OPTIONS = [
@@ -61,7 +70,7 @@ function ConsentsPageView() {
     from: from ? `${from}T00:00:00` : undefined,
     to: to ? `${to}T23:59:59` : undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   function set(apply: () => void) {
@@ -113,7 +122,10 @@ function ConsentsPageView() {
           label="Site"
           value={site}
           onChange={(v) => set(() => setSite(v))}
-          options={(project ? (sites.data ?? []) : []).map((s) => ({ value: s.site_uuid, label: s.site_label }))}
+          options={(project ? (sites.data ?? []) : []).map((s) => ({
+            value: s.site_uuid,
+            label: s.site_label,
+          }))}
           allLabel={project ? "All sites" : "Choose a project first"}
         />
         <FilterSelect
@@ -161,19 +173,6 @@ function ConsentsPageView() {
         query={query}
         stack={stack}
         caption="Current consent records across all projects in scope"
-        // The three IDs are what a collection owner quotes to the Data
-        // Collection Tool, and what its lists carry (2026-11-12).
-        columns={[
-          "Consent ID",
-          "Data subject",
-          "Person ID",
-          "Projects/HR Activity",
-          "Project ID",
-          "Site",
-          "Status",
-          "Purposes",
-          "Recorded",
-        ]}
         keyOf={(c) => c.consent_uuid}
         empty={{
           illustration: <EmptyConsent />,
@@ -181,44 +180,58 @@ function ConsentsPageView() {
           description:
             "Records appear once a data subject completes a consent link for an approved project.",
         }}
+        asList
+        // The three IDs are what a collection owner quotes to the Data
+        // Collection Tool, and what its lists carry (2026-11-12).
         row={(c) => (
-          <Tr>
-            <Td className="tabular whitespace-nowrap text-text-muted">{c.consent_no}</Td>
-            <Td>
-              <PersonCell
-                label={c.subject_name}
-                name={
-                  <Link
-                    href={`/consents/${c.consent_uuid}`}
-                    className="font-medium text-text hover:text-accent-text hover:underline"
-                  >
-                    {c.subject_name}
-                  </Link>
-                }
-                secondary={c.subject_email}
-              />
-            </Td>
-            <Td className="tabular whitespace-nowrap text-text-muted">{c.person_no}</Td>
-            <Td>
-              <Link
-                href={`/projects/${c.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {c.project_name}
-              </Link>
-            </Td>
-            <Td className="tabular whitespace-nowrap text-text-muted">{c.project_no}</Td>
-            <Td className="text-text-muted">{c.site_label}</Td>
-            <Td>
+          <RecordCard
+            person={c.subject_name}
+            title={c.subject_name}
+            href={`/consents/${c.consent_uuid}`}
+            code={`Consent ${c.consent_no}`}
+            codeWidth={5.25}
+            line={c.subject_email ?? `Person ${c.person_no}`}
+            lineWidth={[15, 16]}
+            lineLeast={14.9}
+            cols={[[16.7, 28.2], 6.4, 6.5, [9.4, 12.5]]}
+            details={[
+              ["Email", c.subject_email],
+              ["Mobile", c.subject_mobile],
+              ["Person number", c.person_no],
+              ["Status", statusLabel("consent", c.consent_status)],
+              [
+                "Project",
+                <Link key="p" href={`/projects/${c.project_uuid}`}>
+                  {c.project_name}
+                </Link>,
+              ],
+              ["Project number", c.project_no],
+              ["Collection site", c.site_label],
+              ["How it was given", humanise(c.action_type)],
+              ["Purposes agreed", c.granted_count],
+              ["Purposes refused", c.refused_count],
+              ["Notice shown", <When key="s" at={c.served_at} />],
+              ["Recorded", <When key="r" at={c.affirmative_action_at} />],
+            ]}
+            openLabel="Open consent"
+          >
+            <Fact
+              icon={FolderKanban}
+              label={`Project ${c.project_no} · ${c.site_label}`}
+              both="wide"
+            >
+              <Link href={`/projects/${c.project_uuid}`}>{c.project_name}</Link>
+            </Fact>
+            <CountFact
+              value={c.granted_count}
+              total={c.granted_count + c.refused_count}
+              one="purpose"
+            />
+            <StateFact>
               <StatusBadge kind="consent" value={c.consent_status} />
-            </Td>
-            <Td className="tabular text-text-muted">
-              {c.granted_count} of {c.granted_count + c.refused_count}
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(c.affirmative_action_at)}
-            </Td>
-          </Tr>
+            </StateFact>
+            <WhenFact at={c.affirmative_action_at} label="Recorded" />
+          </RecordCard>
         )}
       />
     </>

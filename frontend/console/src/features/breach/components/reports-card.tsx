@@ -37,7 +37,13 @@ import * as React from "react";
 
 import { FileInput } from "@/components/forms";
 import { useConfirm } from "@/components/ui/confirm";
-import { ConfirmDialog, Dialog, DialogContent, DialogSaved } from "@/components/ui/dialog";
+import {
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogSaved,
+} from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -337,6 +343,7 @@ function ReportEditor({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={FileText}
         size="lg"
         title={`${doc.title} · version ${doc.version}`}
         description={
@@ -416,7 +423,7 @@ function ReportEditor({
           ) : (
             <Skeleton className="h-24" />
           )}
-          <div className="flex flex-wrap justify-end gap-2">
+          <DialogFooter>
             <span className="mr-auto">
               <EmailButton breach={breach} doc={doc} unsaved={dirty} />
             </span>
@@ -445,7 +452,7 @@ function ReportEditor({
                   ? "Finalise and hold for validation"
                   : "Finalise and tell the board"}
             </Button>
-          </div>
+          </DialogFooter>
         </div>
         {asking.dialog}
       </DialogContent>
@@ -662,6 +669,7 @@ function FilingDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Send}
         title={`Record as sent · ${doc.title} · version ${doc.version}`}
         description="The platform does not send this. Send it to the regulator through its own channel, then keep the proof here."
       >
@@ -715,7 +723,7 @@ function FilingDialog({
             Not everything known yet? Attach and finish later keeps the files; the time and the reference are entered
             when you come back to record it.
           </p>
-          <div className="flex flex-wrap justify-end gap-2">
+          <DialogFooter>
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
@@ -737,7 +745,7 @@ function FilingDialog({
               <CheckCircle2 className="size-4" />
               Record as sent
             </Button>
-          </div>
+          </DialogFooter>
         </div>
       </DialogContent>
     </Dialog>
@@ -1021,6 +1029,7 @@ function EmailDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Mail}
         size="lg"
         title={`Email to the organisation's board · version ${doc.version}`}
         description={
@@ -1051,7 +1060,7 @@ function EmailDialog({
                 Sending it yourself? Attach the report&apos;s PDF ({got.attachment_name}), which the platform&apos;s
                 mail carries.
               </p>
-              <div className="flex flex-wrap justify-end gap-2">
+              <DialogFooter>
                 <PdfButton breach={breach} doc={doc} />
                 <Button variant="secondary" size="sm" onClick={() => copy(got.subject, "The subject")}>
                   <Copy className="size-4" />
@@ -1069,7 +1078,7 @@ function EmailDialog({
                   <Copy className="size-4" />
                   Copy all
                 </Button>
-              </div>
+              </DialogFooter>
             </>
           )}
         </div>
@@ -1290,14 +1299,12 @@ export function ReportsCard({ breach }: { breach: Breach }) {
   return (
     <Card id="reports" className="scroll-mt-20">
       <CardHeader>
-        <CardTitle>Reports</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <FileText className="size-4" aria-hidden="true" />
+          Reports
+        </CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Draft each report here. Finalising it mails the organisation&apos;s board: everyone on its list unless you
-          leave them out, and anyone you add for that report alone. The board&apos;s own report completes its duty when
-          that mail lands; if every address fails the duty stays outstanding, and Try again sends it again to those it
-          went to. A report to CERT-In finalised before the incident is validated waits, and goes to the board at the
-          first Yes. The platform does not send anything to the DPDP Board or CERT-In: send it yourself, then record it
-          with the proof of internal approval and the mail you sent. That is what completes those duties.
+          The platform does not send reports to the DPDP Board or CERT-In. Send those yourself, then record them here.
         </p>
       </CardHeader>
       {breach.status !== "open" && (

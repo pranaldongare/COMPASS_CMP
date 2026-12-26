@@ -16,43 +16,42 @@
 "use client";
 
 import {
-  AlertTriangle,
-  ArrowDown,
   ArrowLeft,
   CalendarClock,
+  CalendarDays,
+  CircleDot,
   Clock,
   Download,
   FileText,
+  Filter,
   History,
   Inbox,
   LayoutGrid,
   ListChecks,
+  Mail,
+  MailCheck,
+  MapPin,
   Reply,
   Scale,
   UserCheck,
+  UserPlus,
+  UserRound,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { offeredMoves } from "@/features/rights/components/request-summary";
+import { FactOf, Facts, Nothing, Section } from "@/components/layout/record-body";
 import { ActivityFeed } from "@/components/data-display/activity-feed";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader, type RecordFact } from "@/components/layout/record-header";
 import { CollapsibleCard } from "@/components/ui/collapsible";
-import {
-  Alert,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
-  Mono,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { Skeleton } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { RequestDataVaultCard } from "@/features/datavault/components/request-datavault-card";
 import { ClockColumn } from "@/features/rights/components/clock-column";
@@ -60,11 +59,10 @@ import { ConsentScope } from "@/features/rights/components/consent-scope";
 import {
   REQUEST_TYPE_COPY,
   RequestStatusBadge,
-  RequestTypeBadge,
   STATUS_COPY,
 } from "@/features/rights/components/copy";
 import { HoldersCard } from "@/features/rights/components/holders-card";
-import { NextBar } from "@/features/rights/components/next-bar";
+import { NextBar, nextStep } from "@/features/rights/components/next-bar";
 import { OfficeCard } from "@/features/rights/components/office-card";
 import {
   LinkedFrom,
@@ -73,7 +71,7 @@ import {
 import { Path, stepsFor } from "@/features/rights/components/path";
 import { PublicReportsCard } from "@/features/rights/components/public-reports-card";
 import { RequestDocuments } from "@/features/rights/components/request-documents";
-import { nextMove } from "@/features/rights/components/request-summary";
+
 import { RespondCard } from "@/features/rights/components/respond-card";
 import { ScopeCard } from "@/features/rights/components/scope-card";
 import {
@@ -83,7 +81,7 @@ import {
 } from "@/features/rights/components/staff-actions";
 import { requestEvidenceUrl } from "@/features/rights/api";
 import { useRequest, useRequestTrail } from "@/features/rights/queries";
-import { cn, formatDate, formatDateTime, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import type { RightsRequestDetail } from "@/types";
 
 /**
@@ -129,11 +127,13 @@ export default function RequestDetailPage() {
   }, [hash, loaded]);
 
   if (request.isLoading) return <Skeleton className="h-96" />;
-  if (request.error) {
+  if (request.error && (!request.data || !request.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this request">
-        {request.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={request.error}
+        what="request"
+        back={{ href: "/requests", label: "Rights requests" }}
+      />
     );
   }
   const r = request.data;
@@ -142,10 +142,11 @@ export default function RequestDetailPage() {
   const closed = r.status === "closed";
   const withHolders = r.request_type !== "grievance";
   const erasure = r.request_type === "erasure";
-  const hasMoves = closed || r.transitions.some((t) => t.via === "transition");
-  const nextMoveIsResponse =
-    (r.transitions.find((t) => t.allowed) ?? r.transitions.find((t) => t.blocked_by))
-      ?.via === "respond";
+  const moves = offeredMoves(r);
+  // The bar above the tabs makes one move itself; when that is the only one, it
+  // is not offered a second time under them.
+  const inBar = nextStep(r)?.move;
+  const hasMoves = closed || moves.some((t) => t.to !== inBar);
   // Only when there is something to show: the response once given, a
   // grievance's decision once it is open, or the server offering to respond.
   const responds =
@@ -162,36 +163,7 @@ export default function RequestDetailPage() {
   // A grievance asks no holders, so its middle two say what it is about and
   // who decides it; only an erasure has items to decide.
   const facts: RecordFact[] = [
-    closed
-      ? {
-          label: "Closed",
-          value: r.closed_at ? formatDate(r.closed_at) : "Closed",
-          icon: CalendarClock,
-          tint: 3,
-        }
-      : {
-          label: "Due",
-          value: (
-            <>
-              {formatDate(r.clock.due_at)} ·{" "}
-              <span
-                className={cn(
-                  r.clock.overdue
-                    ? "text-danger-text"
-                    : r.clock.at_risk
-                      ? "text-warning-text"
-                      : "font-normal text-text-muted",
-                )}
-              >
-                {r.clock.overdue
-                  ? `overdue by ${days} ${dayWord}`
-                  : `${days} ${dayWord} left`}
-              </span>
-            </>
-          ),
-          icon: CalendarClock,
-          tint: 3,
-        },
+    { label: "Due", value: formatDate(r.clock.due_at), icon: CalendarClock },
     ...(withHolders
       ? ([
           {
@@ -200,14 +172,12 @@ export default function RequestDetailPage() {
               ? `${r.holders_confirmed} of ${r.holder_count} confirmed`
               : "None named yet",
             icon: Users,
-            tint: 0,
             href: "#holders",
           },
           {
             label: "Tickets",
             value: `${r.tickets_outstanding} outstanding`,
             icon: Inbox,
-            tint: 2,
             href: "#holders",
           },
         ] satisfies RecordFact[])
@@ -216,7 +186,6 @@ export default function RequestDetailPage() {
             label: "About",
             value: r.linked_reference ?? "—",
             icon: FileText,
-            tint: 0,
             href: r.linked_request?.in_scope
               ? `/requests/${r.linked_request.request_uuid}`
               : undefined,
@@ -227,7 +196,6 @@ export default function RequestDetailPage() {
               ? (r.reviewer_name ?? "Nobody yet")
               : "Data Protection Officer",
             icon: UserCheck,
-            tint: 2,
           },
         ] satisfies RecordFact[])),
     erasure
@@ -239,16 +207,16 @@ export default function RequestDetailPage() {
               ? `${r.items_undecided} of ${r.item_count} undecided`
               : `All ${r.item_count} decided`,
           icon: ListChecks,
-          tint: 1,
           href: "#scope",
         }
       : {
           label: "Identity",
           value: VERIFICATION_COPY[r.verification_status],
           icon: UserCheck,
-          tint: 1,
           href: "#identity",
         },
+    { label: "From", value: requester || "Not given", icon: UserRound },
+    { label: "Received", value: formatDate(r.received_at), icon: CalendarDays },
   ];
 
   return (
@@ -271,13 +239,12 @@ export default function RequestDetailPage() {
         title={r.reference}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Rights request
+            <span className="text-2xs font-semibold text-accent-text">Rights request</span>
+            <span className="state">
+              <RequestStatusBadge status={r.status} outcome={r.outcome} />
             </span>
-            <RequestTypeBadge type={r.request_type} />
-            <RequestStatusBadge status={r.status} outcome={r.outcome} />
-            <span className="basis-full">
-              {[typeCopy.label, typeCopy.section, humanise(r.channel), requester]
+            <span>
+              {[typeCopy.label, typeCopy.section, humanise(r.channel)]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
@@ -290,6 +257,14 @@ export default function RequestDetailPage() {
             label={r.reference}
           />
         }
+        lead={
+          closed
+            ? {
+                label: r.closed_at ? `on ${formatDate(r.closed_at)}` : "This request",
+                value: "Closed",
+              }
+            : { label: `${dayWord} ${r.clock.overdue ? "late" : "left"}`, value: days }
+        }
         facts={facts}
       />
       {/* The move open now, on every tab (2026-10-30): after identity and
@@ -298,7 +273,7 @@ export default function RequestDetailPage() {
       <NextBar request={r} tab={tab} onGo={setTab} />
 
       <Tabs value={tab} onValueChange={setTab} label="Request sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>
@@ -318,170 +293,151 @@ export default function RequestDetailPage() {
           </Tab>
         </TabList>
 
-        <TabPanel value="overview">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="min-w-0 space-y-6">
-              {/* `#actions`: where the next move points. First on the
-                  overview, so marking a request In progress is the next
-                  thing on the page (2026-10-07). */}
-              {hasMoves && (
-                <Group title="Next step" id="actions">
-                  <RequestTransitions request={r} />
-                </Group>
-              )}
-
-              <Group title="The request">
-                <Card>
-                  <CardBody>
-                    <DescriptionList>
-                      <DescriptionItem term="Who">
-                        {r.subject_uuid ? (
-                          <>
-                            <Link
-                              href={`/users?person=${r.subject_uuid}`}
-                              className="text-accent-text hover:underline"
-                            >
-                              {r.subject_name}
-                            </Link>
-                            <span className="block text-xs text-text-subtle">
-                              {r.subject_email}
-                              {r.subject_mobile && ` · ${r.subject_mobile}`}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span>{r.submitted_name ?? "No name given"}</span>
-                            <span className="block text-xs text-warning-text">
-                              No account matches this contact
-                            </span>
-                          </>
-                        )}
-                      </DescriptionItem>
-                      <DescriptionItem term="Contact given">
-                        {r.submitted_contact}
-                      </DescriptionItem>
-                      {r.consent_uuid && (
-                        <DescriptionItem term="Confined to">
-                          <ConsentScope
-                            scope={{
-                              consent_uuid: r.consent_uuid,
-                              project: r.consent_project,
-                              notice_code: r.consent_notice_code,
-                              notice_version: r.consent_notice_version,
-                              at: r.consent_at,
-                              withdrawn: r.consent_withdrawn,
-                              purposes: r.consent_purposes,
-                            }}
-                          />
-                          <span className="mt-1 block text-xs text-text-subtle">
-                            The requester asked about this consent only. Holders, scope,
-                            tickets and the response are confined to the data under it.
-                          </span>
-                        </DescriptionItem>
-                      )}
-                      <DescriptionItem term="Received">
-                        {formatDateTime(r.received_at)}
-                      </DescriptionItem>
-                      <DescriptionItem term="Acknowledged">
-                        {r.acknowledged_at ? formatDateTime(r.acknowledged_at) : "Not yet"}
-                      </DescriptionItem>
-                      {r.linked_reference && (
-                        <DescriptionItem term="About">
-                          <Mono>{r.linked_reference}</Mono>
-                          <span className="ml-2 text-xs text-text-subtle">
-                            {r.request_type === "grievance"
-                              ? "the request under dispute, shown alongside"
-                              : "shown alongside"}
-                          </span>
-                        </DescriptionItem>
-                      )}
-                      <LinkedFrom request={r} />
-                      {r.channel === "nominee" && (
-                        <DescriptionItem term="Nominee">
-                          {r.nominee_name} ({r.nominee_contact}) ·{" "}
+        <TabPanel value="overview" className="rb-body">
+          {/* `#actions`: where the next move points. First on the overview, so
+              marking a request In progress is the next thing on the page
+              (2026-10-07). */}
+          {hasMoves && (
+            <div id="actions" className="scroll-mt-20">
+              <RequestTransitions request={r} />
+            </div>
+          )}
+          <div className="rb-side">
+            <div className="rb-body">
+              <Section icon={Scale} title="The request">
+                <p className="rb-quote is-first whitespace-pre-wrap">{r.request_text}</p>
+                <Facts>
+                  <FactOf icon={UserRound} label="Who">
+                    {r.subject_uuid ? (
+                      <>
+                        <Link
+                          href={`/users?person=${r.subject_uuid}`}
+                          className="text-accent-text hover:underline"
+                        >
+                          {r.subject_name}
+                        </Link>
+                        <span className="block text-xs text-text-subtle">
+                          {softBreak(r.subject_email)}
+                          {r.subject_mobile && ` · ${r.subject_mobile}`}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{r.submitted_name ?? "No name given"}</span>
+                        <span className="block text-xs text-warning-text">
+                          No account matches this contact
+                        </span>
+                      </>
+                    )}
+                  </FactOf>
+                  <FactOf icon={Mail} label="Contact given">
+                    {softBreak(r.submitted_contact)}
+                  </FactOf>
+                  {r.consent_uuid && (
+                    <FactOf icon={Filter} label="Confined to" wide>
+                      <ConsentScope
+                        scope={{
+                          consent_uuid: r.consent_uuid,
+                          project: r.consent_project,
+                          notice_code: r.consent_notice_code,
+                          notice_version: r.consent_notice_version,
+                          at: r.consent_at,
+                          withdrawn: r.consent_withdrawn,
+                          purposes: r.consent_purposes,
+                        }}
+                      />
+                      <span className="mt-1 block text-xs text-text-subtle">
+                        The requester asked about this consent only. Holders, scope, tickets
+                        and the response are confined to the data under it.
+                      </span>
+                    </FactOf>
+                  )}
+                  <FactOf icon={CalendarDays} label="Received">
+                    {formatDateTime(r.received_at)}
+                  </FactOf>
+                  <FactOf icon={MailCheck} label="Acknowledged">
+                    {r.acknowledged_at ? formatDateTime(r.acknowledged_at) : "Not yet"}
+                  </FactOf>
+                  {r.linked_reference && (
+                    <FactOf icon={FileText} label="About">
+                      {r.linked_reference}
+                      <span className="rb-line block">
+                        {r.request_type === "grievance"
+                          ? "The request under dispute"
+                          : "The request it is linked to"}
+                      </span>
+                    </FactOf>
+                  )}
+                  <LinkedFrom request={r} />
+                  {r.channel === "nominee" && (
+                    <FactOf icon={UserPlus} label="Nominee" wide>
+                      {r.nominee_name} ({r.nominee_contact}) ·{" "}
+                      {r.trigger_event === "death"
+                        ? "reports the principal has died"
+                        : "reports the principal cannot act"}
+                      {r.trigger_evidenced_at && (
+                        <span className="block text-xs text-text-subtle">
+                          Evidenced {formatDateTime(r.trigger_evidenced_at)}
                           {r.trigger_event === "death"
-                            ? "reports the principal has died"
-                            : "reports the principal cannot act"}
-                          {r.trigger_evidenced_at && (
-                            <span className="block text-xs text-text-subtle">
-                              Evidenced {formatDateTime(r.trigger_evidenced_at)}
-                              {r.trigger_event === "death"
-                                ? " · the principal's account is closed and cannot sign in"
-                                : " · the principal keeps their account and can follow this request"}
-                            </span>
-                          )}
-                          {r.trigger_evidence_hash && (
-                            <a
-                              className="ml-2 inline-flex items-center gap-1 text-accent-text underline underline-offset-2"
-                              href={requestEvidenceUrl(r.request_uuid)}
-                            >
-                              <Download className="size-3.5" aria-hidden="true" /> evidence
-                            </a>
-                          )}
-                        </DescriptionItem>
+                            ? " · the principal's account is closed and cannot sign in"
+                            : " · the principal keeps their account and can follow this request"}
+                        </span>
                       )}
-                      {r.about_dpo && (
-                        <DescriptionItem term="Reviewer">
-                          {r.reviewer_name ??
-                            "Not yet assigned - an administrator names one"}
-                        </DescriptionItem>
+                      {r.trigger_evidence_hash && (
+                        <a
+                          className="ml-2 inline-flex items-center gap-1 text-accent-text underline underline-offset-2"
+                          href={requestEvidenceUrl(r.request_uuid)}
+                        >
+                          <Download className="size-3.5" aria-hidden="true" /> evidence
+                        </a>
                       )}
-                    </DescriptionList>
-                    <p className="mt-4 rounded-md bg-bg-inset p-3 text-sm whitespace-pre-wrap">
-                      {r.request_text}
-                    </p>
-                    <RequestDocuments request={r} />
-                  </CardBody>
-                </Card>
-
-                {/* The clock and the path are the map of the request. Folded
+                    </FactOf>
+                  )}
+                </Facts>
+                <RequestDocuments request={r} />
+              </Section>
+              <LinkedRequestCard request={r} />
+              {/* The clock and the path are the map of the request. Folded
                   to start with: the facts above carry the timing and the
                   card beside it the step, and the full map is there for
                   whoever wants to read it. Remembered per browser once
                   somebody opens it. */}
-                <CollapsibleCard
-                  title="Clock and path"
-                  description="Every checkpoint this request runs to, and every step it takes - with where it can end early."
-                  icon={Clock}
-                  defaultOpen={false}
-                  storageKey="request.overview"
-                >
-                  <div className="grid gap-6 p-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
-                    <div className="min-w-0">
-                      <h3 className="mb-3 text-sm font-semibold">Clock</h3>
-                      <ClockColumn clock={r.clock} closed={closed} />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="mb-3 text-sm font-semibold">
-                        The path, and where it can end early
-                      </h3>
-                      <Path request={r} />
-                    </div>
+              <CollapsibleCard
+                title="Clock and path"
+                icon={Clock}
+                defaultOpen={false}
+                storageKey="request.overview"
+              >
+                <div className="grid gap-6 p-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+                  <div className="min-w-0">
+                    <h3 className="mb-3 text-sm font-semibold">Clock</h3>
+                    <ClockColumn clock={r.clock} closed={closed} />
                   </div>
-                </CollapsibleCard>
-              </Group>
+                  <div className="min-w-0">
+                    <h3 className="mb-3 text-sm font-semibold">
+                      The path, and where it can end early
+                    </h3>
+                    <Path request={r} />
+                  </div>
+                </div>
+              </CollapsibleCard>
             </div>
-
-            <div className="min-w-0 space-y-5">
-              <WhereItStands
-                request={r}
-                actionsHref={nextMoveIsResponse ? "#response" : "#actions"}
-              />
+            <div className="rb-body">
+              <WhereItStands request={r} />
               <OfficeCard request={r} />
-              <LinkedRequestCard request={r} />
             </div>
           </div>
         </TabPanel>
 
-        <TabPanel value="identity">
-          <div className="grid gap-6 lg:grid-cols-2">
+        <TabPanel value="identity" className="rb-body">
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
             <VerificationCard request={r} />
             <ClassificationCard request={r} />
           </div>
         </TabPanel>
 
         {withHolders && (
-          <TabPanel value="holders" className="space-y-6">
+          <TabPanel value="holders" className="rb-body">
             <HoldersCard request={r} />
             {/* What DataVault holds of the person (0070): asked by the office,
                 or by the platform when a DCO Admin is among the holders. */}
@@ -506,40 +462,28 @@ export default function RequestDetailPage() {
           </TabPanel>
         )}
 
-        <TabPanel value="response">
+        <TabPanel value="response" className="rb-body">
           {responds ? (
             <RespondCard request={r} />
           ) : (
-            <Card>
-              <EmptyState
-                title="Nothing to respond with yet"
-                description={
-                  r.request_type === "grievance"
-                    ? "The decision opens once the grievance is taken up."
-                    : "The response opens here once the server offers to respond, at the request's last step."
-                }
-              />
-            </Card>
+            <Nothing icon={Reply}>
+              <strong className="block text-text">Nothing to respond with yet</strong>
+              {r.request_type === "grievance"
+                ? "The decision opens once the grievance is taken up."
+                : "The response opens at the request's last step."}
+            </Nothing>
           )}
         </TabPanel>
 
-        <TabPanel value="history">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <History className="size-4" aria-hidden="true" />
-                What was recorded
-              </CardTitle>
-            </CardHeader>
-            <CardBody>
-              <ActivityFeed
-                entries={trail.data}
-                isLoading={trail.isLoading}
-                order="oldest"
-                emptyTitle="Nothing recorded yet"
-              />
-            </CardBody>
-          </Card>
+        <TabPanel value="history" className="rb-body">
+          <Section icon={History} title="What was recorded">
+            <ActivityFeed
+              entries={trail.data}
+              isLoading={trail.isLoading}
+              order="oldest"
+              emptyTitle="Nothing recorded yet"
+            />
+          </Section>
         </TabPanel>
       </Tabs>
     </>
@@ -547,131 +491,45 @@ export default function RequestDetailPage() {
 }
 
 /**
- * Where the request is on its path, who has it and the next move - the part
- * of the old summary strip the facts do not already say (2026-10-10).
+ * Where the request is on its path and who has it: what the facts in the head
+ * and the next move above the tabs do not already say (2026-10-10).
  */
-function WhereItStands({
-  request: r,
-  actionsHref,
-}: {
-  request: RightsRequestDetail;
-  /** Where the controls that make the next move are on this page. */
-  actionsHref: string;
-}) {
+function WhereItStands({ request: r }: { request: RightsRequestDetail }) {
   const closed = r.status === "closed";
   const current = stepsFor(r).find((s) => s.state === "current");
   const checkpoint = r.clock.checkpoints.find((c) => c.key === r.clock.next_checkpoint);
-  const move = nextMove(r);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Where it stands</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <dl className="space-y-4">
-          <div className="min-w-0">
-            <dt className="text-xs text-text-subtle">Current step</dt>
-            <dd className="mt-0.5">
-              <span className="text-sm font-semibold">
-                {closed ? "Closed" : (current?.title ?? STATUS_COPY[r.status].label)}
-              </span>
-              {!closed && current?.detail && (
-                <span className="block text-xs text-text-muted">{current.detail}</span>
-              )}
-            </dd>
-          </div>
-
-          {!closed && !r.clock.overdue && checkpoint && (
-            <div className="min-w-0">
-              <dt className="text-xs text-text-subtle">Next checkpoint</dt>
-              <dd className="mt-0.5 text-sm">
-                {checkpoint.label}
-                <span className="block text-xs text-text-muted">
-                  by {formatDateTime(checkpoint.at)}
-                </span>
-              </dd>
-            </div>
+    <Section icon={MapPin} title="Where it stands">
+      <Facts columns={1}>
+        <FactOf icon={CircleDot} label="Current step">
+          {closed ? "Closed" : (current?.title ?? STATUS_COPY[r.status].label)}
+          {!closed && current?.detail && (
+            <span className="rb-line block">{current.detail}</span>
           )}
+        </FactOf>
 
-          <div className="min-w-0">
-            <dt className="text-xs text-text-subtle">With</dt>
-            <dd className="mt-0.5">
-              {/* A complaint about the DPO is not theirs to answer; an
-                  administrator names somebody else, and until then nobody has
-                  it - which is worth saying rather than implying the DPO. */}
-              <span className="text-sm font-semibold">
-                {r.about_dpo
-                  ? (r.reviewer_name ?? "Nobody yet")
-                  : "Data Protection Officer"}
-              </span>
-              {r.about_dpo && (
-                <span className="block text-xs text-text-muted">
-                  {r.reviewer_name
-                    ? "Reviewing a complaint about the DPO"
-                    : "An administrator names a reviewer"}
-                </span>
-              )}
-            </dd>
-          </div>
+        {!closed && !r.clock.overdue && checkpoint && (
+          <FactOf icon={CalendarClock} label="Next checkpoint">
+            {checkpoint.label}
+            <span className="rb-line block">by {formatDateTime(checkpoint.at)}</span>
+          </FactOf>
+        )}
 
-          <div className="min-w-0">
-            <dt className="text-xs text-text-subtle">Next</dt>
-            <dd className="mt-0.5">
-              {move ? (
-                <>
-                  <a
-                    href={move.href ?? actionsHref}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-accent-text hover:underline"
-                  >
-                    {move.label}
-                    <ArrowDown className="size-3.5" aria-hidden="true" />
-                  </a>
-                  {move.blocked && (
-                    <span className="mt-0.5 flex items-start gap-1 text-xs text-warning-text">
-                      <AlertTriangle
-                        className="mt-0.5 size-3 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {move.blocked}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span className="text-sm text-text-muted">
-                  {closed
-                    ? "Nothing - a disagreement is a new, linked request"
-                    : "Work the current step; the next move opens when it is done"}
-                </span>
-              )}
-            </dd>
-          </div>
-        </dl>
-      </CardBody>
-    </Card>
-  );
-}
-
-/** One group of the page, named so it can be found by eye and by heading. */
-function Group({
-  title,
-  id,
-  children,
-}: {
-  title: string;
-  id?: string;
-  children: React.ReactNode;
-}) {
-  const headingId = React.useId();
-  return (
-    <section id={id} aria-labelledby={headingId} className="scroll-mt-20 space-y-4">
-      <h2
-        id={headingId}
-        className="text-sm font-semibold tracking-wide text-text-muted uppercase"
-      >
-        {title}
-      </h2>
-      {children}
-    </section>
+        {/* A complaint about the DPO is not theirs to answer; an administrator
+            names somebody else, and until then nobody has it - which is worth
+            saying rather than implying the DPO. A grievance says it in the head. */}
+        <FactOf icon={UserCheck} label="Answered by">
+          {r.about_dpo ? (r.reviewer_name ?? "Nobody yet") : "Data Protection Officer"}
+          {r.about_dpo && (
+            <span className="rb-line block">
+              {r.reviewer_name
+                ? "Reviewing a complaint about the DPO"
+                : "An administrator names a reviewer"}
+            </span>
+          )}
+        </FactOf>
+      </Facts>
+    </Section>
   );
 }

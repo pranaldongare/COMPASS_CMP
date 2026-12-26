@@ -21,7 +21,11 @@ import { API, HttpResponse, errorResponse, http, server } from "@/test/server";
 vi.mock("next/navigation", () => ({
   // The stack lives in the URL (UX-5); the mock reads it as Next would.
   useSearchParams: () => new URLSearchParams(window.location.search),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => window.location.pathname,
 }));
+
+vi.mock("@/providers", () => ({ useAuth: () => ({ me: null }) }));
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/notices");
@@ -103,8 +107,8 @@ describe("ResourceList", () => {
       }),
     });
 
-    expect(screen.getByText(/don't have access to this list/i)).toBeInTheDocument();
-    expect(screen.getByText(/back to your dashboard|ask your administrator/i)).toBeInTheDocument();
+    expect(screen.getByText(/you can't open this list/i)).toBeInTheDocument();
+    expect(screen.getByText(/ask your administrator/i)).toBeInTheDocument();
     expect(screen.queryByText("No notices yet")).not.toBeInTheDocument();
   });
 });
@@ -127,8 +131,7 @@ describe("a page that fails past the first", () => {
       const stack = useCursorStack();
       const query = useQuery<ReturnType<typeof makePage<Row>>, ApiError>({
         queryKey: ["notices", stack.cursor ?? ""],
-        queryFn: () =>
-          apiGet(`/notices${stack.cursor ? `?cursor=${stack.cursor}` : ""}`),
+        queryFn: () => apiGet(`/notices${stack.cursor ? `?cursor=${stack.cursor}` : ""}`),
       });
       return (
         <ResourceList

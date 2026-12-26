@@ -3,19 +3,19 @@
  *
  * The DPO's most time-bound work: every request runs on a published clock,
  * and this list exists to answer "what is due soonest, and what is already
- * late" before anything else. Overdue rows are marked; the filter chips read
- * the query string so a dashboard count lands on the rows it counted.
+ * late" before anything else: a list of cards, each with the time it has left
+ * (request-card.tsx). Overdue ones are marked; the filter chips read the query
+ * string so a dashboard count lands on the rows it counted.
  *
  * For an administrator the same page shows only grievances escalated away
  * from the DPO - the server scopes it, this page does not.
  *
  * Each office's officer sees its own office's requests and the shared
- * intake's (0055); an intake row carries a Claim button.
+ * intake's (0055); an intake card carries a Claim button.
  */
 "use client";
 
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { Inbox, MailPlus } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -30,17 +30,12 @@ import {
 import { PageHeader } from "@/components/layout/app-shell";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Button, Mono, Td, Tr, PersonCell } from "@/components/ui/primitives";
-import {
-  REQUEST_TYPE_COPY,
-  RequestStatusBadge,
-  RequestTypeBadge,
-} from "@/features/rights/components/copy";
-import { UnreadBadge } from "@/components/data-display/thread";
+import { Button } from "@/components/ui/primitives";
+import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
+import { ShortLabel } from "@/components/ui/short-label";
 import { LogRequestForm } from "@/features/rights/components/log-request-form";
-import { ClaimButton } from "@/features/rights/components/office-card";
+import { RequestCard } from "@/features/rights/components/request-card";
 import { useRequests } from "@/features/rights/queries";
-import { cn, formatDate, formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
 import type { RightsRequestRow } from "@/types";
 import { RIGHTS_REQUEST_STATUSES, RIGHTS_REQUEST_TYPES_TAKEN } from "@/types";
@@ -84,7 +79,7 @@ function RequestsPageView() {
     to: to ? `${to}T23:59:59.999+05:30` : undefined,
     date: dated === "closed" ? "closed" : undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const isAdmin = me?.role === "admin";
@@ -101,8 +96,8 @@ function RequestsPageView() {
         actions={
           !isAdmin ? (
             <Button variant="primary" onClick={() => setLogging(true)}>
-              <Plus className="size-4" />
-              Log a request received by email
+              <MailPlus className="size-4" />
+              <ShortLabel short="Log request">Log a request received by email</ShortLabel>
             </Button>
           ) : null
         }
@@ -215,7 +210,7 @@ function RequestsPageView() {
         query={query}
         stack={stack}
         caption="Rights requests in scope, with their deadlines"
-        columns={["Reference", "Who", "Kind", "Status", "Received", "Due"]}
+        asList
         keyOf={(r) => r.request_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -227,93 +222,19 @@ function RequestsPageView() {
             ? "A grievance escalated away from the DPO appears here."
             : "A request made from the dashboard, the notice link or an email you log appears here with its clock.",
         }}
-        row={(r) => (
-          <Tr className={cn(r.clock.overdue && "bg-danger-subtle/40")}>
-            <Td>
-              <span className="inline-flex flex-wrap items-center gap-2">
-                <Link
-                  href={`/requests/${r.request_uuid}`}
-                  className="font-medium text-text hover:text-accent-text hover:underline"
-                >
-                  <Mono>{r.reference}</Mono>
-                </Link>
-                <UnreadBadge count={r.threads_unread} />
-              </span>
-              {r.about_dpo && (
-                <p className="mt-0.5 text-2xs font-semibold tracking-wide text-warning-text uppercase">
-                  about the office
-                </p>
-              )}
-              {r.office === null && (
-                <p className="mt-0.5 flex items-center gap-2 text-2xs font-semibold tracking-wide text-accent-text uppercase">
-                  shared intake <ClaimButton request={r} />
-                </p>
-              )}
-              {r.consent_uuid && (
-                <p
-                  className="mt-0.5 text-2xs font-semibold tracking-wide text-accent-text uppercase"
-                  title={r.consent_project ?? undefined}
-                >
-                  one consent{r.consent_project ? ` · ${r.consent_project}` : ""}
-                </p>
-              )}
-            </Td>
-            <Td>
-              <PersonCell
-                label={r.subject_name ?? r.submitted_name ?? "?"}
-                name={
-                  <span className="text-sm">
-                    {r.subject_name ?? r.submitted_name ?? "Unmatched contact"}
-                  </span>
-                }
-                secondary={r.submitted_contact}
-              />
-            </Td>
-            <Td>
-              <RequestTypeBadge type={r.request_type} />
-            </Td>
-            <Td>
-              <div className="flex flex-wrap gap-1">
-                <RequestStatusBadge status={r.status} outcome={r.outcome} />
-                {r.verification_status === "pending" && r.status !== "closed" && (
-                  <span className="text-2xs text-warning-text">unverified</span>
-                )}
-              </div>
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(r.received_at)}
-            </Td>
-            <Td className="whitespace-nowrap">
-              <span
-                className={cn(
-                  "tabular",
-                  r.clock.overdue
-                    ? "font-medium text-danger-text"
-                    : r.clock.at_risk
-                      ? "text-warning-text"
-                      : "text-text-muted",
-                )}
-              >
-                {formatDate(r.due_at)}
-              </span>
-              {r.status !== "closed" && (
-                <p className="text-xs text-text-subtle">
-                  {r.clock.overdue
-                    ? `${Math.abs(r.clock.days_remaining)} day${Math.abs(r.clock.days_remaining) === 1 ? "" : "s"} late`
-                    : `${r.clock.days_remaining} day${r.clock.days_remaining === 1 ? "" : "s"} left`}
-                </p>
-              )}
-            </Td>
-          </Tr>
-        )}
+        row={(r) => <RequestCard request={r} />}
       />
 
       <Dialog open={logging} onOpenChange={(open) => !open && setLogging(false)}>
         <DialogContent
+          icon={Inbox}
           title="Log a request received by email"
-          description="Same record as the dashboard and the notice link. The clock starts on receipt."
+          description="The clock starts when it was received."
         >
-          <LogRequestForm onDone={() => setLogging(false)} />
+          <LogRequestForm
+            onDone={() => setLogging(false)}
+            onCancel={() => setLogging(false)}
+          />
         </DialogContent>
       </Dialog>
     </>

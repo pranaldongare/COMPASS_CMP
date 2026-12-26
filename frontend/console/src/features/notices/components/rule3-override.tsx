@@ -25,9 +25,10 @@
  */
 "use client";
 
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { RotateCcw, Scale, SlidersHorizontal } from "lucide-react";
 import * as React from "react";
 
+import { CheckboxGroup } from "@/components/forms";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field } from "@/components/ui/primitives";
 import { useOverrideNoticePurpose } from "@/features/notices/mutations";
@@ -104,15 +105,6 @@ function Rule3OverrideBody({
   const narrowedUses = uses.trim() !== purpose.purpose_uses.trim();
   const changed = narrowedCategories || narrowedUses || purpose.is_overridden;
 
-  function toggle(category: string) {
-    setError(null);
-    setCategories((current) =>
-      current.includes(category)
-        ? current.filter((c) => c !== category)
-        : [...current, category],
-    );
-  }
-
   async function save(clear: boolean) {
     setError(null);
     if (!clear && categories.length === 0) {
@@ -155,49 +147,32 @@ function Rule3OverrideBody({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        icon={Scale}
         title={`Rule 3(b) for ${purpose.name}`}
-        description="What this notice says, which may be narrower than the purpose it cites — and never wider."
+        description="It may be narrower than its purpose, never wider."
       >
         <div className="space-y-5">
           {error && <Alert tone="danger">{error}</Alert>}
 
-          <fieldset>
-            <legend className="text-sm font-medium">
-              Rule 3(b)(i) — the personal data collected
-            </legend>
-            <p className="mt-0.5 mb-2 text-xs text-text-muted">
-              A checklist over the purpose&rsquo;s own list, because the rule is &ldquo;a
-              subset of that&rdquo;. Uncheck what this collection does not take.
-            </p>
-
-            <div className="grid gap-1.5 sm:grid-cols-2">
-              {available.map((category) => (
-                <label
-                  key={category}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-sm transition-colors hover:bg-bg-inset has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle"
-                >
-                  <input
-                    type="checkbox"
-                    checked={categories.includes(category)}
-                    onChange={() => toggle(category)}
-                    className="size-4 rounded border-border-strong accent-[var(--accent)]"
-                  />
-                  <span>{humanise(category)}</span>
-                </label>
-              ))}
-            </div>
-
-            {narrowedCategories && (
-              <p className="mt-2 text-xs text-accent-text">
-                {available.length - categories.length} of {available.length} excluded on
-                this notice.
-              </p>
-            )}
-          </fieldset>
+          <CheckboxGroup
+            label="Rule 3(b)(i): the personal data collected"
+            hint={
+              narrowedCategories
+                ? `${available.length - categories.length} of ${available.length} excluded on this notice.`
+                : "Take off what this collection does not take."
+            }
+            options={available.map((c) => ({ value: c, label: humanise(c) }))}
+            value={categories}
+            onChange={(next) => {
+              setError(null);
+              setCategories(next);
+            }}
+          />
 
           <Field
-            label="Rule 3(b)(ii) — what this enables"
-            hint="The sentence a data principal is agreeing to. Leave it as the purpose's wording unless this collection does something narrower."
+            wide
+            label="Rule 3(b)(ii): what this enables"
+            hint="What a data principal agrees to."
           >
             {(props) => (
               <RichEditor

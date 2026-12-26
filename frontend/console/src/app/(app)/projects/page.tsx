@@ -9,11 +9,17 @@
  */
 "use client";
 
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { FolderKanban, FolderPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import {
+  PersonFact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import { useHere, withFrom } from "@/lib/navigation/return-to";
 import { ActiveFilters } from "@/components/data-display/active-filters";
@@ -27,15 +33,15 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyProjects } from "@/components/ui/graphics";
-import { Button, Td, Tr } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { ProjectForm } from "@/features/projects/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel as labelOf } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useProjects } from "@/features/projects";
 import type { Project } from "@/types";
-import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
+import { RichText } from "@/components/data-display/rich-text";
 
 function ProjectsPageView() {
   const { me } = useAuth();
@@ -70,7 +76,7 @@ function ProjectsPageView() {
     from: from ? `${from}T00:00:00+05:30` : undefined,
     to: to ? `${to}T23:59:59.999+05:30` : undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   // Any filter change invalidates the whole stack; `useFilterParam` clears the
@@ -87,8 +93,8 @@ function ProjectsPageView() {
         actions={
           canCreate ? (
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="size-4" />
-              Register a project
+              <FolderPlus className="size-4" />
+              New project
             </Button>
           ) : null
         }
@@ -148,7 +154,6 @@ function ProjectsPageView() {
         query={projects}
         stack={stack}
         caption="Projects visible to you, most recently created first"
-        columns={["Project ID", "Project", "Status", "Data Collection Owner", "Created by", "Updated"]}
         keyOf={(project) => project.project_uuid}
         empty={{
           illustration: <EmptyProjects />,
@@ -160,41 +165,55 @@ function ProjectsPageView() {
                 ? "Register one to begin. You will need a name, a description, and at least one processor to collect through."
                 : "Projects you are assigned to will appear here.",
         }}
+        asList
         row={(project) => (
-          <Tr>
-            <Td className="tabular whitespace-nowrap text-text-muted">
-              {project.project_no ?? "—"}
-            </Td>
-            <Td>
-              <Link
-                href={withFrom(`/projects/${project.project_uuid}`, here)}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {project.project_name}
-              </Link>
-              {project.internal_project_name && (
-                <p className="mt-0.5 text-xs text-text-subtle">
-                  {project.internal_project_name}
-                </p>
-              )}
-            </Td>
-            <Td>
+          <RecordCard
+            icon={FolderKanban}
+            title={project.project_name}
+            href={withFrom(`/projects/${project.project_uuid}`, here)}
+            code={project.project_no ? `ID ${project.project_no}` : null}
+            codeWidth={3.5}
+            line={project.internal_project_name}
+            lineWidth={[6.5, 8]}
+            cols={[10, 10, 8.75, [9, 11.5]]}
+            details={[
+              [
+                "What it is",
+                project.description && <RichText text={project.description} />,
+                "wide",
+              ],
+              ["Internal name", project.internal_project_name],
+              ["Requesting team", project.requesting_team],
+              ["Collection owner", project.dco_name],
+              ["Created by", project.created_by_name],
+              ["Project ID", project.project_no],
+              ["Status", labelOf("project", project.project_status)],
+              ["Created", <When key="c" at={project.created_at} />],
+              ["Last changed", <When key="u" at={project.updated_at} />],
+            ]}
+            openLabel="Open project"
+          >
+            <PersonFact
+              name={project.dco_name}
+              label="Collection owner"
+              none="No owner yet"
+            />
+            <PersonFact
+              name={project.created_by_name}
+              label="Created it"
+              lead="By"
+              none="Unknown"
+            />
+            <StateFact>
               <StatusBadge kind="project" value={project.project_status} />
-            </Td>
-            <Td className="text-text-muted">{project.dco_name ?? "—"}</Td>
-            <Td className="text-text-muted">{project.created_by_name ?? "—"}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(project.updated_at)}
-            </Td>
-          </Tr>
+            </StateFact>
+            <WhenFact at={project.updated_at} label="Updated" />
+          </RecordCard>
         )}
       />
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="Register a project"
-          description="Add the project details and select the teams involved. You can set up collection sites next."
-        >
+        <DialogContent icon={FolderKanban} title="Register a project" size="lg">
           <ProjectForm
             onDone={(created) => {
               setCreating(false);

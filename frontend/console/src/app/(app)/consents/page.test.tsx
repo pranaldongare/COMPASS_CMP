@@ -43,9 +43,14 @@ describe("Consents filters", () => {
     );
     const { user } = render(<ConsentsPage />);
 
-    expect(await screen.findByRole("option", { name: "Gait Study 2026" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("option", { name: "Gait Study 2026" }),
+    ).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Project"), PROJECT);
-    await user.selectOptions(await screen.findByLabelText("Site"), await screen.findByRole("option", { name: "Pune lab" }));
+    await user.selectOptions(
+      await screen.findByLabelText("Site"),
+      await screen.findByRole("option", { name: "Pune lab" }),
+    );
     await user.selectOptions(screen.getByLabelText("Status"), "partial");
     await user.type(screen.getByLabelText("Given from"), "2026-10-01");
 
@@ -60,7 +65,9 @@ describe("Consents filters", () => {
     expect(screen.getByText("No consents match")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
-    await vi.waitFor(() => expect([...asked.at(-1)!.keys()].filter((k) => k !== "limit")).toEqual([]));
+    await vi.waitFor(() =>
+      expect([...asked.at(-1)!.keys()].filter((k) => k !== "limit")).toEqual([]),
+    );
   });
 });
 
@@ -73,7 +80,9 @@ describe("Consents, by the data subject", () => {
         asked.push(new URL(request.url).searchParams);
         return HttpResponse.json({ items: [], next_cursor: null, total: 0 });
       }),
-      http.get(`${API}/projects`, () => HttpResponse.json({ items: [], next_cursor: null, total: 0 })),
+      http.get(`${API}/projects`, () =>
+        HttpResponse.json({ items: [], next_cursor: null, total: 0 }),
+      ),
     );
     const { user } = render(<ConsentsPage />);
 
@@ -96,16 +105,26 @@ describe("Consents, by the data subject", () => {
       http.get(`${API}/consents`, ({ request }) =>
         new URL(request.url).searchParams.get("q") === "Me"
           ? HttpResponse.json(
-              { error: { code: "validation_failed", message: "Enter three or more letters of the name", field: "q" } },
+              {
+                error: {
+                  code: "validation_failed",
+                  message: "Enter three or more letters of the name",
+                  field: "q",
+                },
+              },
               { status: 422 },
             )
           : HttpResponse.json({ items: [], next_cursor: null, total: 0 }),
       ),
-      http.get(`${API}/projects`, () => HttpResponse.json({ items: [], next_cursor: null, total: 0 })),
+      http.get(`${API}/projects`, () =>
+        HttpResponse.json({ items: [], next_cursor: null, total: 0 }),
+      ),
     );
     const { user } = render(<ConsentsPage />);
     await user.type(screen.getByRole("searchbox", { name: "Data subject" }), "Me{Enter}");
-    expect(await screen.findByText("Enter three or more letters of the name")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Enter three or more letters of the name"),
+    ).toBeInTheDocument();
   });
 });
 
@@ -121,19 +140,23 @@ describe("Consents register", () => {
           total: 1,
         }),
       ),
-      http.get(`${API}/projects`, () => HttpResponse.json({ items: [], next_cursor: null, total: 0 })),
+      http.get(`${API}/projects`, () =>
+        HttpResponse.json({ items: [], next_cursor: null, total: 0 }),
+      ),
     );
-    render(<ConsentsPage />);
+    const { user } = render(<ConsentsPage />);
 
-    const row = (await screen.findByRole("link", { name: "Meera Iyer" })).closest("tr") as HTMLElement;
-    // A row may be a project's or an HR activity's, and the column says so.
-    for (const heading of ["Consent ID", "Person ID", "Projects/HR Activity", "Project ID"]) {
-      expect(screen.getByRole("columnheader", { name: heading })).toBeInTheDocument();
-    }
-    const cells = within(row).getAllByRole("cell").map((c) => c.textContent);
-    expect(cells[0]).toBe("55210");
-    expect(cells[2]).toBe("10873");
-    expect(cells[4]).toBe("412");
+    await user.click(await screen.findByRole("button", { name: "Details of Meera Iyer" }));
+    const row = screen
+      .getByRole("link", { name: "Meera Iyer" })
+      .closest("article") as HTMLElement;
+    expect(row).toHaveTextContent("Consent 55210");
+    // Beside the names, and each said in the open part.
+    for (const [name, number] of [
+      ["Person number", "10873"],
+      ["Project number", "412"],
+    ])
+      expect(within(row).getByText(name).parentElement).toHaveTextContent(number);
     // No uuid is shown in their place.
     expect(row.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}/);
   });

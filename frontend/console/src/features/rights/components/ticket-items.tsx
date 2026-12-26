@@ -6,7 +6,8 @@
  * ones this holder holds, in the holder's words: which asset, and what to do
  * with it. The legal basis behind each decision stays with the office.
  */
-import { Table, Td, Th, Tr } from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import { Table, Td, Tr } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/format";
 import type { RightsScopeDecision } from "@/types";
 
@@ -44,7 +45,7 @@ export function TicketItems({ items, title = "What to do with each item" }: { it
   if (decided.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold tracking-wide text-text-subtle uppercase">
+      <h3 className="form-name">
         {title} · {decided.length}
       </h3>
       <Table>

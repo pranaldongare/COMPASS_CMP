@@ -31,6 +31,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid, Segments, SwitchRow } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { attachToMyRequest, submitPublicRequest } from "@/features/rights/api";
@@ -150,7 +151,7 @@ export function MyRequestForm({
   return (
     <form method="post" onSubmit={submit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
+      <div className="form-stack">
         <Field label="What are you asking for" required error={form.formState.errors.request_type?.message}>
           {(p) => (
             <TypeSelect
@@ -161,14 +162,13 @@ export function MyRequestForm({
           )}
         </Field>
         <TypeBlurb type={type} />
-
         <p className="text-xs text-text-muted">
           A request is about everything we hold about you - every project and every consent.
         </p>
 
         <Field
           label="Your request"
-          hint="In your own words: what you are asking for and, if it helps, which data."
+          hint="In your own words. If it helps, say which data."
           required
           error={form.formState.errors.request_text?.message}
         >
@@ -176,50 +176,32 @@ export function MyRequestForm({
         </Field>
 
         {asks && (
-          <Field
+          <Segments
             label="Which office is this for"
-            hint="Your consents are with both. Choose both if you are not sure: each office answers for what it holds."
+            hint="Your consents are with both. Choose both if you are not sure."
             required
             error={form.formState.errors.office?.message}
-          >
-            {(p) => (
-              <Select
-                {...p}
-                value={office ?? ""}
-                onChange={(e) =>
-                  form.setValue("office", (e.target.value || null) as MyRequestValues["office"], {
-                    shouldValidate: true,
-                  })
-                }
-              >
-                <option value="">Choose</option>
-                {offices.map((o) => (
-                  <option key={o.code} value={o.code}>
-                    {o.title}
-                  </option>
-                ))}
-                <option value="both">Both</option>
-              </Select>
-            )}
-          </Field>
+            options={[
+              ...offices.map((o) => ({ value: o.code as string, label: o.title })),
+              { value: "both", label: "Both" },
+            ]}
+            value={office ?? ""}
+            onChange={(next) =>
+              form.setValue("office", (next || null) as MyRequestValues["office"], {
+                shouldValidate: true,
+              })
+            }
+          />
         )}
 
         <DocumentPicker files={documents} onChange={setDocuments} />
 
         {type === "grievance" && (
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
-              {...form.register("about_dpo")}
-            />
-            <span>
-              This complaint is about the Data Protection Officer&apos;s own decisions.
-              <span className="block text-xs text-text-subtle">
-                It will be reviewed by somebody independent of the DPO.
-              </span>
-            </span>
-          </label>
+          <SwitchRow
+            title="This complaint is about the Data Protection Officer's own decisions"
+            note="Somebody independent of the DPO will review it."
+            {...form.register("about_dpo")}
+          />
         )}
       </div>
 
@@ -240,8 +222,11 @@ export function MyRequestForm({
 /** From the notice link, with no account. Neutral whatever happens. */
 export function PublicRequestForm({
   onDone,
+  other,
 }: {
   onDone: (receipt: PublicRequestReceipt) => void;
+  /** The other way on, at the far end of the button's line. */
+  other?: React.ReactNode;
 }) {
   const [pending, setPending] = React.useState(false);
   const form = useApiForm<PublicRequestValues, PublicRequestFormValues>(publicRequestSchema, {
@@ -262,7 +247,7 @@ export function PublicRequestForm({
   });
 
   return (
-    <form method="post" onSubmit={submit} noValidate className="space-y-4">
+    <form method="post" onSubmit={submit} noValidate className="form-stack">
       <FormError message={form.formError} />
 
       <Field label="What are you asking for" required error={form.formState.errors.request_type?.message}>
@@ -276,31 +261,36 @@ export function PublicRequestForm({
       </Field>
       <TypeBlurb type={type} />
 
-      <Field
-        label="The email or mobile you registered with"
-        hint="We send a verification code to the contact we already hold for you - never to a new one typed here."
-        required
-        error={form.formState.errors.contact?.message}
-      >
-        {(p) => <Input {...p} autoComplete="email" {...form.register("contact")} />}
-      </Field>
+      <FormGrid>
+        <Field
+          label="The email or mobile you registered with"
+          hint="The code goes to the contact we already hold for you."
+          required
+          error={form.formState.errors.contact?.message}
+        >
+          {(p) => <Input {...p} autoComplete="email" {...form.register("contact")} />}
+        </Field>
 
-      <Field label="Your name" error={form.formState.errors.name?.message}>
-        {(p) => <Input {...p} autoComplete="name" {...form.register("name")} />}
-      </Field>
+        <Field label="Your name" error={form.formState.errors.name?.message}>
+          {(p) => <Input {...p} autoComplete="name" {...form.register("name")} />}
+        </Field>
+      </FormGrid>
 
       <Field
         label="Your request"
-        hint="In your own words: what you are asking for and, if it helps, which data."
+        hint="In your own words. If it helps, say which data."
         required
         error={form.formState.errors.request_text?.message}
       >
         {(p) => <Textarea {...p} rows={5} maxLength={20_000} {...form.register("request_text")} />}
       </Field>
 
-      <Button type="submit" variant="primary" loading={pending}>
-        Send the request
-      </Button>
+      <div className="ask-foot">
+        {other}
+        <Button type="submit" variant="primary" loading={pending} className="ml-auto">
+          Send the request
+        </Button>
+      </div>
     </form>
   );
 }

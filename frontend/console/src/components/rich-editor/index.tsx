@@ -170,10 +170,10 @@ export const RichEditor = React.forwardRef<RichEditorHandle, RichEditorProps>(
     return (
       <div
         className={cn(
-          "rich-editor overflow-hidden rounded-[0.625rem] border bg-surface shadow-[var(--shadow-xs)]",
-          "border-border-strong transition-[border-color,box-shadow] duration-150",
-          "focus-within:border-accent focus-within:ring-3 focus-within:ring-[var(--accent-border)]/45",
-          invalid && "border-danger ring-3 ring-[var(--danger-subtle)]",
+          "rich-editor overflow-hidden rounded-[var(--field-r)] border bg-surface",
+          "border-[var(--field-line)] transition-[border-color,box-shadow] duration-150",
+          "focus-within:border-accent focus-within:shadow-[var(--shadow-glow)]",
+          invalid && "border-[var(--accent-icon)] shadow-[0_0_0_1px_var(--accent-icon)]",
         )}
       >
         {editor && <Toolbar editor={editor} profile={profile} label={label} />}

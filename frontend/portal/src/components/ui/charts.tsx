@@ -72,44 +72,32 @@ export function StatTile({
     className,
   );
 
-  // The dashboard's figure (2026-10-10, the role-dashboard design): the icon
-  // tile beside the label, a large figure, the hint as a coloured chip, and a
-  // blue - or, when it needs action, amber - edge along the top.
+  // A figure on a card, as Home, Analytics and the dashboards have theirs: the
+  // pale round icon beside the label, the number, and what to know of it.
   if (tint) {
     const tinted = (
       <>
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-[11px] text-white [&_svg]:size-[1.125rem]",
-              `tile-${tint}`,
-            )}
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text [&_svg]:size-4"
           >
             {icon}
           </span>
-          <p className="text-[0.8125rem] leading-tight font-medium text-text-muted">
-            {label}
-          </p>
+          <p className="text-xs leading-tight font-medium text-text-muted">{label}</p>
         </div>
-        <p className="tabular mt-3 text-[1.875rem] leading-none font-bold tracking-tight text-text">
+        <p className="tabular mt-3 text-4xl leading-none font-bold tracking-tight text-text">
           {shown}
         </p>
         {/* Clear of the trend line at the lower right. */}
-        <p className={cn("mt-2 min-h-5", trend && trend.length > 1 && "pr-24")}>
-          {hint && (
-            <span
-              className={cn(
-                "inline-flex max-w-full truncate rounded-full px-2 py-0.5 text-[0.6875rem] font-bold",
-                hintTone === "good" && "bg-success-subtle text-success-text",
-                hintTone === "bad" && "bg-danger-subtle text-danger-text",
-                hintTone === "warn" && "bg-warning-subtle text-warning-text",
-                hintTone === "neutral" && "bg-bg-inset text-text-muted",
-              )}
-            >
-              {hint}
-            </span>
+        <p
+          className={cn(
+            "mt-2 min-h-5 text-xs",
+            trend && trend.length > 1 && "pr-24",
+            hintTone === "bad" ? "font-semibold text-accent-text" : "text-text-muted",
           )}
+        >
+          {hint}
         </p>
         {trend && trend.length > 1 && (
           <Sparkline
@@ -122,10 +110,7 @@ export function StatTile({
       </>
     );
     const tintedClasses = cn(
-      "lift group relative block h-full overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5",
-      tone === "attention"
-        ? "shadow-[inset_0_3px_0_var(--warning),var(--shadow-xs)]"
-        : "shadow-[inset_0_3px_0_var(--accent),var(--shadow-xs)]",
+      "lift group relative block h-full overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 shadow-[var(--shadow-xs)] max-sm:px-3.5",
       href &&
         "cursor-pointer hover:border-accent-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-subtle)]",
       className,
@@ -167,7 +152,7 @@ export function StatTile({
         </span>
       )}
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[0.8125rem] font-medium text-text-muted">{label}</p>
+        <p className="text-xs font-medium text-text-muted">{label}</p>
         {icon && !tint && (
           <span
             aria-hidden="true"
@@ -494,7 +479,7 @@ export function Donut({
           </div>
         </div>
       </div>
-      <ul className="grid gap-2.5 text-[0.8125rem]">
+      <ul className="grid gap-2.5 text-xs">
         {segments.map((s) => {
           const share = total ? Math.round((s.value / total) * 100) : 0;
           const row = (
@@ -564,7 +549,7 @@ export function BarList({
         // Label, track and figure on one line (2026-10-10), so a column of
         // bars reads as a table.
         const row = (
-          <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-[0.8125rem]">
+          <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-xs">
             <span className="truncate text-text-muted group-hover:text-text">
               {item.label}
             </span>

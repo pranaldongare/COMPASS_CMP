@@ -20,7 +20,11 @@ vi.mock("@/providers", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
 
-const TEMPLATE = makeTemplate({ office_code: "hr", category_code: "WELLNESS", version_count: 2 });
+const TEMPLATE = makeTemplate({
+  office_code: "hr",
+  category_code: "WELLNESS",
+  version_count: 2,
+});
 const BASE = `${API}/notice-templates/${TEMPLATE.template_uuid}/versions`;
 
 function version(over: Partial<TemplateVersionDetail> = {}): TemplateVersionDetail {
@@ -145,7 +149,7 @@ describe("CurrentText", () => {
     const onVersions = vi.fn();
     const { user } = render(<CurrentText template={TEMPLATE} onVersions={onVersions} />);
     expect(await screen.findByText(/About: \{\{description\}\}/)).toBeInTheDocument();
-    expect(screen.getByText("Version 1.")).toBeInTheDocument();
+    expect(screen.getByText("Version 1")).toBeInTheDocument();
     expect(screen.queryByText(/No description slot yet/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "All versions" }));
     expect(onVersions).toHaveBeenCalled();
@@ -167,6 +171,8 @@ describe("CurrentText", () => {
     };
     render(<CurrentText template={written} onVersions={vi.fn()} />);
     expect(await screen.findByText(/Written at creation/)).toBeInTheDocument();
-    expect(screen.getByText(/Version 1 starts from it/)).toBeInTheDocument();
+    // Not a version yet: nothing says one, and the way to them is there.
+    expect(screen.queryByText(/^Version \d/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Versions" })).toBeInTheDocument();
   });
 });

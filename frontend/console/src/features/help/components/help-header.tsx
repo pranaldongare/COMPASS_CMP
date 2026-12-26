@@ -8,9 +8,8 @@
 import { ArrowLeft, Moon, Sun } from "lucide-react";
 import Link from "next/link";
 
-import { BrandMark } from "@/components/ui/graphics";
+import { BrandTile, ManualName } from "@/components/layout/brand";
 import { Button } from "@/components/ui/primitives";
-import { config } from "@/lib/config";
 import { useTheme } from "@/providers";
 
 export function HelpHeader({ back }: { back: { href: string; label: string } }) {
@@ -23,12 +22,12 @@ export function HelpHeader({ back }: { back: { href: string; label: string } }) 
           href="/help"
           className="flex min-w-0 items-center gap-2.5 rounded-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-subtle)]"
         >
-          <span className="brand-gradient grid size-8 shrink-0 place-items-center rounded-lg shadow-[var(--shadow-sm)]">
-            <BrandMark className="size-5 text-white" />
-          </span>
+          <BrandTile className="size-9" />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm">{config.appName}</span>
-            <span className="block text-2xs font-normal text-text-subtle">Help manual</span>
+            <ManualName />
+            <span className="block text-2xs font-normal text-text-subtle max-sm:hidden">
+              Help manual
+            </span>
           </span>
         </Link>
         <div className="flex-1" />

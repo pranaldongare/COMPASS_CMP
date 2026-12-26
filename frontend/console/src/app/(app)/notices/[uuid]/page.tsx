@@ -19,26 +19,48 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
+  Building2,
   Check,
   CheckCircle2,
+  FileStack,
   FileText,
+  FolderKanban,
   Globe,
+  Landmark,
+  Languages as LanguagesIcon,
   LayoutGrid,
   ListChecks,
+  ListTodo,
   Lock,
+  Mail,
   MapPin,
   Pencil,
+  PencilLine,
   Plus,
+  Scale,
   ScrollText,
+  Send,
   SlidersHorizontal,
   StickyNote,
-  X,
+  Target,
+  Undo2,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Nothing,
+  Row,
+  Rows,
+  Section,
+} from "@/components/layout/record-body";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
+import { ErrorFor } from "@/components/errors";
 import { useReturnTo } from "@/lib/navigation/return-to";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
@@ -49,20 +71,8 @@ import {
   NoticePurposesForm,
   NoticeRowActions,
 } from "@/features/notices/components";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
-  Mono,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { Badge, Button, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import {
   useNotice,
@@ -82,7 +92,7 @@ import {
   Rule3OverrideDialog,
 } from "@/features/notices/components/rule3-override";
 import { NoticeText } from "@/features/notices/components/notice-text";
-import type { Notice, PurposeOnNotice } from "@/types";
+import type { PurposeOnNotice } from "@/types";
 import { RichText } from "@/components/data-display/rich-text";
 
 /**
@@ -167,11 +177,13 @@ export default function NoticeDetailPage() {
   }, [hash, loaded]);
 
   if (notice.isLoading) return <Skeleton className="h-96" />;
-  if (notice.error) {
+  if (notice.error && (!notice.data || !notice.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this notice">
-        {notice.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={notice.error}
+        what="notice"
+        back={{ href: "/notices", label: "All notices" }}
+      />
     );
   }
 
@@ -215,40 +227,14 @@ export default function NoticeDetailPage() {
   return (
     <>
       <PageHeader
-        // Where it sits - Projects, its project, the project's notices - and,
-        // when the notices register opened it, a way back to that list as it
-        // was filtered. The two are different places (UX review).
+        // Back to where it was opened from: the register, as it was filtered,
+        // or else its project's notices. The two are different places (UX
+        // review); the project itself is linked from the card below.
         breadcrumb={
-          <nav
-            aria-label="Where this notice sits"
-            className="flex flex-wrap items-center gap-x-1.5 gap-y-1"
-          >
-            {fromRegister && (
-              <>
-                <Link
-                  href={fromRegister}
-                  className="inline-flex items-center gap-1 hover:text-text"
-                >
-                  <ArrowLeft className="size-3.5" aria-hidden="true" />
-                  Back to notices
-                </Link>
-                <span aria-hidden="true" className="mx-1 text-text-subtle">
-                  ·
-                </span>
-              </>
-            )}
-            <Link href="/projects" className="hover:text-text">
-              Projects
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/projects/${n.project_uuid}`} className="hover:text-text">
-              {n.project_name}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/projects/${n.project_uuid}#notices`} className="hover:text-text">
-              Notices
-            </Link>
-          </nav>
+          <Link href={fromRegister ?? `/projects/${n.project_uuid}#notices`}>
+            <ArrowLeft aria-hidden="true" />
+            {fromRegister ? "Notices" : "Project notices"}
+          </Link>
         }
         heading={false}
         title={`${n.notice_code} · version ${n.version}`}
@@ -262,12 +248,9 @@ export default function NoticeDetailPage() {
         title={`${n.notice_code} · version ${n.version}`}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Notice
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Notice</span>
             <StatusBadge kind="notice" value={n.status} />
-            <span>{n.project_name}</span>
-            <span className="basis-full">
+            <span>
               {n.published_at
                 ? `Published ${formatDateTime(n.published_at)}. This text is frozen.`
                 : "Draft. Nothing here has been shown to a data subject yet."}
@@ -299,20 +282,18 @@ export default function NoticeDetailPage() {
             />
           </>
         }
+        lead={{
+          label: "Languages approved",
+          value: languages.data ? `${approvedCount} of ${languages.data.length}` : "—",
+          share: languages.data?.length ? approvedCount / languages.data.length : 0,
+          href: "#notice-languages",
+        }}
         facts={[
           {
             label: "Purposes",
             value: purposes.data?.length ?? "—",
             icon: ListChecks,
-            tint: 0,
             href: "#notice-purposes",
-          },
-          {
-            label: "Languages approved",
-            value: languages.data ? `${approvedCount} of ${languages.data.length}` : "—",
-            icon: Globe,
-            tint: 2,
-            href: "#notice-languages",
           },
           {
             // The checklist is the only thing that counts the project's
@@ -320,27 +301,30 @@ export default function NoticeDetailPage() {
             label: "Sites",
             value: checklist.data?.site_count ?? "—",
             icon: MapPin,
-            tint: 1,
           },
           isDraft
             ? {
                 label: "Blocking publication",
                 value: checklist.data?.blocking.length ?? "—",
                 icon: AlertTriangle,
-                tint: 3,
                 href: showChecklist ? "#overview" : undefined,
               }
             : {
                 label: "Published",
                 value: n.published_at ? formatDateTime(n.published_at) : "—",
                 icon: Lock,
-                tint: 3,
               },
+          {
+            label: "Project",
+            value: n.project_name,
+            icon: FolderKanban,
+            href: `/projects/${n.project_uuid}`,
+          },
         ]}
       />
 
       <Tabs value={tab} onValueChange={setTab} label="Notice sections" layout="underline">
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>
@@ -355,252 +339,128 @@ export default function NoticeDetailPage() {
           </Tab>
         </TabList>
 
-        <TabPanel value="overview">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div className="min-w-0 space-y-5">
-              {showChecklist && checklist.data ? (
-                <Card
-                  className={
-                    checklist.data.publishable
-                      ? "border-success-border"
-                      : "border-warning-border"
-                  }
-                >
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      {checklist.data.publishable ? (
-                        <Check className="size-4 text-success" aria-hidden="true" />
-                      ) : (
-                        <AlertTriangle className="size-4 text-warning" aria-hidden="true" />
-                      )}
-                      Publication checklist
-                    </CardTitle>
-                    <p className="mt-1 text-xs text-text-muted">
-                      Everything Rule 3 requires, and everything still missing.
-                    </p>
-                  </CardHeader>
-
-                  <CardBody className="space-y-4">
-                    {checklist.data.publishable ? (
-                      <Alert tone="success">
-                        This notice is complete and ready to publish.
-                      </Alert>
-                    ) : (
-                      <div>
-                        <p className="mb-2 text-sm font-medium">
-                          {checklist.data.blocking.length} item(s) blocking publication:
-                        </p>
-                        <ul className="space-y-1.5">
-                          {checklist.data.blocking.map((item) => (
-                            <li key={item} className="flex items-start gap-2 text-sm">
-                              <X
-                                className="mt-0.5 size-4 shrink-0 text-danger"
-                                aria-hidden="true"
-                              />
-                              <span>
-                                {item}{" "}
-                                {/* Each line points at the card that fixes it, on
-                                this page. Matched on the server's own wording,
-                                which is the same trade the transitions card
-                                makes: the alternative is the API returning a
-                                section name per line, and this list is the only
-                                thing that would read it. */}
-                                {sectionFor(item) && (
-                                  <a
-                                    href={`#${sectionFor(item)}`}
-                                    className="font-medium whitespace-nowrap text-accent-text underline underline-offset-2"
-                                  >
-                                    fix this
-                                  </a>
-                                )}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <dl className="grid grid-cols-2 gap-3 border-t border-border pt-3 sm:grid-cols-4">
-                      <Stat label="Purposes" value={checklist.data.purpose_count} />
-                      <Stat label="Languages" value={checklist.data.language_count} />
-                      <Stat
-                        label="Approved"
-                        value={checklist.data.approved_language_count}
-                        warn={
-                          checklist.data.approved_language_count <
-                          checklist.data.language_count
-                        }
-                      />
-                      <Stat label="Sites" value={checklist.data.site_count} />
-                    </dl>
-
-                    {/* The officer's, and only theirs: the endpoint is DPO-only, so
-                    offering this to an author was a button that always failed. */}
-                    {isDpo && checklist.data.publishable && !confirming && (
-                      <Button variant="primary" onClick={() => setConfirming(true)}>
-                        Publish this notice
-                      </Button>
-                    )}
-
-                    {!isDpo && checklist.data.publishable && (
-                      <Alert tone="success">
-                        This notice is complete. The Privacy Office publishes it.
-                      </Alert>
-                    )}
-
-                    {confirming && (
-                      <div className="rounded-md border border-warning-border bg-warning-subtle p-4">
-                        <p className="flex items-start gap-2 text-sm font-medium text-warning-text">
-                          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                          Publishing is not reversible
-                        </p>
-                        <p className="mt-2 text-sm text-warning-text">
-                          Every language rendition is hashed and frozen. The recipient list
-                          is generated from the project&apos;s active sites. From then on,
-                          everyone who consents is consenting to exactly this text — a
-                          correction means a new version, and the people who already
-                          consented will have consented to the old one.
-                        </p>
-                        <div className="mt-3 flex gap-2">
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            loading={publish.isPending}
-                            onClick={onPublish}
-                          >
-                            Publish and freeze
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setConfirming(false)}
-                          >
-                            Cancel
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </CardBody>
-                </Card>
+        <TabPanel value="overview" className="rb-body">
+          {showChecklist && checklist.data && (
+            <Section
+              icon={checklist.data.publishable ? CheckCircle2 : ListTodo}
+              title="Publication checklist"
+              // The officer's, and only theirs: the endpoint is DPO-only, so
+              // offering this to an author was a button that always failed.
+              actions={
+                isDpo &&
+                checklist.data.publishable && (
+                  <Button variant="primary" size="sm" onClick={() => setConfirming(true)}>
+                    <Lock className="size-4" />
+                    Publish this notice
+                  </Button>
+                )
+              }
+            >
+              {checklist.data.publishable ? (
+                <p className="text-sm">
+                  {isDpo
+                    ? "This notice is complete and ready to publish."
+                    : "This notice is complete. The Privacy Office publishes it."}
+                </p>
               ) : (
-                <NoticeSummary
-                  n={n}
-                  purposes={purposes.data?.length}
-                  languages={languages.data?.length}
-                  approved={approvedCount}
-                />
+                <div className="path-needs is-alone">
+                  <p>
+                    {checklist.data.blocking.length === 1
+                      ? "One thing blocks publication"
+                      : `${checklist.data.blocking.length} things block publication`}
+                  </p>
+                  <ul>
+                    {checklist.data.blocking.map((item) => (
+                      <li key={item}>
+                        <AlertTriangle aria-hidden="true" />
+                        <span>{item}</span>
+                        {/* Each line points at the card that fixes it, on this
+                            page. Matched on the server's own wording, which is
+                            the same trade the transitions card makes. */}
+                        {sectionFor(item) && (
+                          <a href={`#${sectionFor(item)}`}>
+                            fix this
+                            <ArrowRight aria-hidden="true" />
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-            </div>
-            <div className="min-w-0 space-y-5">
-              <Card id="notice-rule3" className="scroll-mt-20">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <FileText className="size-4" aria-hidden="true" />
-                    Rule 3 elements
-                  </CardTitle>
-                </CardHeader>
-                <CardBody>
-                  <DescriptionList>
-                    <DescriptionItem term="Withdraw consent">
-                      <a
-                        href={n.withdraw_url}
-                        className="break-all text-accent-text underline underline-offset-2"
-                      >
-                        {n.withdraw_url}
-                      </a>
-                    </DescriptionItem>
-                    <DescriptionItem term="Exercise rights">
-                      <a
-                        href={n.exercise_rights_url}
-                        className="break-all text-accent-text underline underline-offset-2"
-                      >
-                        {n.exercise_rights_url}
-                      </a>
-                    </DescriptionItem>
-                    <DescriptionItem term="Board complaint">
-                      <a
-                        href={n.board_complaint_url}
-                        className="break-all text-accent-text underline underline-offset-2"
-                      >
-                        {n.board_complaint_url}
-                      </a>
-                      <p className="mt-0.5 text-xs text-text-subtle">
-                        The Data Protection Board portal — not the internal grievance form.
-                      </p>
-                    </DescriptionItem>
-                    <DescriptionItem term="DPO contact">{n.dpo_contact}</DescriptionItem>
-                    <DescriptionItem term="Applies to">
-                      {n.applicable_to ? (
-                        humanise(n.applicable_to)
-                      ) : (
-                        // Named as blocking rather than left blank, because it is:
-                        // publication refuses without it, and "—" would read as a
-                        // field nobody needed to fill in.
-                        <span className="text-warning-text">
-                          Not set — publication is blocked until this says who the notice
-                          addresses
-                        </span>
-                      )}
-                    </DescriptionItem>
-                    {n.template_code && (
-                      <DescriptionItem term="Made from">
-                        Template <Mono>{n.template_code}</Mono>
-                        <span className="block text-xs text-text-subtle">
-                          A copy: later changes to the template do not reach this notice.
-                        </span>
-                      </DescriptionItem>
-                    )}
-                    <DescriptionItem term="Recipients">
-                      {n.recipients_text ?? (
-                        <span className="text-text-subtle">
-                          Generated from the project&apos;s sites at publication
-                        </span>
-                      )}
-                    </DescriptionItem>
-                  </DescriptionList>
-                </CardBody>
-              </Card>
+            </Section>
+          )}
 
-              {/* Its own card rather than a row in the list above, because it is
+          <Section id="notice-rule3" icon={FileText} title="Rule 3 elements">
+            <Facts>
+              <FactOf icon={Undo2} label="Withdraw consent">
+                <a
+                  href={n.withdraw_url}
+                  className="wrap-anywhere text-accent-text hover:underline"
+                >
+                  {n.withdraw_url}
+                </a>
+              </FactOf>
+              <FactOf icon={Scale} label="Exercise rights">
+                <a
+                  href={n.exercise_rights_url}
+                  className="wrap-anywhere text-accent-text hover:underline"
+                >
+                  {n.exercise_rights_url}
+                </a>
+              </FactOf>
+              <FactOf icon={Landmark} label="Board complaint">
+                <a
+                  href={n.board_complaint_url}
+                  className="wrap-anywhere text-accent-text hover:underline"
+                >
+                  {n.board_complaint_url}
+                </a>
+              </FactOf>
+              <FactOf icon={Mail} label="DPO contact">
+                {n.dpo_contact}
+              </FactOf>
+              <FactOf icon={Users} label="Applies to">
+                {n.applicable_to ? (
+                  humanise(n.applicable_to)
+                ) : (
+                  // Named as blocking rather than left blank, because it is:
+                  // publication refuses without it, and "—" would read as a
+                  // field nobody needed to fill in.
+                  <span className="text-warning-text">
+                    Not set — publication is blocked until this says who the notice
+                    addresses
+                  </span>
+                )}
+              </FactOf>
+              {n.template_code && (
+                <FactOf icon={FileStack} label="Made from">
+                  Template {n.template_code}
+                </FactOf>
+              )}
+              <FactOf icon={Building2} label="Recipients" wide={Boolean(n.recipients_text)}>
+                {n.recipients_text ?? "Generated from the project's sites at publication"}
+              </FactOf>
+            </Facts>
+          </Section>
+
+          {/* Its own card rather than a fact in the list above, because it is
               addressed to a different reader. Everything above describes the
-              notice; this is an instruction to whoever collects against it, and
-              somebody scanning a description list will not read it as one.
+              notice; this is an instruction to whoever collects against it.
 
               Never served to a data principal: the public endpoints name their
               columns explicitly, so it cannot reach them by being shown here. */}
-              {n.note && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <StickyNote className="size-4" aria-hidden="true" />
-                      For whoever collects against this notice
-                    </CardTitle>
-                  </CardHeader>
-                  <CardBody>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{n.note}</p>
-                    <p className="mt-2 text-xs text-text-subtle">
-                      Not part of the notice. The data principal never sees this.
-                    </p>
-                  </CardBody>
-                </Card>
-              )}
-
-              {!isDraft && (
-                <Alert tone="info">
-                  <p className="flex items-start gap-2">
-                    <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      This notice is {n.status}. Its text and hashes are immutable — the
-                      database refuses an edit. To change anything, publish a new version.
-                    </span>
-                  </p>
-                </Alert>
-              )}
-            </div>
-          </div>
+          {n.note && (
+            <Section icon={StickyNote} title="For whoever collects against this notice">
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{n.note}</p>
+              <p className="mt-2 text-xs text-text-subtle">
+                Not part of the notice. The data principal never sees this.
+              </p>
+            </Section>
+          )}
         </TabPanel>
 
-        <TabPanel value="text" className="space-y-6">
+        <TabPanel value="text" className="rb-body">
           <NoticeText
             languages={languages.data}
             isLoading={languages.isLoading}
@@ -614,16 +474,15 @@ export default function NoticeDetailPage() {
           />
         </TabPanel>
 
-        <TabPanel value="purposes" className="space-y-6">
-          <Card id="notice-purposes" className="scroll-mt-20">
-            <CardHeader className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <CardTitle>Purposes</CardTitle>
-                <p className="mt-1 text-xs text-text-muted">
-                  Rule 3(b): what each purpose enables, itemised, with its retention.
-                </p>
-              </div>
-              {isDpo && isDraft && (
+        <TabPanel value="purposes" className="rb-body">
+          <Section
+            id="notice-purposes"
+            icon={ListChecks}
+            title="Purposes"
+            open
+            actions={
+              isDpo &&
+              isDraft && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -632,201 +491,145 @@ export default function NoticeDetailPage() {
                   <Plus className="size-4" />
                   Manage
                 </Button>
-              )}
-            </CardHeader>
+              )
+            }
+          >
             {purposes.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-24" />
-              </CardBody>
+              <Skeleton className="h-24" />
             ) : !purposes.data?.length ? (
-              <EmptyState
-                title="No purposes attached"
-                description="A notice with no purposes asks a data subject to agree to nothing in particular."
-                action={
-                  isDpo && isDraft ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setEditingPurposes(true)}
-                    >
-                      <Plus className="size-4" />
-                      Attach a purpose
-                    </Button>
-                  ) : undefined
-                }
-              />
+              <Nothing icon={ListChecks}>No purposes attached</Nothing>
             ) : (
-              <ul className="divide-y divide-border">
+              <Rows facts={3}>
                 {purposes.data.map((purpose) => (
-                  <li key={purpose.purpose_uuid} className="px-5 py-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">{purpose.name}</p>
-                        <RichText
-                          text={purpose.description}
-                          className="mt-0.5 text-xs text-text-muted"
-                        />
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        {purpose.is_mandatory && (
-                          <span className="rounded-full border border-warning-border bg-warning-subtle px-2 py-0.5 text-2xs font-medium text-warning-text">
-                            cannot be refused
-                          </span>
-                        )}
+                  <Row
+                    key={purpose.purpose_uuid}
+                    icon={Target}
+                    title={purpose.name}
+                    facts={[
+                      {
+                        label: "Basis",
+                        value:
+                          purpose.lawful_basis === "consent_s6"
+                            ? "Consent (s.6)"
+                            : `s.7 ${purpose.s7_clause ?? ""}`,
+                      },
+                      {
+                        label: "Kept for",
+                        value: formatDuration(purpose.retention_period),
+                      },
+                      {
+                        label: "On this notice",
+                        value: purpose.is_mandatory ? "Cannot be refused" : "Optional",
+                      },
+                    ]}
+                    status={
+                      <>
+                        <StatusBadge kind="purpose" value={purpose.status} />
                         <Rule3Badge purpose={purpose} />
-                        <StatusBadge kind="purpose" value={purpose.status} dot={false} />
-                        {/* One decision per purpose, deliberately, and taken
-                            here rather than in the register. The officer used to
-                            read "the purpose X is draft, not activated" on the
-                            checklist above, copy that code, open Purposes, filter
-                            to drafts and find it, nine times for one imported
-                            document. The set is what they are reading; this is
-                            where they should be able to act on it. */}
-                        {isDpo && purpose.status === "draft" && isDraft && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            loading={activating === purpose.purpose_uuid}
-                            onClick={() => onActivate(purpose)}
-                            title="Activate purpose"
-                          >
-                            <CheckCircle2 className="size-4" />
-                            Activate
-                          </Button>
-                        )}
-                        {/* Draft only. A published notice is frozen and hashed;
-                            changing what it says is a new version, not an edit,
-                            and the API refuses it either way. */}
-                        {isDpo && isDraft && (
+                      </>
+                    }
+                    // Draft only. A published notice is frozen and hashed; changing
+                    // what it says is a new version, not an edit, and the API
+                    // refuses it either way.
+                    actions={
+                      isDpo &&
+                      isDraft && (
+                        <>
+                          {/* One decision per purpose, deliberately, and taken
+                              here rather than in the register: the set is what
+                              the officer is reading, so this is where they
+                              should be able to act on it. */}
+                          {purpose.status === "draft" && (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              loading={activating === purpose.purpose_uuid}
+                              onClick={() => onActivate(purpose)}
+                              title="Activate purpose"
+                            >
+                              <CheckCircle2 className="size-4" />
+                              Activate
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"
+                            aria-label="Customise for this notice"
                             onClick={() => setNarrowing(purpose)}
                             title="State Rule 3(b) more narrowly on this notice"
                           >
                             <SlidersHorizontal className="size-4" />
-                            Customise for this notice
+                            Customise
                           </Button>
-                        )}
-                      </div>
-                    </div>
-
-                    <dl className="mt-2 grid gap-1 text-xs text-text-subtle sm:grid-cols-3">
-                      <div>
-                        <dt className="inline font-medium">Basis: </dt>
-                        <dd className="inline">
-                          {purpose.lawful_basis === "consent_s6"
-                            ? "Consent (s.6)"
-                            : `s.7 ${purpose.s7_clause ?? ""}`}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline font-medium">Retention: </dt>
-                        <dd className="inline">
-                          {formatDuration(purpose.retention_period)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="inline font-medium">Categories: </dt>
-                        <dd className="inline">
-                          {purpose.data_categories.map(humanise).join(", ")}
-                          {/* Named where they differ, because otherwise a
-                              reviewer comparing this against the purpose
-                              register would find two lists and no explanation. */}
-                          {purpose.is_overridden && (
-                            <span className="text-accent-text"> (this notice only)</span>
-                          )}
-                        </dd>
-                      </div>
-                    </dl>
-                  </li>
+                        </>
+                      )
+                    }
+                  >
+                    <RichText text={purpose.description} />
+                    <p>
+                      Data used: {purpose.data_categories.map(humanise).join(", ")}
+                      {/* Named where they differ, because otherwise a reviewer
+                          comparing this against the purpose register would find
+                          two lists and no explanation. */}
+                      {purpose.is_overridden && (
+                        <span className="text-accent-text"> (this notice only)</span>
+                      )}
+                    </p>
+                  </Row>
                 ))}
-              </ul>
+              </Rows>
             )}
-          </Card>
+          </Section>
         </TabPanel>
 
-        <TabPanel value="approval" className="space-y-6">
-          <Card id="notice-languages" className="scroll-mt-20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Globe className="size-4" aria-hidden="true" />
-                Legal approval, per language
-              </CardTitle>
-              <p className="mt-1 text-xs text-text-muted">
-                The register of sign-off — read the text itself on the{" "}
-                <a href="#text" className="text-accent-text underline underline-offset-2">
-                  Text tab
-                </a>
-                . Approval is per language, not once per notice: a DPO who reads English and
-                approves eight renditions has approved one.
-              </p>
-              {isDpo && isDraft && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="mt-2"
-                  onClick={() => setLanguageSheet({})}
-                >
+        <TabPanel value="approval" className="rb-body">
+          <Section
+            id="notice-languages"
+            icon={Globe}
+            title="Legal approval, per language"
+            open
+            actions={
+              isDpo &&
+              isDraft && (
+                <Button variant="secondary" size="sm" onClick={() => setLanguageSheet({})}>
                   <Plus className="size-4" />
                   Add language
                 </Button>
-              )}
-            </CardHeader>
+              )
+            }
+          >
             {languages.isLoading ? (
-              <CardBody>
-                <Skeleton className="h-20" />
-              </CardBody>
+              <Skeleton className="h-20" />
             ) : !languages.data?.length ? (
-              <EmptyState
-                title="No text yet"
-                description="A notice cannot be published until it says something. Each rendition is approved on its own."
-                action={
-                  isDpo && isDraft ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setLanguageSheet({})}
-                    >
-                      <Plus className="size-4" />
-                      Add language
-                    </Button>
-                  ) : undefined
-                }
-              />
+              <Nothing icon={Globe}>No text yet</Nothing>
             ) : (
-              <ul className="divide-y divide-border">
+              <Rows facts={2}>
                 {languages.data.map((lang) => (
-                  <li
+                  <Row
                     key={lang.notice_language_uuid}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium capitalize">{lang.language_code}</p>
-                      <p className="mt-0.5 text-xs">
-                        <span className="text-text-subtle">sha256 </span>
-                        <Mono>{shortHash(lang.content_hash)}</Mono>
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {lang.approved_at ? (
-                        <div className="text-right">
-                          <span className="inline-flex items-center gap-1 text-xs text-success-text">
-                            <Check className="size-3.5" aria-hidden="true" />
-                            Approved
-                          </span>
-                          <p className="text-2xs text-text-subtle">
-                            {lang.approved_by_name} · {formatDateTime(lang.approved_at)}
-                          </p>
-                        </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-warning-text">
-                          <AlertTriangle className="size-3.5" aria-hidden="true" />
-                          Not legally approved
-                        </span>
-                      )}
-
-                      {isDpo && isDraft && (
+                    icon={LanguagesIcon}
+                    title={<span className="capitalize">{lang.language_code}</span>}
+                    line={<>Fingerprint {shortHash(lang.content_hash)}</>}
+                    facts={[
+                      {
+                        label: "Approved by",
+                        value: lang.approved_by_name ?? "Nobody yet",
+                      },
+                      {
+                        label: "Approved",
+                        value: lang.approved_at
+                          ? formatDateTime(lang.approved_at)
+                          : "Not yet",
+                      },
+                    ]}
+                    status={
+                      <Badge tone={lang.approved_at ? "success" : "warning"} dot>
+                        {lang.approved_at ? "Approved" : "Not legally approved"}
+                      </Badge>
+                    }
+                    actions={
+                      isDpo &&
+                      isDraft && (
                         <>
                           <Button
                             variant="ghost"
@@ -841,12 +644,11 @@ export default function NoticeDetailPage() {
                             <Pencil className="size-4" />
                             Edit
                           </Button>
-                          {/* Approving stays with the DPO even though editing
-                              does not. An author who could sign off their own
-                              text would make the review a formality — and the
-                              approved hash is what a data subject's consent is
-                              matched against. */}
-                          {isDpo && !lang.approved_at && (
+                          {/* Approving stays with the DPO. An author who could
+                              sign off their own text would make the review a
+                              formality — and the approved hash is what a data
+                              subject's consent is matched against. */}
+                          {!lang.approved_at && (
                             <Button
                               variant="secondary"
                               size="sm"
@@ -873,26 +675,51 @@ export default function NoticeDetailPage() {
                             </Button>
                           )}
                         </>
-                      )}
-                    </div>
-                  </li>
+                      )
+                    }
+                  />
                 ))}
-              </ul>
+              </Rows>
             )}
-          </Card>
+          </Section>
         </TabPanel>
       </Tabs>
 
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent icon={Send} title="Publish this notice?">
+          <p className="text-sm leading-relaxed">
+            Publishing is not reversible. Every language is hashed and frozen, and the
+            recipient list is made from the project&apos;s active sites. From then on,
+            everyone who consents is consenting to exactly this text; a correction means a
+            new version.
+          </p>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" loading={publish.isPending} onClick={onPublish}>
+              Publish and freeze
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={editingNotice} onOpenChange={setEditingNotice}>
-        <DialogContent title="Edit notice" description="Drafts only." size="lg">
+        <DialogContent
+          icon={PencilLine}
+          title="Edit notice"
+          description="Drafts only."
+          size="lg"
+        >
           <NoticeForm notice={n} onDone={() => setEditingNotice(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={editingPurposes} onOpenChange={setEditingPurposes}>
         <DialogContent
+          icon={ListChecks}
           title="Purposes on this notice"
-          description="Only active purposes can be attached, and only while the notice is a draft."
+          description="Active purposes only, while the notice is a draft."
           size="lg"
         >
           <NoticePurposesForm noticeUuid={uuid} />
@@ -904,6 +731,7 @@ export default function NoticeDetailPage() {
         onOpenChange={(o) => !o && setLanguageSheet(null)}
       >
         <DialogContent
+          icon={LanguagesIcon}
           title={
             languageSheet?.code
               ? `Edit ${humanise(languageSheet.code)} text`
@@ -932,76 +760,5 @@ export default function NoticeDetailPage() {
         onClose={() => setNarrowing(null)}
       />
     </>
-  );
-}
-
-/**
- * The Overview's main card when there is no checklist to show (2026-10-10):
- * a published notice, or a reader the checklist is not for. Where it stands
- * and where its parts are, so the tab is never just the side column.
- */
-function NoticeSummary({
-  n,
-  purposes,
-  languages,
-  approved,
-}: {
-  n: Notice;
-  purposes: number | undefined;
-  languages: number | undefined;
-  approved: number;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ScrollText className="size-4" aria-hidden="true" />
-          This notice
-        </CardTitle>
-      </CardHeader>
-      <CardBody>
-        <DescriptionList>
-          <DescriptionItem term="Project">
-            <Link
-              href={`/projects/${n.project_uuid}`}
-              className="text-accent-text underline underline-offset-2"
-            >
-              {n.project_name}
-            </Link>
-          </DescriptionItem>
-          <DescriptionItem term="Status">
-            {n.published_at
-              ? `Published ${formatDateTime(n.published_at)}. This text is frozen.`
-              : "Draft. Nothing here has been shown to a data subject yet."}
-          </DescriptionItem>
-          <DescriptionItem term="Purposes">
-            <a href="#purposes" className="text-accent-text underline underline-offset-2">
-              {purposes ?? "—"}
-            </a>
-          </DescriptionItem>
-          <DescriptionItem term="Languages approved">
-            <a href="#approval" className="text-accent-text underline underline-offset-2">
-              {languages === undefined ? "—" : `${approved} of ${languages}`}
-            </a>
-          </DescriptionItem>
-        </DescriptionList>
-      </CardBody>
-    </Card>
-  );
-}
-
-function Stat({ label, value, warn }: { label: string; value: number; warn?: boolean }) {
-  return (
-    <div>
-      <dt className="text-xs text-text-subtle">{label}</dt>
-      <dd
-        className={[
-          "tabular text-lg font-semibold",
-          warn ? "text-warning-text" : "text-text",
-        ].join(" ")}
-      >
-        {value}
-      </dd>
-    </div>
   );
 }

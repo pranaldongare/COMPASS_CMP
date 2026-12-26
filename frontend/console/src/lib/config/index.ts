@@ -39,6 +39,9 @@ export const config = {
    *  app's own name (`appName`) is the line under it. */
   productName: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "SPARC",
 
+  /** The browser tab of a page without a title of its own: the product, then the app. */
+  tabTitle: `${process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "SPARC"} · ${process.env.NEXT_PUBLIC_APP_NAME ?? "Consent Management Platform"}`,
+
   /** The sign-in panel: what this console is for, in a line or two. */
   pitch: {
     heading: "Consent and privacy work, in one place.",

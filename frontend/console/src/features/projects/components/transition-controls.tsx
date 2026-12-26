@@ -12,7 +12,7 @@
  *   Hiding it leaves the user unable to work out what to fix. Where the reason
  *   is something the reader can go and do, it carries a link to the screen that
  *   does it — a reason without a route is only half an answer.
- * - A transition that **requires a reason** opens a confirmation with a
+ * - A transition that **requires a reason** opens a pop-up with a
  *   mandatory note. Returning a project to draft without saying why makes the
  *   history useless to whoever reads it next.
  * - A transition that **publishes the notice** says so before it runs, because
@@ -25,25 +25,18 @@
  */
 "use client";
 
-import { AlertTriangle, ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, Milestone, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Skeleton,
-  Textarea,
-} from "@/components/ui/primitives";
+import { Section } from "@/components/layout/record-body";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { Alert, Button, Field, Skeleton, Textarea } from "@/components/ui/primitives";
 import { type Question, useConfirm } from "@/components/ui/confirm";
 import { statusLabel } from "@/components/ui/status";
 import { useTransition, useTransitions } from "@/features/projects";
-import type { ProjectStatus, TransitionOption } from "@/types";
+import { ProjectPath } from "@/features/projects/components/project-path";
+import type { ProjectStatus, StatusHistoryEntry, TransitionOption } from "@/types";
 import { useToast } from "@/providers";
 
 /**
@@ -75,14 +68,46 @@ const ASKED_FIRST: Partial<Record<string, Question>> = {
   },
 };
 
+/** Back, or the end: never the button that leads. */
+const BESIDE = new Set<string>(["in_draft", "closed"]);
+
+/** Over what still stands in the way of each move. */
+const NEEDED: Record<string, string> = {
+  pending_approval: "Needed before it can be submitted",
+  approved: "Needed before it can be approved",
+  in_draft: "Needed before it can go back to draft",
+  closed: "Needed before it can be closed",
+};
+
 function actionFor(to: string): string {
   return PROJECT_ACTIONS[to] ?? `Move to ${statusLabel("project", to)}`;
+}
+
+/** `blockers` falls back to `blocked_by`, so an older server still renders. */
+function needsOf(option: TransitionOption): string[] {
+  if (option.blockers?.length) return option.blockers;
+  return option.blocked_by ? [option.blocked_by] : [];
+}
+
+/** Where a blocker is cleared, when that is somewhere else. Matched on the server's
+ *  own wording rather than re-deriving the rule here - the frontend does not know the
+ *  transition table, and guessing when to offer this would be a second copy of it. */
+function wayOut(need: string, noticeUuid?: string | null) {
+  if (/approval with a proof/i.test(need))
+    return { href: "#approvals", label: "Open approvals" };
+  if (!noticeUuid) return null;
+  if (/activated/i.test(need))
+    return { href: `/notices/${noticeUuid}`, label: "Open the notice" };
+  if (/legally approved/i.test(need))
+    return { href: `/notices/${noticeUuid}`, label: "Approve the notice" };
+  return null;
 }
 
 export function TransitionControls({
   projectUuid,
   currentStatus,
   noticeUuid,
+  history,
   heading = "What happens next",
 }: {
   projectUuid: string;
@@ -93,6 +118,8 @@ export function TransitionControls({
    *  the project is refused until the notice text is legally approved, and that
    *  is done on the notice, not here. */
   noticeUuid?: string | null;
+  /** The project's status history: when each step was reached, and by whom. */
+  history?: StatusHistoryEntry[];
   heading?: string;
 }) {
   const toast = useToast();
@@ -109,35 +136,10 @@ export function TransitionControls({
   // the notice, already open a panel that says what they do.
   const asking = useConfirm();
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardBody>
-          <Skeleton className="h-20" />
-        </CardBody>
-      </Card>
-    );
-  }
-
-  if (error) return null;
-
   const available = data?.available ?? [];
-
-
-  if (!available.length) {
-    return (
-      <Card>
-        <CardBody className="flex items-start gap-3 text-sm text-text-muted">
-          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>
-            {currentStatus === "closed"
-              ? "This project is closed and cannot be reopened."
-              : "There is nothing for your role to do at this stage."}
-          </p>
-        </CardBody>
-      </Card>
-    );
-  }
+  const blocked = available
+    .map((option) => ({ to: option.to, needs: needsOf(option) }))
+    .filter((option) => option.needs.length > 0);
 
   async function run(option: TransitionOption, note: string) {
     try {
@@ -178,117 +180,88 @@ export function TransitionControls({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{heading}</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Currently {statusLabel("project", data?.current ?? currentStatus)}. These are the
-          moves your role can make from here.
-        </p>
-      </CardHeader>
-
-      <CardBody className="space-y-3">
-        {available.map((option) => (
-          <div
-            key={option.to}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-4 py-3"
-          >
-            <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm font-medium">
-                Moves the project to {statusLabel("project", option.to)}
-                {option.publishes_notice && (
-                  <span className="rounded-full border border-warning-border bg-warning-subtle px-2 py-0.5 text-2xs font-medium text-warning-text">
-                    publishes the notice
-                  </span>
-                )}
-              </p>
-              {/* Every unmet requirement, not only the first. Clearing one to
-                  discover the next reads as the system finding new objections,
-                  when the list was always there. `blockers` falls back to
-                  `blocked_by` so an older server still renders. */}
-              {(option.blockers?.length
-                ? option.blockers
-                : option.blocked_by
-                  ? [option.blocked_by]
-                  : []
-              ).map((blocker) => (
-                <p
-                  key={blocker}
-                  className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-warning-text"
-                >
-                  <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
-                  {blocker}
-                  {/* The blockers whose fix is a different screen. Matched on the
-                      server's own wording rather than re-deriving the rule here —
-                      the frontend does not know the transition table, and guessing
-                      when to offer this would be a second copy of it. */}
-                  {noticeUuid && /legally approved|activated/i.test(blocker) && (
-                    <Link
-                      href={`/notices/${noticeUuid}`}
-                      className="inline-flex items-center gap-1 font-medium text-accent-text underline underline-offset-2"
-                    >
-                      {/activated/i.test(blocker)
-                        ? "Open the notice"
-                        : "Approve the notice"}
-                      <ArrowRight className="size-3" aria-hidden="true" />
-                    </Link>
-                  )}
-                </p>
-              ))}
-              {option.reason_required && option.allowed && (
-                <p className="mt-1 text-xs text-text-muted">
-                  A reason is required and is recorded in the history.
-                </p>
-              )}
-            </div>
-
+    <Section
+      icon={Milestone}
+      title={heading}
+      actions={
+        isLoading ? (
+          <Skeleton className="h-8 w-32" />
+        ) : available.length > 0 ? (
+          // The way on is the filled one, last; back, or an end, stands before it.
+          [
+            ...available.filter((option) => BESIDE.has(option.to)),
+            ...available.filter((option) => !BESIDE.has(option.to)),
+          ].map((option) => (
             <Button
-              variant={option.allowed ? "primary" : "secondary"}
+              key={option.to}
+              variant={option.allowed && !BESIDE.has(option.to) ? "primary" : "secondary"}
               size="sm"
               disabled={!option.allowed}
-              onClick={() => onClick(option)}
+              onClick={() => void onClick(option)}
               // The disabled reason is announced, not only shown.
               aria-describedby={
-                option.blocked_by ? `${idBase}-blocked-${option.to}` : undefined
+                needsOf(option).length ? `${idBase}-blocked-${option.to}` : undefined
               }
               title={option.blocked_by}
             >
               {actionFor(option.to)}
-              <ArrowRight className="size-4" />
+              {!BESIDE.has(option.to) && <ArrowRight className="size-4" />}
             </Button>
-            {option.blocked_by && (
-              <span id={`${idBase}-blocked-${option.to}`} className="sr-only">
-                Blocked: {(option.blockers ?? [option.blocked_by]).join("; ")}
-              </span>
-            )}
-          </div>
-        ))}
+          ))
+        ) : error ? null : (
+          <p className="text-xs text-text-muted">
+            {currentStatus === "closed"
+              ? "A closed project cannot be reopened."
+              : "Nothing for your role to do here."}
+          </p>
+        )
+      }
+    >
+      <ProjectPath status={data?.current ?? currentStatus} history={history} />
 
+      {/* Every unmet requirement, not only the first. Clearing one to discover the
+          next reads as the system finding new objections, when the list was
+          always there. */}
+      {blocked.map(({ to, needs }) => (
+        <div key={to} id={`${idBase}-blocked-${to}`} className="path-needs">
+          <p>{NEEDED[to] ?? "Still needed first"}</p>
+          <ul>
+            {needs.map((need) => {
+              const way = wayOut(need, noticeUuid);
+              return (
+                <li key={need}>
+                  <TriangleAlert aria-hidden="true" />
+                  <span>{need}</span>
+                  {way && (
+                    <Link href={way.href}>
+                      {way.label}
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+
+      <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         {pending && (
-          <div className="rounded-md border border-accent-border bg-accent-subtle p-4">
-            <p className="text-sm font-medium text-accent-text">{actionFor(pending.to)}</p>
-
-            {pending.publishes_notice && (
-              <Alert tone="warning" className="mt-3">
-                <p>
-                  This publishes the project&apos;s notice. Its text and hash are frozen at
-                  that moment and cannot be edited afterwards - a correction requires a new
-                  version. The data subjects who consent from now on are consenting to
-                  exactly this text.
-                </p>
-              </Alert>
-            )}
-
-            <div className="mt-3">
+          <DialogContent icon={ArrowRightLeft} title={actionFor(pending.to)}>
+            <div className="form-stack">
+              {pending.publishes_notice && (
+                <Alert tone="warning">
+                  <p>
+                    This publishes the project&apos;s notice. Its text can no longer be
+                    edited; a correction needs a new version.
+                  </p>
+                </Alert>
+              )}
               <Field
-                label={pending.reason_required ? "Reason" : "Note (optional)"}
+                label={pending.reason_required ? "Reason" : "Note"}
                 error={reasonError ?? undefined}
                 required={pending.reason_required}
-                hint={
-                  pending.reason_required
-                    ? "Whoever reads the history next needs to understand why this went back."
-                    : undefined
-                }
+                hint={pending.reason_required ? "Kept in the history." : "Optional"}
               >
                 {(props) => (
                   <Textarea
@@ -305,11 +278,18 @@ export function TransitionControls({
                 )}
               </Field>
             </div>
-
-            <div className="mt-3 flex gap-2">
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setPending(null);
+                  setReasonError(null);
+                }}
+              >
+                Cancel
+              </Button>
               <Button
                 variant="primary"
-                size="sm"
                 loading={transition.isPending}
                 onClick={() => {
                   if (pending.reason_required && !reason.trim()) {
@@ -321,21 +301,11 @@ export function TransitionControls({
               >
                 {actionFor(pending.to)}
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setPending(null);
-                  setReasonError(null);
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
+            </DialogFooter>
+          </DialogContent>
         )}
-        {asking.dialog}
-      </CardBody>
-    </Card>
+      </Dialog>
+      {asking.dialog}
+    </Section>
   );
 }

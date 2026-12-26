@@ -123,7 +123,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         role="region"
         aria-label="Notifications"
         aria-live="polite"
-        className="no-print fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
+        className="no-print fixed right-4 bottom-[calc(1rem+var(--bar-h,0px))] z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
       >
         {toasts.map((toast) => {
           const Icon = TONE_ICONS[toast.tone];

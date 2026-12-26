@@ -25,11 +25,9 @@
  */
 "use client";
 
-import { ShieldOff } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Alert, Button } from "@/components/ui/primitives";
+import { Error403 } from "@/components/errors/403";
 import { useAuth } from "@/providers";
 
 /**
@@ -93,22 +91,5 @@ export function RequireSection({ children }: { children: React.ReactNode }) {
   const keys: readonly string[] = typeof match[1] === "string" ? [match[1]] : match[1];
   if (keys.some((key) => me.nav.includes(key))) return <>{children}</>;
 
-  return (
-    <div className="mx-auto max-w-lg py-16">
-      <Alert tone="info" title="Not part of your account">
-        <p>
-          This section belongs to a different role, so there is nothing here for you.
-          Nothing has gone wrong — the link you followed pointed at a staff console.
-        </p>
-        <div className="mt-4 flex gap-2">
-          <Button asChild variant="primary" size="sm">
-            <Link href="/dashboard">
-              <ShieldOff className="size-4" aria-hidden="true" />
-              Back to your dashboard
-            </Link>
-          </Button>
-        </div>
-      </Alert>
-    </div>
-  );
+  return <Error403 />;
 }

@@ -7,8 +7,20 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+/** A picture is imported as Next gives it, an address with its size; Vite's own
+ *  is the address alone, which `next/image` refuses. */
+const pictures = {
+  name: "pictures-with-a-size",
+  enforce: "pre" as const,
+  load(id: string) {
+    if (!/\.(?:webp|png|jpe?g|avif)$/.test(id)) return null;
+    const src = JSON.stringify(`/${id.split("/").pop()}`);
+    return `export default { src: ${src}, width: 100, height: 100 };`;
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [pictures, react()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

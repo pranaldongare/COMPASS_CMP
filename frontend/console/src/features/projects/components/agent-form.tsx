@@ -11,6 +11,7 @@
 import * as React from "react";
 import { Copy, Check } from "lucide-react";
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid, SwitchRow } from "@/components/forms/layout";
 import { DialogFooter, useDialogHold, useDialogSaved } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Mono } from "@/components/ui/primitives";
 import { consentLinkUrl } from "@/features/consent/link-url";
@@ -54,20 +55,20 @@ export function AgentForm({ siteUuid, onDone }: { siteUuid: string; onDone: () =
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      <div className="space-y-4">
+      <FormGrid>
         <Field
           label="Expires at"
-          hint="Required, with no default and no maximum. Somebody has to decide how long this link should live."
+          hint="How long this link should live."
+          wide
           error={form.formState.errors.expires_at?.message}
           required
         >
           {(p) => <Input {...p} type="datetime-local" min={nowLocal()} {...form.register("expires_at")} />}
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+                  <Field
             label="Maximum uses"
-            hint="Leave blank for unlimited. A cap limits the damage if the link circulates."
+            hint="Leave blank for unlimited."
             error={form.formState.errors.max_uses?.message}
           >
             {(p) => (
@@ -84,20 +85,14 @@ export function AgentForm({ siteUuid, onDone }: { siteUuid: string; onDone: () =
           <Field label="Field agent reference" hint="Optional. For your own records.">
             {(p) => <Input {...p} {...form.register("agent_ref")} />}
           </Field>
-        </div>
 
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            {...form.register("employees")}
-            className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
-          />
-          <span>
-            Employees only: they sign in with their organisation account once it is connected, and
-            with a one-time code until then
-          </span>
-        </label>
-      </div>
+
+        <SwitchRow
+          title="Employees only"
+          note="They sign in with their organisation account once it is connected, and with a one-time code until then."
+          {...form.register("employees")}
+        />
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
@@ -133,8 +128,8 @@ function MintedLinkPanel({ link, onDone }: { link: MintedLink; onDone: () => voi
         <p>{link.warning}</p>
       </Alert>
 
-      <div className="mt-4 rounded-md border border-border bg-bg-subtle p-3">
-        <Mono className="block text-sm break-all">{url}</Mono>
+      <div className="mt-4 link-shown">
+        <Mono className="block text-sm wrap-anywhere">{url}</Mono>
       </div>
 
       <Button
@@ -162,8 +157,7 @@ function MintedLinkPanel({ link, onDone }: { link: MintedLink; onDone: () => voi
       )}
 
       <p className="mt-4 text-xs text-text-muted">
-        Give this to the field agent. Anyone holding it can open the notice and consent, so
-        treat it as a credential — it is scrubbed from our access logs for the same reason.
+        Give this to the field agent. Anyone holding it can open the notice and consent.
       </p>
 
       <DialogFooter>

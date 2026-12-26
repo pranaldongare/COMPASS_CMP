@@ -48,7 +48,7 @@ export const REQUEST_TYPE_COPY: Record<
 
 export const STATUS_COPY: Record<RightsRequestStatus, { label: string; tone: BadgeTone }> =
   {
-    received: { label: "Received", tone: "warning" },
+    received: { label: "Received", tone: "accent" },
     in_progress: { label: "In progress", tone: "info" },
     awaiting_holders: { label: "Awaiting holders", tone: "warning" },
     collating: { label: "Collating", tone: "info" },
@@ -107,7 +107,7 @@ export function dueCopy(
   return { text: `due in ${days} days`, tone: "neutral", days };
 }
 
-type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
+type BadgeTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger";
 
 export function RequestTypeBadge({ type }: { type: RightsRequestType }) {
   const copy = REQUEST_TYPE_COPY[type];

@@ -10,6 +10,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useSetLanguage } from "@/features/notices";
@@ -65,18 +66,19 @@ export function LanguageForm({
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              This rendition is already approved. Saving new text clears that approval —
-              text that changed after a lawyer signed it off has not been signed off.
+              This text is already approved. Saving a change clears that approval.
             </span>
           </p>
         </Alert>
       )}
 
-      <div className="space-y-4">
+      <FormGrid>
+        {" "}
         <Field
           label="Language"
           error={form.formState.errors.language_code?.message}
           required
+          wide
         >
           {(p) => (
             <Select
@@ -92,10 +94,10 @@ export function LanguageForm({
             </Select>
           )}
         </Field>
-
         <Field
+          wide
           label="Notice text"
-          hint="Exactly what the data subject will read. This is hashed at publication and becomes the record of what they agreed to."
+          hint="Exactly what the data subject will read, and the record of what they agreed to. Formatting pasted from Word is kept."
           error={form.formState.errors.rendered_text?.message}
           required
         >
@@ -112,7 +114,7 @@ export function LanguageForm({
             />
           )}
         </Field>
-      </div>
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

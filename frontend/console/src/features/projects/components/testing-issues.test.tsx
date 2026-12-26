@@ -53,7 +53,7 @@ describe("the project's next move", () => {
 
     expect(await screen.findByText("What happens next")).toBeInTheDocument();
     expect(screen.getByText("Next steps")).toBeInTheDocument();
-    const moves = screen.getAllByRole("button", { name: /submit for approval/i });
+    const moves = await screen.findAllByRole("button", { name: /submit for approval/i });
     expect(moves).toHaveLength(2);
     // Each copy names its own blocker; one shared id would describe both
     // buttons with whichever element came first.
@@ -61,7 +61,6 @@ describe("the project's next move", () => {
     expect(new Set(described).size).toBe(2);
     for (const id of described)
       expect(document.getElementById(id as string)).not.toBeNull();
-
   });
 });
 

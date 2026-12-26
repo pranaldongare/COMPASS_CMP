@@ -75,12 +75,6 @@ export default function MonitoringPage() {
             <CardTitle>Grafana</CardTitle>
           </CardHeader>
           <CardBody className="space-y-4">
-            <p className="text-sm text-text-muted">
-              Dashboards and alerts for the API, the background work, the key service, the
-              relay, the database, Redis, the servers and the portal on AWS. No
-              person&apos;s record is in it. You are signed in to Grafana as yourself, for
-              up to 12 hours; each time you open it is on the audit trail.
-            </p>
             {status.data.enabled ? (
               <Button
                 variant="primary"

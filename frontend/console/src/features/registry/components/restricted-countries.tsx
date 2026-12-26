@@ -78,11 +78,6 @@ export function RestrictedCountries() {
           <Globe2 className="mr-2 inline size-4" aria-hidden="true" />
           Restricted countries (s.16)
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Countries the Government has notified that personal data may not be transferred
-          to. An export is refused if any row would go to a processor there. Record each
-          with the notification that lists it.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {list.data && list.data.length > 0 ? (
@@ -116,7 +111,7 @@ export function RestrictedCountries() {
             {list.isLoading ? "Loading…" : "No country is restricted."}
           </p>
         )}
-        <div className="grid gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto]">
+        <div className="field-with-button">
           <Field label="Country" hint="Two letters">
             {(p) => (
               <Input
@@ -136,18 +131,16 @@ export function RestrictedCountries() {
               />
             )}
           </Field>
-          <div className="flex items-end">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={code.trim().length !== 2 || !notification.trim()}
-              loading={restrict.isPending}
-              onClick={add}
-            >
-              <Plus className="size-4" />
-              Restrict
-            </Button>
-          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={code.trim().length !== 2 || !notification.trim()}
+            loading={restrict.isPending}
+            onClick={add}
+          >
+            <Plus className="size-4" />
+            Restrict
+          </Button>
         </div>
       </CardBody>
     </Card>

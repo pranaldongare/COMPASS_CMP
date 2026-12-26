@@ -15,6 +15,7 @@ import { INTRO, SECTIONS } from "@/features/help/content";
 import { helpReturn } from "@/components/layout/help-link";
 import { safeRedirectPath } from "@/lib/security";
 import { useSessionState } from "@/providers";
+import "@/styles/portal-fonts";
 
 export default function HelpPage() {
   return (
@@ -32,7 +33,7 @@ function Help() {
   const from = helpReturn(useSearchParams().get("from"), (v) => safeRedirectPath(v, ""));
 
   return (
-    <div id="top" className="min-h-dvh">
+    <div id="top" className="portal-frame portal-help min-h-dvh">
       <HelpHeader
         back={
           from
@@ -42,9 +43,9 @@ function Help() {
               : { href: "/sign-in", label: "Sign in" }
         }
       />
-      <main id="main">
+      <main id="main" className="portal-sheet">
         <HelpManual
-          product="Consent Portal"
+          product="SPARC"
           intro={INTRO}
           sections={SECTIONS}
           contact={

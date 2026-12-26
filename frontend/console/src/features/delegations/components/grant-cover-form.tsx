@@ -17,6 +17,7 @@ import { Info } from "lucide-react";
 import * as React from "react";
 
 import { FormError } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { useGrantDelegation } from "@/features/delegations/mutations";
@@ -94,9 +95,9 @@ export function GrantCoverForm({
     <form method="post" onSubmit={submit} noValidate>
       <FormError message={error} />
 
-      <div className="space-y-4">
+      <FormGrid>
         {forSomeone && (
-          <Field label="Whose work" hint="Somebody who is away or unreachable. Their cover is recorded as arranged by you." required>
+          <Field label="Whose work" hint="Somebody who is away or unreachable." required wide>
             {(p) => (
               <Select
                 {...p}
@@ -117,12 +118,11 @@ export function GrantCoverForm({
           </Field>
         )}
         {(!forSomeone || whose) && candidates.length === 0 && !users.isLoading && (
-          <Alert tone="info">
+          <Alert tone="info" className="is-full">
             <span className="flex items-start gap-2">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              There is nobody else in your role to delegate to. Work is delegated to
-              somebody who holds the same responsibilities — an administrator can
-              provision a colleague.
+              There is nobody else in this role to take over. An administrator can add a
+              colleague.
             </span>
           </Alert>
         )}
@@ -131,8 +131,8 @@ export function GrantCoverForm({
           label="Who takes over"
           hint={
             forSomeone
-              ? "Somebody in the same role as the person away. Nothing changes hands."
-              : "Somebody in your own role. They reach your projects; nothing changes hands."
+              ? "Somebody in the same role."
+              : "Somebody in your own role."
           }
           required
         >
@@ -155,7 +155,7 @@ export function GrantCoverForm({
 
         <Field
           label="Until"
-          hint="Leave empty for an open-ended delegation. A date is better: it ends by itself, and nobody has to remember to end it."
+          hint="Leave empty for no end date."
         >
           {(p) => (
             <Input
@@ -168,7 +168,7 @@ export function GrantCoverForm({
           )}
         </Field>
 
-        <Field label="Why" hint="Recorded in the audit trail. A sentence is enough.">
+        <Field label="Why" hint="Recorded in the audit trail.">
           {(p) => (
             <Textarea
               {...p}
@@ -180,7 +180,7 @@ export function GrantCoverForm({
             />
           )}
         </Field>
-      </div>
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

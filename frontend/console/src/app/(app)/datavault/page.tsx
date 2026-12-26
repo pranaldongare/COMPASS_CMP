@@ -18,7 +18,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { Choice, ChoiceGroup, FormGrid, SwitchRow } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Button,
@@ -104,185 +106,123 @@ function ConnectionForm({ saved }: { saved: DataVaultConnection }) {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-5" noValidate>
-      <Field
-        label="DataVault address"
-        hint="For example https://datavault.example.internal/api. The platform adds /lookup to it."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="https://"
-          />
-        )}
-      </Field>
-      <Field
-        label="Erasure address"
-        hint="Where erasures and consent changes go. The platform adds /erasures and /consent-changes to it. Leave it empty while DataVault's team has not given it: nothing is erased or told."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            value={erasureAddress}
-            onChange={(e) => setErasureAddress(e.target.value)}
-            placeholder="https://"
-          />
-        )}
-      </Field>
-      <Field
-        label="API key"
-        hint={
-          saved.api_key_set
-            ? "A key is stored. It is not shown again; type a new one to replace it."
-            : "No key is stored. Leave this empty if DataVault asks for none."
-        }
-      >
-        {(props) => (
-          <Input
-            {...props}
-            type="password"
-            autoComplete="new-password"
-            value={key}
-            onChange={(e) => {
-              setKey(e.target.value);
-              if (e.target.value) setRemoveKey(false);
-            }}
-            placeholder={saved.api_key_set ? "Stored" : ""}
-          />
-        )}
-      </Field>
+    <form method="post" onSubmit={submit} className="form-stack" noValidate>
+      <FormGrid>
+        <Field
+          label="DataVault address"
+          hint="For example https://datavault.example.internal/api"
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="https://"
+            />
+          )}
+        </Field>
+        <Field label="Erasure address" hint="Where erasures and consent changes go.">
+          {(props) => (
+            <Input
+              {...props}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={erasureAddress}
+              onChange={(e) => setErasureAddress(e.target.value)}
+              placeholder="https://"
+            />
+          )}
+        </Field>
+        <Field
+          label="API key"
+          hint={
+            saved.api_key_set
+              ? "A key is stored. It is not shown again; type a new one to replace it."
+              : "No key is stored. Leave this empty if DataVault asks for none."
+          }
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="password"
+              autoComplete="new-password"
+              value={key}
+              onChange={(e) => {
+                setKey(e.target.value);
+                if (e.target.value) setRemoveKey(false);
+              }}
+              placeholder={saved.api_key_set ? "Stored" : ""}
+            />
+          )}
+        </Field>
+        <Field
+          label="Header the key is sent in"
+          hint="X-API-Key unless DataVault's team named another."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              autoComplete="off"
+              spellCheck={false}
+              value={header}
+              onChange={(e) => setHeader(e.target.value)}
+            />
+          )}
+        </Field>
+      </FormGrid>
       {saved.api_key_set && !key && (
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={removeKey}
-            onChange={(e) => setRemoveKey(e.target.checked)}
-          />
-          Remove the stored key
-        </label>
+        <SwitchRow
+          title="Remove the stored key"
+          checked={removeKey}
+          onChange={(e) => setRemoveKey(e.target.checked)}
+        />
       )}
-      <Field
-        label="Header the key is sent in"
-        hint="X-API-Key unless DataVault's team named another."
-      >
-        {(props) => (
-          <Input
-            {...props}
-            autoComplete="off"
-            spellCheck={false}
-            value={header}
-            onChange={(e) => setHeader(e.target.value)}
-          />
-        )}
-      </Field>
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">How IDs are sent</legend>
-        <p className="text-xs text-text-muted">
-          For the person, the consent and the project, in every call. Each asset goes back
-          with the consent DataVault gave for it, whichever is chosen.
-        </p>
-        <div className="flex items-start gap-2 text-sm">
-          <input
-            id="datavault-ids-numeric"
-            type="radio"
-            name="datavault-id-format"
-            className="mt-0.5"
-            checked={idFormat === "numeric"}
-            onChange={() => setIdFormat("numeric")}
-            aria-describedby="datavault-ids-numeric-hint"
-          />
-          <div>
-            <label htmlFor="datavault-ids-numeric" className="font-medium">
-              Numeric IDs
-            </label>
-            <p id="datavault-ids-numeric-hint" className="text-xs text-text-muted">
-              The Person ID, Consent ID and Project ID the console shows, and the
-              request&apos;s reference (RR-…).
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-2 text-sm">
-          <input
-            id="datavault-ids-uuid"
-            type="radio"
-            name="datavault-id-format"
-            className="mt-0.5"
-            checked={idFormat === "uuid"}
-            onChange={() => setIdFormat("uuid")}
-            aria-describedby="datavault-ids-uuid-hint"
-          />
-          <div>
-            <label htmlFor="datavault-ids-uuid" className="font-medium">
-              UUIDs
-            </label>
-            <p id="datavault-ids-uuid-hint" className="text-xs text-text-muted">
-              The platform&apos;s own identifiers, for when DataVault keys its assets by
-              them.
-            </p>
-          </div>
-        </div>
-      </fieldset>
-      <div className="flex items-start gap-2 text-sm">
-        <input
-          id="datavault-consent-changes"
-          type="checkbox"
-          className="mt-0.5"
-          checked={changes}
-          onChange={(e) => setChanges(e.target.checked)}
-          aria-describedby="datavault-consent-changes-hint"
+      <ChoiceGroup label="How IDs are sent" columns={2}>
+        <Choice
+          name="datavault-id-format"
+          title="Numeric IDs"
+          note="The IDs the console shows, and the request's reference."
+          checked={idFormat === "numeric"}
+          onChange={() => setIdFormat("numeric")}
         />
-        <div>
-          <label htmlFor="datavault-consent-changes" className="font-medium">
-            Tell DataVault of consent changes
-          </label>
-          <p id="datavault-consent-changes-hint" className="text-xs text-text-muted">
-            A withdrawal in full or in part, a consent given again, and a validity that runs
-            out go to DataVault by themselves, as a restriction on the assets - never a
-            deletion. Nothing on record before this is first switched on is sent.
-          </p>
-        </div>
-      </div>
-      <div className="flex items-start gap-2 text-sm">
-        <input
-          id="datavault-enabled"
-          type="checkbox"
-          className="mt-0.5"
-          checked={enabled}
-          onChange={(e) => setEnabled(e.target.checked)}
-          aria-describedby="datavault-enabled-hint"
+        <Choice
+          name="datavault-id-format"
+          title="UUIDs"
+          note="The platform's own identifiers."
+          checked={idFormat === "uuid"}
+          onChange={() => setIdFormat("uuid")}
         />
-        <div>
-          <label htmlFor="datavault-enabled" className="font-medium">
-            Switched on
-          </label>
-          <p id="datavault-enabled-hint" className="text-xs text-text-muted">
-            Off: the platform calls nothing, and a rights request says DataVault is not set
-            up.
-          </p>
-        </div>
-      </div>
+      </ChoiceGroup>
+      <SwitchRow
+        title="Tell DataVault of consent changes"
+        note="Withdrawals, renewed consents and expiries. Never a deletion."
+        checked={changes}
+        onChange={(e) => setChanges(e.target.checked)}
+      />
+      <SwitchRow
+        title="Switched on"
+        note="Off: nothing is sent to DataVault."
+        checked={enabled}
+        onChange={(e) => setEnabled(e.target.checked)}
+      />
       {problem && <Alert tone="danger">{problem}</Alert>}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? "Saving…" : "Save"}
-        </Button>
+      <DialogFooter>
         {saved.updated_at && (
-          <span className="text-xs text-text-muted">
+          <span className="mr-auto text-xs text-text-muted">
             Last changed {formatDateTime(saved.updated_at)}
             {saved.updated_by_name ? ` by ${saved.updated_by_name}` : ""}
           </span>
         )}
-      </div>
+        <Button type="submit" variant="primary" disabled={save.isPending}>
+          {save.isPending ? "Saving…" : "Save"}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -294,10 +234,6 @@ function ConsentChangeQueue({ saved }: { saved: DataVaultConnection }) {
     <Card>
       <CardHeader>
         <CardTitle>Consent changes</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Each is tried until DataVault answers. Every one is on the audit trail, against
-          the consent, the person and the project.
-        </p>
       </CardHeader>
       <CardBody className="space-y-2 text-sm">
         <p>
@@ -334,15 +270,10 @@ export default function DataVaultConnectionPage() {
         title="DataVault connection"
         description="Where the platform asks DataVault what it holds of a person, tells it to erase, and tells it of consent changes."
       />
-      <div className="max-w-2xl space-y-6">
+      <div className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>Connection</CardTitle>
-            <p className="mt-1 text-xs text-text-muted">
-              On a check the platform sends the request and the person, named as chosen
-              below, and nothing else. Every call, and every change made here, is on the
-              audit trail; the addresses and the key never are.
-            </p>
           </CardHeader>
           <CardBody>
             {found.isLoading ? (

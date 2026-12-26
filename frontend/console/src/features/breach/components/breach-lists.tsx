@@ -18,15 +18,9 @@ import { Download, FileUp, Upload, UserX } from "lucide-react";
 import * as React from "react";
 
 import { FormError } from "@/components/forms";
-import {
-  Alert,
-  Badge,
-  Button,
-  Table,
-  Td,
-  Th,
-  Tr,
-} from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
+import { Alert, Badge, Button, Table, Td, Tr } from "@/components/ui/primitives";
 import {
   breachListTemplate,
   checkBreachList,
@@ -148,39 +142,24 @@ export function UploadList({
   }
 
   const option = (k: BreachListKind) => (
-    <label className="flex items-start gap-2 text-sm">
-      <input
-        type="radio"
-        name="breach-list-kind"
-        className="mt-0.5 size-4 accent-[var(--accent)]"
-        checked={kind === k}
-        onChange={() => choose(k)}
-      />
-      <span>
-        {KINDS[k].label}
-        <span className="block text-xs text-text-subtle">{KINDS[k].hint}</span>
-      </span>
-    </label>
+    <Choice
+      name="breach-list-kind"
+      title={KINDS[k].label}
+      note={KINDS[k].hint}
+      checked={kind === k}
+      onChange={() => choose(k)}
+    />
   );
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="text-sm font-medium">Upload an Excel list</p>
-        <p className="mt-0.5 text-xs text-text-muted">
-          For people the records cannot show, such as anyone not on the platform. Download the
-          template, fill in one row per person, and check the file before adding it.
-        </p>
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">What the list holds</legend>
+      <ChoiceGroup label="What the list holds">
         {option("contacts")}
         <details open={kind === "assets"}>
-          <summary className="cursor-pointer text-xs text-text-muted">Only have asset IDs?</summary>
+          <summary className="field-way">Only have asset IDs?</summary>
           <div className="mt-2">{option("assets")}</div>
         </details>
-      </fieldset>
+      </ChoiceGroup>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="sm" loading={busy === "template"} onClick={template}>
@@ -336,7 +315,7 @@ export function BreachContacts({ breach }: { breach: Breach }) {
             {rows.map((c) => (
               <Tr key={c.contact_uuid}>
                 <Td>{c.full_name ?? <span className="text-text-subtle">No name</span>}</Td>
-                <Td className="text-sm break-all">{c.email ?? "—"}</Td>
+                <Td className="text-sm wrap-anywhere">{c.email ?? "—"}</Td>
                 <Td className="text-sm whitespace-nowrap">{c.mobile ?? "—"}</Td>
                 <Td className="text-sm">
                   <Badge tone="neutral">

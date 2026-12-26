@@ -7,13 +7,15 @@
  */
 "use client";
 
-import { Ban, Pencil } from "lucide-react";
+import { Ban, MapPin, Pencil } from "lucide-react";
 import * as React from "react";
 import { z } from "zod";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { RowActions, type RowAction } from "@/components/ui/overlay";
 import { Button, Field, Input } from "@/components/ui/primitives";
 import { useDeactivateSite, useUpdateSite } from "@/features/projects/mutations";
 import { ApiError } from "@/lib/errors";
@@ -51,20 +53,20 @@ export function EditSiteForm({
   return (
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
-      <div className="space-y-4">
+      <FormGrid>
         <Field label="Site name" error={form.formState.errors.site_label?.message} required>
           {(p) => <Input {...p} {...form.register("site_label")} />}
         </Field>
         <Field
           label="Location"
-          hint="The line a data principal reads in the notice's recipient list."
+          hint="Shown in the notice's recipient list."
           error={form.formState.errors.location?.message}
         >
           {(p) => (
             <Input {...p} {...form.register("location")} placeholder="Pune, Maharashtra" />
           )}
         </Field>
-      </div>
+      </FormGrid>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
@@ -77,22 +79,26 @@ export function EditSiteForm({
   );
 }
 
-/** The row's two controls on the site itself: correct it, or close it. */
+/** The row's two controls on the site itself: correct it, or close it. With `more`
+ *  - what else the project's page can do with a site - all of them are in one menu. */
 export function SiteRowActions({
   site,
   canEdit,
   canDeactivate,
+  more,
 }: {
   site: SiteWithOwner;
   canEdit: boolean;
   canDeactivate: boolean;
+  more?: RowAction[];
 }) {
   const toast = useToast();
   const confirm = useConfirm();
   const deactivate = useDeactivateSite();
   const [editing, setEditing] = React.useState(false);
 
-  if (site.status !== "active" || (!canEdit && !canDeactivate)) return null;
+  if (site.status !== "active" || (!canEdit && !canDeactivate && !more?.length))
+    return null;
 
   async function close() {
     const links = site.active_links ?? 0;
@@ -118,13 +124,35 @@ export function SiteRowActions({
 
   return (
     <>
-      {canEdit && (
+      {more && (
+        <RowActions
+          label={`Actions for ${site.site_label}`}
+          actions={[
+            ...(canEdit
+              ? [{ label: "Edit site", icon: Pencil, onSelect: () => setEditing(true) }]
+              : []),
+            ...more,
+            ...(canDeactivate
+              ? [
+                  {
+                    label: "Deactivate",
+                    icon: Ban,
+                    destructive: true,
+                    disabled: deactivate.isPending,
+                    onSelect: () => void close(),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+      {!more && canEdit && (
         <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
           <Pencil className="size-4" />
           Edit site
         </Button>
       )}
-      {canDeactivate && (
+      {!more && canDeactivate && (
         <Button
           variant="ghost"
           size="sm"
@@ -136,7 +164,7 @@ export function SiteRowActions({
         </Button>
       )}
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent title="Edit collection site">
+        <DialogContent icon={MapPin} title="Edit collection site">
           {editing && <EditSiteForm site={site} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

@@ -27,7 +27,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 
 export interface ActiveFilter {
-  /** What the filter is on. Shown small and uppercase — it is the label, not
+  /** What the filter is on. Shown small and quiet — it is the label, not
    *  the value, and the value is what the eye should land on. */
   label: string;
   value: string;
@@ -47,13 +47,13 @@ export function ActiveFilters({
 
   return (
     <div
-      className="mb-4 flex flex-wrap items-center gap-2"
+      className="list-active mb-4 flex flex-wrap items-center gap-2"
       // Announced, because the list below has just changed underneath somebody
       // who may not have seen why.
       role="status"
       aria-live="polite"
     >
-      <span className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+      <span className="text-xs font-medium text-text-subtle">
         Filtered by
       </span>
 

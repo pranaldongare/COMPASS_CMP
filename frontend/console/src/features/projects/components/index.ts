@@ -13,12 +13,10 @@ export { ApprovalForm } from "@/features/projects/components/approval-form";
 export { TransitionControls } from "@/features/projects/components/transition-controls";
 export { ProjectProcessors } from "@/features/projects/components/project-processors";
 export {
-  SiteOwner,
+  SiteRunner,
   AssignSiteOwnerDialog,
 } from "@/features/projects/components/site-owner";
-export {
-  OverrideBadge,
-  AssignSiteDcoDialog,
-} from "@/features/projects/components/site-dco";
+export { AssignSiteDcoDialog } from "@/features/projects/components/site-dco";
+export { ConsentShares } from "@/features/projects/components/consent-shares";
 export * from "@/features/projects/components/project-filter";
 export { EditSiteForm, SiteRowActions } from "@/features/projects/components/site-edit";
