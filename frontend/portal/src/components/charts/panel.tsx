@@ -52,11 +52,11 @@ export function ChartPanel({
   return (
     <section
       aria-labelledby={id}
-      className={cn("chart-in min-w-0", className)}
+      className={cn("chart-panel chart-in min-w-0", className)}
       style={{ "--place": order } as React.CSSProperties}
     >
       <Card className="flex h-full flex-col rounded-2xl px-5 pt-4 pb-5 max-sm:px-4">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="chart-top flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             <h2
               id={id}
@@ -80,7 +80,7 @@ export function ChartPanel({
             </div>
           )}
         </div>
-        <div className="mt-4 flex flex-1 flex-col">{children}</div>
+        <div className="chart-body mt-4 flex flex-1 flex-col">{children}</div>
       </Card>
     </section>
   );

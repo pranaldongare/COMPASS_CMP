@@ -9,6 +9,9 @@
  * row is counted from the same reads the pages behind them make - her consents, her
  * requests, her updates (features/home/figures.ts) - and opens the records it counts.
  * Nothing is invented: the updates feed has no read state, so nothing is "unread".
+ *
+ * A phone begins with a picture and the things she comes for (`PhoneHome`,
+ * 2026-12-26), and has her consents there in place of the card.
  */
 "use client";
 
@@ -36,7 +39,9 @@ import { StatusBadge } from "@/components/ui/status";
 import {
   activityByMonth,
   Allowed,
+  type ConsentState,
   happenings,
+  PhoneHome,
   RequestClocks,
   requestClocks,
   standingByMonth,
@@ -48,6 +53,7 @@ import { REQUEST_TYPE_COPY } from "@/features/rights/components/copy";
 import { isOpen } from "@/features/rights/pace";
 import { useMyRequests } from "@/features/rights/queries";
 import { cn, formatDateTime, formatRelative } from "@/lib/format";
+import { usePhone } from "@/lib/use-phone";
 import type { MyConsent, MyRequest } from "@/types";
 
 /** How many rows each list shows before "See all". */
@@ -56,8 +62,6 @@ const ROWS = 5;
 const SOON_DAYS = 7;
 
 const DAY_MONTH = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" });
-
-type ConsentState = "active" | "partial" | "declined" | "withdrawn";
 
 /** The same reading as the badge on My consents. */
 function consentState(c: MyConsent): ConsentState {
@@ -80,6 +84,7 @@ export default function HomePage() {
   const consents = useMyConsents();
   const requests = useMyRequests();
   const updates = useNotifications();
+  const phone = usePhone();
   // Read once, so what is "due soon" does not change while the page is open.
   const [now] = React.useState(() => Date.now());
 
@@ -127,9 +132,10 @@ export default function HomePage() {
 
   /* -------------------------------------------------------------- lists */
 
-  const recentConsents = [...allConsents]
-    .sort((a, b) => b.affirmative_action_at.localeCompare(a.affirmative_action_at))
-    .slice(0, ROWS);
+  const newestConsents = [...allConsents].sort((a, b) =>
+    b.affirmative_action_at.localeCompare(a.affirmative_action_at),
+  );
+  const recentConsents = newestConsents.slice(0, ROWS);
   // Open ones first, soonest due; then the closed, one she can still download before
   // the rest, newest first.
   const shownRequests = [
@@ -157,7 +163,18 @@ export default function HomePage() {
     <>
       <PageHeader title="Home" description="What you agreed to, and what you asked for." />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {phone && (
+        <PhoneHome
+          consents={newestConsents.map((c) => ({
+            uuid: c.consent_uuid,
+            project: c.project_name,
+            state: consentState(c),
+          }))}
+          waiting={consents.isLoading}
+        />
+      )}
+
+      <div className="fact-row grid grid-cols-2 gap-3 xl:grid-cols-4">
         <FactTile
           name="Active consents"
           value={consents.data ? number(active.length) : "—"}
@@ -215,7 +232,7 @@ export default function HomePage() {
         />
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-12">
+      <div className="home-parts mt-3 grid gap-3 lg:grid-cols-12">
         <ChartPanel
           icon={ShieldCheck}
           title="What you allow"
@@ -261,34 +278,36 @@ export default function HomePage() {
           )}
         </ChartPanel>
 
-        <ChartPanel
-          icon={FileText}
-          title="My consents"
-          aside={<More href="/my-consents">See all</More>}
-          className="lg:col-span-6"
-          order={7}
-        >
-          {consents.isLoading ? (
-            <Rows />
-          ) : consents.error ? (
-            <Quiet>Could not load your consents.</Quiet>
-          ) : recentConsents.length === 0 ? (
-            <Quiet>When you agree to a notice, it will appear here.</Quiet>
-          ) : (
-            <ul className="-mx-2">
-              {recentConsents.map((c) => (
-                <Row
-                  key={c.consent_uuid}
-                  href={`/my-consents?consent=${c.consent_uuid}`}
-                  icon={FileText}
-                  name={c.project_name}
-                  note={c.notice_code}
-                  end={<StatusBadge kind="consent" value={BADGE[consentState(c)]} />}
-                />
-              ))}
-            </ul>
-          )}
-        </ChartPanel>
+        {!phone && (
+          <ChartPanel
+            icon={FileText}
+            title="My consents"
+            aside={<More href="/my-consents">See all</More>}
+            className="lg:col-span-6"
+            order={7}
+          >
+            {consents.isLoading ? (
+              <Rows />
+            ) : consents.error ? (
+              <Quiet>Could not load your consents.</Quiet>
+            ) : recentConsents.length === 0 ? (
+              <Quiet>When you agree to a notice, it will appear here.</Quiet>
+            ) : (
+              <ul className="-mx-2">
+                {recentConsents.map((c) => (
+                  <Row
+                    key={c.consent_uuid}
+                    href={`/my-consents?consent=${c.consent_uuid}`}
+                    icon={FileText}
+                    name={c.project_name}
+                    note={c.notice_code}
+                    end={<StatusBadge kind="consent" value={BADGE[consentState(c)]} />}
+                  />
+                ))}
+              </ul>
+            )}
+          </ChartPanel>
+        )}
 
         <ChartPanel
           icon={Scale}
@@ -422,7 +441,7 @@ function Row({
   end: React.ReactNode;
 }) {
   return (
-    <li className="border-b border-border/60 last:border-b-0">
+    <li className="home-row border-b border-border/60 last:border-b-0">
       <Link
         href={href}
         className={cn(
@@ -436,15 +455,15 @@ function Row({
         >
           <Icon className="size-4" />
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block leading-snug font-medium text-text">{name}</span>
+        <span className="home-words min-w-0 flex-1">
+          <span className="home-name block leading-snug font-medium text-text">{name}</span>
           {note && (
-            <span className="block text-xs wrap-anywhere text-text-muted">
+            <span className="home-note block text-xs wrap-anywhere text-text-muted">
               {softBreak(note)}
             </span>
           )}
         </span>
-        <span className="flex shrink-0 items-center gap-2.5">{end}</span>
+        <span className="home-end flex shrink-0 items-center gap-2.5">{end}</span>
         <ChevronRight
           className="size-4 shrink-0 text-text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent-text"
           aria-hidden="true"
@@ -460,7 +479,7 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
     <Link
       href={href}
       className={cn(
-        "inline-flex h-7 items-center gap-1 rounded-full border border-border px-3 font-semibold text-accent-text",
+        "see-all inline-flex h-7 items-center gap-1 rounded-full border border-border px-3 font-semibold text-accent-text",
         PRESS,
       )}
     >

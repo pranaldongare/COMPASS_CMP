@@ -62,7 +62,10 @@ function Pager({
     (n, i, all) => n >= 1 && n <= last && all.indexOf(n) === i,
   );
   return (
-    <div className="list-foot flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div
+      data-one={last === 1 || undefined}
+      className="list-foot flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
         <label htmlFor={id}>Rows per page</label>
         <select
@@ -77,7 +80,7 @@ function Pager({
             </option>
           ))}
         </select>
-        <span className="tabular">
+        <span className="list-count tabular">
           {first}–{first + shown - 1} of {total} {total === 1 ? "row" : "rows"}
         </span>
       </div>

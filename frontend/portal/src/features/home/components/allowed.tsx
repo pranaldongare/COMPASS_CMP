@@ -13,7 +13,7 @@ export function Allowed({
   states: { key: string; name: string; count: number }[];
 }) {
   return (
-    <div className="my-auto flex flex-col items-center">
+    <div className="allowed my-auto flex flex-col items-center">
       <Dial
         value={percent(granted, asked)}
         parts={[

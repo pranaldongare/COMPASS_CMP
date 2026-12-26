@@ -27,6 +27,7 @@ export type Detail = readonly [name: string, value: React.ReactNode, wide?: "wid
 
 export function RecordCard({
   icon: Icon,
+  mark,
   title,
   nameWidth,
   href,
@@ -47,6 +48,9 @@ export function RecordCard({
   children,
 }: {
   icon: LucideIcon;
+  /** What a phone has in the circle instead: the initials, where every row would
+   *  have the same icon. */
+  mark?: string;
   title: string;
   /** The room its name keeps, in rem; more on a wide screen. */
   nameWidth: number;
@@ -112,6 +116,7 @@ export function RecordCard({
       >
         <span aria-hidden="true" className="rec-disc">
           <Icon />
+          {mark && <span className="rec-mark">{mark}</span>}
         </span>
         <div className="rec-who">
           <div className="rec-lead">
@@ -198,6 +203,12 @@ export function RecordCard({
             })}
           </dl>
           {note && <div className="rec-note">{note}</div>}
+          {/* A phone's line has the arrow alone; the way into the record is here. */}
+          {href && (
+            <Link href={href} className="rec-go">
+              {openLabel}
+            </Link>
+          )}
         </div>
       )}
     </article>

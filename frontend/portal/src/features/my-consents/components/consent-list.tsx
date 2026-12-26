@@ -38,7 +38,7 @@ import {
   useMyDisclosures,
 } from "@/features/my-consents/queries";
 import { actOf, canWithdraw, stateOf, times } from "@/features/my-consents/state";
-import { humanise } from "@/lib/format";
+import { humanise, initials } from "@/lib/format";
 import type { MyConsent } from "@/types";
 
 const FILTERS = ["q", "status", "from", "to"] as const;
@@ -146,6 +146,7 @@ export function ConsentList() {
             return (
               <RecordCard
                 icon={FileText}
+                mark={initials(c.project_name)}
                 title={c.project_name}
                 nameWidth={16.5}
                 href={address({ consent: c.consent_uuid })}

@@ -8,12 +8,25 @@
  */
 "use client";
 
-import { Mail, Monitor, Phone, UserRound } from "lucide-react";
+import {
+  Building2,
+  CalendarCheck,
+  CircleCheck,
+  Clock,
+  IdCard,
+  type LucideIcon,
+  Mail,
+  Monitor,
+  Phone,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
+import { Landscape } from "@/features/account/components/landscape";
 import { NameEditor } from "@/features/account/components/name-editor";
 import { SessionsCard } from "@/features/account/components/sessions-card";
 import {
@@ -41,7 +54,7 @@ import {
   useUpdateMe,
   useVerifyContact,
 } from "@/features/account";
-import { formatDate, formatDateTime, humanise } from "@/lib/format";
+import { cn, formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 
 const TABS = ["contacts", "sessions"] as const;
@@ -53,6 +66,8 @@ export default function AccountPage() {
   const [tab, setTab] = useHashTab(TABS, "contacts");
 
   if (!me) return <Skeleton className="h-64" />;
+  // A contact of hers has been confirmed: the tick on her circle.
+  const known = Boolean(me.email_verified_at || me.mobile_verified_at);
 
   return (
     <>
@@ -93,7 +108,15 @@ export default function AccountPage() {
 
         <Card className="chosen order-first min-w-0 lg:order-none">
           <div className="me-head picture-band">
-            <Avatar name={me.full_name} className="me-face" />
+            <Avatar name={me.full_name} className={cn("me-face", known && "is-known")} />
+            {/* A phone's: who she is in words beside the circle, on a landscape, and
+                in place of the rows for her mobile and email. */}
+            <div className="me-words">
+              <p className="me-name">{me.full_name}</p>
+              {me.mobile && <p>{me.mobile}</p>}
+              {me.email && <p>{softBreak(me.email)}</p>}
+            </div>
+            <Landscape />
             <h2 className="part-name justify-center">
               <UserRound aria-hidden="true" />
               Identity
@@ -102,13 +125,21 @@ export default function AccountPage() {
           <CardBody className="me-facts">
             <DescriptionList>
               <DescriptionItem term="Name">
+                <RowIcon of={UserRound} />
                 <NameEditor name={me.full_name} />
               </DescriptionItem>
-              <DescriptionItem term="Mobile">{me.mobile ?? "—"}</DescriptionItem>
+              <DescriptionItem term="Mobile">
+                <span className="me-told">{me.mobile ?? "—"}</span>
+              </DescriptionItem>
               <DescriptionItem term="Email">
-                {me.email ?? <span className="text-text-muted">None given</span>}
+                <span className="me-told">
+                  {softBreak(me.email) ?? (
+                    <span className="text-text-muted">None given</span>
+                  )}
+                </span>
               </DescriptionItem>
               <DescriptionItem term="Role">
+                <RowIcon of={IdCard} />
                 <StatusBadge kind="role" value={me.role} dot={false} />
               </DescriptionItem>
               {me.account_role !== "data_subject" && (
@@ -116,17 +147,20 @@ export default function AccountPage() {
                   {/* The session acts as a data principal whatever the row says;
                       the row's role is shown so the person knows which account
                       this is, and decides nothing here. */}
+                  <RowIcon of={Building2} />
                   {me.account_role === "breach_holder"
                     ? "The account you hold a breach ticket with, used here as a data principal."
                     : "Your staff account, used here as a data principal."}
                 </DescriptionItem>
               )}
               <DescriptionItem term="Person type">
+                <RowIcon of={UsersRound} />
                 {/* Separate from role on purpose: a DPO is also an employee, and
                     a change of employment must not alter permissions. */}
                 {me.person_type ? humanise(me.person_type) : "—"}
               </DescriptionItem>
               <DescriptionItem term="Status">
+                <RowIcon of={CircleCheck} />
                 <StatusBadge kind="user" value={me.status} />
               </DescriptionItem>
               {/* The input to s.9 (0078): her confirmation of being over 18,
@@ -135,6 +169,7 @@ export default function AccountPage() {
                   and the badge says so without suggesting a route that is not
                   there (S2-01). */}
               <DescriptionItem term="Over 18">
+                <RowIcon of={CalendarCheck} />
                 {me.is_minor ? (
                   <Badge tone="warning">Under 18 — we cannot record consent from you</Badge>
                 ) : me.adult_confirmed_at ? (
@@ -146,6 +181,7 @@ export default function AccountPage() {
                 )}
               </DescriptionItem>
               <DescriptionItem term="Session expires">
+                <RowIcon of={Clock} />
                 {formatDateTime(me.session_expires_at)}
               </DescriptionItem>
             </DescriptionList>
@@ -153,6 +189,15 @@ export default function AccountPage() {
         </Card>
       </div>
     </>
+  );
+}
+
+/** A phone's row has the icon of what it is before it. */
+function RowIcon({ of: Icon }: { of: LucideIcon }) {
+  return (
+    <span aria-hidden="true" className="me-icon">
+      <Icon />
+    </span>
   );
 }
 

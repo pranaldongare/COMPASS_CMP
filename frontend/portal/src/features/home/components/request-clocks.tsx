@@ -32,7 +32,7 @@ export function RequestClocks({ rows, empty }: { rows: Clocked[]; empty: string 
   return (
     <ul
       aria-label="Days taken by request"
-      className="-mx-2 flex flex-1 flex-col justify-evenly gap-1"
+      className="clock-rows -mx-2 flex flex-1 flex-col justify-evenly gap-1"
     >
       {rows.map(({ request, days: taken, allowed, pace }) => {
         const sign = SIGN[pace];

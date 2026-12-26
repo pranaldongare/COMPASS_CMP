@@ -276,7 +276,7 @@ input:is([type="checkbox"], [type="radio"]):not(
     .sr-only,
     .auth-form *,
     .right-tile > .tick
-  ):is(:checked, :indeterminate) {
+  ):is(:checked, :where([type="checkbox"]):indeterminate) {
   border-color: var(--btn);
   background-color: var(--btn);
 }

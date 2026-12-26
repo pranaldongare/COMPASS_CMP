@@ -16,6 +16,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 
 import { cn } from "@/lib/format";
+import { PHONE } from "@/lib/use-phone";
 
 /** Below this the search has the row to itself. */
 const NARROW = 560;
@@ -50,6 +51,8 @@ function fitting(bar: HTMLElement): number {
   const width = bar.clientWidth;
   // Not laid out (a hidden tab, a test): everything stays.
   if (width === 0) return chips.length;
+  // On a phone every filter is behind the one round button.
+  if (window.matchMedia?.(PHONE).matches) return 0;
   let room = width + gap;
   for (const el of tools) {
     if (el.dataset.tool === "search" && width >= NARROW) {
@@ -134,7 +137,7 @@ export function FilterBar({
           className={cn("more-filters", setAway > 0 && "is-set")}
         >
           <SlidersHorizontal aria-hidden="true" />
-          {near.length > 0 ? "More filters" : "Filters"}
+          <span className="more-words">{near.length > 0 ? "More filters" : "Filters"}</span>
           {setAway > 0 && <span className="more-count">{setAway}</span>}
           <ChevronDown
             aria-hidden="true"

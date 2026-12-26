@@ -30,6 +30,7 @@ import { RequestList } from "@/features/rights/components/request-list";
 import { RequestRecord } from "@/features/rights/components/request-record";
 import { useMyRequests } from "@/features/rights/queries";
 import { relate } from "@/features/rights/relate";
+import { RIGHTS_REQUEST_TYPES_TAKEN, type TakenRequestType } from "@/types";
 
 export default function MyRequestsPage() {
   const request = useSearchParams().get("request");
@@ -41,11 +42,14 @@ function ListView() {
   const address = useAddress("/my-requests");
   // `?new=1` opens the form, for a link that means to. Closing
   // the form drops it from the address, so a reload does not open it again.
-  const asked = useSearchParams().get("new") === "1";
+  const params = useSearchParams();
+  const asked = params.get("new") === "1";
+  // Which of them, for a link that says so; the form still offers them all.
+  const type = RIGHTS_REQUEST_TYPES_TAKEN.find((t) => t === params.get("type"));
   const [asking, setAsking] = React.useState(false);
   function stop() {
     setAsking(false);
-    if (asked) router.replace(address({ new: null }), { scroll: false });
+    if (asked) router.replace(address({ new: null, type: null }), { scroll: false });
   }
 
   return (
@@ -57,8 +61,9 @@ function ListView() {
       <RequestList onAsk={() => setAsking(true)} />
       {(asking || asked) && (
         <AskDialog
+          type={asked ? type : undefined}
           onClose={stop}
-          onSent={(uuid) => router.push(address({ new: null, request: uuid }))}
+          onSent={(uuid) => router.push(address({ new: null, type: null, request: uuid }))}
         />
       )}
     </>
@@ -66,9 +71,11 @@ function ListView() {
 }
 
 function AskDialog({
+  type,
   onClose,
   onSent,
 }: {
+  type?: TakenRequestType;
   onClose: () => void;
   onSent: (uuid: string) => void;
 }) {
@@ -76,7 +83,10 @@ function AskDialog({
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent icon={FileText} title="Make a request" size="lg">
-        <MyRequestForm onDone={(created) => onSent(created.request_uuid)} />
+        <MyRequestForm
+          initialType={type}
+          onDone={(created) => onSent(created.request_uuid)}
+        />
       </DialogContent>
     </Dialog>
   );

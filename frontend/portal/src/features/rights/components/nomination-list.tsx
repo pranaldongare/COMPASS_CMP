@@ -6,6 +6,7 @@
 "use client";
 
 import { CircleDot, Plus, UsersRound } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { FilterBar } from "@/components/data-display/filter-bar";
@@ -63,7 +64,15 @@ export function NominationList() {
   const theirs = useNominationsNamingMe();
   const { values, set, clear, any } = useFilters(FILTERS);
   const address = useAddress("/my-nominations");
+  const router = useRouter();
+  // `?new=1` opens the form, for a link that means to; closing it drops that from
+  // the address, so a reload does not open it again.
+  const asked = useSearchParams().get("new") === "1";
   const [adding, setAdding] = React.useState(false);
+  function stop() {
+    setAdding(false);
+    if (asked) router.replace(address({ new: null }), { scroll: false });
+  }
   const [revoking, setRevoking] = React.useState<Nomination | null>(null);
 
   if (mine.isLoading || theirs.isLoading) return <RecordWait rows={3} />;
@@ -177,11 +186,8 @@ export function NominationList() {
         />
       )}
 
-      {adding && (
-        <AddNomineeDialog
-          inPlace={mine.data?.find(isLive) ?? null}
-          onClose={() => setAdding(false)}
-        />
+      {(adding || asked) && (
+        <AddNomineeDialog inPlace={mine.data?.find(isLive) ?? null} onClose={stop} />
       )}
       {revoking && <RevokeDialog nomination={revoking} onClose={() => setRevoking(null)} />}
     </>

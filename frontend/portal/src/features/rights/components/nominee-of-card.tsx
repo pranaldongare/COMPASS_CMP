@@ -28,6 +28,7 @@ import {
 } from "@/features/rights/components/nomination-status";
 import { RightsChips, rightsCount } from "@/features/rights/components/rights-tiles";
 import { type Entry, lastStep, SIDE } from "@/features/rights/nominations";
+import { initials } from "@/lib/format";
 
 export const actHref = (nominationUuid: string) =>
   `/rights/nominee?nomination=${encodeURIComponent(nominationUuid)}`;
@@ -45,6 +46,7 @@ export function NomineeOfCard({
     <RecordCard
       {...COLUMNS}
       icon={UserRound}
+      mark={initials(n.principal_name)}
       title={n.principal_name}
       href={href}
       openLabel="Open nomination"

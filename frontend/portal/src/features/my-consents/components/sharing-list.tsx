@@ -29,7 +29,7 @@ import { EmptyRecords } from "@/components/ui/graphics";
 import { Button, Card, EmptyState } from "@/components/ui/primitives";
 import { LoadFailed } from "@/components/data-display/load-failed";
 import { useMyConsents, useMyDisclosures } from "@/features/my-consents/queries";
-import { humanise } from "@/lib/format";
+import { humanise, initials } from "@/lib/format";
 import type { Disclosure } from "@/types";
 
 const FILTERS = ["q", "project", "from", "to"] as const;
@@ -138,6 +138,7 @@ export function SharingList() {
             return (
               <RecordCard
                 icon={Share2}
+                mark={initials(d.project_name)}
                 title={d.project_name}
                 nameWidth={18}
                 cols={[[18, 26], 14, [10.25, 14]]}

@@ -20,6 +20,7 @@ import {
 } from "@/features/rights/components/nomination-status";
 import { RightsChips, rightsCount } from "@/features/rights/components/rights-tiles";
 import { type Entry, isLive, lastStep, SIDE } from "@/features/rights/nominations";
+import { initials } from "@/lib/format";
 
 /** One set of columns for both kinds, so they line up in the one list. */
 export const COLUMNS = {
@@ -44,6 +45,7 @@ export function NominationCard({
     <RecordCard
       {...COLUMNS}
       icon={UserRoundCheck}
+      mark={initials(n.nominee_name)}
       title={n.nominee_name}
       href={href}
       openLabel="Open nomination"

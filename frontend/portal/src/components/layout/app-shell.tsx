@@ -13,8 +13,10 @@
  *   then the destinations, each with a round icon disc, the current page a green
  *   pill. It has one width, and nothing folds;
  * - no top bar: the page starts at the top of the window, with three round
- *   buttons in its corner - help, updates, the account. A phone has them in a slim
- *   bar;
+ *   buttons in its corner - help, updates, the account;
+ * - a phone has one bar (styles/portal-phone.css, 2026-12-26): the page's name, or
+ *   the way back, with help and the account beside it. Home has the product's name
+ *   there instead, and the updates are in the bar at the foot;
  * - on a phone and a tablet the pages used most stay in sight, at the foot or
  *   down the side, and the sidebar opens from there (device-nav.tsx and
  *   styles/devices.css, 2026-12-26);
@@ -195,7 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <PhoneBar />
+        <PhoneBar home={pathname === "/home"} />
         <CornerTools />
 
         {/* Inert under the open drawer: not reachable by Tab, not read out. */}
@@ -284,18 +286,36 @@ function CornerTools() {
 const barButton =
   "bar-btn relative inline-grid size-9 shrink-0 place-items-center rounded-lg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]";
 
-/** A phone's only: the product, and what the page's corner has elsewhere. */
-function PhoneBar() {
+function HelpButton() {
   return (
-    <header className="portal-bar no-print sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b px-3 sm:px-4 md:hidden">
-      <Lockup />
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        <Link href="/help" aria-label="Help manual" className={barButton}>
-          <CircleHelp className="size-[1.125rem]" />
-        </Link>
-        <BellLink className={barButton} />
-        <AccountMenu />
-      </div>
+    <Link href="/help" aria-label="Help manual" className={barButton}>
+      <CircleHelp className="size-5" />
+    </Link>
+  );
+}
+
+/** A phone's only. On Home it is the bar, with the product's name; on every other
+ *  page the bar is the page's own (`PageHeader`), and these stand at its end. */
+function PhoneBar({ home }: { home: boolean }) {
+  return (
+    <header
+      className={cn(
+        "portal-bar phone-bar no-print md:hidden",
+        home ? "is-home" : "is-page",
+      )}
+    >
+      {home ? (
+        <>
+          <HelpButton />
+          <Lockup />
+          <AccountMenu />
+        </>
+      ) : (
+        <div className="phone-tools">
+          <HelpButton />
+          <AccountMenu />
+        </div>
+      )}
     </header>
   );
 }
@@ -424,7 +444,10 @@ export function PageHeader({
   const pathname = usePathname() ?? "";
   const Disc = ICONS.find((d) => d.href === pathname)?.icon;
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 md:pr-40">
+    <div
+      className="page-top mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 md:pr-40"
+      data-home={pathname === "/home" || undefined}
+    >
       <div className="min-w-0">
         <div className="head-name">
           {back ? (
