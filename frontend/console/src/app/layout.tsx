@@ -12,9 +12,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    // The product's name in every tab (SPARC, 2026-12-02); the app's own
-    // name after it on the first page.
-    default: `${config.productName} · ${config.appName}`,
+    // The product's name in every tab (SPARC, 2026-12-02); where a page gives no
+    // title of its own, each app's own words (`tabTitle` in lib/config).
+    default: config.tabTitle,
     template: `%s · ${config.productName}`,
   },
   description:
@@ -52,7 +52,13 @@ export default async function RootLayout({
   const brandFont = brandFontFamily(process.env.BRAND_FONT_FAMILY);
 
   return (
-    <html lang="en" suppressHydrationWarning style={brandFontStyle(brandFont)}>
+    <html
+      lang="en"
+      // The colour theme every page opens in (components/layout/tint.ts).
+      data-tint="blue"
+      suppressHydrationWarning
+      style={brandFontStyle(brandFont)}
+    >
       <head>
         {brandFont && <link rel="stylesheet" href={BRAND_FONT_CSS} />}
         {/* Applies the stored theme before first paint. Without it, a dark-mode

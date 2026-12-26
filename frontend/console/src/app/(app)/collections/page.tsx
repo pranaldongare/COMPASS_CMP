@@ -11,10 +11,16 @@
  */
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, Database, Layers } from "lucide-react";
 import * as React from "react";
 
+import {
+  counted,
+  Fact,
+  RecordCard,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -26,11 +32,9 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Td, Tr } from "@/components/ui/primitives";
 import { useAllCollections } from "@/features/exchange";
 import { ProjectFilter } from "@/features/projects/components/project-filter";
 import type { CollectionListRow } from "@/types";
-import { formatDate } from "@/lib/format";
 
 export default function CollectionsPage() {
   // The filters are in the address, read with useSearchParams: Next wants a
@@ -59,14 +63,12 @@ function CollectionsPageView() {
     from: from || undefined,
     to: to || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
   const set = (apply: () => void) => {
     apply();
     stack.reset();
   };
-
-  const withGaps = (query.data?.items ?? []).filter((c) => c.unaccounted > 0);
 
   return (
     <>
@@ -74,16 +76,6 @@ function CollectionsPageView() {
         title="Collections"
         description="What was actually collected, per source. The declared count comes from the manifest; the mapped count is what the platform can account for."
       />
-
-      {withGaps.length > 0 && (
-        <Alert tone="warning" title="Unaccounted assets on this page" className="mb-4">
-          <p>
-            {withGaps.length} collection(s) declare more assets than the platform has mapped
-            to a subject. Those assets are held without a recorded lawful basis until the
-            gap is reconciled.
-          </p>
-        </Alert>
-      )}
 
       <FilterBar>
         <SearchBox
@@ -117,7 +109,6 @@ function CollectionsPageView() {
         query={query}
         stack={stack}
         caption="Collections across all projects in scope"
-        columns={["Reference", "Project", "Source", "Collected", "Declared", "Mapped"]}
         keyOf={(c) => c.collection_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -125,42 +116,50 @@ function CollectionsPageView() {
           description:
             "A collection appears when a manifest is imported, or when an R&D user records a direct collection.",
         }}
+        asList
         row={(c) => (
-          <Tr className={c.unaccounted > 0 ? "bg-warning-subtle/40" : undefined}>
-            <Td>
-              <Link
-                href={`/collections/${c.collection_uuid}`}
-                className="font-mono text-xs font-medium text-accent-text hover:underline"
-              >
-                {c.source_collection_ref}
-              </Link>
-              {c.site_label && (
-                <p className="mt-0.5 text-xs text-text-subtle">{c.site_label}</p>
-              )}
-            </Td>
-            <Td>
-              <Link
-                href={`/projects/${c.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {c.project_name}
-              </Link>
-            </Td>
-            <Td className="text-text-muted">{c.source_name}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(c.collected_on)}
-            </Td>
-            <Td className="tabular text-text-muted">{c.declared_asset_count}</Td>
-            <Td>
-              <span className="tabular text-text-muted">{c.mapped_asset_count}</span>
-              {c.unaccounted > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-warning-text">
-                  <AlertTriangle className="size-3" aria-hidden="true" />
-                  {c.unaccounted} unaccounted
+          <RecordCard
+            icon={Layers}
+            title={c.project_name}
+            href={`/collections/${c.collection_uuid}`}
+            flags={
+              c.unaccounted > 0 && (
+                <span className="flag is-near">
+                  <AlertTriangle aria-hidden="true" /> {c.unaccounted} unaccounted
                 </span>
-              )}
-            </Td>
-          </Tr>
+              )
+            }
+            code={c.source_collection_ref}
+            codeWidth={10.2}
+            nameWidth={14.25}
+            cols={[[15.4, 28], 9.5, 9.5]}
+            details={[
+              ["Project", c.project_name],
+              ["Site", c.site_label],
+              ["Source", `${c.source_name} (${c.source_code})`],
+              ["Collected on", <When key="c" at={c.collected_on} dateOnly />],
+              ["Assets declared", c.declared_asset_count],
+              ["Assets mapped", c.mapped_asset_count],
+              ["Assets unaccounted for", c.unaccounted],
+              ["Recorded", <When key="r" at={c.created_at} />],
+              ["Agent reference", c.agent_ref],
+            ]}
+            openLabel="Open collection"
+          >
+            <Fact
+              icon={Database}
+              label={c.site_label ? `at ${c.site_label}` : "Source"}
+              both={c.site_label ? "wide" : false}
+            >
+              {c.source_name}
+            </Fact>
+            <Fact label={c.declared_asset_count > 0 ? "Assets declared" : "None declared"}>
+              {c.declared_asset_count > 0
+                ? `${c.mapped_asset_count} of ${counted(c.declared_asset_count, "asset")} mapped`
+                : `${counted(c.mapped_asset_count, "asset")} mapped`}
+            </Fact>
+            <WhenFact at={c.collected_on} label="Collected" dateOnly />
+          </RecordCard>
         )}
       />
     </>

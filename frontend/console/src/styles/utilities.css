@@ -7,11 +7,27 @@
    of them.
    =========================================================================== */
 
+/* The console's own look over the shared tokens (2026-12-23). */
+@import "./console-theme.css";
+@import "./console-content.css";
+@import "./console-table.css";
+@import "./console-list.css";
+@import "./console-record.css";
+@import "./console-fields.css";
+@import "./console-errors.css";
+@import "./console-tints.css";
+@import "./console-mint.css";
+@import "./brand.css";
+@import "./forms.css";
+@import "./devices.css";
+
 @layer utilities {
   .sr-only {
     position: absolute;
-    width: 1px; height: 1px;
-    padding: 0; margin: -1px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
@@ -26,7 +42,8 @@
     z-index: 100;
   }
   .skip-link:focus {
-    left: 0.5rem; top: 0.5rem;
+    left: 0.5rem;
+    top: 0.5rem;
     padding: 0.5rem 0.875rem;
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -62,7 +79,9 @@
     -webkit-backdrop-filter: blur(12px) saturate(140%);
   }
   @supports not (backdrop-filter: blur(1px)) {
-    .glass { background-color: var(--surface); }
+    .glass {
+      background-color: var(--surface);
+    }
   }
 
   /* A hairline that fades at both ends - used under sticky headers, where a
@@ -84,7 +103,11 @@
       linear-gradient(var(--viz-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--viz-grid) 1px, transparent 1px);
     background-size: 32px 32px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(
+      ellipse 80% 60% at 50% 40%,
+      #000 30%,
+      transparent 75%
+    );
     mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%);
     opacity: 0.5;
   }
@@ -116,71 +139,139 @@
     animation: shimmer 1.4s ease-in-out infinite;
   }
   @keyframes shimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
   }
 
   .animate-in {
     animation: fade-rise 220ms var(--ease-out-quint) both;
   }
   @keyframes fade-rise {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   /* A toast arrives from the edge it lives on. */
   @keyframes slide-in-right {
-    from { opacity: 0; transform: translateX(14px) scale(0.98); }
-    to   { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateX(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  .toast-in { animation: slide-in-right 260ms var(--ease-out-quint) both; }
+  .toast-in {
+    animation: slide-in-right 260ms var(--ease-out-quint) both;
+  }
 
   /* Dialogs scale up from just under full size. The keyframe carries the
      centring translate because an animated `transform` replaces the utility
      classes wholesale - ending anywhere else would jump the panel. */
   @keyframes dialog-pop {
-    from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
-    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
   }
-  .dialog-in { animation: dialog-pop 200ms var(--ease-out-quint) both; }
+  .dialog-in {
+    animation: dialog-pop 200ms var(--ease-out-quint) both;
+  }
 
   /* The command palette hangs from the top of the screen, so it keeps only the
      horizontal centring while it drops in. */
   @keyframes palette-drop {
-    from { opacity: 0; transform: translate(-50%, -6px) scale(0.98); }
-    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    from {
+      opacity: 0;
+      transform: translate(-50%, -6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
   }
-  .palette-in { animation: palette-drop 180ms var(--ease-out-quint) both; }
+  .palette-in {
+    animation: palette-drop 180ms var(--ease-out-quint) both;
+  }
 
   @keyframes fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
-  .overlay-in { animation: fade-in 180ms ease-out both; }
+  .overlay-in {
+    animation: fade-in 180ms ease-out both;
+  }
 
   /* A dropdown menu grows from the corner it hangs from. */
   @keyframes menu-pop {
-    from { opacity: 0; transform: translateY(-4px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  .menu-in { animation: menu-pop 140ms var(--ease-out-quint) both; }
+  .menu-in {
+    animation: menu-pop 140ms var(--ease-out-quint) both;
+  }
 
   /* Staggered reveal for a list or a KPI row. Capped at eight: past that the
      last item waits long enough to feel broken rather than deliberate. */
-  .stagger > * { animation: fade-rise 240ms var(--ease-out-quint) both; }
-  .stagger > *:nth-child(1) { animation-delay: 0ms; }
-  .stagger > *:nth-child(2) { animation-delay: 40ms; }
-  .stagger > *:nth-child(3) { animation-delay: 80ms; }
-  .stagger > *:nth-child(4) { animation-delay: 120ms; }
-  .stagger > *:nth-child(5) { animation-delay: 160ms; }
-  .stagger > *:nth-child(6) { animation-delay: 200ms; }
-  .stagger > *:nth-child(n + 7) { animation-delay: 240ms; }
+  .stagger > * {
+    animation: fade-rise 240ms var(--ease-out-quint) both;
+  }
+  .stagger > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .stagger > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger > *:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .stagger > *:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .stagger > *:nth-child(n + 7) {
+    animation-delay: 240ms;
+  }
 
   /* Bars and rings grow from nothing on first paint, so the eye follows the
      magnitude rather than being handed it. */
   @keyframes grow-x {
-    from { transform: scaleX(0); }
-    to   { transform: none; }
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
   }
   .grow-x {
     transform-origin: left center;
@@ -214,7 +305,11 @@
       radial-gradient(farthest-side at 0 50%, oklch(0% 0 0 / 0.09), transparent),
       radial-gradient(farthest-side at 100% 50%, oklch(0% 0 0 / 0.09), transparent) 100% 0;
     background-repeat: no-repeat;
-    background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+    background-size:
+      40px 100%,
+      40px 100%,
+      14px 100%,
+      14px 100%;
     background-attachment: local, local, scroll, scroll;
   }
 }

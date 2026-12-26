@@ -1,7 +1,7 @@
 /**
  * What each dashboard figure is called, where it links, and how it reads.
  *
- * Data rather than code, and in its own file, because these four tables are
+ * Data rather than code, and in its own file, because these tables are
  * the whole vocabulary of the screen — a count the API adds appears as a tile
  * the moment it is named here, and one that is not named still appears, with a
  * humanised key. Nothing breaks; it just reads less well until somebody writes
@@ -27,7 +27,7 @@ export const COUNT_LABELS: Record<string, string> = {
   unapproved_languages: "Unapproved translations",
   access_denials_7d: "Access denials (7d)",
   staff_invites_pending: "Staff invitations pending",
-  grievances_to_escalate: "Grievances about the DPO to escalate",
+  grievances_to_escalate: "Grievances to escalate",
   approved_projects: "Approved projects",
   pending_processors: "Collectors awaiting your decision",
   projects: "Third-party projects",
@@ -42,9 +42,9 @@ export const COUNT_LABELS: Record<string, string> = {
   withdrawn: "Withdrawn",
   declined: "Declined",
   requests_open: "Open rights requests",
-  requests_overdue: "Rights requests overdue",
-  requests_due_7d: "Rights requests due within 7 days",
-  requests_unverified: "Requests awaiting verification",
+  requests_overdue: "Requests overdue",
+  requests_due_7d: "Requests due in 7 days",
+  requests_unverified: "Requests to verify",
   grievances_about_dpo: "Grievances about the DPO",
   requests_closed: "Closed requests",
   tickets_for_me: "Tickets addressed to you",
@@ -56,6 +56,11 @@ export const COUNT_LABELS: Record<string, string> = {
   versions_in_draft: "Template versions in draft",
   links_expiring_7d: "Activity links ending within 7 days",
   withdrawals_7d: "Withdrawals (7d)",
+  breach_duties_outstanding: "Breach duties to do",
+  breach_duties_late: "Breach duties late",
+  incident_reports_waiting: "Reported incidents",
+  breach_tickets_returned: "Breach tickets returned",
+  breach_tickets_overdue: "Breach tickets overdue",
 };
 
 /**
@@ -80,7 +85,7 @@ export const COUNT_LINKS: Record<string, string> = {
   sources_without_owner: "/sources?unowned=1",
 
   draft_notices: "/notices?status=draft",
-  unapproved_languages: "/notices",
+  unapproved_languages: "/notices?languages=unapproved",
   draft_purposes: "/purposes?status=draft",
 
   total_consents: "/consents",
@@ -90,11 +95,11 @@ export const COUNT_LINKS: Record<string, string> = {
 
   exports: "/exports",
   flagged_assets: "/collections",
-  access_denials_7d: "/audit",
+  access_denials_7d: "/audit?event_type=auth.access_denied",
 
   requests_open: "/requests",
   requests_overdue: "/requests?overdue=1",
-  requests_due_7d: "/requests",
+  requests_due_7d: "/requests?due_soon=1",
   requests_unverified: "/requests?status=received",
   grievances_about_dpo: "/requests?type=grievance",
   tickets_for_me: "/tickets",
@@ -102,21 +107,18 @@ export const COUNT_LINKS: Record<string, string> = {
   open_breaches: "/breaches",
   activities_live: "/hr-activities",
   activities_closed: "/hr-activities",
-  versions_in_draft: "/templates",
+  versions_in_draft: "/notices/templates",
   links_expiring_7d: "/hr-activities",
   withdrawals_7d: "/consents?status=withdrawn",
+  breach_duties_outstanding: "/breaches",
+  breach_duties_late: "/breaches",
+  incident_reports_waiting: "/breaches",
+  breach_tickets_returned: "/breaches",
+  breach_tickets_overdue: "/breaches",
+  suspended_registry_rows: "/sources?status=suspended",
+  staff_invites_pending: "/users?status=pending",
+  grievances_to_escalate: "/requests?type=grievance",
 };
-
-/** Counts that are a problem when non-zero, rather than a neutral statistic. */
-export const WARNING_COUNTS = new Set([
-  "flagged_assets",
-  "unapproved_languages",
-  "access_denials_7d",
-  "requests_overdue",
-  "grievances_about_dpo",
-  "requests_in_intake",
-  "links_expiring_7d",
-]);
 
 /** The project state machine, in the order it is walked.
  *

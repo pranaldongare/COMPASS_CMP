@@ -25,7 +25,7 @@ from cmp.db.pool import connection, transaction
 from cmp.db.repositories import hr_activities as repo
 from cmp.domain.consent import service as consent_service
 from cmp.domain.hr import activities
-from cmp.schemas.common import Out, Schema, ShortText
+from cmp.schemas.common import LightText, Out, Schema, ShortText
 
 router = APIRouter(prefix="/hr/activities", tags=["hr"])
 
@@ -111,7 +111,7 @@ class ActivityIn(Schema):
     purpose_uuids: list[UUID] = Field(min_length=1, max_length=50)
     name: ShortText
     #: The only free text: within the version's limit, no {{, no link.
-    description: Annotated[str, Field(min_length=1, max_length=4000)]
+    description: LightText
     audience_mode: Literal["sso", "otp"]
     link_expires_at: datetime
 
@@ -128,7 +128,7 @@ class ActivityCreated(Out):
 class UpgradeIn(Schema):
     template_version_uuid: UUID
     purpose_uuids: list[UUID] = Field(min_length=1, max_length=50)
-    description: Annotated[str, Field(min_length=1, max_length=4000)]
+    description: LightText
 
 
 class UpgradeOut(Out):

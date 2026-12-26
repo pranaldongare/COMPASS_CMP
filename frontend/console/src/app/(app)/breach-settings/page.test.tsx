@@ -270,7 +270,7 @@ describe("Breach settings", () => {
     const remove = await screen.findByRole("button", { name: "Remove meera@cmp.local" });
     expect(remove).toBeDisabled();
     expect(remove).toHaveAttribute("title", "Make it optional before removing it");
-    expect(screen.getByText("A mandatory address cannot be removed. Untick Mandatory first.")).toBeInTheDocument();
+    expect(screen.getByText("A mandatory address cannot be removed. Switch Mandatory off first.")).toBeInTheDocument();
   });
 
   it("makes it optional again, and then it can be removed", async () => {
@@ -291,7 +291,7 @@ describe("Breach settings", () => {
     await vi.waitFor(() => expect(sent).toEqual({ mandatory: false }));
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Remove meera@cmp.local" })).toBeEnabled());
     expect(toast.success).toHaveBeenCalledWith("No longer mandatory", OFFICERS_TOLD);
-    expect(screen.queryByText(/Untick Mandatory first/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Switch Mandatory off first/)).not.toBeInTheDocument();
   });
 
   it("shows the server's sentence when a mandatory address is refused removal", async () => {

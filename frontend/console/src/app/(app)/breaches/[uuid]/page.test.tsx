@@ -159,7 +159,7 @@ afterEach(() => {
 });
 
 describe("the breach page", () => {
-  it("puts closing and the facts above the tabs, and opens on the duties", async () => {
+  it("opens on the duties, with closing and the facts under them", async () => {
     serve(breach());
     const { user } = render(<BreachPage />);
 
@@ -179,7 +179,7 @@ describe("the breach page", () => {
       "Activity",
     ]);
     expect(within(tabs).getByRole("tab", { name: /Duties/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("columnheader", { name: "Due" })).toBeVisible();
+    expect(screen.getAllByText("Due")[0]).toBeVisible();
     // Not validated yet: the next step names the validation, which starts the
     // clocks, and opens its tab (2026-11-13: the bar a rights request has).
     const next = screen.getByRole("region", { name: "Next step" });
@@ -316,7 +316,7 @@ describe("the breach page", () => {
     });
 
     expect(queryClient.getQueryState(keys.breach.detail(UUID))?.status).toBe("error");
-    expect(screen.queryByText("Could not load this incident")).not.toBeInTheDocument();
+    expect(screen.queryByText("The service is not answering")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close the breach" })).toBeInTheDocument();
   });
 
@@ -329,7 +329,7 @@ describe("the breach page", () => {
     );
     render(<BreachPage />);
 
-    expect(await screen.findByText("Could not load this incident")).toBeInTheDocument();
+    expect(await screen.findByText("The service is not answering")).toBeInTheDocument();
   });
 
   it("says the breach's trail has its tickets too, and still goes to one ticket's own from Activity", async () => {
@@ -345,8 +345,7 @@ describe("the breach page", () => {
     window.history.replaceState(null, "", "/#activity");
     render(<BreachPage />);
 
-    // 2026-11-12: a ticket assigned, answered or re-dated is on the breach's trail.
-    expect(await screen.findByText(/every ticket - assigned, answered, or its\s+date changed/)).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Each ticket's trail" })).toBeVisible();
     const whole = new URL(
       screen.getAllByRole("link", { name: "Audit trail" })[0]!.getAttribute("href") ?? "",
       "http://cmp.local",
@@ -362,12 +361,5 @@ describe("the breach page", () => {
     expect(href.searchParams.get("entity")).toBe(TICKET);
     // No name in an address.
     expect(href.searchParams.get("label")).not.toContain("Arun");
-  });
-
-  it("keeps the hidden Actions heading inside the duties table, or the page scrolls sideways on a phone", async () => {
-    serve(breach());
-    render(<BreachPage />);
-
-    expect(await screen.findByRole("columnheader", { name: "Actions" })).toHaveClass("relative");
   });
 });

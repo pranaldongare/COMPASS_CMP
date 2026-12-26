@@ -9,11 +9,12 @@
  */
 "use client";
 
-import { FileUp, ListChecks } from "lucide-react";
+import { Download, FileUp, ListChecks } from "lucide-react";
 import * as React from "react";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Alert, Button, Field, Textarea } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import { downloadConsentRecordsByIds } from "@/features/consent/api";
 import { useCanDownloadRecords } from "@/features/consent/components/consent-record";
 import { consentIdsIn } from "@/features/consent/consent-ids";
@@ -31,12 +32,13 @@ export function ConsentRecordsById() {
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         <ListChecks className="size-4" />
-        By consent IDs
+        <ShortLabel short="Choose by ID">By consent IDs</ShortLabel>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
+          icon={Download}
           title="Download consent records by ID"
-          description="Paste the consent IDs, or upload a list. You get one PDF per consent in a ZIP, with a manifest."
+          description="One PDF for each consent, in a ZIP."
           size="lg"
         >
           <ByIdForm onDone={() => setOpen(false)} />
@@ -102,7 +104,7 @@ function ByIdForm({ onDone }: { onDone: () => void }) {
         (count > LIMIT ? `. At most ${LIMIT} at a time: split the list.` : ".");
 
   return (
-    <div className="space-y-4">
+    <div className="form-stack">
       <Field label="Consent IDs" hint={hint}>
         {(props) => (
           <Textarea
@@ -169,7 +171,7 @@ function ByIdForm({ onDone }: { onDone: () => void }) {
         </Alert>
       )}
 
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>
@@ -183,7 +185,7 @@ function ByIdForm({ onDone }: { onDone: () => void }) {
             ? `Download ${count} record${count === 1 ? "" : "s"} (ZIP)`
             : "Download (ZIP)"}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }

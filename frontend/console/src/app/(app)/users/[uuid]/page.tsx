@@ -20,38 +20,38 @@ import {
   ArrowLeft,
   BadgeCheck,
   Building2,
+  CalendarClock,
   CalendarDays,
+  FolderTree,
   Hash,
   History as HistoryIcon,
   IdCard,
   LayoutGrid,
+  Mail,
   Pencil,
+  Phone,
   Tags,
+  UserPen,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Nothing,
+  Row,
+  Rows,
+  Section,
+} from "@/components/layout/record-body";
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Mono,
-  Skeleton,
-  Table,
-  Td,
-  Th,
-  Tr,
-} from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import { Button, Skeleton, Table, Td, Tr } from "@/components/ui/primitives";
 import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
@@ -77,16 +77,13 @@ export default function UserDetailPage() {
   const isAdmin = me?.role === "admin";
   const account = useAccountActions();
 
-  if (user.error) {
+  if (user.error && (!user.data || !user.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Account" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this account">
-          {user.error.isForbidden
-            ? "You don't have access to this record."
-            : user.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={user.error}
+        what="account"
+        back={{ href: "/users", label: "All accounts" }}
+      />
     );
   }
   if (user.isLoading || !user.data) {
@@ -115,15 +112,12 @@ export default function UserDetailPage() {
       <PageHeader heading={false} title={u.full_name} breadcrumb={<BackLink />} />
       <RecordHeader
         icon={UserRound}
+        person={u.full_name}
         title={u.full_name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Account
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Account</span>
             <StatusBadge kind="user" value={u.status} />
-            <StatusBadge kind="role" value={u.role} dot={false} />
-            {(u.email ?? u.mobile) && <span>{u.email ?? u.mobile}</span>}
           </>
         }
         actions={
@@ -137,7 +131,10 @@ export default function UserDetailPage() {
                 </Button>
                 {/* The register's row menu, as buttons; the destructive one last. */}
                 {[...account.actionsFor(u)]
-                  .sort((a, b) => Number(Boolean(a.destructive)) - Number(Boolean(b.destructive)))
+                  .sort(
+                    (a, b) =>
+                      Number(Boolean(a.destructive)) - Number(Boolean(b.destructive)),
+                  )
                   .map((a) => (
                     <Button
                       key={a.label}
@@ -155,19 +152,17 @@ export default function UserDetailPage() {
           </>
         }
         facts={[
-          { label: "Role", value: statusLabel("role", u.role), icon: BadgeCheck, tint: 0 },
+          { label: "Role", value: statusLabel("role", u.role), icon: BadgeCheck },
           {
             label: "Person type",
             value: u.person_type ? humanise(u.person_type) : "Not set",
             icon: IdCard,
-            tint: 1,
           },
           collects
             ? {
                 label: "Collects for",
                 value: `${processors.length} ${processors.length === 1 ? "processor" : "processors"}`,
                 icon: Building2,
-                tint: 2,
                 href: "#collects",
               }
             : runs
@@ -175,21 +170,20 @@ export default function UserDetailPage() {
                   label: "Categories",
                   value: `${categories.length} ${categories.length === 1 ? "category" : "categories"}`,
                   icon: Tags,
-                  tint: 2,
                   href: "#categories",
                 }
               : {
                   label: "Organisation id",
                   value: u.organization_id ?? "None",
                   icon: Hash,
-                  tint: 2,
                 },
           {
             label: "Registered",
             value: formatDate(u.created_at),
             icon: CalendarDays,
-            tint: 3,
           },
+          { label: "Email", value: u.email ?? "None", icon: Mail },
+          { label: "Mobile", value: u.mobile ?? "None", icon: Phone },
         ]}
       />
 
@@ -199,7 +193,7 @@ export default function UserDetailPage() {
         label="Account sections"
         layout="underline"
       >
-        <TabList>
+        <TabList className="tabs-line">
           <Tab value="overview" icon={LayoutGrid}>
             Overview
           </Tab>
@@ -218,50 +212,41 @@ export default function UserDetailPage() {
           </Tab>
         </TabList>
 
-        <TabPanel value="overview">
-          <Card>
-            <CardHeader>
-              <CardTitle>The account</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <DescriptionList>
-                <DescriptionItem term="Person ID">
-                  <Mono>{u.person_no ?? "—"}</Mono>
-                </DescriptionItem>
-                <DescriptionItem term="Name">{u.full_name}</DescriptionItem>
-                <DescriptionItem term="Email">{u.email ?? "None"}</DescriptionItem>
-                <DescriptionItem term="Mobile">{u.mobile ?? "None"}</DescriptionItem>
-                <DescriptionItem term="Username">{u.username ?? "None"}</DescriptionItem>
-                <DescriptionItem term="Organisation id">
-                  {u.organization_id ?? "None"}
-                </DescriptionItem>
-                <DescriptionItem term="Role">
-                  <StatusBadge kind="role" value={u.role} dot={false} />
-                </DescriptionItem>
-                {/* ADR 0032: whose records this account reads. */}
-                <DescriptionItem term="Office">
-                  {u.office_name ?? "Across both offices"}
-                </DescriptionItem>
-                <DescriptionItem term="Person type">
-                  {u.person_type ? humanise(u.person_type) : "Not set"}
-                </DescriptionItem>
-                <DescriptionItem term="Registered">
-                  {formatDateTime(u.created_at)}
-                </DescriptionItem>
-                <DescriptionItem term="Last changed">
-                  {formatDateTime(u.updated_at)}
-                </DescriptionItem>
-              </DescriptionList>
-            </CardBody>
-          </Card>
+        <TabPanel value="overview" className="rb-body">
+          {/* Email, mobile, role and person type are in the head's card. */}
+          <Section icon={IdCard} title="The account">
+            <Facts columns={3}>
+              <FactOf icon={Hash} label="Person ID">
+                {u.person_no ?? "—"}
+              </FactOf>
+              <FactOf icon={UserRound} label="Username">
+                {u.username ?? "None"}
+              </FactOf>
+              <FactOf icon={BadgeCheck} label="Organisation ID">
+                {u.organization_id ?? "None"}
+              </FactOf>
+              {/* ADR 0032: whose records this account reads. */}
+              <FactOf icon={Building2} label="Office">
+                {u.office_name ?? "Across both offices"}
+              </FactOf>
+              <FactOf icon={CalendarDays} label="Registered">
+                {formatDateTime(u.created_at)}
+              </FactOf>
+              <FactOf icon={CalendarClock} label="Last changed">
+                {formatDateTime(u.updated_at)}
+              </FactOf>
+            </Facts>
+          </Section>
         </TabPanel>
 
         {collects && (
-          <TabPanel value="collects">
-            <Card>
-              <CardHeader className="flex items-center justify-between gap-2">
-                <CardTitle>Collects for</CardTitle>
-                {isAdmin && (
+          <TabPanel value="collects" className="rb-body">
+            <Section
+              icon={Building2}
+              title="Collects for"
+              open
+              actions={
+                isAdmin && (
                   <Button
                     variant="secondary"
                     size="sm"
@@ -270,47 +255,37 @@ export default function UserDetailPage() {
                     <Pencil className="size-4" />
                     Change processors
                   </Button>
-                )}
-              </CardHeader>
-              <CardBody>
-                {!u.processors?.length ? (
-                  <p className="text-sm text-warning-text">
-                    No processor yet, so they see no data sources and cannot add one.
-                    {isAdmin
-                      ? " Click Change processors to say whom they collect for."
-                      : ""}
-                  </p>
-                ) : (
-                  <>
-                    <ul className="flex flex-wrap gap-1.5">
-                      {u.processors.map((p) => (
-                        <li key={p.processor_uuid}>
-                          <Link
-                            href={`/processors/${p.processor_uuid}`}
-                            className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-sm text-accent-text hover:bg-surface-hover"
-                          >
-                            {p.legal_name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-3 text-xs text-text-muted">
-                      They see these processors&apos; data sources and no others, and add
-                      new ones only under them.
-                    </p>
-                  </>
-                )}
-              </CardBody>
-            </Card>
+                )
+              }
+            >
+              {!u.processors?.length ? (
+                <Nothing icon={Building2}>
+                  No processor yet, so they see no data sources and cannot add one.
+                </Nothing>
+              ) : (
+                <Rows>
+                  {u.processors.map((p) => (
+                    <Row
+                      key={p.processor_uuid}
+                      icon={Building2}
+                      title={p.legal_name}
+                      href={`/processors/${p.processor_uuid}`}
+                    />
+                  ))}
+                </Rows>
+              )}
+            </Section>
           </TabPanel>
         )}
 
         {runs && (
-          <TabPanel value="categories">
-            <Card>
-              <CardHeader className="flex items-center justify-between gap-2">
-                <CardTitle>Runs activities in</CardTitle>
-                {isAdmin && (
+          <TabPanel value="categories" className="rb-body">
+            <Section
+              icon={Tags}
+              title="Runs activities in"
+              open
+              actions={
+                isAdmin && (
                   <Button
                     variant="secondary"
                     size="sm"
@@ -319,74 +294,62 @@ export default function UserDetailPage() {
                     <Pencil className="size-4" />
                     Change categories
                   </Button>
-                )}
-              </CardHeader>
-              <CardBody>
-                {categories.length === 0 ? (
-                  <p className="text-sm text-warning-text">
-                    No category yet, so they see no HR activity.
-                    {isAdmin ? " Click Change categories to assign them." : ""}
-                  </p>
-                ) : (
-                  <ul className="flex flex-wrap gap-1.5">
-                    {categories.map((c) => (
-                      <li key={c.category_uuid}>
-                        <Link
-                          href={`/hr-categories/${c.category_uuid}`}
-                          className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-sm text-accent-text hover:bg-surface-hover"
-                        >
-                          {c.category_code} · {c.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardBody>
-            </Card>
+                )
+              }
+            >
+              {categories.length === 0 ? (
+                <Nothing icon={Tags}>No category yet, so they see no HR activity.</Nothing>
+              ) : (
+                <Rows>
+                  {categories.map((c) => (
+                    <Row
+                      key={c.category_uuid}
+                      icon={Tags}
+                      title={c.name}
+                      line={c.category_code}
+                      href={`/hr-categories/${c.category_uuid}`}
+                    />
+                  ))}
+                </Rows>
+              )}
+            </Section>
           </TabPanel>
         )}
 
-        <TabPanel value="history">
-          <Card>
-            <CardHeader>
-              <CardTitle>Person type, over time</CardTitle>
-            </CardHeader>
-            <CardBody>
-              {history.isLoading ? (
-                <Skeleton className="h-16" />
-              ) : changes.length === 0 ? (
-                <p className="text-sm text-text-muted">
-                  Never changed since the account was made.
-                </p>
-              ) : (
-                <Table>
-                  <caption className="sr-only">
-                    How this account&apos;s person type changed
-                  </caption>
-                  <thead>
-                    <tr>
-                      <Th>When</Th>
-                      <Th>From</Th>
-                      <Th>To</Th>
-                      <Th>By</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {changes.map((c) => (
-                      <Tr key={c.history_uuid}>
-                        <Td className="whitespace-nowrap text-text-muted">
-                          {formatDateTime(c.changed_at)}
-                        </Td>
-                        <Td>{c.from_type ? humanise(c.from_type) : "Not set"}</Td>
-                        <Td>{humanise(c.to_type)}</Td>
-                        <Td className="text-text-muted">{c.changed_by_name}</Td>
-                      </Tr>
-                    ))}
-                  </tbody>
-                </Table>
-              )}
-            </CardBody>
-          </Card>
+        <TabPanel value="history" className="rb-body">
+          <Section icon={HistoryIcon} title="Person type, over time" open>
+            {history.isLoading ? (
+              <Skeleton className="h-16" />
+            ) : changes.length === 0 ? (
+              <Nothing icon={HistoryIcon}>Never changed since the account was made</Nothing>
+            ) : (
+              <Table>
+                <caption className="sr-only">
+                  How this account&apos;s person type changed
+                </caption>
+                <thead>
+                  <tr>
+                    <Th>When</Th>
+                    <Th>From</Th>
+                    <Th>To</Th>
+                    <Th>By</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {changes.map((c) => (
+                    <Tr key={c.history_uuid}>
+                      <Td className="whitespace-nowrap text-text-muted">
+                        {formatDateTime(c.changed_at)}
+                      </Td>
+                      <Td>{c.from_type ? humanise(c.from_type) : "Not set"}</Td>
+                      <Td>{humanise(c.to_type)}</Td>
+                      <Td className="text-text-muted">{c.changed_by_name}</Td>
+                    </Tr>
+                  ))}
+                </tbody>
+              </Table>
+            )}
+          </Section>
         </TabPanel>
       </Tabs>
 
@@ -394,7 +357,7 @@ export default function UserDetailPage() {
         open={settingProcessors}
         onOpenChange={(o) => !o && setSettingProcessors(false)}
       >
-        <DialogContent title="Processors they collect for" size="lg">
+        <DialogContent icon={Building2} title="Processors they collect for" size="lg">
           {settingProcessors && (
             <ProcessorsForm user={u} onDone={() => setSettingProcessors(false)} />
           )}
@@ -405,7 +368,11 @@ export default function UserDetailPage() {
         open={settingCategories}
         onOpenChange={(o) => !o && setSettingCategories(false)}
       >
-        <DialogContent title="Categories they run activities in" size="lg">
+        <DialogContent
+          icon={FolderTree}
+          title="Categories they run activities in"
+          size="lg"
+        >
           {settingCategories && (
             <UserCategoriesForm user={u} onDone={() => setSettingCategories(false)} />
           )}
@@ -413,7 +380,7 @@ export default function UserDetailPage() {
       </Dialog>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>
-        <DialogContent title="Edit account" size="lg">
+        <DialogContent icon={UserPen} title="Edit account" size="lg">
           {editing && <UserForm user={u} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

@@ -10,6 +10,7 @@ import { ActivityWizard } from "@/features/hr-activities/components/activity-wiz
 import { render, screen } from "@/test/render";
 import { API, server } from "@/test/server";
 import type { ActivityOptionCategory } from "@/types";
+import { pasteInto } from "@/test/rich";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn() }),
@@ -89,11 +90,15 @@ describe("ActivityWizard", () => {
     await user.click(screen.getByRole("button", { name: "Next" }));
 
     await user.type(screen.getByLabelText(/Activity name/), "Wellness week");
-    await user.type(screen.getByLabelText(/Description/), "x".repeat(41));
+    pasteInto(await screen.findByRole("textbox", { name: /Description/ }), {
+      text: "x".repeat(41),
+    });
     expect(screen.getByText("41 / 40")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-    await user.clear(screen.getByLabelText(/Description/));
-    await user.type(screen.getByLabelText(/Description/), "Four lunchtime sessions.");
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    pasteInto(screen.getByRole("textbox", { name: /Description/ }), {
+      text: "Four lunchtime sessions.",
+    });
     await user.click(screen.getByRole("button", { name: "Next" }));
 
     await user.click(screen.getByRole("button", { name: "Create the activity" }));
@@ -101,7 +106,7 @@ describe("ActivityWizard", () => {
     expect(sent).toMatchObject({
       purpose_uuids: [SESSIONS, SURVEY],
       name: "Wellness week",
-      description: "Four lunchtime sessions.",
+      description: "<p>Four lunchtime sessions.</p>",
       audience_mode: "sso",
     });
   });

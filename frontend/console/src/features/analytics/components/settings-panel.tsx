@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { Pencil, RotateCcw } from "lucide-react";
+import { Crosshair, Gauge, Pencil, RotateCcw, ShieldCheck } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -17,22 +17,19 @@ import {
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
-
+import { useLocalStack, usePaged } from "@/components/data-display/pager";
+import { Fact, RecordCard, When } from "@/components/data-display/record-card";
+import { RowActions } from "@/components/data-display/row-actions";
+import { FormGrid } from "@/components/forms/layout";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
-  Badge,
   Button,
   Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
+  EmptyState,
   Field,
   Input,
   Skeleton,
-  Table,
-  Td,
-  Th,
-  Tr,
 } from "@/components/ui/primitives";
 import { errorText, formatValue } from "@/features/analytics/format";
 import {
@@ -70,7 +67,19 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
   const [group, setGroup] = useFilterParam("target_group");
   const [changed, setChanged] = useFilterParam("target_changed");
 
-  if (settings.isLoading) return <Skeleton className="h-60" />;
+  const data = settings.data;
+  const all = data?.targets ?? [];
+  const groups = [...new Set(all.map((t) => t.group))];
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const targets = all.filter((t) => {
+    if (group && t.group !== group) return false;
+    if (changed && !t.customised) return false;
+    const hay = `${t.title} ${t.group}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  const { shown, foot } = usePaged(targets, useLocalStack());
+
+  if (settings.isLoading) return <Skeleton className="h-60 rounded-2xl" />;
   if (settings.isError) {
     return (
       <Alert tone="danger" title="Could not load the settings">
@@ -78,15 +87,6 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
       </Alert>
     );
   }
-  const data = settings.data!;
-  const groups = [...new Set(data.targets.map((t) => t.group))];
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const targets = data.targets.filter((t) => {
-    if (group && t.group !== group) return false;
-    if (changed && !t.customised) return false;
-    const hay = `${t.title} ${t.group}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
 
   async function backToDefault(t: MetricTarget) {
     try {
@@ -97,145 +97,134 @@ export function SettingsPanel({ canWrite }: { canWrite: boolean }) {
     }
   }
 
+  const edited = all.find((t) => t.key === editing);
   return (
-    <div className="space-y-6">
-      <ThresholdCard
-        value={data.small_number_threshold}
-        updatedAt={data.updated_at}
-        updatedBy={data.updated_by_name}
+    <>
+      <Threshold
+        value={data!.small_number_threshold}
+        updatedAt={data!.updated_at}
+        updatedBy={data!.updated_by_name}
         canWrite={canWrite}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Targets</CardTitle>
-          <p className="mt-0.5 text-xs text-text-muted">
-            A figure is On target at its target, Watch between the target and the amber
-            line, and Off target beyond it. Leave the amber line empty to have none.
-          </p>
-          <div className="mt-3">
-            <FilterBar>
-              <SearchBox
-                label="Search"
-                value={find}
-                placeholder="A figure"
-                onSubmit={setFind}
-              />
-              <FilterSelect
-                label="Group"
-                value={group}
-                onChange={setGroup}
-                allLabel="Every group"
-                options={groups.map((g) => ({ value: g, label: g }))}
-              />
-              <FilterSelect
-                label="Changed"
-                value={changed}
-                onChange={setChanged}
-                allLabel="Default or changed"
-                options={[{ value: "1", label: "Changed from the default" }]}
-              />
-            </FilterBar>
+      <h2 className="mt-6 mb-3 flex items-center gap-2 px-1 text-sm font-semibold text-accent-text">
+        <Crosshair className="size-4" aria-hidden="true" />
+        Targets
+      </h2>
+      <div className="mb-4">
+        <FilterBar>
+          <SearchBox
+            label="Search"
+            value={find}
+            placeholder="A figure"
+            onSubmit={setFind}
+          />
+          <FilterSelect
+            label="Group"
+            value={group}
+            onChange={setGroup}
+            allLabel="Every group"
+            options={groups.map((g) => ({ value: g, label: g }))}
+          />
+          <FilterSelect
+            label="Changed"
+            value={changed}
+            onChange={setChanged}
+            allLabel="Default or changed"
+            options={[{ value: "1", label: "Changed from the default" }]}
+          />
+        </FilterBar>
+      </div>
+      {targets.length === 0 ? (
+        <Card className="rounded-2xl">
+          <EmptyState title="No target matches" />
+        </Card>
+      ) : (
+        <>
+          <div className="record-list" aria-label="Targets">
+            {shown.map((t) => {
+              const aim = t.higher_is_better ? "min" : "max";
+              return (
+                <RecordCard
+                  key={t.key}
+                  icon={Crosshair}
+                  title={t.title}
+                  nameWidth={17}
+                  flags={t.customised && <span className="flag">Changed</span>}
+                  line={t.group}
+                  lineWidth={[9, 12]}
+                  cols={[
+                    [9, 12],
+                    [9, 12],
+                  ]}
+                  endWidth={canWrite ? 4.2 : 0}
+                  end={
+                    canWrite && (
+                      <RowActions
+                        onCard
+                        label={`Actions for ${t.title}`}
+                        actions={[
+                          {
+                            label: "Edit",
+                            icon: Pencil,
+                            onSelect: () => setEditing(t.key),
+                          },
+                          ...(t.customised
+                            ? [
+                                {
+                                  label: "Use the default",
+                                  icon: RotateCcw,
+                                  onSelect: () => backToDefault(t),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
+                    )
+                  }
+                  details={[
+                    ["Group", t.group],
+                    ["Counted in", UNIT[t.unit] ?? t.unit],
+                    ["Better when", t.higher_is_better ? "Higher" : "Lower"],
+                    ["Target", formatValue(t.target, t.unit)],
+                    ["Watch from", formatValue(t.amber, t.unit)],
+                    ["Default", pair(t.default_target, t.default_amber, t.unit)],
+                    ["Changed by", t.customised && t.updated_by_name],
+                    [
+                      "Changed",
+                      t.customised ? <When key="u" at={t.updated_at} /> : "Never",
+                    ],
+                  ]}
+                >
+                  <Fact label="Watch from" lead="Watch from">
+                    {t.amber === null || t.amber === t.target
+                      ? "None"
+                      : formatValue(t.amber, t.unit)}
+                  </Fact>
+                  {/* Last, for a phone has room for the last one alone. */}
+                  <Fact label="Target" lead={`Target ${aim}`}>
+                    {formatValue(t.target, t.unit)}
+                  </Fact>
+                </RecordCard>
+              );
+            })}
           </div>
-        </CardHeader>
-        <Table aria-label="Targets">
-          <thead>
-            <tr>
-              <Th>Figure</Th>
-              <Th>Unit</Th>
-              <Th>Default</Th>
-              <Th>In force</Th>
-              <Th>Changed</Th>
-              <Th>
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {targets.length === 0 && (
-              <Tr>
-                <Td colSpan={6} className="text-sm text-text-muted">
-                  No target matches.
-                </Td>
-              </Tr>
-            )}
-            {targets.map((t) =>
-              editing === t.key ? (
-                <TargetEditRow key={t.key} target={t} onDone={() => setEditing(null)} />
-              ) : (
-                <Tr key={t.key}>
-                  <Td>
-                    <p className="font-medium text-text">{t.title}</p>
-                    <p className="text-xs text-text-subtle">
-                      {t.group} ·{" "}
-                      {t.higher_is_better ? "higher is better" : "lower is better"}
-                    </p>
-                  </Td>
-                  <Td>{UNIT[t.unit] ?? t.unit}</Td>
-                  <Td className="tabular whitespace-nowrap">
-                    {pair(t.default_target, t.default_amber, t.unit)}
-                  </Td>
-                  <Td className="tabular whitespace-nowrap">
-                    {pair(t.target, t.amber, t.unit)}
-                    {t.customised && (
-                      <Badge tone="accent" className="ml-2">
-                        Customised
-                      </Badge>
-                    )}
-                  </Td>
-                  <Td className="text-xs text-text-muted">
-                    {t.customised ? (
-                      <>
-                        {t.updated_by_name ?? "—"}
-                        <br />
-                        {formatDateTime(t.updated_at)}
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </Td>
-                  <Td>
-                    {canWrite && (
-                      <div className="flex justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          onClick={() => setEditing(t.key)}
-                          aria-label={`Edit the target of ${t.title}`}
-                        >
-                          <Pencil className="size-4" aria-hidden="true" />
-                          Edit
-                        </Button>
-                        {t.customised && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => backToDefault(t)}
-                            aria-label={`Use the default target for ${t.title}`}
-                          >
-                            <RotateCcw className="size-4" aria-hidden="true" />
-                            Use default
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </Td>
-                </Tr>
-              ),
-            )}
-          </tbody>
-        </Table>
-      </Card>
-    </div>
+          {foot}
+        </>
+      )}
+
+      <Dialog open={edited !== undefined} onOpenChange={() => setEditing(null)}>
+        {edited && (
+          <DialogContent icon={Gauge} title={edited.title}>
+            <TargetForm key={edited.key} target={edited} onDone={() => setEditing(null)} />
+          </DialogContent>
+        )}
+      </Dialog>
+    </>
   );
 }
 
-function TargetEditRow({
-  target: t,
-  onDone,
-}: {
-  target: MetricTarget;
-  onDone: () => void;
-}) {
+function TargetForm({ target: t, onDone }: { target: MetricTarget; onDone: () => void }) {
   const [target, setTarget] = React.useState(t.target === null ? "" : String(t.target));
   const [amber, setAmber] = React.useState(t.amber === null ? "" : String(t.amber));
   const [errors, setErrors] = React.useState<Record<string, string>>({});
@@ -267,75 +256,57 @@ function TargetEditRow({
   }
 
   return (
-    <Tr>
-      <Td colSpan={6}>
-        <form
-          method="post"
-          onSubmit={submit}
-          aria-label={`Target of ${t.title}`}
-          className="space-y-3 py-1"
+    <form method="post" onSubmit={submit} aria-label={`Target of ${t.title}`}>
+      <FormGrid>
+        <Field
+          label={`Target${unit ? ` (${unit.trim()})` : ""}`}
+          error={errors.target}
+          hint={t.higher_is_better ? "Higher is better" : "Lower is better"}
+          required
         >
-          <p className="font-medium text-text">
-            {t.title}{" "}
-            <span className="text-xs font-normal text-text-subtle">
-              (
-              {t.higher_is_better
-                ? "higher is better: amber sits below the target"
-                : "lower is better: amber sits above the target"}
-              )
-            </span>
-          </p>
-          <div className="grid gap-3 sm:grid-cols-[12rem_12rem_auto] sm:items-start">
-            <Field
-              label={`Target${unit ? ` (${unit.trim()})` : ""}`}
-              error={errors.target}
-              required
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="any"
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                />
-              )}
-            </Field>
-            <Field
-              label={`Amber line${unit ? ` (${unit.trim()})` : ""}`}
-              error={errors.amber}
-              hint={`Default ${pair(t.default_target, t.default_amber, t.unit)}`}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="any"
-                  value={amber}
-                  onChange={(e) => setAmber(e.target.value)}
-                />
-              )}
-            </Field>
-            <div className="flex gap-2 sm:pt-6">
-              <Button type="submit" variant="primary" size="md" loading={save.isPending}>
-                Save
-              </Button>
-              <Button type="button" variant="ghost" onClick={onDone}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </form>
-      </Td>
-    </Tr>
+          {(p) => (
+            <Input
+              {...p}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label={`Amber line${unit ? ` (${unit.trim()})` : ""}`}
+          error={errors.amber}
+          hint={`Default ${pair(t.default_target, t.default_amber, t.unit)}`}
+        >
+          {(p) => (
+            <Input
+              {...p}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={amber}
+              onChange={(e) => setAmber(e.target.value)}
+            />
+          )}
+        </Field>
+      </FormGrid>
+      <DialogFooter>
+        <Button type="button" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary" loading={save.isPending}>
+          Save
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
 
-function ThresholdCard({
+function Threshold({
   value,
   updatedAt,
   updatedBy,
@@ -372,61 +343,62 @@ function ThresholdCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Small-number threshold</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <p className="mb-4 max-w-2xl text-sm text-text-muted">
-          A count of fewer people than this is withheld, everywhere a figure is shown or a
-          report is made: it reads &ldquo;&lt; {value}&rdquo;, so nobody can be picked out
-          of a small number. 1 withholds nothing.
-          {updatedBy && (
-            <>
-              {" "}
-              Last changed by {updatedBy}, {formatDateTime(updatedAt)}.
-            </>
-          )}
-        </p>
-        {canWrite ? (
-          <form
-            method="post"
-            onSubmit={submit}
-            className="flex flex-wrap items-start gap-3"
-            aria-label="Small-number threshold"
-          >
-            <div className="w-40">
-              <Field label="Threshold" error={error} hint="1 to 100 people">
-                {(p) => (
-                  <Input
-                    {...p}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={100}
-                    step={1}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                  />
-                )}
-              </Field>
-            </div>
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-6"
-              loading={save.isPending}
-              disabled={draft === String(value)}
-            >
-              Save threshold
-            </Button>
-          </form>
-        ) : (
-          <p className="text-sm">
-            Threshold: <span className="tabular font-semibold">{value}</span>
+    <Card className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl px-[18px] py-4">
+      <div className="flex min-w-64 flex-1 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"
+        >
+          <ShieldCheck className="size-4" />
+        </span>
+        <div>
+          <h2 className="text-sm font-semibold text-accent-text">Small-number threshold</h2>
+          <p className="mt-0.5 text-xs text-text-muted">
+            Smaller counts are shown as &ldquo;&lt; {value}&rdquo;
+            {updatedBy && ` · ${updatedBy}, ${formatDateTime(updatedAt)}`}
           </p>
-        )}
-      </CardBody>
+        </div>
+      </div>
+      {canWrite ? (
+        <form
+          method="post"
+          onSubmit={submit}
+          className="flex flex-wrap items-start gap-3"
+          aria-label="Small-number threshold"
+        >
+          <div className="w-40">
+            <Field
+              label="Threshold"
+              error={error}
+              hint="1 to 100 people. 1 withholds nothing."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={100}
+                  step={1}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+              )}
+            </Field>
+          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            className="mt-7"
+            loading={save.isPending}
+            disabled={draft === String(value)}
+          >
+            Save threshold
+          </Button>
+        </form>
+      ) : (
+        <p className="tabular text-4xl leading-none font-bold text-text">{value}</p>
+      )}
     </Card>
   );
 }

@@ -11,10 +11,16 @@
  */
 "use client";
 
-import { AlertTriangle, Upload } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, FileSpreadsheet, FileUp, Upload } from "lucide-react";
 import * as React from "react";
 
+import {
+  CountFact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -26,13 +32,13 @@ import {
 import { ImportWizard } from "@/features/exchange/components";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Button } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import { useImports } from "@/features/exchange";
 import { useEnums } from "@/features/meta";
 import { useAuth } from "@/providers";
 import type { ImportBatch } from "@/types";
-import { formatDateTime } from "@/lib/format";
 
 export default function ImportsPage() {
   const { me } = useAuth();
@@ -44,10 +50,8 @@ export default function ImportsPage() {
   const query = useImports({
     status: status || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
-
-  const partial = (query.data?.items ?? []).filter((b) => b.status === "partial");
 
   return (
     <>
@@ -58,22 +62,11 @@ export default function ImportsPage() {
           me?.writes.includes("import") ? (
             <Button variant="primary" onClick={() => setImporting(true)}>
               <Upload className="size-4" />
-              Import a manifest
+              <ShortLabel short="Import file">Import a manifest</ShortLabel>
             </Button>
           ) : null
         }
       />
-
-      {partial.length > 0 && (
-        <Alert tone="warning" title="Partially accepted batches" className="mb-4">
-          <p>
-            {partial.length} batch(es) accepted some rows and rejected others. Open
-            each one to see which rows failed and why, then re-submit a corrected
-            manifest — the import is idempotent, so the accepted rows will not
-            duplicate.
-          </p>
-        </Alert>
-      )}
 
       <FilterBar>
         <FilterSelect
@@ -92,7 +85,6 @@ export default function ImportsPage() {
         query={query}
         stack={stack}
         caption="Import batches in scope"
-        columns={["File", "Source", "Project", "Status", "Rows", "Received"]}
         keyOf={(b) => b.batch_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -100,56 +92,53 @@ export default function ImportsPage() {
           description:
             "Validate a manifest first; only submit it for real once the dry run comes back clean.",
         }}
+        asList
         row={(b) => (
-          <Tr className={b.status === "partial" ? "bg-warning-subtle/40" : undefined}>
-            <Td>
-              <Link
-                href={`/imports/${b.batch_uuid}`}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {b.file_name}
-              </Link>
-            </Td>
-            <Td>
-              <span className="font-mono text-xs text-text-muted">{b.source_code}</span>
-            </Td>
-            <Td>
-              {b.project_uuid ? (
-                <Link
-                  href={`/projects/${b.project_uuid}`}
-                  className="text-text-muted hover:text-text hover:underline"
-                >
-                  {b.project_name}
-                </Link>
-              ) : (
-                <span className="text-xs text-text-subtle">—</span>
-              )}
-            </Td>
-            <Td>
-              <StatusBadge kind="batch" value={b.status} />
-            </Td>
-            <Td className="tabular text-text-muted">
-              {b.accepted_rows} of {b.declared_rows}
-              {b.rejected_rows > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-xs text-danger-text">
-                  <AlertTriangle className="size-3" aria-hidden="true" />
-                  {b.rejected_rows} rejected
+          <RecordCard
+            icon={FileSpreadsheet}
+            title={b.project_name ?? b.file_name}
+            href={`/imports/${b.batch_uuid}`}
+            flags={
+              b.rejected_rows > 0 && (
+                <span className="flag is-late">
+                  <AlertTriangle aria-hidden="true" /> {b.rejected_rows} rejected
                 </span>
-              )}
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(b.received_at)}
-            </Td>
-          </Tr>
+              )
+            }
+            code={b.source_code}
+            codeWidth={7.5}
+            line={b.project_name && b.file_name}
+            nameWidth={14.5}
+            lineWidth={12}
+            cols={[9, 6.5, [9.25, 12]]}
+            details={[
+              ["File", b.file_name],
+              ["Source", b.source_code],
+              ["Project", b.project_name],
+              ["Received", <When key="r" at={b.received_at} />],
+              ["Rows in the file", b.declared_rows],
+              ["Rows accepted", b.accepted_rows],
+              ["Rows rejected", b.rejected_rows],
+              ["Status", statusLabel("batch", b.status)],
+            ]}
+            openLabel="Open import"
+          >
+            <CountFact
+              value={b.accepted_rows}
+              total={b.declared_rows}
+              one="row accepted"
+              many="rows accepted"
+            />
+            <StateFact>
+              <StatusBadge kind="batch" value={b.status} />
+            </StateFact>
+            <WhenFact at={b.received_at} label="Received" />
+          </RecordCard>
         )}
       />
 
       <Dialog open={importing} onOpenChange={setImporting}>
-        <DialogContent
-          title="Import a manifest"
-          description="Check your file for errors before importing. Validation does not save any records."
-          size="lg"
-        >
+        <DialogContent icon={FileUp} title="Import a manifest" size="lg">
           <ImportWizard onDone={() => setImporting(false)} />
         </DialogContent>
       </Dialog>

@@ -7,6 +7,35 @@ as a release yet.
 
 ## [Unreleased]
 
+### Changed (2026-12-26): new design for the console and the portal
+- Both apps take the SPARC redesign: layout, navigation, record cards in place
+  of tables, dashboards and analytics boards, forms, sign-in, and phone
+  screens. The typeface is Figtree, served by the apps. Staff can choose a
+  colour theme on their account card, kept in the browser as `cmp-tint`.
+- No change to the API, the database, sign-in or who may do what.
+- Formatted text (ADR 0052) works in the new forms and pages, and the warnings
+  about what an action does (CERT-In duties, date changes, thresholds,
+  retiring a purpose) are kept in full.
+- Analytics boards show a withheld small count as "< 5" (or the threshold set),
+  never as 0, and a figure can be found by its words or by being off target.
+
+### Fixed (2026-12-26)
+- "Clear filters" is no longer put away behind "More filters".
+- The dashboard's "Versions in draft" opens the notice templates (was a 404).
+
+### Added (2026-12-24): formatting is kept, as in Word (ADR 0052)
+- Pasting from Word (or Google Docs, or a web page) into a notice template, a
+  notice text, a locked text or a project description keeps bold, italic,
+  underline, strikethrough, highlight, headings, alignment, indents, lists,
+  links and tables. The boxes have a toolbar for the same.
+- A purpose's description and what it allows, its narrowing on a notice, and an
+  HR activity's description keep bold, italic, underline and lists.
+- An uploaded `.docx` notice keeps the same formatting. The portal shows the
+  notice with it, and so does the consent record PDF.
+- The hash covers formatting, so a formatting change clears a language's
+  approval. Notices already saved keep their text and hash. Migration 0080
+  raises the limit on a stored activity description.
+
 ### Fixed (2026-12-17): platform-wide review
 A read of every area of the platform found 64 defects; all are fixed, each
 with a regression test.

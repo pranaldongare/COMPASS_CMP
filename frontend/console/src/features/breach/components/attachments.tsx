@@ -14,6 +14,8 @@ import { Download, Paperclip, Plus, X } from "lucide-react";
 import * as React from "react";
 
 import { FileInput } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -80,14 +82,10 @@ export function AttachmentRows({
   const update = (key: number, change: Partial<PendingAttachment>) =>
     onChange(rows.map((r) => (r.key === key ? { ...r, ...change } : r)));
   return (
-    <fieldset className="space-y-2">
-      <legend className="mb-1 text-sm font-medium">Attachments</legend>
-      <p className="text-xs text-text-muted">
-        Optional: the email that reported it, a screenshot, a chat or a log - kept with the incident as evidence. PDF,
-        images, text, saved emails (.eml, .msg) or Word; 25 MB each.
-      </p>
+    <fieldset className="field form-rows is-full">
+      <legend className="field-label">Attachments</legend>
       {rows.map((r, i) => (
-        <div key={r.key} className="grid items-end gap-2 sm:grid-cols-[1fr_9rem_auto]">
+        <div key={r.key} className="form-box field-with-button">
           <FileInput
             label={`File ${i + 1}`}
             accept={ATTACHMENT_ACCEPT}
@@ -133,6 +131,9 @@ export function AttachmentRows({
         <Paperclip className="size-4" />
         {rows.length ? "Attach another file" : "Attach a file"}
       </Button>
+      <p className="field-hint">
+        Optional. PDF, images, text, saved emails (.eml, .msg) or Word; 25 MB each.
+      </p>
     </fieldset>
   );
 }
@@ -180,10 +181,6 @@ export function AttachmentsCard({ breach }: { breach: Breach }) {
             <Paperclip className="mr-2 inline size-4" aria-hidden="true" />
             Attachments
           </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            The email that reported it, proofs, chats, logs - kept as evidence. A file is never replaced or removed;
-            every download is recorded on the audit trail.
-          </p>
         </div>
         {open && !adding && (
           <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
@@ -194,16 +191,8 @@ export function AttachmentsCard({ breach }: { breach: Breach }) {
       </CardHeader>
       <CardBody className="space-y-4">
         {adding && (
-          <div className="space-y-3 rounded-lg border border-border p-3">
-            <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
-              <FileInput
-                label="File"
-                accept={ATTACHMENT_ACCEPT}
-                maxBytes={ATTACHMENT_MAX_BYTES}
-                file={file}
-                onChange={setFile}
-                required
-              />
+          <div className="form-box form-stack">
+            <FormGrid>
               <Field label="What it is">
                 {(p) => (
                   <Select {...p} value={kind} onChange={(e) => setKind(e.target.value as BreachAttachmentKind)}>
@@ -215,18 +204,26 @@ export function AttachmentsCard({ breach }: { breach: Breach }) {
                   </Select>
                 )}
               </Field>
-            </div>
-            <Field label="Note" hint="Optional: what it is, in a few words">
-              {(p) => <Input {...p} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />}
-            </Field>
-            <div className="flex justify-end gap-2">
+              <Field label="Note" hint="Optional">
+                {(p) => <Input {...p} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />}
+              </Field>
+              <FileInput
+                label="File"
+                accept={ATTACHMENT_ACCEPT}
+                maxBytes={ATTACHMENT_MAX_BYTES}
+                file={file}
+                onChange={setFile}
+                required
+              />
+            </FormGrid>
+            <DialogFooter>
               <Button variant="ghost" size="sm" onClick={() => setAdding(false)}>
                 Cancel
               </Button>
               <Button variant="primary" size="sm" disabled={!file} loading={add.isPending} onClick={save}>
                 Attach
               </Button>
-            </div>
+            </DialogFooter>
           </div>
         )}
         {breach.attachments.length === 0 ? (
@@ -242,7 +239,7 @@ export function AttachmentsCard({ breach }: { breach: Breach }) {
                     <Badge tone="neutral" dot={false}>
                       {ATTACHMENT_KIND[a.kind]}
                     </Badge>
-                    <span className="break-all font-medium">{a.file_name}</span>
+                    <span className="wrap-anywhere font-medium">{a.file_name}</span>
                   </p>
                   {a.note && <p className="mt-0.5 text-sm text-text-muted">{a.note}</p>}
                   <p className="mt-0.5 text-xs text-text-subtle">

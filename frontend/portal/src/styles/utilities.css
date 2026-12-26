@@ -7,6 +7,21 @@
    of them.
    =========================================================================== */
 
+/* The portal's own look over the shared tokens (2026-12-25): the staff console's,
+   in files of the portal's own, since the console's are not shared. */
+@import "./portal-theme.css";
+@import "./portal-content.css";
+@import "./portal-fields.css";
+@import "./portal-errors.css";
+@import "./portal-pages.css";
+@import "./portal-list.css";
+@import "./portal-tints.css";
+@import "./portal-mint.css";
+@import "./brand.css";
+@import "./forms.css";
+@import "./devices.css";
+@import "./portal-phone.css";
+
 @layer utilities {
   .sr-only {
     position: absolute;

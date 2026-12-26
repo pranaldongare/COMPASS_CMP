@@ -9,10 +9,17 @@
  */
 "use client";
 
-import { Download } from "lucide-react";
-import Link from "next/link";
+import { Download, FileCheck2 } from "lucide-react";
 import * as React from "react";
 
+import {
+  Fact,
+  PersonFact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -21,12 +28,12 @@ import {
   useFilterParam,
 } from "@/components/data-display/resource-list";
 import { EmptyQueue } from "@/components/ui/graphics";
-import { Badge, Button, Mono, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Button, Mono } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { downloadApprovalProof, useAllApprovals } from "@/features/projects";
 import { ProjectFilter } from "@/features/projects/components";
 import type { ApprovalListRow } from "@/types";
-import { formatDate, formatDateTime, humanise, saveBlob, shortHash } from "@/lib/format";
+import { formatDateTime, humanise, saveBlob, shortHash } from "@/lib/format";
 import { useToast } from "@/providers";
 
 /**
@@ -48,7 +55,11 @@ function ApprovalsPageView() {
   // One project's approvals (2026-10-09).
   const [project, setProject] = useFilterParam("project");
 
-  const query = useAllApprovals({ project: project || undefined, cursor: stack.cursor, limit: 25 });
+  const query = useAllApprovals({
+    project: project || undefined,
+    cursor: stack.cursor,
+    limit: stack.limit,
+  });
 
   async function downloadProof(uuid: string, reference: string, recorded: string) {
     setBusy(uuid);
@@ -98,15 +109,6 @@ function ApprovalsPageView() {
         query={query}
         stack={stack}
         caption="Approvals across all projects in scope"
-        columns={[
-          "Reference",
-          "Project",
-          "Type",
-          "Approved on",
-          "Proof SHA-256",
-          "Uploaded",
-          "",
-        ]}
         keyOf={(a) => a.approval_uuid}
         empty={{
           illustration: <EmptyQueue />,
@@ -114,39 +116,35 @@ function ApprovalsPageView() {
           description:
             "A security approval and its proof are uploaded from the project itself, and are what let it leave draft for review.",
         }}
+        asList
         row={(a) => (
-          <Tr>
-            <Td className="font-mono text-xs font-medium">{a.reference_no}</Td>
-            <Td>
-              <Link
-                href={`/projects/${a.project_uuid}`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {a.project_name}
-              </Link>
-              <div className="mt-0.5">
-                <StatusBadge kind="project" value={a.project_status} dot={false} />
-              </div>
-            </Td>
-            <Td>
-              <Badge tone="accent" dot={false}>
-                {humanise(a.approval_type)}
-              </Badge>
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(a.approved_on)}
-            </Td>
-            <Td>
-              <Mono>{shortHash(a.proof_file_hash)}</Mono>
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(a.uploaded_at)}
-              <p className="mt-0.5 text-xs text-text-subtle">{a.uploaded_by_name}</p>
-            </Td>
-            <Td>
+          <RecordCard
+            icon={FileCheck2}
+            title={a.project_name}
+            href={`/projects/${a.project_uuid}`}
+            code={a.reference_no}
+            codeWidth={7.5}
+            line={humanise(a.approval_type)}
+            lineWidth={[6, 9]}
+            cols={[[9, 19.8], [0, 8.5], 8.75, 9.75]}
+            endWidth={5.75}
+            details={[
+              ["Type", humanise(a.approval_type)],
+              ["Reference", a.reference_no],
+              ["Approved on", <When key="a" at={a.approved_on} dateOnly />],
+              ["Project status", statusLabel("project", a.project_status)],
+              ["Uploaded by", a.uploaded_by_name],
+              ["Uploaded", <When key="u" at={a.uploaded_at} />],
+              ["Proof SHA-256", <Mono key="h">{a.proof_file_hash}</Mono>, "wide"],
+            ]}
+            openLabel="Open project"
+
+            end={
               <Button
                 variant="secondary"
                 size="sm"
+                className="row-btn"
+                title={`Download the proof, SHA-256 ${shortHash(a.proof_file_hash)}`}
                 loading={busy === a.approval_uuid}
                 onClick={() =>
                   downloadProof(a.approval_uuid, a.reference_no, a.proof_file_hash)
@@ -155,8 +153,21 @@ function ApprovalsPageView() {
                 <Download className="size-4" />
                 Proof
               </Button>
-            </Td>
-          </Tr>
+            }
+          >
+            <PersonFact
+              name={a.uploaded_by_name}
+              label={`Uploaded ${formatDateTime(a.uploaded_at)}`}
+              both="wide"
+            />
+            <Fact label="Proof SHA-256">
+              <Mono>{shortHash(a.proof_file_hash)}</Mono>
+            </Fact>
+            <StateFact label="Project status">
+              <StatusBadge kind="project" value={a.project_status} />
+            </StateFact>
+            <WhenFact at={a.approved_on} label="Approved" dateOnly />
+          </RecordCard>
         )}
       />
     </>

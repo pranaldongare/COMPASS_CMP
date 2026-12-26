@@ -1849,7 +1849,7 @@ For state changes whose only interesting output is that they happened.
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
 | `project_name` | `string` | Yes | min length: `1`; max length: `200` | — |
-| `description` | `string` | Yes | min length: `1`; max length: `20000` | — |
+| `description` | `string` | Yes | min length: `1`; max length: `200000` | — |
 | `processor_uuids` | array of `string` | Yes | — | — |
 | `internal_project_name` | `string` or `null` | No | min length: `1`; max length: `200` | — |
 | `requesting_team` | `string` or `null` | No | max length: `120` | — |
@@ -1879,7 +1879,7 @@ For state changes whose only interesting output is that they happened.
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
 | `project_name` | `string` or `null` | No | min length: `1`; max length: `200` | — |
-| `description` | `string` or `null` | No | min length: `1`; max length: `20000` | — |
+| `description` | `string` or `null` | No | min length: `1`; max length: `200000` | — |
 | `internal_project_name` | `string` or `null` | No | min length: `1`; max length: `200` | — |
 | `requesting_team` | `string` or `null` | No | max length: `120` | — |
 

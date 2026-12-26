@@ -9,10 +9,18 @@
  */
 "use client";
 
-import { Ban, CalendarClock, RefreshCw } from "lucide-react";
-import Link from "next/link";
+import { Ban, CalendarClock, Link2, RefreshCw } from "lucide-react";
 import * as React from "react";
 
+import {
+  CountFact,
+  counted,
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -26,12 +34,10 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { RowActions } from "@/components/ui/overlay";
 import { EmptyLink } from "@/components/ui/graphics";
-import { Alert, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useAllLinks, useRevokeLink } from "@/features/consent";
 import { useEnums } from "@/features/meta";
 import type { LinkListRow } from "@/types";
-import { formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import {
   CopyLinkButton,
@@ -64,7 +70,7 @@ function LinksPageView() {
     project: project || undefined,
     expiring: expiring || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   async function onRevoke(uuid: string, label: string) {
@@ -98,25 +104,6 @@ function LinksPageView() {
         title="Consent links"
         description="One per site. A link only exists for a project in approved, and revoking it stops collection immediately."
       />
-
-      {/* The most common question on this screen is "what *is* the link" — and
-          the honest answer is that we cannot tell you, because we never kept it.
-          Saying so, next to the way to get a new one, beats letting somebody
-          hunt for a reveal button that cannot exist. */}
-      <Alert tone="info" title="The link is a credential" className="mb-4">
-        <p className="leading-relaxed">
-          The token is encrypted with a key that lives outside the database, so a leaked
-          backup on its own is still not a set of working links — but the console can show
-          you the URL again, which is what <strong>Copy link</strong> does. Anyone holding
-          it can open the consent form for that site, so treat it as a credential rather
-          than a reference.
-        </p>
-        <p className="mt-2 leading-relaxed">
-          Links issued before this cannot be recovered: their tokens were never kept. Those
-          offer <strong>Replace</strong> instead, which revokes the old one and issues a URL
-          you can copy.
-        </p>
-      </Alert>
 
       <FilterBar>
         <ProjectFilter
@@ -155,7 +142,6 @@ function LinksPageView() {
         query={query}
         stack={stack}
         caption="Consent links across all projects in scope"
-        columns={["Site", "Project", "Status", "Uses", "Registrations", "Expires", ""]}
         keyOf={(l) => l.link_uuid}
         empty={{
           illustration: <EmptyLink />,
@@ -163,38 +149,48 @@ function LinksPageView() {
           description:
             "A link is minted by assigning a Field Agent to a site, once the project is approved.",
         }}
+        asList
         row={(l) => (
-          <Tr>
-            <Td className="font-medium">{l.site_label}</Td>
-            <Td>
-              {/* A link's project opens on its consent links. */}
-              <Link
-                href={`/projects/${l.project_uuid}#links`}
-                className="text-text-muted hover:text-text hover:underline"
-              >
-                {l.project_name}
-              </Link>
-            </Td>
-            <Td>
-              <StatusBadge kind="link" value={l.status} />
-            </Td>
-            <Td className="tabular text-text-muted">
-              {l.use_count}
-              {l.max_uses !== null && ` / ${l.max_uses}`}
-            </Td>
-            <Td className="tabular text-text-muted">{l.registrations}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(l.expires_at)}
-            </Td>
-            <Td>
-              <div className="flex items-center justify-end gap-1">
-                {/* Replace, not "New link". Minting a second link for a site
-                    that already has a live one leaves two working URLs and only
-                    one of them tracked. Replacing revokes and reissues in one
-                    transaction. */}
-                {/* Copy first: it is what people come here to do, and it
-                    works now that the token is recoverable. Replace stays for
-                    the links that predate that, and for rotating one that has
+          // A link's project opens on its consent links.
+          <RecordCard
+            icon={Link2}
+            title={l.site_label}
+            href={`/projects/${l.project_uuid}#links`}
+            line={l.project_name}
+            lineWidth={[13, 16]}
+            lineLeast={12.8}
+            nameWidth={13.4}
+            cols={[[6.25, 8], 5.5, 6, [8.6, 11.4]]}
+            endWidth={8.5}
+            details={[
+              ["Site", l.site_label],
+              ["Project", l.project_name],
+              ["Notice", `${l.notice_code}, version ${l.version}`],
+              ["Status", statusLabel("link", l.status)],
+              [
+                "Used",
+                l.max_uses === null
+                  ? `${l.use_count}, no limit`
+                  : `${l.use_count} of ${l.max_uses}`,
+              ],
+              ["People registered", l.registrations],
+              ["Created", <When key="c" at={l.created_at} />],
+              [
+                l.status === "revoked"
+                  ? "Revoked"
+                  : l.status === "expired"
+                    ? "Expired"
+                    : "Expires",
+                <When key="e" at={l.status === "revoked" ? l.revoked_at : l.expires_at} />,
+              ],
+            ]}
+            openLabel="Open project"
+
+            end={
+              <>
+                {/* Copy first: it is what people come here to do, and it works
+                    now that the token is recoverable. Replace stays for the
+                    links that predate that, and for rotating one that has
                     circulated further than intended. */}
                 <CopyLinkButton link={l} onReplace={() => setReplacing(l)} />
                 {/* The rest in one menu (2026-10-10). Replace, not "New link",
@@ -249,9 +245,25 @@ function LinksPageView() {
                         ]
                   }
                 />
-              </div>
-            </Td>
-          </Tr>
+              </>
+            }
+          >
+            {l.max_uses !== null ? (
+              <CountFact value={l.use_count} total={l.max_uses} one="use" />
+            ) : (
+              <Fact label="No limit" both="wide">
+                {counted(l.use_count, "use")}
+              </Fact>
+            )}
+            <Fact label="People">{l.registrations} registered</Fact>
+            <StateFact>
+              <StatusBadge kind="link" value={l.status} />
+            </StateFact>
+            <WhenFact
+              at={l.expires_at}
+              label={l.status === "expired" ? "Expired" : "Expires"}
+            />
+          </RecordCard>
         )}
       />
 
@@ -260,8 +272,9 @@ function LinksPageView() {
 
       <Dialog open={reissue !== null} onOpenChange={(o) => !o && setReissue(null)}>
         <DialogContent
+          icon={Link2}
           title={reissue ? `New link for ${reissue.siteLabel}` : "New link"}
-          description="The URL is shown once and then only its digest is kept. Copy it before closing."
+          description="The link is shown once. Copy it before closing."
         >
           {reissue && (
             <AgentForm siteUuid={reissue.siteUuid} onDone={() => setReissue(null)} />

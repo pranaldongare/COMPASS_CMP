@@ -1,17 +1,17 @@
 /**
- * My consents: a list, and the one chosen beside it (2026-11-12, mock-up B).
+ * My consents: a list, and a page for each (2026-12-26).
  *
  * Withdrawing one purpose is not withdrawing the consent. The record it writes
  * is marked as a withdrawal - that is the act - but while anything is still
  * granted it reads Partial and can still be withdrawn from here.
  *
- * The page was a card per consent with four buttons and two panels that
- * opened inside it. It is now a list; the chosen consent shows its purposes,
- * notice and history as tabs, in fewer words - "View notice" was "Show the
- * exact notice I was given". Withdrawing asks first, one purpose or all.
+ * The page is a list with a filter bar; a consent opens on a page of its own,
+ * with its purposes, notice and history as tabs, in few words. Where her data
+ * was shared is a page beside it. Withdrawing asks first, one purpose or all.
  */
+import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import MyConsentsPage from "@/app/(app)/my-consents/page";
 import { ToastProvider } from "@/providers/toast-provider";
@@ -85,35 +85,55 @@ function page() {
   );
 }
 
-/** The chosen consent, beside the list. */
+/** The consent's own page. */
 function detail(): HTMLElement {
   return document.getElementById("consent-detail") as HTMLElement;
 }
 
-/** The same, once the consents have loaded and one is beside the list. */
-async function loaded(): Promise<ReturnType<typeof within>> {
-  await screen.findByRole("list", { name: "Your consents" });
+/** The page of one consent, once it has loaded. */
+async function opened(uuid: string): Promise<ReturnType<typeof within>> {
+  window.history.replaceState(null, "", `/my-consents?consent=${uuid}`);
+  page();
+  await vi.waitFor(() => expect(detail()).not.toBeNull());
   return within(detail());
 }
+
+/** A consent's row in the list. */
+async function rowOf(name: RegExp): Promise<HTMLElement> {
+  const list = await screen.findByRole("list", { name: "Your consents" });
+  const row = within(list)
+    .getAllByRole("listitem")
+    .find((li) => name.test(li.textContent ?? ""));
+  return row as HTMLElement;
+}
+
+afterEach(() => window.history.replaceState(null, "", "/my-consents"));
 
 describe("My consents", () => {
   it("reads a one-of-two withdrawal as Partial, and still offers to withdraw the rest", async () => {
     serve(consent({ is_withdrawal: true, granted_count: 1, purpose_count: 2 }));
     page();
-    const row = await screen.findByRole("button", { name: /gait identification study 2026/i });
+    const row = await rowOf(/gait identification study 2026/i);
     expect(row).toHaveTextContent(/partial/i);
-    expect(row).toHaveTextContent("1 of 2 purposes");
-    expect(row).not.toHaveTextContent(/withdrawn/i);
-    expect(within(detail()).getByRole("button", { name: "Withdraw consent" })).toBeInTheDocument();
+    expect(row).toHaveTextContent("1 of 2");
+    expect(
+      within(row).getByRole("button", { name: "Withdraw Gait Identification Study 2026" }),
+    ).toBeInTheDocument();
   });
 
   it("reads a withdrawal that left nothing as Withdrawn, with nothing left to withdraw", async () => {
     serve(consent({ is_withdrawal: true, granted_count: 0, purpose_count: 2 }));
     page();
-    const row = await screen.findByRole("button", { name: /gait identification study 2026/i });
+    const row = await rowOf(/gait identification study 2026/i);
     expect(row).toHaveTextContent(/withdrawn/i);
-    expect(row).toHaveTextContent("0 of 2 purposes");
-    expect(within(detail()).queryByRole("button", { name: /^withdraw/i })).not.toBeInTheDocument();
+    expect(row).toHaveTextContent("0 of 2");
+    expect(within(row).queryByRole("button", { name: /^withdraw/i })).not.toBeInTheDocument();
+  });
+
+  it("offers no withdrawing on the page of a consent with nothing left", async () => {
+    serve(consent({ is_withdrawal: true, granted_count: 0, purpose_count: 2 }));
+    const panel = await opened(GAIT);
+    expect(panel.queryByRole("button", { name: /^withdraw/i })).not.toBeInTheDocument();
   });
 
   it("says it could not load where her data was shared, never that it was shared with nobody", async () => {
@@ -127,8 +147,8 @@ describe("My consents", () => {
           : HttpResponse.json([]);
       }),
     );
+    window.history.replaceState(null, "", "/my-consents?view=sharing");
     const { user } = page();
-    await user.click(await screen.findByRole("button", { name: /data sharing/i }));
     expect(await screen.findByText(/could not load where your data was shared/i)).toBeInTheDocument();
     expect(screen.queryByText("No sharing recorded")).not.toBeInTheDocument();
 
@@ -137,35 +157,40 @@ describe("My consents", () => {
     expect(await screen.findByText("No sharing recorded")).toBeInTheDocument();
   });
 
+  it("links to where her data was shared", async () => {
+    serve(consent({}));
+    page();
+    expect(await screen.findByRole("link", { name: "Data sharing" })).toHaveAttribute(
+      "href",
+      "/my-consents?view=sharing",
+    );
+  });
+
   it("opens the consent a link names (UX review 2026-10-05)", async () => {
     // A request "about one consent only" linked to the top of this page.
     serve(
       consent({}),
       consent({ consent_uuid: SPEECH, project_name: "Hindi Speech Corpus", notice_code: "NTC-HSC" }),
     );
-    window.history.replaceState(null, "", `/my-consents?consent=${SPEECH}`);
-    page();
-    const named = await screen.findByRole("button", { name: /hindi speech corpus/i });
-    expect(named).toHaveAttribute("aria-current", "true");
-    expect(within(detail()).getByRole("heading", { name: "Hindi Speech Corpus" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /gait identification study 2026/i })).not.toHaveAttribute(
-      "aria-current",
-    );
-    window.history.replaceState(null, "", "/");
+    const panel = await opened(SPEECH);
+    expect(panel.getByRole("heading", { name: "Hindi Speech Corpus" })).toBeInTheDocument();
+    expect(panel.getByText(/NTC-HSC v1/)).toBeInTheDocument();
+    expect(panel.getByText("English")).toBeInTheDocument();
   });
 
-  it("shows the first consent beside the list, and another when it is chosen", async () => {
+  it("lists every consent, each a link to its own page", async () => {
     serve(
       consent({}),
       consent({ consent_uuid: SPEECH, project_name: "Hindi Speech Corpus", notice_code: "NTC-HSC" }),
     );
-    const { user } = page();
-    expect(
-      (await loaded()).getByRole("heading", { name: "Gait Identification Study 2026" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /hindi speech corpus/i }));
-    expect(within(detail()).getByRole("heading", { name: "Hindi Speech Corpus" })).toBeInTheDocument();
-    expect(within(detail()).getByText(/NTC-HSC v1 · English · given/)).toBeInTheDocument();
+    page();
+    for (const [name, uuid] of [
+      ["Gait Identification Study 2026", GAIT],
+      ["Hindi Speech Corpus", SPEECH],
+    ]) {
+      const [link] = await screen.findAllByRole("link", { name: new RegExp(name) });
+      expect(link).toHaveAttribute("href", `/my-consents?consent=${uuid}`);
+    }
   });
 
   it("keeps the purposes, the notice and the history on three tabs, in short words", async () => {
@@ -182,8 +207,8 @@ describe("My consents", () => {
       ),
       http.get(`${API}/me/consents/${GAIT}/trail`, () => HttpResponse.json([])),
     );
-    const { user } = page();
-    const panel = await loaded();
+    const user = userEvent.setup();
+    const panel = await opened(GAIT);
     expect(await panel.findByText("Gait model training")).toBeInTheDocument();
     expect(panel.getByRole("tab", { name: /purposes/i })).toHaveAttribute("aria-selected", "true");
     expect(panel.getByRole("button", { name: "Download record" })).toBeInTheDocument();
@@ -197,7 +222,7 @@ describe("My consents", () => {
     expect(panel.getByText("Integrity verified")).toBeInTheDocument();
 
     await user.click(panel.getByRole("tab", { name: "History" }));
-    expect(await panel.findByText("Every change to this consent, oldest first.")).toBeInTheDocument();
+    expect(await panel.findByText("Nothing recorded yet")).toBeInTheDocument();
   });
 
   it("asks before withdrawing one purpose, and withdraws only that one", async () => {
@@ -217,16 +242,18 @@ describe("My consents", () => {
         });
       }),
     );
-    const { user } = page();
-    const panel = await loaded();
+    const user = userEvent.setup();
+    const panel = await opened(GAIT);
     await user.click(await panel.findByRole("button", { name: "Withdraw Gait model training" }));
     // Asked first; Cancel leaves it as it was.
-    expect(panel.getByText("Withdraw “Gait model training”?")).toBeInTheDocument();
-    await user.click(panel.getByRole("button", { name: "Cancel" }));
+    const asking = await screen.findByRole("dialog");
+    expect(asking).toHaveTextContent(/Gait model training/);
+    await user.click(within(asking).getByRole("button", { name: "Cancel" }));
     expect(sent).toBeNull();
 
     await user.click(panel.getByRole("button", { name: "Withdraw Gait model training" }));
-    await user.click(panel.getByRole("button", { name: "Withdraw" }));
+    const again = await screen.findByRole("dialog");
+    await user.click(within(again).getByRole("button", { name: /^withdraw/i }));
     await vi.waitFor(() => expect(sent).toEqual({ purposes: [TRAINING] }));
   });
 });
@@ -236,7 +263,8 @@ describe("A link on this page to another consent (2026-12-07)", () => {
     serve(consent({}), consent({ consent_uuid: SPEECH, project_name: "Speech Corpus 2026" }));
     window.history.replaceState(null, "", `/my-consents?consent=${GAIT}`);
     const { rerender } = page();
-    const shown = await loaded();
+    await vi.waitFor(() => expect(detail()).not.toBeNull());
+    const shown = within(detail());
     expect(shown.getAllByText(/gait identification study 2026/i).length).toBeGreaterThan(0);
 
     // Following a link changes only the address; the page stays mounted.

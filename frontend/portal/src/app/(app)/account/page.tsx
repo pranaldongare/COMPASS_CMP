@@ -8,15 +8,30 @@
  */
 "use client";
 
-import { Mail, Monitor, UserRound } from "lucide-react";
+import {
+  Building2,
+  CalendarCheck,
+  CircleCheck,
+  Clock,
+  IdCard,
+  type LucideIcon,
+  Mail,
+  Monitor,
+  Phone,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import * as React from "react";
 
 import { PageHeader } from "@/components/layout/app-shell";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
+import { Landscape } from "@/features/account/components/landscape";
 import { NameEditor } from "@/features/account/components/name-editor";
 import { SessionsCard } from "@/features/account/components/sessions-card";
 import {
   Alert,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -29,6 +44,7 @@ import {
   Input,
   Skeleton,
 } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { StatusBadge } from "@/components/ui/status";
 import { ApiError } from "@/lib/errors";
 import {
@@ -38,7 +54,7 @@ import {
   useUpdateMe,
   useVerifyContact,
 } from "@/features/account";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { cn, formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 
 const TABS = ["contacts", "sessions"] as const;
@@ -50,6 +66,8 @@ export default function AccountPage() {
   const [tab, setTab] = useHashTab(TABS, "contacts");
 
   if (!me) return <Skeleton className="h-64" />;
+  // A contact of hers has been confirmed: the tick on her circle.
+  const known = Boolean(me.email_verified_at || me.mobile_verified_at);
 
   return (
     <>
@@ -58,7 +76,7 @@ export default function AccountPage() {
         description="Who you are signed in as, and where else you are signed in."
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         {/* `min-w-0`: a grid item's automatic minimum is its content's width, so
             one unbreakable line - a session's user-agent string, truncated on
             one line - stretched this column to 811px on a 412px phone and
@@ -66,7 +84,7 @@ export default function AccountPage() {
             below actually truncate. */}
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onValueChange={setTab} label="My profile" layout="underline">
-            <TabList>
+            <TabList className="tabs-line">
               <Tab value="contacts" icon={Mail}>
                 Contacts
               </Tab>
@@ -88,23 +106,40 @@ export default function AccountPage() {
           </Tabs>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <UserRound className="size-4" aria-hidden="true" />
+        <Card className="chosen order-first min-w-0 lg:order-none">
+          <div className="me-head picture-band">
+            <Avatar name={me.full_name} className={cn("me-face", known && "is-known")} />
+            {/* A phone's: who she is in words beside the circle, on a landscape, and
+                in place of the rows for her mobile and email. */}
+            <div className="me-words">
+              <p className="me-name">{me.full_name}</p>
+              {me.mobile && <p>{me.mobile}</p>}
+              {me.email && <p>{softBreak(me.email)}</p>}
+            </div>
+            <Landscape />
+            <h2 className="part-name justify-center">
+              <UserRound aria-hidden="true" />
               Identity
-            </CardTitle>
-          </CardHeader>
-          <CardBody>
+            </h2>
+          </div>
+          <CardBody className="me-facts">
             <DescriptionList>
               <DescriptionItem term="Name">
+                <RowIcon of={UserRound} />
                 <NameEditor name={me.full_name} />
               </DescriptionItem>
-              <DescriptionItem term="Mobile">{me.mobile ?? "—"}</DescriptionItem>
+              <DescriptionItem term="Mobile">
+                <span className="me-told">{me.mobile ?? "—"}</span>
+              </DescriptionItem>
               <DescriptionItem term="Email">
-                {me.email ?? <span className="text-text-muted">None given</span>}
+                <span className="me-told">
+                  {softBreak(me.email) ?? (
+                    <span className="text-text-muted">None given</span>
+                  )}
+                </span>
               </DescriptionItem>
               <DescriptionItem term="Role">
+                <RowIcon of={IdCard} />
                 <StatusBadge kind="role" value={me.role} dot={false} />
               </DescriptionItem>
               {me.account_role !== "data_subject" && (
@@ -112,17 +147,20 @@ export default function AccountPage() {
                   {/* The session acts as a data principal whatever the row says;
                       the row's role is shown so the person knows which account
                       this is, and decides nothing here. */}
+                  <RowIcon of={Building2} />
                   {me.account_role === "breach_holder"
                     ? "The account you hold a breach ticket with, used here as a data principal."
                     : "Your staff account, used here as a data principal."}
                 </DescriptionItem>
               )}
               <DescriptionItem term="Person type">
+                <RowIcon of={UsersRound} />
                 {/* Separate from role on purpose: a DPO is also an employee, and
                     a change of employment must not alter permissions. */}
-                {me.person_type ?? "—"}
+                {me.person_type ? humanise(me.person_type) : "—"}
               </DescriptionItem>
               <DescriptionItem term="Status">
+                <RowIcon of={CircleCheck} />
                 <StatusBadge kind="user" value={me.status} />
               </DescriptionItem>
               {/* The input to s.9 (0078): her confirmation of being over 18,
@@ -131,6 +169,7 @@ export default function AccountPage() {
                   and the badge says so without suggesting a route that is not
                   there (S2-01). */}
               <DescriptionItem term="Over 18">
+                <RowIcon of={CalendarCheck} />
                 {me.is_minor ? (
                   <Badge tone="warning">Under 18 — we cannot record consent from you</Badge>
                 ) : me.adult_confirmed_at ? (
@@ -142,6 +181,7 @@ export default function AccountPage() {
                 )}
               </DescriptionItem>
               <DescriptionItem term="Session expires">
+                <RowIcon of={Clock} />
                 {formatDateTime(me.session_expires_at)}
               </DescriptionItem>
             </DescriptionList>
@@ -149,6 +189,15 @@ export default function AccountPage() {
         </Card>
       </div>
     </>
+  );
+}
+
+/** A phone's row has the icon of what it is before it. */
+function RowIcon({ of: Icon }: { of: LucideIcon }) {
+  return (
+    <span aria-hidden="true" className="me-icon">
+      <Icon />
+    </span>
   );
 }
 
@@ -177,12 +226,8 @@ function ContactsCard({ me }: { me: Me }) {
           <Mail className="size-4" aria-hidden="true" />
           Contacts
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          How we reach you, and how you sign in. A contact you add works only once a code
-          sent to it has come back.
-        </p>
       </CardHeader>
-      <CardBody className="space-y-4">
+      <CardBody className="space-y-2.5">
         {me.email && (
           <ContactRow
             testId="contact-email"
@@ -326,26 +371,32 @@ function ContactRow({
   }
 
   return (
-    <div
-      data-testid={testId}
-      className="space-y-2 border-b border-border pb-4 last:border-0 last:pb-0"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
+    <div data-testid={testId} className="space-y-3 rounded-xl border border-border p-4">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <span aria-hidden="true" className="fact-disc">
+          {inputType === "tel" ? <Phone /> : <Mail />}
+        </span>
+        <div className="min-w-0 flex-1 basis-40">
           <p className="text-xs font-medium text-text-muted">{label}</p>
           {/* A long address wraps inside its box rather than running under the
               buttons, where on a phone it caught the tap meant for them. */}
-          <p className="text-sm break-all">
-            {value ?? <span className="text-text-muted">None given</span>}
+          <p className="text-sm font-semibold wrap-anywhere">
+            {softBreak(value) ?? (
+              <span className="font-normal text-text-muted">None given</span>
+            )}
           </p>
           {hint && <p className="mt-0.5 max-w-prose text-xs text-text-subtle">{hint}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {value &&
             (verifiedAt ? (
-              <Badge tone="success">Confirmed</Badge>
+              <Badge tone="success" dot>
+                Confirmed
+              </Badge>
             ) : (
-              <Badge tone="warning">Not confirmed</Badge>
+              <Badge tone="warning" dot>
+                Not confirmed
+              </Badge>
             ))}
           {value && !verifiedAt && mode === "view" && (
             <Button
@@ -360,7 +411,7 @@ function ContactRow({
           {onSave && mode === "view" && (
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={() => {
                 setDraft(value ?? "");
                 setError(null);
@@ -391,7 +442,7 @@ function ContactRow({
             e.preventDefault();
             void save();
           }}
-          className="space-y-2"
+          className="form-box form-stack"
           noValidate
         >
           <Field label={label} required>
@@ -407,7 +458,10 @@ function ContactRow({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -417,10 +471,7 @@ function ContactRow({
             >
               Save and send a code
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
-              Cancel
-            </Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
 
@@ -431,7 +482,7 @@ function ContactRow({
             e.preventDefault();
             void confirm();
           }}
-          className="space-y-2"
+          className="form-box form-stack"
           noValidate
         >
           <Field
@@ -452,7 +503,10 @@ function ContactRow({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
+              Later
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -462,10 +516,7 @@ function ContactRow({
             >
               Confirm
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
-              Later
-            </Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
     </div>

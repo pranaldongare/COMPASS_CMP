@@ -42,7 +42,10 @@ describe("ExportForm", () => {
     const hit = serve();
     const onDone = vi.fn();
     const { user } = render(<ExportForm projectUuid={PROJECT} onDone={onDone} />);
-    expect(screen.getByText(/name, email and mobile number/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/name, email and mobile of everyone who consented/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/cannot be undone/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Generate the export" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(hit).toEqual(["project_export"]);
@@ -52,16 +55,22 @@ describe("ExportForm", () => {
     const hit = serve();
     const onDone = vi.fn();
     const { user } = render(<ExportForm projectUuid={PROJECT} onDone={onDone} />);
-    await user.click(screen.getByRole("radio", { name: /Consented list for the Data Collection Tool/ }));
-    expect(screen.getByText(/goes onto collection laptops/)).toBeInTheDocument();
-    expect(screen.queryByText(/name, email and mobile number/)).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("radio", { name: /Consented list for the Data Collection Tool/ }),
+    );
+    expect(
+      screen.getByText(/last two digits of each mobile.*Delete it from the laptops/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/name, email and mobile of/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Generate the consented list" }));
 
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(hit).toEqual(["dct_consented_list"]);
     expect(toast.success).toHaveBeenCalledWith(
       "Consented list generated",
-      expect.stringContaining("2 people on it. Left off: 1 withdrawn, 1 with no name on record."),
+      expect.stringContaining(
+        "2 people on it. Left off: 1 withdrawn, 1 with no name on record.",
+      ),
     );
   });
 
@@ -69,14 +78,22 @@ describe("ExportForm", () => {
     serve();
     server.use(
       http.post(`${API}/projects/${PROJECT}/exports/dct-consented-list`, () =>
-        errorResponse("nobody_consented", "Nobody on this project has a consent in force", 409),
+        errorResponse(
+          "nobody_consented",
+          "Nobody on this project has a consent in force",
+          409,
+        ),
       ),
     );
     const onDone = vi.fn();
     const { user } = render(<ExportForm projectUuid={PROJECT} onDone={onDone} />);
-    await user.click(screen.getByRole("radio", { name: /Consented list for the Data Collection Tool/ }));
+    await user.click(
+      screen.getByRole("radio", { name: /Consented list for the Data Collection Tool/ }),
+    );
     await user.click(screen.getByRole("button", { name: "Generate the consented list" }));
-    expect(await screen.findByText(/Nobody on this project has a consent in force/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Nobody on this project has a consent in force/),
+    ).toBeInTheDocument();
     expect(onDone).not.toHaveBeenCalled();
   });
 

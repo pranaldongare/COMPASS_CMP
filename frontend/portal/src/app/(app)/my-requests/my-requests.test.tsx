@@ -64,58 +64,54 @@ beforeEach(() => {
   server.use(http.get(`${API}/me/requests`, () => HttpResponse.json([NEWER, READY])));
 });
 
+/** A request's own page, once it has loaded. */
+async function opened(): Promise<ReturnType<typeof within>> {
+  await vi.waitFor(() => expect(detail()).not.toBeNull());
+  return within(detail());
+}
+
 describe("My requests opened from a link", () => {
-  it("shows the request the link names beside the list", async () => {
+  it("shows the request the link names", async () => {
     window.history.replaceState(null, "", `/my-requests?request=${READY.request_uuid}`);
     render(<MyRequestsPage />);
-    await screen.findByRole("list", { name: "Your requests" });
-    expect(within(detail()).getByRole("heading")).toHaveTextContent(READY.reference);
-    const row = screen.getByRole("button", { name: new RegExp(READY.reference) });
-    expect(row).toHaveAttribute("aria-current", "true");
+    expect((await opened()).getByText(READY.reference)).toBeInTheDocument();
   });
 
   it("shows only the responses ready to download", async () => {
     window.history.replaceState(null, "", "/my-requests?view=ready");
     render(<MyRequestsPage />);
-    expect(
-      await screen.findByRole("button", { name: new RegExp(READY.reference) }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: new RegExp(NEWER.reference) }),
-    ).not.toBeInTheDocument();
+    const list = await screen.findByRole("list", { name: "Your requests" });
+    expect(list).toHaveTextContent(READY.reference);
+    expect(list).not.toHaveTextContent(NEWER.reference);
   });
 });
 
-describe("The list and the request beside it", () => {
+describe("The list, and a request's own page", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/my-requests");
   });
 
-  it("shows the first request until she chooses another, and names it in the address", async () => {
-    const { user } = render(<MyRequestsPage />);
-    await screen.findByRole("list", { name: "Your requests" });
-    expect(within(detail()).getByRole("heading")).toHaveTextContent(NEWER.reference);
-
-    await user.click(screen.getByRole("button", { name: new RegExp(READY.reference) }));
-    expect(within(detail()).getByRole("heading")).toHaveTextContent(READY.reference);
-    expect(router.replace).toHaveBeenCalledWith(
-      `/my-requests?request=${READY.request_uuid}`,
-      { scroll: false },
-    );
+  it("lists every request, each a link to its own page", async () => {
+    render(<MyRequestsPage />);
+    for (const r of [NEWER, READY]) {
+      const [link] = await screen.findAllByRole("link", { name: new RegExp(r.reference) });
+      expect(link).toHaveAttribute("href", `/my-requests?request=${r.request_uuid}`);
+    }
   });
 
   it("says in the list which answer is ready to download", async () => {
     render(<MyRequestsPage />);
-    const row = await screen.findByRole("button", { name: new RegExp(READY.reference) });
-    expect(row).toHaveTextContent(/ready to download/i);
+    const list = await screen.findByRole("list", { name: "Your requests" });
+    const row = within(list)
+      .getAllByRole("listitem")
+      .find((li) => li.textContent?.includes(READY.reference));
+    expect(row).toHaveTextContent(/ready/i);
   });
 
   it("puts her answer first, in plain steps, without the office's clock or flow", async () => {
-    const { user } = render(<MyRequestsPage />);
-    await user.click(
-      await screen.findByRole("button", { name: new RegExp(READY.reference) }),
-    );
-    const panel = within(detail());
+    window.history.replaceState(null, "", `/my-requests?request=${READY.request_uuid}`);
+    render(<MyRequestsPage />);
+    const panel = await opened();
     expect(panel.getByRole("region", { name: "Your answer" })).toHaveTextContent(
       READY.response_text as string,
     );
@@ -154,13 +150,14 @@ describe("A link on this page to another request (2026-12-07)", () => {
   it("opens the request it names, without a new tab", async () => {
     window.history.replaceState(null, "", `/my-requests?request=${NEWER.request_uuid}`);
     const { rerender } = render(<MyRequestsPage />);
-    await screen.findByRole("list", { name: "Your requests" });
-    expect(within(detail()).getByRole("heading")).toHaveTextContent(NEWER.reference);
+    expect((await opened()).getByText(NEWER.reference)).toBeInTheDocument();
 
     // Following a link changes only the address; the page stays mounted.
     window.history.replaceState(null, "", `/my-requests?request=${READY.request_uuid}`);
     rerender(<MyRequestsPage />);
-    expect(within(detail()).getByRole("heading")).toHaveTextContent(READY.reference);
+    expect(
+      within(detail()).getByText(READY.reference),
+    ).toBeInTheDocument();
   });
 });
 
@@ -179,9 +176,6 @@ describe("A refused request", () => {
     server.use(http.get(`${API}/me/requests`, () => HttpResponse.json([REFUSED, NEWER])));
     window.history.replaceState(null, "", `/my-requests?request=${REFUSED.request_uuid}`);
     render(<MyRequestsPage />);
-    expect(
-      await screen.findByRole("button", { name: new RegExp(REFUSED.reference) }),
-    ).toBeInTheDocument();
-    expect(within(detail()).getByText(/not a request we can act on/)).toBeInTheDocument();
+    expect((await opened()).getByText(/not a request we can act on/)).toBeInTheDocument();
   });
 });

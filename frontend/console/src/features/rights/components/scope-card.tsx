@@ -17,11 +17,12 @@
  */
 "use client";
 
-import { Lock, RotateCcw, ShieldAlert, Unlock, Wand2 } from "lucide-react";
+import { ListChecks, Lock, RotateCcw, ShieldAlert, Unlock, Wand2 } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -113,11 +114,10 @@ export function ScopeCard({ request: r }: { request: RightsRequestDetail }) {
     <Card>
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <CardTitle>5–6 · Scope determined; inside the one-year floor?</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            What can go, what must stay, and the legal basis for each. Rule 6 and Rule 8(3) bind
-            even against the requester&apos;s own request.
-          </p>
+          <CardTitle className="flex items-center gap-2">
+          <ListChecks className="size-4" aria-hidden="true" />
+          5–6 · Scope determined; inside the one-year floor?
+        </CardTitle>
           {r.consent_uuid && <ConfinedNote project={r.consent_project} />}
         </div>
         {canWork && (
@@ -140,13 +140,6 @@ export function ScopeCard({ request: r }: { request: RightsRequestDetail }) {
         )}
       </CardHeader>
       <CardBody className="space-y-4">
-        <Alert tone="info">
-          <p className="text-sm">
-            Consent artefacts are never erased. They are the evidence that past processing was
-            lawful - s.6(4) depends on them surviving. Erasure changes what is held, not what was
-            agreed.
-          </p>
-        </Alert>
         {r.items.length === 0 ? (
           <p className="text-sm text-text-muted">
             {canWork ? "No scope yet. Derive it from the records the requester appears in." : "Nothing in scope."}
@@ -344,24 +337,25 @@ function ItemRow({ request: r, item, canWork }: { request: RightsRequestDetail; 
       </div>
 
       {holding && (
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="form-box form-stack">
           <Field label="Why this asset must not be erased" hint="Sealed, and shown only to the Privacy Office." required>
             {(p) => <Textarea {...p} rows={1} value={holdReason} onChange={(e) => setHoldReason(e.target.value)} />}
           </Field>
-          <div className="flex items-end gap-2">
-            <Button variant="primary" size="sm" disabled={holdReason.trim().length < 3} loading={placeHold.isPending} onClick={doHold}>
-              Place the hold
-            </Button>
+          <DialogFooter>
             <Button variant="ghost" size="sm" onClick={() => setHolding(false)}>
               Cancel
             </Button>
-          </div>
+            <Button variant="primary" size="sm" disabled={holdReason.trim().length < 3} loading={placeHold.isPending} onClick={doHold}>
+              Place the hold
+            </Button>
+          </DialogFooter>
         </div>
       )}
 
       {canWork && !applied && (
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
-          <Field label="Decision">
+        <div className="form-box form-stack">
+          <FormGrid>
+          <Field label="Decision" wide={decision !== "retain"}>
             {(p) => (
               <Select {...p} value={decision} onChange={(e) => setDecision(e.target.value as RightsScopeDecision)}>
                 <option value="erase" disabled={holdsOthers}>{DECISION_COPY.erase}</option>
@@ -371,26 +365,23 @@ function ItemRow({ request: r, item, canWork }: { request: RightsRequestDetail; 
               </Select>
             )}
           </Field>
-          <Field label="Basis" hint="The legal basis, in a sentence. It is stated in the response." required>
-            {(p) => <Textarea {...p} rows={1} value={basis} onChange={(e) => setBasis(e.target.value)} />}
-          </Field>
-          {decision === "retain" ? (
+          {decision === "retain" && (
             <Field label="Until" required>
               {(p) => <Input {...p} type="date" value={until} min={todayLocal()} onChange={(e) => setUntil(e.target.value)} />}
             </Field>
-          ) : (
-            <div />
           )}
-          <div className="sm:col-span-3">
+          <Field label="Basis" hint="The legal basis, in a sentence. The response states it." required>
+            {(p) => <Textarea {...p} rows={1} value={basis} onChange={(e) => setBasis(e.target.value)} />}
+          </Field>
+          </FormGrid>
+          {holdsOthers && (
+            <p className="form-say">Erase is not offered: it would erase the other people&apos;s consent too.</p>
+          )}
+          <DialogFooter>
             <Button variant="secondary" size="sm" disabled={basis.trim().length < 3 || (decision === "retain" && !until)} loading={decide.isPending} onClick={save}>
               Record the decision
             </Button>
-            {holdsOthers && (
-              <span className="ml-3 text-xs text-text-muted">
-                Erase is not offered: deleting this asset would erase the other people&apos;s validly given consent.
-              </span>
-            )}
-          </div>
+          </DialogFooter>
         </div>
       )}
       {asking.dialog}

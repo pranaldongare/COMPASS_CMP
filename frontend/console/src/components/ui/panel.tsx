@@ -41,7 +41,7 @@ export function PanelHeader({
         {title}
       </h2>
       {count !== undefined && (
-        <span className="tabular rounded-full bg-bg-inset px-2 py-0.5 text-[0.6875rem] font-bold text-text-muted">
+        <span className="tabular rounded-full bg-bg-inset px-2 py-0.5 text-2xs font-bold text-text-muted">
           {count}
         </span>
       )}

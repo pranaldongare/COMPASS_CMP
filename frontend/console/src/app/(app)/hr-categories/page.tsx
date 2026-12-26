@@ -8,35 +8,34 @@
  */
 "use client";
 
-import { Plus, Tags } from "lucide-react";
-import Link from "next/link";
+import { FolderTree, Tags, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { useLocalStack } from "@/components/data-display/pager";
+import {
+  counted,
+  Fact,
+  RecordCard,
+  RecordWait,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
   FilterSelect,
+  RecordList,
   SearchBox,
 } from "@/components/data-display/resource-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Mono,
-  Table,
-  TableSkeleton,
-  Td,
-  Th,
-  Tr,
-} from "@/components/ui/primitives";
+import { Alert, Button, EmptyState } from "@/components/ui/primitives";
 import {
   CategoryForm,
   CategoryStatusBadge,
 } from "@/features/hr-categories/components/category-form";
 import { useHrCategories } from "@/features/hr-categories";
-import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
 
 export default function HrCategoriesPage() {
@@ -46,12 +45,13 @@ export default function HrCategoriesPage() {
   const [creating, setCreating] = React.useState(false);
   const [status, setStatus] = React.useState("active");
   const [q, setQ] = React.useState("");
+  const stack = useLocalStack(`${status}|${q}`);
   const categories = useHrCategories({ status: status || undefined, q: q || undefined });
   const rows = categories.data ?? [];
 
   const newButton = canWrite ? (
     <Button variant="primary" size="sm" onClick={() => setCreating(true)}>
-      <Plus className="size-4" />
+      <Tags className="size-4" />
       New category
     </Button>
   ) : null;
@@ -84,7 +84,7 @@ export default function HrCategoriesPage() {
         </FilterBar>
 
         {categories.isLoading ? (
-          <TableSkeleton rows={4} cols={6} />
+          <RecordWait />
         ) : categories.error ? (
           <Alert tone="danger" title="Could not load the categories">
             {categories.error.userMessage()}
@@ -101,52 +101,52 @@ export default function HrCategoriesPage() {
             action={newButton}
           />
         ) : (
-          <Table>
-            <caption className="sr-only">HR categories</caption>
-            <thead>
-              <tr>
-                <Th>Code</Th>
-                <Th>Name</Th>
-                <Th>Status</Th>
-                <Th>Processors</Th>
-                <Th>HR PoCs</Th>
-                <Th>Templates</Th>
-                <Th>Updated</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((c) => (
-                <Tr key={c.category_uuid}>
-                  <Td>
-                    <Link
-                      href={`/hr-categories/${c.category_uuid}`}
-                      className="font-medium text-text hover:text-accent-text hover:underline"
-                    >
-                      <Mono>{c.category_code}</Mono>
-                    </Link>
-                  </Td>
-                  <Td>{c.name}</Td>
-                  <Td>
-                    <CategoryStatusBadge status={c.status} />
-                  </Td>
-                  <Td className="tabular text-text-muted">{c.processor_count}</Td>
-                  <Td className="tabular text-text-muted">{c.poc_count}</Td>
-                  <Td className="tabular text-text-muted">{c.template_count}</Td>
-                  <Td className="whitespace-nowrap text-text-muted">
-                    {formatDateTime(c.updated_at)}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <RecordList
+            items={rows}
+            stack={stack}
+            label="HR categories"
+            keyOf={(c) => c.category_uuid}
+            row={(c) => (
+              <RecordCard
+                icon={Tags}
+                title={c.name}
+                href={`/hr-categories/${c.category_uuid}`}
+                code={c.category_code}
+                codeWidth={7}
+                cols={[14, 6.5, 6.5, [9, 11.5]]}
+                details={[
+                  ["What it covers", c.description, "wide"],
+                  ["Code", c.category_code],
+                  ["HR PoCs", c.poc_count],
+                  ["Processors", c.processor_count],
+                  ["Templates for new activities", c.template_count],
+                  ["Created", <When key="c" at={c.created_at} />],
+                  ["Last changed", <When key="u" at={c.updated_at} />],
+                ]}
+                openLabel="Open category"
+              >
+                <Fact
+                  icon={UsersRound}
+                  label={counted(c.processor_count, "processor")}
+                  both
+                >
+                  {counted(c.poc_count, "HR PoC")}
+                </Fact>
+                <Fact label="For new activities">
+                  {counted(c.template_count, "template")}
+                </Fact>
+                <StateFact>
+                  <CategoryStatusBadge status={c.status} />
+                </StateFact>
+                <WhenFact at={c.updated_at} label="Updated" />
+              </RecordCard>
+            )}
+          />
         )}
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="New HR category"
-          description="A kind of HR activity. Its code is how templates, activities and the audit trail name it, and it does not change."
-        >
+        <DialogContent icon={FolderTree} title="New HR category">
           <CategoryForm
             onDone={(saved) => {
               setCreating(false);

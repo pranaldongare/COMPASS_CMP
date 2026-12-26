@@ -63,6 +63,15 @@ function holdersMove(r: RightsRequestDetail): string | null {
 /** Moves the server makes by itself, so never offered as a button. */
 export const AUTOMATIC: readonly string[] = ["awaiting_holders"];
 
+/** The moves offered as buttons. Sending tickets moves a request to awaiting
+ *  holders by itself; from collating the same move is the way back
+ *  (2026-10-08), so it is offered. */
+export function offeredMoves(r: RightsRequestDetail) {
+  return r.transitions.filter(
+    (t) => t.via === "transition" && (!AUTOMATIC.includes(t.to) || r.status === "collating"),
+  );
+}
+
 /**
  * The next move: a holder needing the office first, then the move the server
  * offers, or the first thing blocking one.

@@ -65,7 +65,14 @@ const breach = (over: Partial<BreachSummary>): BreachSummary => ({
   title: "Untitled",
   status: "open",
   detected_at: ago(10),
-  location: { kind: "platform", processor_uuid: null, processor_name: null, source_uuid: null, source_name: null, detail: null },
+  location: {
+    kind: "platform",
+    processor_uuid: null,
+    processor_name: null,
+    source_uuid: null,
+    source_name: null,
+    detail: null,
+  },
   determination: "pending",
   obligations: [],
   last_activity_at: ago(24 * 40),
@@ -93,28 +100,37 @@ const SHARE = breach({
   obligations: [duty(false, 3 * 3600)],
   last_activity_at: ago(30),
 });
-const OLD = breach({ reference: "INC-2026-0009", incident_reference: "INC-2026-0009", title: "Printer queue" });
+const OLD = breach({
+  reference: "INC-2026-0009",
+  incident_reference: "INC-2026-0009",
+  title: "Printer queue",
+});
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/breaches");
   server.use(
     http.get(`${API}/breaches`, () => HttpResponse.json([LAPTOP, SHARE, OLD])),
-    http.get(`${API}/breaches/intake`, () => HttpResponse.json({ items: [], total: 0, limit: 50, offset: 0 })),
+    http.get(`${API}/breaches/intake`, () =>
+      HttpResponse.json({ items: [], total: 0, limit: 50, offset: 0 }),
+    ),
   );
 });
 
+/** The reference on each card, in the order shown. */
 const shown = () =>
-  screen
-    .getAllByRole("row")
-    .slice(1)
-    .map((r) => within(r).getAllByRole("link")[0].textContent);
+  within(screen.getByRole("list", { name: /every outstanding duty/ }))
+    .queryAllByRole("article")
+    .map((r) => /(?:BR|INC)-\d{4}-\d{4}/.exec(r.textContent ?? "")?.[0]);
 
 describe("the register", () => {
   it("is found by a reference it was logged as, or by words of its title", async () => {
     const { user } = render(<BreachesPage />);
     expect(await screen.findByText("Laptop left on a train")).toBeInTheDocument();
 
-    await user.type(screen.getByRole("searchbox", { name: "Search" }), "INC-2026-0007{Enter}");
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search" }),
+      "INC-2026-0007{Enter}",
+    );
     expect(shown()).toEqual(["BR-2026-0007"]);
     expect(new URLSearchParams(window.location.search).get("q")).toBe("INC-2026-0007");
 
@@ -141,7 +157,7 @@ describe("the register", () => {
 
     await user.selectOptions(screen.getByLabelText("Tickets"), "overdue");
     expect(shown()).toEqual(["BR-2026-0007"]);
-    expect(screen.getByText("1 past their resolve-by date")).toBeInTheDocument();
+    expect(screen.getByText("1 past their date")).toBeInTheDocument();
 
     await user.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
     expect(shown()).toHaveLength(3);
@@ -192,9 +208,9 @@ describe("the register", () => {
 
     const intake = await screen.findByTestId("incident-intake");
     expect(within(intake).getByText("A file on a public share")).toBeInTheDocument();
-    expect(intake.compareDocumentPosition(screen.getByRole("searchbox", { name: "Search" }))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    expect(
+      intake.compareDocumentPosition(screen.getByRole("searchbox", { name: "Search" })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await screen.findByText("Printer queue");
     expect(shown()).not.toContain("INC-2026-0010");
   });
@@ -224,7 +240,9 @@ describe("the register", () => {
 
     it("counts what waits, what is new and what is late, and marks the new rows", async () => {
       server.use(
-        http.get(`${API}/breaches`, () => HttpResponse.json([LAPTOP, FRESH, MOVED, SEEN, OLD])),
+        http.get(`${API}/breaches`, () =>
+          HttpResponse.json([LAPTOP, FRESH, MOVED, SEEN, OLD]),
+        ),
         http.get(`${API}/breaches/intake`, () =>
           HttpResponse.json({
             items: [
@@ -246,7 +264,7 @@ describe("the register", () => {
           }),
         ),
       );
-      render(<BreachesPage />);
+      const { user } = render(<BreachesPage />);
       const tiles = within(await screen.findByRole("region", { name: "Needs attention" }));
       const tile = (label: string) => tiles.getByText(label).closest("a")!;
       await vi.waitFor(() => expect(tile("New reports waiting")).toHaveTextContent("2"));
@@ -255,20 +273,31 @@ describe("the register", () => {
       expect(tile("Breaches with a duty overdue")).toHaveTextContent("1");
       expect(tile("New in your register")).toHaveAttribute("href", "/breaches?new=1");
 
-      const row = (ref: string) => screen.getByRole("link", { name: ref }).closest("tr")!;
-      expect(row("INC-2026-0010")).toHaveAttribute("data-new", "true");
-      expect(row("INC-2026-0011")).toHaveAttribute("data-new", "true");
-      expect(within(row("INC-2026-0011")).getByText(/Reassigned to your office/)).toBeInTheDocument();
-      expect(row("INC-2026-0012")).not.toHaveAttribute("data-new");
-      expect(row("INC-2026-0009")).not.toHaveAttribute("data-new");
-      expect(row("BR-2026-0007")).not.toHaveAttribute("data-new");
+      const row = (ref: string) =>
+        screen.getAllByRole("article").find((r) => r.textContent?.includes(ref))!;
+      const flag = (ref: string) => within(row(ref)).queryByText("New");
+      expect(flag("INC-2026-0010")).toBeInTheDocument();
+      expect(flag("INC-2026-0011")).toBeInTheDocument();
+      await user.click(
+        within(row("INC-2026-0011")).getByRole("button", { name: /^Details of/ }),
+      );
+      expect(
+        within(row("INC-2026-0011")).getByText(/Reassigned to your office/),
+      ).toBeInTheDocument();
+      expect(flag("INC-2026-0012")).toBeNull();
+      expect(flag("INC-2026-0009")).toBeNull();
+      expect(flag("BR-2026-0007")).toBeNull();
     });
 
     it("narrows to the new ones from the address", async () => {
       window.history.replaceState(null, "", "/breaches?new=1");
-      server.use(http.get(`${API}/breaches`, () => HttpResponse.json([LAPTOP, FRESH, MOVED, SEEN, OLD])));
+      server.use(
+        http.get(`${API}/breaches`, () =>
+          HttpResponse.json([LAPTOP, FRESH, MOVED, SEEN, OLD]),
+        ),
+      );
       render(<BreachesPage />);
-      await screen.findByRole("link", { name: "INC-2026-0010" });
+      await screen.findByText("Survey answers seen by another team");
       expect(shown().sort()).toEqual(["INC-2026-0010", "INC-2026-0011"]);
       expect(screen.getByText("2 of 5 shown")).toBeInTheDocument();
     });

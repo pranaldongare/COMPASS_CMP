@@ -12,16 +12,24 @@
 
 import {
   Ban,
+  Building2,
   Eye,
   FileSpreadsheet,
+  MapPin,
   Pencil,
-  Plus,
-  UsersRound,
   RotateCcw,
+  Users,
+  UsersRound,
 } from "lucide-react";
-import Link from "next/link";
 import * as React from "react";
 
+import {
+  Fact,
+  RecordCard,
+  StateFact,
+  When,
+  WhenFact,
+} from "@/components/data-display/record-card";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
@@ -32,15 +40,16 @@ import {
   useCursorStack,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { ProcessorForm } from "@/features/registry/components/forms";
 import { RespondentsPanel } from "@/features/registry/components/respondents";
 import { RestrictedCountries } from "@/features/registry/components/restricted-countries";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImportWorkbook } from "@/features/registry/components/import-workbook";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { RowActions } from "@/components/ui/overlay";
-import { Button, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Button } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
+import { ShortLabel } from "@/components/ui/short-label";
 import { useEnums } from "@/features/meta";
 import {
   useProcessors,
@@ -48,8 +57,18 @@ import {
   useReinstateProcessor,
 } from "@/features/registry";
 import type { Processor } from "@/types";
-import { formatDate, humanise } from "@/lib/format";
+import { humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
+
+/** "IN" is India; a code nobody has a name for stays as it is. */
+const COUNTRY = new Intl.DisplayNames(["en"], { type: "region", fallback: "code" });
+function countryName(code: string): string {
+  try {
+    return COUNTRY.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 export default function ProcessorsPage() {
   const { me } = useAuth();
@@ -71,7 +90,7 @@ export default function ProcessorsPage() {
     status: status || undefined,
     q: q || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   const canSuspend = me?.role === "dpo" || me?.role === "admin";
@@ -135,13 +154,13 @@ export default function ProcessorsPage() {
               {canImport && (
                 <Button variant="secondary" onClick={() => setImporting(true)}>
                   <FileSpreadsheet className="size-4" />
-                  Import from Excel
+                  <ShortLabel short="Import Excel">Import from Excel</ShortLabel>
                 </Button>
               )}
               {canSuspend && (
                 <Button variant="primary" onClick={() => setCreating(true)}>
-                  <Plus className="size-4" />
-                  Register processor
+                  <Building2 className="size-4" />
+                  New processor
                 </Button>
               )}
             </>
@@ -174,15 +193,6 @@ export default function ProcessorsPage() {
         query={query}
         stack={stack}
         caption="Registered processors"
-        columns={[
-          "Legal name",
-          "Type",
-          "Country",
-          "Contract",
-          "Security confirmed",
-          "Status",
-          "",
-        ]}
         keyOf={(p) => p.processor_uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -190,38 +200,39 @@ export default function ProcessorsPage() {
           description:
             "A site operated by a third party must name the processor running it.",
         }}
+        asList
         row={(p) => (
-          <Tr>
-            <Td>
-              <Link
-                href={`/processors/${p.processor_uuid}`}
-                className="font-medium text-text hover:text-accent-text hover:underline"
-              >
-                {p.legal_name}
-              </Link>
-            </Td>
-            <Td className="text-text-muted">{humanise(p.type)}</Td>
-            <Td>
-              {p.location_country ? (
-                <span className="font-mono text-xs">{p.location_country}</span>
-              ) : (
-                <span
-                  className="text-xs text-warning-text"
-                  title="An export to this processor is refused until its country is recorded"
-                >
-                  not recorded
-                </span>
-              )}
-            </Td>
-            <Td className="font-mono text-xs text-text-muted">{p.contract_ref}</Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(p.security_confirmed_at)}
-            </Td>
-            <Td>
-              <StatusBadge kind="record" value={p.status} />
-            </Td>
-            <Td className="w-12 text-right">
+          <RecordCard
+            icon={Building2}
+            title={p.legal_name}
+            href={`/processors/${p.processor_uuid}`}
+            line={humanise(p.type)}
+            lineWidth={4.5}
+            nameWidth={16.8}
+            cols={[10.7, 16.8, 5.75, 13.25]}
+            endWidth={4.2}
+            details={[
+              ["Type", humanise(p.type)],
+              ["Run by", p.is_in_house ? "Our own team" : "Another organisation"],
+              [
+                "Country",
+                p.location_country
+                  ? countryName(p.location_country)
+                  : "Not recorded: exports to it are refused until it is",
+              ],
+              ["Status", statusLabel("record", p.status)],
+              ["Contract", p.contract_ref],
+              [
+                "Security confirmed",
+                <When key="s" at={p.security_confirmed_at} dateOnly />,
+              ],
+              ["Registered", <When key="r" at={p.created_at} />],
+            ]}
+            openLabel="Open processor"
+
+            end={
               <RowActions
+                onCard
                 label={`Actions for ${p.legal_name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/processors/${p.processor_uuid}` },
@@ -256,8 +267,23 @@ export default function ProcessorsPage() {
                     : []),
                 ]}
               />
-            </Td>
-          </Tr>
+            }
+          >
+            <Fact icon={MapPin} label="Country">
+              {p.location_country ? (
+                countryName(p.location_country)
+              ) : (
+                <span className="rec-none">Not recorded</span>
+              )}
+            </Fact>
+            <Fact label="Contract" lead="Contract">
+              {p.contract_ref}
+            </Fact>
+            <StateFact>
+              <StatusBadge kind="record" value={p.status} />
+            </StateFact>
+            <WhenFact at={p.security_confirmed_at} label="Security confirmed" dateOnly />
+          </RecordCard>
         )}
       />
 
@@ -266,8 +292,9 @@ export default function ProcessorsPage() {
 
       <Dialog open={importing} onOpenChange={setImporting}>
         <DialogContent
+          icon={FileSpreadsheet}
           title="Import processors from Excel"
-          description="Check the workbook first: nothing is created until every row is valid."
+          description="Nothing is created until every row is valid."
           size="lg"
         >
           <ImportWorkbook kind="processors" onDone={() => setImporting(false)} />
@@ -275,10 +302,7 @@ export default function ProcessorsPage() {
       </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="Register a processor"
-          description="Rule 6(1)(f): the security confirmation date is evidence, not paperwork."
-        >
+        <DialogContent icon={Building2} title="Register a processor" size="lg">
           <ProcessorForm onDone={() => setCreating(false)} />
         </DialogContent>
       </Dialog>
@@ -288,6 +312,7 @@ export default function ProcessorsPage() {
         onOpenChange={(o) => !o && setRespondentsFor(null)}
       >
         <DialogContent
+          icon={Users}
           title={
             respondentsFor ? `Respondents · ${respondentsFor.legal_name}` : "Respondents"
           }
@@ -298,7 +323,7 @@ export default function ProcessorsPage() {
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit processor">
+        <DialogContent icon={Building2} title="Edit processor" size="lg">
           {editing && <ProcessorForm processor={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

@@ -153,3 +153,26 @@ input.control[autocomplete='given-name'][aria-invalid="true"]:not(.auth-form inp
 input.control[autocomplete='family-name'][aria-invalid="true"]:not(.auth-form input) {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='8' fill='%23fdecec'/><g transform='translate(6 6) scale(0.6667)' fill='none' stroke='%23c0262d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></g></svg>");
 }
+
+/* The whole of a text a line has cut short (components/ui/whole-text.tsx): over
+   it, or under it at the top of the window. It takes no pointer. */
+.whole-text {
+  position: fixed;
+  z-index: 70;
+  max-width: min(28rem, calc(100vw - 1rem));
+  transform: translateY(calc(-100% - 0.375rem));
+  border: 1px solid var(--accent-border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  padding: 0.375rem 0.6875rem;
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: var(--f-small, 0.8rem);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.whole-text[data-below] {
+  transform: translateY(0.375rem);
+}

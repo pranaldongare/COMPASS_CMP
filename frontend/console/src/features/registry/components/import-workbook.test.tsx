@@ -66,7 +66,7 @@ const BROKEN: RegistryImportReport = {
 };
 
 function choose() {
-  fireEvent.change(screen.getByLabelText("The filled-in workbook"), {
+  fireEvent.change(screen.getByLabelText(/The filled-in workbook/), {
     target: { files: [new File(["PK"], "processors.xlsx", { type: XLSX })] },
   });
 }

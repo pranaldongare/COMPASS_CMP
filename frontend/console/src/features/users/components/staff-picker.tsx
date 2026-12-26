@@ -67,9 +67,9 @@ export function StaffPicker({
 
   if (value) {
     return (
-      <div className="space-y-1.5">
-        <p className="text-sm font-medium text-text">{label}</p>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-border bg-accent-subtle px-3 py-2">
+      <div className="field">
+        <p className="field-label">{label}</p>
+        <div className="picked-one">
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {value.full_name}
@@ -137,7 +137,7 @@ export function StaffPicker({
           id={listId}
           role="listbox"
           aria-label="Matching staff"
-          className="max-h-64 overflow-auto rounded-lg border border-border bg-surface p-1"
+          className="pick-rows is-open"
         >
           {waiting ? (
             <li className="px-3 py-2 text-sm text-text-subtle">Searching…</li>

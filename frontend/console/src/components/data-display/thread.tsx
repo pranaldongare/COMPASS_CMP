@@ -13,7 +13,8 @@ import { Building2, FileText, MessageSquare, Send, ShieldCheck } from "lucide-re
 import * as React from "react";
 
 import { FileInput } from "@/components/forms";
-import { useDialogPart } from "@/components/ui/dialog";
+import { SwitchRow } from "@/components/forms/layout";
+import { DialogFooter, useDialogPart } from "@/components/ui/dialog";
 import { Alert, Badge, Button, Textarea } from "@/components/ui/primitives";
 import { formatDateTime } from "@/lib/format";
 import type { TicketMessage } from "@/types";
@@ -149,7 +150,7 @@ export function ReplyBox({
     return <p className="text-xs text-text-muted">{disabledReason}</p>;
   }
   return (
-    <form {...part} method="post" onSubmit={submit} noValidate className="space-y-3">
+    <form {...part} method="post" onSubmit={submit} noValidate className="form-stack">
       {error && <Alert tone="danger">{error}</Alert>}
       <Textarea
         rows={4}
@@ -170,20 +171,14 @@ export function ReplyBox({
         />
       )}
       {finalOption && (
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4"
-            checked={final}
-            onChange={(e) => setFinal(e.target.checked)}
-          />
-          <span>
-            {finalOption.label}
-            <span className="block text-xs text-text-subtle">{finalOption.hint}</span>
-          </span>
-        </label>
+        <SwitchRow
+          title={finalOption.label}
+          note={finalOption.hint}
+          checked={final}
+          onChange={(e) => setFinal(e.target.checked)}
+        />
       )}
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button
           type="submit"
           variant="primary"
@@ -195,7 +190,7 @@ export function ReplyBox({
           <Send className="size-4" aria-hidden="true" />
           {final ? "Return the ticket" : "Send message"}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

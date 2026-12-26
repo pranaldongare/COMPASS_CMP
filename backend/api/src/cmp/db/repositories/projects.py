@@ -834,7 +834,15 @@ async def facts(conn: Conn, project_id: int) -> dict[str, Any]:
                                                           AS mandatory_purposes_included,
           -- ... and the description within its slot.
           (p.activity_description IS NOT NULL
-             AND char_length(trim(p.activity_description)) BETWEEN 1 AND tv.slot_max_length
+             -- Counted in what was written: a formatted description's tags and
+             -- entities are not the HR PoC's characters (ADR 0052).
+             AND char_length(trim(
+                   CASE WHEN p.activity_description ~ '^<(p|ul|ol)[ >]'
+                        THEN regexp_replace(
+                               regexp_replace(p.activity_description, '<[^>]*>', '', 'g'),
+                               '&[a-z0-9#]+;', '.', 'g')
+                        ELSE p.activity_description END
+                 )) BETWEEN 1 AND tv.slot_max_length
              AND position('{{' in p.activity_description) = 0)
                                                           AS description_within_slot
         FROM project p

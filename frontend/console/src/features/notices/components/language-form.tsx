@@ -10,13 +10,15 @@
 
 import { AlertTriangle } from "lucide-react";
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Select, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Field, Select } from "@/components/ui/primitives";
 import { useSetLanguage } from "@/features/notices";
 import { useEnums } from "@/features/meta";
 import type { LanguageCode } from "@/types";
 import { useToast } from "@/providers";
 import { languageSchema } from "@/features/notices/schemas";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 export function LanguageForm({
   noticeUuid,
@@ -64,18 +66,19 @@ export function LanguageForm({
           <p className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              This rendition is already approved. Saving new text clears that approval —
-              text that changed after a lawyer signed it off has not been signed off.
+              This text is already approved. Saving a change clears that approval.
             </span>
           </p>
         </Alert>
       )}
 
-      <div className="space-y-4">
+      <FormGrid>
+        {" "}
         <Field
           label="Language"
           error={form.formState.errors.language_code?.message}
           required
+          wide
         >
           {(p) => (
             <Select
@@ -91,26 +94,27 @@ export function LanguageForm({
             </Select>
           )}
         </Field>
-
         <Field
+          wide
           label="Notice text"
-          hint="Exactly what the data subject will read. This is hashed at publication and becomes the record of what they agreed to."
+          hint="Exactly what the data subject will read, and the record of what they agreed to. Formatting pasted from Word is kept."
           error={form.formState.errors.rendered_text?.message}
           required
         >
           {(p) => (
-            <Textarea
+            <RichField
               {...p}
-              {...form.register("rendered_text")}
-              rows={16}
-              className="font-mono text-xs leading-relaxed"
+              control={form.control}
+              name="rendered_text"
+              label="Notice text"
+              rows={14}
               placeholder={
                 "NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023\n\nWho is asking…"
               }
             />
           )}
         </Field>
-      </div>
+      </FormGrid>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

@@ -12,10 +12,16 @@
  */
 "use client";
 
-import { Eye, Pencil, Plus } from "lucide-react";
-import Link from "next/link";
+import { Eye, IdCard, Pencil, UserPen, UserPlus } from "lucide-react";
 import * as React from "react";
 
+import {
+  Fact,
+  RecordCard,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { PageHeader } from "@/components/layout/app-shell";
 import {
   FilterBar,
@@ -25,17 +31,17 @@ import {
   SearchBox,
   useCursorStack,
 } from "@/components/data-display/resource-list";
+import { RowActions } from "@/components/data-display/row-actions";
 import { useAccountActions } from "@/features/users/components/account-actions";
 import { UserForm } from "@/features/users/components/forms";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { RowActions } from "@/components/ui/overlay";
-import { Alert, Button, Td, Tr, Skeleton, PersonCell } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useEnums } from "@/features/meta";
 import { useUsers } from "@/features/users";
 import type { User } from "@/types";
-import { formatDate, humanise } from "@/lib/format";
+import { humanise } from "@/lib/format";
 import { useAuth } from "@/providers";
 
 function UsersPageView() {
@@ -64,7 +70,7 @@ function UsersPageView() {
     q: q || undefined,
     person: person || undefined,
     cursor: stack.cursor,
-    limit: 25,
+    limit: stack.limit,
   });
 
   // The DPO reads this register; only an administrator provisions.
@@ -78,19 +84,12 @@ function UsersPageView() {
         actions={
           isAdmin ? (
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="size-4" />
-              Provision account
+              <UserPlus className="size-4" />
+              New account
             </Button>
           ) : null
         }
       />
-
-      {!isAdmin && (
-        <Alert tone="info" className="mb-4">
-          You can read the register. Provisioning, role changes and deactivation are
-          restricted to administrators.
-        </Alert>
-      )}
 
       {person && (
         <Alert tone="info" className="mb-4">
@@ -139,7 +138,6 @@ function UsersPageView() {
         query={query}
         stack={stack}
         caption="Registered accounts"
-        columns={["Name", "Role", "Person type", "Status", "Registered", ""]}
         keyOf={(u) => u.uuid}
         empty={{
           illustration: <EmptyRecords />,
@@ -147,51 +145,67 @@ function UsersPageView() {
           description:
             "Staff are provisioned by an administrator; data subjects self-register through a consent link.",
         }}
+        asList
         row={(u) => (
-          <Tr>
-            <Td>
-              <PersonCell
-                label={u.full_name}
-                name={
-                  <Link href={`/users/${u.uuid}`} className="font-medium text-text hover:text-accent-text hover:underline">
-                    {u.full_name}
-                  </Link>
-                }
-                secondary={u.email ?? u.mobile}
-              />
-            </Td>
-            <Td>
-              <StatusBadge kind="role" value={u.role} dot={false} />
-            </Td>
-            <Td className="text-text-muted">
-              {u.person_type ? humanise(u.person_type) : "—"}
-            </Td>
-            <Td>
-              <StatusBadge kind="user" value={u.status} />
-            </Td>
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDate(u.created_at)}
-            </Td>
-            {/* Everything a row can do, in one menu (2026-10-10); the guards
-                are `useAccountActions`', shared with the account's page. */}
-            <Td className="w-12 text-right">
+          <RecordCard
+            person={u.full_name}
+            title={u.full_name}
+            href={`/users/${u.uuid}`}
+            line={u.email ?? u.mobile}
+            lineWidth={[14.2, 15]}
+            lineLeast={14}
+            cols={[[10.8, 17], 6.6, 9.75]}
+            endWidth={4.2}
+            details={[
+              ["Email", u.email],
+              ["Mobile", u.mobile],
+              ["Username", u.username],
+              ["Role", statusLabel("role", u.role)],
+              ["Person type", u.person_type && humanise(u.person_type)],
+              ["Organisation ID", u.organization_id],
+              ["Office", u.office_name],
+              ["Person number", u.person_no],
+              ["Registered", <When key="r" at={u.created_at} />],
+              ["Last changed", <When key="c" at={u.updated_at} />],
+            ]}
+            openLabel="Open account"
+
+            end={
+              // Everything a row can do, in one menu (2026-10-10); the guards
+              // are `useAccountActions`', shared with the account's page.
               <RowActions
+                onCard
                 label={`Actions for ${u.full_name}`}
                 actions={[
                   { label: "View", icon: Eye, href: `/users/${u.uuid}` },
-                  ...(isAdmin ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(u) }] : []),
+                  ...(isAdmin
+                    ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(u) }]
+                    : []),
                   ...account.actionsFor(u),
                 ]}
               />
-            </Td>
-          </Tr>
+            }
+          >
+            <Fact
+              icon={IdCard}
+              label={u.person_type ? humanise(u.person_type) : "No person type"}
+              both="wide"
+            >
+              {statusLabel("role", u.role)}
+            </Fact>
+            <StateFact>
+              <StatusBadge kind="user" value={u.status} />
+            </StateFact>
+            <WhenFact at={u.created_at} label="Registered" dateOnly />
+          </RecordCard>
         )}
       />
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent
+          icon={UserPlus}
           title="Provision an account"
-          description="No password is set here - an email invites them to set their own."
+          description="They are sent an email to set their own password."
           size="lg"
         >
           <UserForm onDone={() => setCreating(false)} />
@@ -199,7 +213,7 @@ function UsersPageView() {
       </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit account" size="lg">
+        <DialogContent icon={UserPen} title="Edit account" size="lg">
           {editing && <UserForm user={editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>

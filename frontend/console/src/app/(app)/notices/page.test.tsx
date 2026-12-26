@@ -6,6 +6,7 @@
 import { HttpResponse, http } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
+import TemplatesPage from "@/app/(app)/notices/templates/page";
 import NoticesPage from "@/app/(app)/notices/page";
 import { makeMe } from "@/test/fixtures";
 import { makeTemplate } from "@/test/notice-templates";
@@ -38,7 +39,9 @@ vi.mock("@/providers", () => ({
 
 function serve(onCreate: (body: Record<string, unknown>) => void = () => {}) {
   server.use(
-    http.get(`${API}/notices`, () => HttpResponse.json({ items: [], next_cursor: null, total: 0 })),
+    http.get(`${API}/notices`, () =>
+      HttpResponse.json({ items: [], next_cursor: null, total: 0 }),
+    ),
     http.get(`${API}/notice-templates`, () => HttpResponse.json([makeTemplate()])),
     http.post(`${API}/notice-templates`, async ({ request }) => {
       onCreate((await request.json()) as Record<string, unknown>);
@@ -51,18 +54,22 @@ function serve(onCreate: (body: Record<string, unknown>) => void = () => {}) {
 }
 
 describe("NoticesPage", () => {
-  it("gives the DPO a Templates tab, with each template's ID", async () => {
+  it("leads the DPO to the templates, each with its ID", async () => {
     role = "dpo";
     window.history.replaceState(null, "", "/notices");
     serve();
-    const { user } = render(<NoticesPage />);
-    await user.click(await screen.findByRole("tab", { name: "Templates" }));
-    expect(await screen.findByText("TPL-0007")).toBeInTheDocument();
-    expect(screen.getByText("Gait video studies, adults")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "TPL-0007" })).toHaveAttribute(
+    const { unmount } = render(<NoticesPage />);
+    expect(await screen.findByRole("link", { name: "Templates" })).toHaveAttribute(
       "href",
-      "/notices/templates/51515151-5151-4151-8151-515151515151",
+      "/notices/templates",
     );
+    unmount();
+
+    render(<TemplatesPage />);
+    expect((await screen.findAllByText("TPL-0007"))[0]).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Gait video studies, adults" }),
+    ).toHaveAttribute("href", "/notices/templates/51515151-5151-4151-8151-515151515151");
   });
 
   it("lets the DPO write a template with no project from either tab, and opens it", async () => {
@@ -98,6 +105,8 @@ describe("NoticesPage", () => {
     render(<NoticesPage />);
     await screen.findByText(/No notices yet/);
     expect(screen.queryByRole("tab", { name: "Templates" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /New notice template/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /New notice template/ }),
+    ).not.toBeInTheDocument();
   });
 });

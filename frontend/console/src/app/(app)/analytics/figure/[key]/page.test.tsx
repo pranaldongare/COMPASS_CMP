@@ -165,11 +165,11 @@ describe("a figure's page", () => {
     expect(await screen.findByText("92.4%")).toBeInTheDocument();
     expect(screen.getByText("Requests closed on time")).toBeInTheDocument();
     expect(screen.getByText("292")).toBeInTheDocument();
-    expect(screen.getByText("316")).toBeInTheDocument();
+    expect(screen.getByText(/^of 316 /)).toBeInTheDocument();
     expect(screen.getAllByText("Watch").length).toBeGreaterThan(0);
-    expect(screen.getByText(/−1\.7 points worse than Q2 FY 2026-27/)).toBeInTheDocument();
+    expect(screen.getByText(/−1\.7 points vs Q2 FY 2026-27/)).toBeInTheDocument();
     // Back to the tab it came from, with the same period.
-    expect(screen.getByRole("link", { name: /Back to the overview/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Analytics" })).toHaveAttribute(
       "href",
       "/analytics?period=this_quarter&tab=management",
     );
@@ -177,29 +177,29 @@ describe("a figure's page", () => {
 
   it("splits by office for management, a withheld part as fewer than the threshold", async () => {
     render(<FigurePage />);
-    const split = await screen.findByRole("group", { name: "Break down by" });
-    expect(within(split).getByRole("button", { name: "Office" })).toHaveAttribute(
+    expect(await screen.findByRole("button", { name: "Office" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    const list = await screen.findByRole("list", { name: /Closed on time by office/ });
+    const list = await screen.findByRole("list", { name: /by office/i });
     expect(within(list).getByText("DPO office")).toBeInTheDocument();
-    expect(within(list).getByText("280 of 305")).toBeInTheDocument();
-    expect(within(list).getByText("< 5")).toBeInTheDocument();
+    // The withheld part is said to be withheld, never drawn as nought.
+    expect(screen.getByText("1 withheld")).toBeInTheDocument();
+    expect(within(list).queryByText(/^0/)).toBeNull();
   });
 
   it("offers no register to a role the server did not give one", async () => {
     render(<FigurePage />);
     await screen.findByText("92.4%");
     expect(
-      screen.queryByRole("link", { name: /Open Rights requests/ }),
+      screen.queryByRole("link", { name: /Open rights requests/i }),
     ).not.toBeInTheDocument();
   });
 
   it("offers the register to an officer who has it, for the period counted", async () => {
     me = makeMe({ role: "dpo", nav: ["analytics", "requests"], writes: [] });
     render(<FigurePage />);
-    const link = await screen.findByRole("link", { name: /Open Rights requests/ });
+    const link = await screen.findByRole("link", { name: /Open rights requests/i });
     // The register opens on the requests the figure counted: the same dates.
     expect(link.getAttribute("href")).toMatch(/^\/requests(\?.*from=\d{4}-\d{2}-\d{2}.*)?$/);
   });

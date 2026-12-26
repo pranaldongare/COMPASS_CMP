@@ -25,6 +25,8 @@ import { z } from "zod";
 
 import { todayLocal } from "@/lib/dates";
 
+import { writtenLength } from "@/lib/rich-text";
+
 /* ------------------------------------------------------------------ text */
 
 /**
@@ -55,6 +57,21 @@ export const longText = (field: string, whenEmpty?: string) =>
     // write. Use it wherever a vague answer would cost a reviewer a round trip.
     .min(1, whenEmpty ?? `${field} is required`)
     .max(20_000, `${field} is longer than this system stores`);
+
+/**
+ * `longText` from the formatted text box (ADR 0052).
+ *
+ * Mirrors `schemas.common.FormattedText`: the limit counts what was written,
+ * not the markup around it.
+ */
+export const formattedText = (field: string, whenEmpty?: string) =>
+  z
+    .string()
+    .refine((text) => writtenLength(text) > 0, whenEmpty ?? `${field} is required`)
+    .refine(
+      (text) => writtenLength(text) <= 20_000,
+      `${field} is longer than this system stores`,
+    );
 
 /**
  * A free-text reason attached to a state change.

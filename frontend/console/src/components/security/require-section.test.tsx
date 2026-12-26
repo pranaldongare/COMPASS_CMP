@@ -16,7 +16,10 @@ import type { Me } from "@/types";
 let currentMe: Me | null = makeMe();
 let pathname = "/notices/templates";
 
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname,
+  useRouter: () => ({ back: vi.fn() }),
+}));
 vi.mock("@/providers", () => ({ useAuth: () => ({ me: currentMe }) }));
 
 function page(path: string, nav: string[]) {

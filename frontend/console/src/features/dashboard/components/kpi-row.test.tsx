@@ -1,6 +1,6 @@
 /**
  * The dashboard's four figures (2026-10-10): per role, from the counts the
- * server sent, each a link; amber when something is late.
+ * server sent, each a link that says when something is late.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
 }));
 
 describe("KpiRow", () => {
-  it("shows the DPO's four figures, each linked, late breach duties in amber", () => {
+  it("shows the DPO's four figures, each linked, with the late breach duties", () => {
     render(
       <KpiRow
         role="dpo"
@@ -35,8 +35,6 @@ describe("KpiRow", () => {
     const breaches = screen.getByRole("link", { name: /Open breaches/ });
     expect(breaches).toHaveAttribute("href", "/breaches");
     expect(breaches).toHaveTextContent("143 duties late");
-    // Late duties: the amber edge (2026-10-10: an inset top edge, not a border).
-    expect(breaches.className).toContain("var(--warning)");
     expect(screen.getByRole("link", { name: /Open rights requests/ })).toHaveTextContent(
       "3 due within 7 days",
     );
@@ -62,10 +60,12 @@ describe("KpiRow", () => {
     expect(screen.getByRole("link", { name: /Open rights requests/ })).toHaveTextContent(
       "2 in the shared intake",
     );
-    expect(screen.getByRole("link", { name: /Live activities/ })).toHaveTextContent("40 consents");
-    expect(screen.getByRole("link", { name: /Template versions in draft/ })).toHaveTextContent(
-      "to approve",
+    expect(screen.getByRole("link", { name: /Live activities/ })).toHaveTextContent(
+      "40 consents",
     );
+    expect(
+      screen.getByRole("link", { name: /Template versions in draft/ }),
+    ).toHaveTextContent("to approve");
     expect(screen.getAllByRole("link")).toHaveLength(4);
   });
 
@@ -73,13 +73,22 @@ describe("KpiRow", () => {
     render(
       <KpiRow
         role="hr_user"
-        counts={{ activities_live: 2, consents: 9, withdrawals_7d: 1, links_expiring_7d: 1, tickets_for_me: 0 }}
+        counts={{
+          activities_live: 2,
+          consents: 9,
+          withdrawals_7d: 1,
+          links_expiring_7d: 1,
+          tickets_for_me: 0,
+        }}
       />,
     );
-    const ending = screen.getByRole("link", { name: /Activity links ending within 7 days/ });
+    const ending = screen.getByRole("link", {
+      name: /Activity links ending within 7 days/,
+    });
     expect(ending).toHaveTextContent("extend or let close");
-    expect(ending.className).toContain("var(--warning)");
-    expect(screen.getByRole("link", { name: /Consents/ })).toHaveTextContent("1 withdrawn this week");
+    expect(screen.getByRole("link", { name: /Consents/ })).toHaveTextContent(
+      "1 withdrawn this week",
+    );
   });
 
   it("leaves out a figure the server did not send, and a role it does not know", () => {

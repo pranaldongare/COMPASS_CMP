@@ -22,7 +22,12 @@ vi.mock("@/providers", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
 
-function message(key: string, title: string, group: string, opts: { sms?: boolean; customised?: boolean } = {}): MessageTemplate {
+function message(
+  key: string,
+  title: string,
+  group: string,
+  opts: { sms?: boolean; customised?: boolean } = {},
+): MessageTemplate {
   const channel = (c: "email" | "sms") => ({
     channel: c,
     default_subject: c === "email" ? title : null,
@@ -62,9 +67,16 @@ describe("Message templates", () => {
   it("opens on its categories, each counted, and an index of every message", async () => {
     render(<MessagesPage />);
 
-    const categories = await screen.findByRole("navigation", { name: "Message categories" });
-    expect(within(categories).getByRole("button", { name: /All\s*4/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(categories).getByRole("button", { name: /Sign-in\s*2/ })).toBeInTheDocument();
+    const categories = await screen.findByRole("navigation", {
+      name: "Message categories",
+    });
+    expect(within(categories).getByRole("button", { name: /All\s*4/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      within(categories).getByRole("button", { name: /Sign-in\s*2/ }),
+    ).toBeInTheDocument();
     const index = screen.getByRole("navigation", { name: "Messages on this page" });
     expect(within(index).getByRole("link", { name: "Consent receipt" })).toHaveAttribute(
       "href",
@@ -87,7 +99,7 @@ describe("Message templates", () => {
     await user.type(await screen.findByLabelText("Find a message"), "receipt{Enter}");
     expect(await screen.findByText("1 of 4 messages")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
     await user.selectOptions(screen.getByLabelText("Sent by"), "sms");
     expect(await screen.findByText("1 of 4 messages")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Staff sign-in code" })).toBeInTheDocument();
@@ -103,7 +115,10 @@ describe("Message templates", () => {
 
   it("says so when nothing matches", async () => {
     const { user } = render(<MessagesPage />);
-    await user.type(await screen.findByLabelText("Find a message"), "nothing like this{Enter}");
+    await user.type(
+      await screen.findByLabelText("Find a message"),
+      "nothing like this{Enter}",
+    );
     expect(await screen.findByText(/No message matches these filters/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show every message" }));
     expect(await screen.findByText("4 messages in 3 categories")).toBeInTheDocument();
@@ -115,7 +130,10 @@ describe("Message templates", () => {
       editable: false,
       editors: ["Administrator", "Data Protection Officer"],
     };
-    const mine = { ...message("rights_closed", "Request closed", "Rights"), editable: true };
+    const mine = {
+      ...message("rights_closed", "Request closed", "Rights"),
+      editable: true,
+    };
     server.use(http.get(`${API}/messages`, () => HttpResponse.json([kept, mine])));
     render(<MessagesPage />);
 

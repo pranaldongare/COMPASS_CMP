@@ -10,10 +10,33 @@
  */
 "use client";
 
-import { ArrowDown, ArrowUp, CheckCircle2, Eye, Plus, Trash2, XCircle } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  Eye,
+  FileText,
+  History as HistoryIcon,
+  Landmark,
+  ListChecks,
+  Lock,
+  Mail,
+  Plus,
+  RefreshCw,
+  Scale,
+  ScrollText,
+  TextCursorInput,
+  Trash2,
+  Undo2,
+  Users,
+  XCircle,
+} from "lucide-react";
 import * as React from "react";
 
+import { SwitchRow } from "@/components/forms/layout";
+import { FactOf, Facts, Section } from "@/components/layout/record-body";
 import { ConfirmDialog } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -22,8 +45,6 @@ import {
   CardBody,
   CardHeader,
   CardTitle,
-  DescriptionItem,
-  DescriptionList,
   EmptyState,
   Field,
   Input,
@@ -33,7 +54,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { useEnums } from "@/features/meta";
@@ -62,7 +82,8 @@ import type {
   TemplateVersion,
   TemplateVersionDetail,
 } from "@/types";
-import { LinkedText } from "@/components/data-display/linked-text";
+import { RichText } from "@/components/data-display/rich-text";
+import { RichEditor, type RichEditorHandle } from "@/components/rich-editor";
 
 const SLOTS = ["{{purposes}}", "{{description}}"] as const;
 
@@ -138,12 +159,6 @@ export function VersionsPanel({
 
   return (
     <div className="space-y-5">
-      <p className="max-w-3xl text-sm text-text-muted">
-        A version is the legal text you approve once. Every activity made from it inherits that
-        approval and is composed from it: the chosen purposes fill {"{{purposes}}"} and the HR
-        PoC&apos;s description fills {"{{description}}"}. An approved version never changes; a
-        change is the next version.
-      </p>
       {rows.length === 0 ? (
         <EmptyState
           title="No version yet"
@@ -151,54 +166,51 @@ export function VersionsPanel({
           action={openButton}
         />
       ) : (
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-3">
-            <CardTitle>Versions</CardTitle>
-            {openButton}
-          </CardHeader>
-          <CardBody>
-            <Table>
-              <caption className="sr-only">Versions of {template.template_code}</caption>
-              <thead>
-                <tr>
-                  <Th>Version</Th>
-                  <Th>Status</Th>
-                  <Th>Purposes</Th>
-                  <Th>Languages</Th>
-                  <Th>Activities</Th>
-                  <Th>Approved</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((v) => (
-                  <Tr key={v.version_uuid} className={v.version === shown ? "bg-accent-subtle" : ""}>
-                    <Td>
-                      <button
-                        type="button"
-                        className="font-medium text-accent-text hover:underline"
-                        onClick={() => setChosen(v.version)}
-                      >
-                        v{v.version}
-                      </button>
-                      {v.reconsent_required && (
-                        <span className="ml-2 text-2xs text-text-muted">re-consent</span>
-                      )}
-                    </Td>
-                    <Td>
-                      <VersionStatusBadge status={v.status} />
-                    </Td>
-                    <Td className="tabular text-text-muted">{v.purpose_count}</Td>
-                    <Td className="tabular text-text-muted">{v.language_count}</Td>
-                    <Td className="tabular text-text-muted">{v.activity_count}</Td>
-                    <Td className="whitespace-nowrap text-text-muted">
-                      {v.approved_at ? formatDateTime(v.approved_at) : "—"}
-                    </Td>
-                  </Tr>
-                ))}
-              </tbody>
-            </Table>
-          </CardBody>
-        </Card>
+        <Section icon={HistoryIcon} title="Versions" open actions={openButton}>
+          <Table>
+            <caption className="sr-only">Versions of {template.template_code}</caption>
+            <thead>
+              <tr>
+                <Th>Version</Th>
+                <Th>Status</Th>
+                <Th>Purposes</Th>
+                <Th>Languages</Th>
+                <Th>Activities</Th>
+                <Th>Approved</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((v) => (
+                <Tr
+                  key={v.version_uuid}
+                  className={v.version === shown ? "bg-accent-subtle" : ""}
+                >
+                  <Td>
+                    <button
+                      type="button"
+                      className="font-medium text-accent-text hover:underline"
+                      onClick={() => setChosen(v.version)}
+                    >
+                      v{v.version}
+                    </button>
+                    {v.reconsent_required && (
+                      <span className="ml-2 text-2xs text-text-muted">re-consent</span>
+                    )}
+                  </Td>
+                  <Td>
+                    <VersionStatusBadge status={v.status} />
+                  </Td>
+                  <Td className="tabular text-text-muted">{v.purpose_count}</Td>
+                  <Td className="tabular text-text-muted">{v.language_count}</Td>
+                  <Td className="tabular text-text-muted">{v.activity_count}</Td>
+                  <Td className="whitespace-nowrap text-text-muted">
+                    {v.approved_at ? formatDateTime(v.approved_at) : "—"}
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        </Section>
       )}
       {shown !== null && (
         <VersionView templateUuid={template.template_uuid} n={shown} canWrite={canWrite} />
@@ -234,35 +246,31 @@ export function CurrentText({
   const text = languages.find((l) => l.code === "english") ?? languages[0];
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
-        <div>
-          <CardTitle>Notice text</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            {current
-              ? `Version ${current.version}${current.status === "draft" ? ", not yet approved" : ""}.`
-              : text
-                ? "Written with the template. Version 1 starts from it when you open it."
-                : "Written in a version, and approved with it."}
-          </p>
-        </div>
-        <Button variant="secondary" size="sm" onClick={onVersions}>
-          {current ? "All versions" : "Versions"}
-        </Button>
-      </CardHeader>
-      <CardBody className="space-y-2">
-        {current && <VersionStatusBadge status={current.status} />}
-        {versions.isLoading || (current && version.isLoading) ? (
-          <Skeleton className="h-32" />
-        ) : text ? (
-          <pre className="max-h-96 overflow-auto rounded-md border border-border bg-bg-inset p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-            <LinkedText text={text.text} />
-          </pre>
-        ) : (
-          <p className="text-sm text-text-muted">No text yet.</p>
-        )}
-      </CardBody>
-    </Card>
+    <Section
+      icon={FileText}
+      title="Notice text"
+      actions={
+        <>
+          {current && (
+            <>
+              <span className="text-xs text-text-muted">Version {current.version}</span>
+              <VersionStatusBadge status={current.status} />
+            </>
+          )}
+          <Button variant="secondary" size="sm" onClick={onVersions}>
+            {current ? "All versions" : "Versions"}
+          </Button>
+        </>
+      }
+    >
+      {versions.isLoading || (current && version.isLoading) ? (
+        <Skeleton className="h-32" />
+      ) : text ? (
+        <RichText text={text.text} className="words-box max-h-96 overflow-auto" />
+      ) : (
+        <p className="text-sm text-text-muted">No text yet.</p>
+      )}
+    </Section>
   );
 }
 
@@ -277,8 +285,7 @@ function VersionView({
 }) {
   const version = useTemplateVersion(templateUuid, n);
   if (version.isLoading) return <Skeleton className="h-64" />;
-  if (version.error)
-    return <Alert tone="danger">{version.error.userMessage()}</Alert>;
+  if (version.error) return <Alert tone="danger">{version.error.userMessage()}</Alert>;
   const v = version.data;
   if (!v) return null;
   const editable = canWrite && v.status === "draft";
@@ -322,7 +329,10 @@ function VersionActions({
     try {
       if (asking === "approve") {
         await approve.mutateAsync();
-        toast.success(`Version ${v.version} approved`, "It is frozen; activities can use it.");
+        toast.success(
+          `Version ${v.version} approved`,
+          "It is frozen; activities can use it.",
+        );
       } else {
         await retire.mutateAsync();
         toast.success(`Version ${v.version} retired`, "Activities already on it continue.");
@@ -350,7 +360,11 @@ function VersionActions({
       <ConfirmDialog
         open={asking !== null}
         onOpenChange={(o) => !o && setAsking(null)}
-        title={asking === "approve" ? `Approve version ${v.version}?` : `Retire version ${v.version}?`}
+        title={
+          asking === "approve"
+            ? `Approve version ${v.version}?`
+            : `Retire version ${v.version}?`
+        }
         consequence={
           asking === "approve"
             ? "Its text, purposes and fields are frozen and hashed. Every activity made from it inherits this approval. A later change is the next version."
@@ -392,33 +406,38 @@ function VersionFields({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>The version</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <ScrollText className="size-4" aria-hidden="true" />
+            The version
+          </CardTitle>
         </CardHeader>
         <CardBody>
-          <DescriptionList>
-            <DescriptionItem term="Description slot">
-              up to {v.slot_max_length} characters
-              {v.slot_guidance && (
-                <span className="block text-text-muted">{v.slot_guidance}</span>
-              )}
-            </DescriptionItem>
-            <DescriptionItem term="Re-consent">
+          <Facts>
+            <FactOf icon={TextCursorInput} label="Description slot">
+              Up to {v.slot_max_length} characters
+              {v.slot_guidance && <span className="rb-line block">{v.slot_guidance}</span>}
+            </FactOf>
+            <FactOf icon={RefreshCw} label="Re-consent">
               {v.reconsent_required
                 ? "Moving an activity to it asks participants again"
                 : "Not needed"}
-            </DescriptionItem>
-            <DescriptionItem term="Applies to">{audience ?? "Not decided yet"}</DescriptionItem>
-            <DescriptionItem term="Contact">{v.dpo_contact}</DescriptionItem>
-            <DescriptionItem term="Withdraw consent">
-              <span className="break-all">{v.withdraw_url}</span>
-            </DescriptionItem>
-            <DescriptionItem term="Exercise rights">
-              <span className="break-all">{v.exercise_rights_url}</span>
-            </DescriptionItem>
-            <DescriptionItem term="Board complaint">
-              <span className="break-all">{v.board_complaint_url}</span>
-            </DescriptionItem>
-          </DescriptionList>
+            </FactOf>
+            <FactOf icon={Users} label="Applies to">
+              {audience ?? "Not decided yet"}
+            </FactOf>
+            <FactOf icon={Mail} label="Contact">
+              {v.dpo_contact}
+            </FactOf>
+            <FactOf icon={Undo2} label="Withdraw consent">
+              {v.withdraw_url}
+            </FactOf>
+            <FactOf icon={Scale} label="Exercise rights">
+              {v.exercise_rights_url}
+            </FactOf>
+            <FactOf icon={Landmark} label="Board complaint">
+              {v.board_complaint_url}
+            </FactOf>
+          </Facts>
         </CardBody>
       </Card>
     );
@@ -448,7 +467,10 @@ function VersionFields({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>The version</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ScrollText className="size-4" aria-hidden="true" />
+          The version
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-4">
         <Field
@@ -476,18 +498,12 @@ function VersionFields({
             />
           )}
         </Field>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={draft.reconsent_required}
-            onChange={(e) => set("reconsent_required")(e.target.checked)}
-            className="mt-0.5 size-4 rounded border-border-strong accent-[var(--accent)]"
-          />
-          <span>
-            A material change: moving an activity to this version asks its participants to
-            consent again
-          </span>
-        </label>
+        <SwitchRow
+          title="A material change"
+          note="Moving an activity to this version asks its participants to consent again."
+          checked={draft.reconsent_required}
+          onChange={(e) => set("reconsent_required")(e.target.checked)}
+        />
         <Field label="Applies to" hint="Required before the version can be approved.">
           {(p) => (
             <Select
@@ -506,12 +522,20 @@ function VersionFields({
         </Field>
         <Field label="Contact" hint="The Legal office's address, shown on every notice.">
           {(p) => (
-            <Input {...p} value={draft.dpo_contact} onChange={(e) => set("dpo_contact")(e.target.value)} />
+            <Input
+              {...p}
+              value={draft.dpo_contact}
+              onChange={(e) => set("dpo_contact")(e.target.value)}
+            />
           )}
         </Field>
         <Field label="Withdraw consent URL">
           {(p) => (
-            <Input {...p} value={draft.withdraw_url} onChange={(e) => set("withdraw_url")(e.target.value)} />
+            <Input
+              {...p}
+              value={draft.withdraw_url}
+              onChange={(e) => set("withdraw_url")(e.target.value)}
+            />
           )}
         </Field>
         <Field label="Exercise rights URL">
@@ -591,17 +615,19 @@ function VersionPurposes({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Purposes an activity may choose</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          A mandatory purpose is always on the activity&apos;s notice; the others the HR PoC
-          chooses. Every one must be active before the version is approved.
-        </p>
+        <CardTitle className="flex items-center gap-2">
+          <ListChecks className="size-4" aria-hidden="true" />
+          Purposes an activity may choose
+        </CardTitle>
       </CardHeader>
       <CardBody>
         {list.length === 0 && <p className="text-sm text-text-muted">None yet.</p>}
         <ul className="divide-y divide-border">
           {list.map((p, i) => (
-            <li key={p.purpose_uuid} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+            <li
+              key={p.purpose_uuid}
+              className="flex flex-wrap items-center gap-2 py-2 text-sm"
+            >
               <span className="min-w-0 flex-1">
                 {p.name}
                 {p.status !== "active" && (
@@ -610,16 +636,17 @@ function VersionPurposes({
               </span>
               {editable ? (
                 <>
-                  <label className="flex items-center gap-1 text-xs">
+                  <label className="form-tick">
                     <input
                       type="checkbox"
                       checked={p.is_mandatory}
                       onChange={(e) =>
                         setList((l) =>
-                          l.map((x, j) => (j === i ? { ...x, is_mandatory: e.target.checked } : x)),
+                          l.map((x, j) =>
+                            j === i ? { ...x, is_mandatory: e.target.checked } : x,
+                          ),
                         )
                       }
-                      className="size-4 rounded border-border-strong accent-[var(--accent)]"
                     />
                     Mandatory
                   </label>
@@ -682,7 +709,12 @@ function VersionPurposes({
                   if (!p) return;
                   setList((l) => [
                     ...l,
-                    { purpose_uuid: p.purpose_uuid, name: p.name, status: p.status, is_mandatory: false },
+                    {
+                      purpose_uuid: p.purpose_uuid,
+                      name: p.name,
+                      status: p.status,
+                      is_mandatory: false,
+                    },
                   ]);
                   setAdding("");
                 }}
@@ -692,7 +724,12 @@ function VersionPurposes({
               </Button>
             </div>
             <div className="flex justify-end">
-              <Button variant="secondary" size="sm" loading={save.isPending} onClick={submit}>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={save.isPending}
+                onClick={submit}
+              >
                 Save purposes
               </Button>
             </div>
@@ -742,22 +779,11 @@ function VersionText({
   );
   const current = v.languages.find((l) => l.language_code === language);
   const [text, setTextValue] = React.useState(current?.locked_text ?? "");
-  const box = React.useRef<HTMLTextAreaElement | null>(null);
+  const box = React.useRef<RichEditorHandle>(null);
 
   function pick(code: LanguageCode) {
     setLanguage(code);
     setTextValue(v.languages.find((l) => l.language_code === code)?.locked_text ?? "");
-  }
-
-  function insert(slot: string) {
-    const el = box.current;
-    const at = el?.selectionStart ?? text.length;
-    const end = el?.selectionEnd ?? at;
-    setTextValue(text.slice(0, at) + slot + text.slice(end));
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(at + slot.length, at + slot.length);
-    });
   }
 
   async function save() {
@@ -772,11 +798,10 @@ function VersionText({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Locked text</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          The legal text, exactly as served, with {"{{purposes}}"} and {"{{description}}"} once
-          each. English is required.
-        </p>
+        <CardTitle className="flex items-center gap-2">
+          <Lock className="size-4" aria-hidden="true" />
+          Locked text
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -786,7 +811,9 @@ function VersionText({
             onChange={(e) => pick(e.target.value as LanguageCode)}
           >
             {(enums?.language_code ?? [{ value: "english", label: "English" }])
-              .filter((o) => editable || v.languages.some((l) => l.language_code === o.value))
+              .filter(
+                (o) => editable || v.languages.some((l) => l.language_code === o.value),
+              )
               .map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -804,19 +831,23 @@ function VersionText({
           <>
             <div className="flex flex-wrap items-center gap-2">
               {SLOTS.map((slot) => (
-                <Button key={slot} variant="secondary" size="sm" onClick={() => insert(slot)}>
+                <Button
+                  key={slot}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => box.current?.insert(slot)}
+                >
                   Insert <Mono>{slot}</Mono>
                 </Button>
               ))}
               <SlotCheck text={text} />
             </div>
-            <Textarea
+            <RichEditor
               ref={box}
-              aria-label="Locked text"
+              label="Locked text"
               rows={14}
               value={text}
-              onChange={(e) => setTextValue(e.target.value)}
-              className="min-h-64 font-mono text-xs leading-relaxed"
+              onChange={setTextValue}
             />
             <div className="flex justify-between gap-2">
               {current ? (
@@ -851,9 +882,10 @@ function VersionText({
             </div>
           </>
         ) : (
-          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg-inset p-3 font-mono text-xs leading-relaxed">
-            {current?.locked_text ?? "No text in this language."}
-          </pre>
+          <RichText
+            text={current?.locked_text ?? "No text in this language."}
+            className="words-box max-h-96 overflow-auto"
+          />
         )}
       </CardBody>
     </Card>
@@ -873,33 +905,29 @@ function VersionPreview({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Preview</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          What an activity made from this version would serve, with every purpose on its list
-          and the description below (or a sample).
-        </p>
+        <CardTitle className="flex items-center gap-2">
+          <Eye className="size-4" aria-hidden="true" />
+          Preview
+        </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3">
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-64 flex-1">
-            <Field
-              label="A description"
-              hint={v.slot_guidance ?? `Up to ${v.slot_max_length} characters, no links.`}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  value={description}
-                  maxLength={v.slot_max_length}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              )}
-            </Field>
-          </div>
+        <div className="field-with-button">
+          <Field
+            label="A description"
+            hint={v.slot_guidance ?? `Up to ${v.slot_max_length} characters, no links.`}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                value={description}
+                maxLength={v.slot_max_length}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            )}
+          </Field>
           <Button
             variant="secondary"
             size="sm"
-            className="h-9.5"
             loading={preview.isFetching}
             onClick={() => setAsked(description)}
           >
@@ -913,9 +941,7 @@ function VersionPreview({
             <p className="text-xs text-text-muted">
               {p.language_code} · hash <Mono>{p.content_hash.slice(0, 16)}…</Mono>
             </p>
-            <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed">
-              <LinkedText text={p.text} />
-            </pre>
+            <RichText text={p.text} className="words-box max-h-96 overflow-auto" />
           </div>
         ))}
       </CardBody>

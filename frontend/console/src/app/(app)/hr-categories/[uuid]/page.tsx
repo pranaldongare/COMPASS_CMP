@@ -12,8 +12,11 @@
 import {
   ArrowLeft,
   Building2,
+  CalendarDays,
   FileStack,
+  FolderTree,
   Hash,
+  Info,
   Pencil,
   Plus,
   Tags,
@@ -24,26 +27,15 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { StatusBadge } from "@/components/ui/status";
+import { Nothing, Row, Rows, Section } from "@/components/layout/record-body";
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  Mono,
-  Select,
-  Skeleton,
-  Table,
-  Td,
-  Th,
-  Tr,
-} from "@/components/ui/primitives";
+
+import { Alert, Button, Select, Skeleton } from "@/components/ui/primitives";
 import {
   CategoryForm,
   CategoryStatusBadge,
@@ -59,7 +51,7 @@ import {
 } from "@/features/notice-templates/components/templates-panel";
 import { useAllProcessors } from "@/features/registry";
 import { useStaff } from "@/features/users/queries";
-import { formatDateTime, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { CategoryProcessorRole, HrCategoryDetail, Uuid } from "@/types";
 
@@ -84,11 +76,13 @@ export default function HrCategoryPage() {
   const readsTemplates = me?.nav.includes("templates") ?? false;
 
   if (category.isLoading) return <Skeleton className="h-96" />;
-  if (category.error) {
+  if (category.error && (!category.data || !category.error.isTransient)) {
     return (
-      <Alert tone="danger" title="Could not load this category">
-        {category.error.userMessage()}
-      </Alert>
+      <ErrorFor
+        error={category.error}
+        what="category"
+        back={{ href: "/hr-categories", label: "HR categories" }}
+      />
     );
   }
   const c = category.data;
@@ -114,11 +108,8 @@ export default function HrCategoryPage() {
         title={c.name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              HR category
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">HR category</span>
             <CategoryStatusBadge status={c.status} />
-            <Mono className="font-semibold text-text">{c.category_code}</Mono>
           </>
         }
         actions={
@@ -139,17 +130,23 @@ export default function HrCategoryPage() {
             ) : null}
           </>
         }
+        lead={{
+          label: c.template_count === 1 ? "Template" : "Templates",
+          value: c.template_count,
+        }}
         facts={[
-          { label: "Code", value: c.category_code, icon: Hash, tint: 0 },
-          { label: "Processors", value: c.processors.length, icon: Building2, tint: 1 },
-          { label: "HR PoCs", value: c.pocs.length, icon: Users, tint: 2 },
-          { label: "Templates", value: c.template_count, icon: FileStack, tint: 3 },
+          { label: "Code", value: c.category_code, icon: Hash },
+          { label: "Processors", value: c.processors.length, icon: Building2 },
+          { label: "HR PoCs", value: c.pocs.length, icon: Users },
+          { label: "Created", value: formatDate(c.created_at), icon: CalendarDays },
         ]}
       />
 
-      <div className="space-y-5">
+      <div className="rb-body">
         {c.description && (
-          <p className="max-w-3xl text-sm text-text-muted">{c.description}</p>
+          <Section icon={Info} title="What it covers">
+            <p className="text-sm">{c.description}</p>
+          </Section>
         )}
         {c.status === "retired" && (
           <Alert tone="info">
@@ -159,27 +156,27 @@ export default function HrCategoryPage() {
             </p>
           </Alert>
         )}
-        <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-          <Processors category={c} canWrite={canWrite && c.status === "active"} />
-          <Pocs category={c} />
-        </div>
+        <Processors category={c} canWrite={canWrite && c.status === "active"} />
+        <Pocs category={c} />
         {readsTemplates && (
-          <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-3">
-              <CardTitle>Templates</CardTitle>
-              {canWrite && c.status === "active" && (
+          <Section
+            icon={FileStack}
+            title="Templates"
+            open
+            actions={
+              canWrite &&
+              c.status === "active" && (
                 <NewTemplateButton variant="secondary" category={c.category_uuid} />
-              )}
-            </CardHeader>
-            <CardBody>
-              <TemplatesPanel category={c.category_uuid} />
-            </CardBody>
-          </Card>
+              )
+            }
+          >
+            <TemplatesPanel category={c.category_uuid} />
+          </Section>
         )}
       </div>
 
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent title="Edit the category">
+        <DialogContent icon={FolderTree} title="Edit the category">
           <CategoryForm category={c} onDone={() => setEditing(false)} />
         </DialogContent>
       </Dialog>
@@ -213,7 +210,7 @@ function RetireButton({ category: c }: { category: HrCategoryDetail }) {
   );
 }
 
-interface Row {
+interface ProcessorChoice {
   processor_uuid: Uuid;
   processor_role: CategoryProcessorRole;
   respondent_user_uuid: Uuid | "";
@@ -232,7 +229,7 @@ function Processors({
   const toast = useToast();
   const save = useSetCategoryProcessors(c.category_uuid);
   const [editing, setEditing] = React.useState(false);
-  const [rows, setRows] = React.useState<Row[]>([]);
+  const [rows, setRows] = React.useState<ProcessorChoice[]>([]);
   const processors = useAllProcessors();
   const staff = useStaff(editing);
   // The respondent works in the Legal office: the server refuses anybody else.
@@ -252,7 +249,7 @@ function Processors({
     setEditing(true);
   }
 
-  function change(i: number, patch: Partial<Row>) {
+  function change(i: number, patch: Partial<ProcessorChoice>) {
     setRows((current) => current.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   }
 
@@ -277,185 +274,150 @@ function Processors({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
-        <div>
-          <CardTitle>Processors</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Who holds data collected under this category, and who answers for each on a
-            request or a withdrawal. With nobody named, the activity&apos;s HR PoC answers.
-          </p>
-        </div>
-        {canWrite && !editing && (
+    <Section
+      icon={Building2}
+      title="Processors"
+      open={!editing}
+      actions={
+        canWrite &&
+        !editing && (
           <Button variant="secondary" size="sm" onClick={start}>
             <Pencil className="size-4" />
             Change
           </Button>
-        )}
-      </CardHeader>
-      <CardBody>
-        {editing ? (
-          <div className="space-y-3">
-            {rows.map((r, i) => (
-              <div
-                key={i}
-                className="grid gap-2 rounded-md border border-border p-3 sm:grid-cols-3"
+        )
+      }
+    >
+      {editing ? (
+        <div className="space-y-3">
+          {rows.map((r, i) => (
+            <div key={i} className="form-box grid gap-2.5 sm:grid-cols-3">
+              <Select
+                aria-label="Processor"
+                value={r.processor_uuid}
+                onChange={(e) => change(i, { processor_uuid: e.target.value })}
               >
-                <Select
-                  aria-label="Processor"
-                  value={r.processor_uuid}
-                  onChange={(e) => change(i, { processor_uuid: e.target.value })}
-                >
-                  <option value="">Choose a processor</option>
-                  {choosable.map((p) => (
-                    <option key={p.processor_uuid} value={p.processor_uuid}>
-                      {p.legal_name}
-                    </option>
-                  ))}
-                </Select>
-                <Select
-                  aria-label="What it is to the category"
-                  value={r.processor_role}
-                  onChange={(e) =>
-                    change(i, { processor_role: e.target.value as CategoryProcessorRole })
-                  }
-                >
-                  {PROCESSOR_ROLES.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </Select>
-                <div className="flex gap-2">
-                  <Select
-                    aria-label="Who answers for it"
-                    value={r.respondent_user_uuid}
-                    onChange={(e) => change(i, { respondent_user_uuid: e.target.value })}
-                  >
-                    <option value="">The activity&apos;s HR PoC</option>
-                    {respondents.map((s) => (
-                      <option key={s.uuid} value={s.uuid}>
-                        {s.full_name} · {humanise(s.role)}
-                      </option>
-                    ))}
-                  </Select>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label="Remove this processor"
-                    onClick={() => setRows((current) => current.filter((_, j) => j !== i))}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-            <div className="flex flex-wrap justify-between gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  setRows((current) => [
-                    ...current,
-                    {
-                      processor_uuid: "",
-                      processor_role: "vendor",
-                      respondent_user_uuid: "",
-                    },
-                  ])
+                <option value="">Choose a processor</option>
+                {choosable.map((p) => (
+                  <option key={p.processor_uuid} value={p.processor_uuid}>
+                    {p.legal_name}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                aria-label="What it is to the category"
+                value={r.processor_role}
+                onChange={(e) =>
+                  change(i, { processor_role: e.target.value as CategoryProcessorRole })
                 }
               >
-                <Plus className="size-4" />
-                Add a processor
-              </Button>
+                {PROCESSOR_ROLES.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
               <div className="flex gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={save.isPending}
-                  onClick={submit}
+                <Select
+                  aria-label="Who answers for it"
+                  value={r.respondent_user_uuid}
+                  onChange={(e) => change(i, { respondent_user_uuid: e.target.value })}
                 >
-                  Save processors
+                  <option value="">The activity&apos;s HR PoC</option>
+                  {respondents.map((s) => (
+                    <option key={s.uuid} value={s.uuid}>
+                      {s.full_name} · {humanise(s.role)}
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Remove this processor"
+                  onClick={() => setRows((current) => current.filter((_, j) => j !== i))}
+                >
+                  <Trash2 className="size-4" />
                 </Button>
               </div>
             </div>
+          ))}
+          <div className="flex flex-wrap justify-between gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                setRows((current) => [
+                  ...current,
+                  {
+                    processor_uuid: "",
+                    processor_role: "vendor",
+                    respondent_user_uuid: "",
+                  },
+                ])
+              }
+            >
+              <Plus className="size-4" />
+              Add a processor
+            </Button>
+            <div className="flex gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" size="sm" loading={save.isPending} onClick={submit}>
+                Save processors
+              </Button>
+            </div>
           </div>
-        ) : c.processors.length === 0 ? (
-          <EmptyState
-            icon={<Building2 />}
-            title="No processors assigned"
-            description="Assign the HR system, databases and vendors that will hold this category's data."
-          />
-        ) : (
-          <Table>
-            <caption className="sr-only">Processors of {c.category_code}</caption>
-            <thead>
-              <tr>
-                <Th>Processor</Th>
-                <Th>What it is</Th>
-                <Th>Answers for it</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {c.processors.map((p) => (
-                <Tr key={p.processor_uuid}>
-                  <Td>
-                    {p.legal_name}
-                    {p.processor_status !== "active" && (
-                      <span className="text-xs text-text-muted">
-                        {" "}
-                        · {p.processor_status}
-                      </span>
-                    )}
-                  </Td>
-                  <Td>
-                    {PROCESSOR_ROLES.find((o) => o.value === p.processor_role)?.label}
-                  </Td>
-                  <Td className="text-text-muted">
-                    {p.respondent_name ?? "The activity's HR PoC"}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
-        )}
-      </CardBody>
-    </Card>
+        </div>
+      ) : c.processors.length === 0 ? (
+        <Nothing icon={Building2}>No processors assigned</Nothing>
+      ) : (
+        <Rows facts={2}>
+          {c.processors.map((p) => (
+            <Row
+              key={p.processor_uuid}
+              icon={Building2}
+              title={p.legal_name}
+              facts={[
+                {
+                  label: "What it is",
+                  value:
+                    PROCESSOR_ROLES.find((o) => o.value === p.processor_role)?.label ?? "—",
+                },
+                {
+                  label: "Answers for it",
+                  value: p.respondent_name ?? "The activity's HR PoC",
+                },
+              ]}
+              status={<StatusBadge kind="record" value={p.processor_status} />}
+            />
+          ))}
+        </Rows>
+      )}
+    </Section>
   );
 }
 
 function Pocs({ category: c }: { category: HrCategoryDetail }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>HR PoCs</CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Who may run this category&apos;s activities. The administrator assigns them on
-          each HR PoC&apos;s account page.
-        </p>
-      </CardHeader>
-      <CardBody>
-        {c.pocs.length === 0 ? (
-          <p className="text-sm text-text-muted">Nobody is assigned yet.</p>
-        ) : (
-          <ul className="divide-y divide-border text-sm">
-            {c.pocs.map((p) => (
-              <li key={p.uuid} className="flex flex-wrap justify-between gap-2 py-2">
-                <span>
-                  {p.full_name}
-                  {p.email && <span className="text-text-muted"> · {p.email}</span>}
-                </span>
-                <span className="text-xs text-text-muted">
-                  since {formatDateTime(p.assigned_at)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardBody>
-    </Card>
+    <Section icon={Users} title="HR PoCs" open>
+      {c.pocs.length === 0 ? (
+        <Nothing icon={Users}>Nobody is assigned yet</Nothing>
+      ) : (
+        <Rows facts={2}>
+          {c.pocs.map((p) => (
+            <Row
+              key={p.uuid}
+              person={p.full_name}
+              title={p.full_name}
+              facts={[
+                { label: "Email", value: p.email ?? "None" },
+                { label: "Since", value: formatDateTime(p.assigned_at) },
+              ]}
+            />
+          ))}
+        </Rows>
+      )}
+    </Section>
   );
 }

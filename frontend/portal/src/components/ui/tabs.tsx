@@ -131,8 +131,8 @@ export function TabList({
             "scroll-x mb-5 flex max-w-full gap-1 border-b border-border [--scroll-bg:var(--page-bg)]"
           : // Pill tabs in a soft tray (2026-10-10; they were underlined).
             "scroll-x mb-6 flex w-fit max-w-full gap-1 rounded-lg border border-border bg-bg-subtle p-1 [--scroll-bg:var(--bg-subtle)]",
-        // The row scrolls sideways on a phone rather than wrapping into a
-        // second line of tabs that reads as a second level.
+        // What does not fit takes a second line (console-content.css,
+        // portal-content.css): a tab behind an edge is a tab nobody finds.
         "[&::-webkit-scrollbar]:hidden",
         // Side tabs: a white menu down the left, sticky while the panel scrolls.
         side &&

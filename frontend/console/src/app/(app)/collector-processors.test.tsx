@@ -47,10 +47,14 @@ function serveProcessors(mine: ReturnType<typeof processor>[]) {
     http.get(`${API}/processors`, ({ request }) => {
       const params = new URL(request.url).searchParams;
       asked.push(params);
-      const items = params.get("mine") ? mine : [processor(MINE, "Acme Labs"), processor(OTHER, "Other Ltd")];
+      const items = params.get("mine")
+        ? mine
+        : [processor(MINE, "Acme Labs"), processor(OTHER, "Other Ltd")];
       return HttpResponse.json({ items, next_cursor: null, total: items.length });
     }),
-    http.get(`${API}/sources`, () => HttpResponse.json({ items: [], next_cursor: null, total: 0 })),
+    http.get(`${API}/sources`, () =>
+      HttpResponse.json({ items: [], next_cursor: null, total: 0 }),
+    ),
   );
   return asked;
 }
@@ -66,17 +70,20 @@ describe("Data sources, for a collection owner", () => {
     render(<SourcesPage />);
 
     expect(
-      await screen.findByText(/The data sources of the processors you collect for: Acme Labs/),
+      await screen.findByText(
+        /The data sources of the processors you collect for: Acme Labs/,
+      ),
     ).toBeInTheDocument();
     const filter = screen.getByLabelText("Processor");
     await vi.waitFor(() =>
-      expect(within(filter).getAllByRole("option").map((o) => o.textContent)).toEqual([
-        "All processors",
-        "Acme Labs",
-      ]),
+      expect(
+        within(filter)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["All processors", "Acme Labs"]),
     );
     expect(screen.queryByText("No processor assigned")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /register source/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /new source/i })).toBeInTheDocument();
   });
 
   it("with no processor, says so and offers no registering", async () => {
@@ -84,7 +91,7 @@ describe("Data sources, for a collection owner", () => {
     render(<SourcesPage />);
 
     expect(await screen.findByText("You collect for no processor yet")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /register source/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /new source/i })).not.toBeInTheDocument();
   });
 });
 
@@ -107,7 +114,14 @@ describe("Collects for, on the account", () => {
           status: "active",
           created_at: "2026-09-01T10:00:00Z",
           updated_at: "2026-09-02T10:00:00Z",
-          processors: [{ processor_uuid: MINE, legal_name: "Acme Labs", is_in_house: false, status: "active" }],
+          processors: [
+            {
+              processor_uuid: MINE,
+              legal_name: "Acme Labs",
+              is_in_house: false,
+              status: "active",
+            },
+          ],
         }),
       ),
       http.get(`${API}/users/${UUID}/person-type-history`, () => HttpResponse.json([])),
@@ -120,7 +134,10 @@ describe("Collects for, on the account", () => {
 
     // Whom they collect for is on its own tab (2026-10-10).
     await user.click(await screen.findByRole("tab", { name: /collects for/i }));
-    expect(await screen.findByRole("link", { name: "Acme Labs" })).toHaveAttribute("href", `/processors/${MINE}`);
+    expect(await screen.findByRole("link", { name: "Acme Labs" })).toHaveAttribute(
+      "href",
+      `/processors/${MINE}`,
+    );
     await user.click(screen.getByRole("button", { name: "Change processors" }));
     await user.click(await screen.findByRole("button", { name: "Other Ltd" }));
     await user.click(screen.getByRole("button", { name: "Save processors" }));
@@ -152,6 +169,8 @@ describe("Collects for, on the account", () => {
     const { user } = render(<UserDetailPage />);
     await user.click(await screen.findByRole("tab", { name: /collects for/i }));
     expect(await screen.findByText(/No processor yet/)).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Change processors" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Change processors" }),
+    ).not.toBeInTheDocument();
   });
 });

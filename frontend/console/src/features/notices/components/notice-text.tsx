@@ -13,9 +13,9 @@
  * `/notices/{uuid}/preview` and includes the purposes and the site list. This
  * is the one thing the rest of the page was missing.
  *
- * `whitespace-pre-wrap` rather than any markdown or HTML rendering: the stored
- * text is exactly what a data principal is served and exactly what is hashed,
- * so showing it any other way would show something that is not the notice.
+ * Shown with the formatting it was written with (ADR 0052), by the renderer
+ * the portal uses: the stored text, formatting and all, is exactly what a data
+ * principal is served and exactly what is hashed.
  */
 "use client";
 
@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/primitives";
 import { formatDateTime, humanise, shortHash } from "@/lib/format";
 import type { NoticeLanguage } from "@/types";
-import { LinkedText } from "@/components/data-display/linked-text";
+import { RichText } from "@/components/data-display/rich-text";
 
 export function NoticeText({
   languages,
@@ -80,9 +80,6 @@ export function NoticeText({
             <LanguagesIcon className="size-4" aria-hidden="true" />
             Notice text
           </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Exactly what a data principal reads, and exactly what is hashed at publication.
-          </p>
         </div>
 
         {canEdit && showing && (
@@ -136,9 +133,10 @@ export function NoticeText({
           )}
 
           <div className="rounded-lg border border-border bg-bg-subtle p-4 sm:p-5">
-            <p className="max-w-[68ch] text-sm leading-relaxed whitespace-pre-wrap text-text">
-              <LinkedText text={showing.rendered_text} />
-            </p>
+            <RichText
+              text={showing.rendered_text}
+              className="max-w-[68ch] text-sm leading-relaxed text-text"
+            />
           </div>
 
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-subtle">

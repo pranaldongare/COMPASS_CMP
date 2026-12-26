@@ -20,14 +20,20 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, MailCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, LockKeyhole, Mail, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
-import { AuthLayout } from "@/components/layout/auth-layout";
-import { Alert, Button, Field, Input } from "@/components/ui/primitives";
+import { ConsoleAuth } from "@/components/layout/console-auth";
+import { Alert, Button, Field } from "@/components/ui/primitives";
+import {
+  EntryField,
+  EntryInput,
+  OtpInput,
+  PasswordInput,
+} from "@/components/ui/sign-in-fields";
 import {
   confirmPasswordReset,
   requestPasswordReset,
@@ -52,12 +58,12 @@ export default function ResetPage() {
 
 function ResetSkeleton() {
   return (
-    <AuthLayout title="Reset your password">
+    <ConsoleAuth art="key" title="Reset your password">
       <div className="space-y-4" aria-hidden="true">
         <div className="shimmer h-16 rounded-lg" />
         <div className="shimmer h-10 rounded-lg" />
       </div>
-    </AuthLayout>
+    </ConsoleAuth>
   );
 }
 
@@ -98,18 +104,13 @@ function ResetFlow() {
       : `If ${sentTo} is registered, a six-digit code is on its way. It is valid for a few minutes.`;
 
   return (
-    <AuthLayout
+    <ConsoleAuth
+      art={sentTo ? "mail" : "key"}
       title={title}
       subtitle={subtitle}
-      footer={
-        <Link
-          href="/sign-in"
-          className="inline-flex items-center gap-1.5 underline underline-offset-2 hover:text-text-muted"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          Back to sign in
-        </Link>
-      }
+      tall={Boolean(sentTo)}
+      // The second step has its own row of links, and this is one of them.
+      footer={sentTo ? undefined : <BackToSignIn />}
     >
       {sentTo ? (
         <ConfirmStep
@@ -127,7 +128,19 @@ function ResetFlow() {
           }}
         />
       )}
-    </AuthLayout>
+    </ConsoleAuth>
+  );
+}
+
+function BackToSignIn() {
+  return (
+    <Link
+      href="/sign-in"
+      className="inline-flex items-center gap-1.5 text-xs text-text-subtle underline underline-offset-2 hover:text-text-muted"
+    >
+      <ArrowLeft className="size-3.5" aria-hidden="true" />
+      Back to sign in
+    </Link>
   );
 }
 
@@ -162,14 +175,14 @@ function RequestStep({ onSent }: { onSent: (email: string) => void }) {
     <form method="post" onSubmit={submit} className="space-y-4" noValidate>
       {error && <Alert tone="danger">{error}</Alert>}
 
-      <Field
+      <EntryField
         label="Email address"
+        icon={Mail}
         error={form.formState.errors.email?.message}
-        required
         hint="The address your account was created with."
       >
         {(p) => (
-          <Input
+          <EntryInput
             {...p}
             {...form.register("email")}
             type="email"
@@ -178,7 +191,7 @@ function RequestStep({ onSent }: { onSent: (email: string) => void }) {
             placeholder="you@organisation.example"
           />
         )}
-      </Field>
+      </EntryField>
 
       <Button
         type="submit"
@@ -188,6 +201,7 @@ function RequestStep({ onSent }: { onSent: (email: string) => void }) {
         disabled={!hydrated}
       >
         Send the code
+        <ArrowRight className="go" aria-hidden="true" />
       </Button>
     </form>
   );
@@ -268,12 +282,15 @@ function ConfirmStep({ email, onStartOver }: { email: string; onStartOver: () =>
 
   if (done) {
     return (
-      <Alert tone="success" title="Password changed">
-        <span className="inline-flex items-center gap-2">
-          <MailCheck className="size-4" aria-hidden="true" />
-          Every other session has been signed out. Taking you to sign in…
-        </span>
-      </Alert>
+      <div className="space-y-4">
+        <Alert tone="success" title="Password changed">
+          <span className="inline-flex items-center gap-2">
+            <MailCheck className="size-4" aria-hidden="true" />
+            Every other session has been signed out. Taking you to sign in…
+          </span>
+        </Alert>
+        <BackToSignIn />
+      </div>
     );
   }
 
@@ -283,57 +300,51 @@ function ConfirmStep({ email, onStartOver }: { email: string; onStartOver: () =>
 
       <Field label="Code" error={form.formState.errors.code?.message} required>
         {(p) => (
-          <Input
-            {...p}
-            {...form.register("code")}
-            // `one-time-code` lets a phone offer the code from the message, and
-            // `inputMode` opens the numeric keypad. Both are small and both are
-            // the difference between typing six digits and hunting for them.
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            maxLength={10}
-            autoFocus
-            placeholder="123456"
+          <Controller
+            control={form.control}
+            name="code"
+            // The one field here that a phone can fill from the message.
+            render={({ field }) => <OtpInput {...p} {...field} autoFocus />}
           />
         )}
       </Field>
       {/* Said to everybody alike, and kept apart from the field's hint, which
           gives way to the field's error - the moment this is needed. */}
-      <p className="-mt-2 text-xs text-text-subtle">
+      <p className="-mt-1 text-xs leading-[1.125rem] text-balance text-text-subtle">
         A code stops working once it expires, or after five wrong tries; then send a new
         one.
       </p>
 
-      <Field
+      <EntryField
         label="New password"
+        icon={LockKeyhole}
         error={form.formState.errors.new_password?.message}
-        required
         hint="At least 8 characters. A phrase you can remember beats a short jumble."
       >
         {(p) => (
-          <Input
+          <PasswordInput
             {...p}
             {...form.register("new_password")}
-            type="password"
             autoComplete="new-password"
+            placeholder="Choose a password"
           />
         )}
-      </Field>
+      </EntryField>
 
-      <Field
+      <EntryField
         label="Confirm new password"
+        icon={LockKeyhole}
         error={form.formState.errors.confirm_password?.message}
-        required
       >
         {(p) => (
-          <Input
+          <PasswordInput
             {...p}
             {...form.register("confirm_password")}
-            type="password"
             autoComplete="new-password"
+            placeholder="Type it once more"
           />
         )}
-      </Field>
+      </EntryField>
 
       <Button
         type="submit"
@@ -343,16 +354,18 @@ function ConfirmStep({ email, onStartOver }: { email: string; onStartOver: () =>
         disabled={!hydrated}
       >
         Set the new password
+        <ArrowRight className="go" aria-hidden="true" />
       </Button>
 
       {resent && (
-        <p role="status" className="text-center text-sm text-text-muted">
+        <p role="status" className="text-xs text-text-muted">
           If {email} is registered, a new code is on its way, and the earlier one no longer
           works.
         </p>
       )}
 
-      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-text-subtle">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-1 text-xs text-text-subtle">
+        <BackToSignIn />
         <button
           type="button"
           onClick={resend}
@@ -368,7 +381,7 @@ function ConfirmStep({ email, onStartOver }: { email: string; onStartOver: () =>
         >
           Use a different address
         </button>
-      </p>
+      </div>
     </form>
   );
 }

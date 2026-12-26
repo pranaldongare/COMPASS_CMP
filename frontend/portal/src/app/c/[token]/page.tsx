@@ -44,11 +44,12 @@
  */
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { CheckCheck, CloudOff, RotateCw, Unlink } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
-import { Alert, Button, Card, CardBody, Skeleton } from "@/components/ui/primitives";
+import { PublicMessage } from "@/components/layout/public-page";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
 import { AdultConfirmationPrompt } from "@/components/security";
 import { getMe } from "@/features/auth/api";
 import { getLink, serveNotice } from "@/features/public-consent/api";
@@ -174,14 +175,9 @@ export default function ConsentPage() {
 
   if (step === "loading") {
     return (
-      <Shell>
-        <Card>
-          <CardBody className="space-y-3">
-            <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-5/6" />
-          </CardBody>
-        </Card>
+      <Shell named>
+        <Skeleton className="h-14 rounded-full" />
+        <Skeleton className="mt-4 h-72 rounded-xl" />
       </Shell>
     );
   }
@@ -215,25 +211,25 @@ export default function ConsentPage() {
   if (step === "unavailable") {
     return (
       <Shell>
-        <Card>
-          <CardBody className="py-10 text-center">
-            <AlertCircle className="mx-auto size-8 text-text-subtle" aria-hidden="true" />
-            <h1 className="mt-4 text-lg font-semibold">We could not open this link just now</h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-text-muted">
-              The service did not answer. Your link may be fine - try again in a moment.
-            </p>
+        <PublicMessage
+          heading="h1"
+          icon={CloudOff}
+          title="We could not open this link just now"
+          actions={
             <Button
               variant="primary"
-              className="mt-6"
               onClick={() => {
                 setStep("loading");
                 setAttempt((n) => n + 1);
               }}
             >
+              <RotateCw aria-hidden="true" />
               Try again
             </Button>
-          </CardBody>
-        </Card>
+          }
+        >
+          <p>The service did not answer. Your link may be fine - try again in a moment.</p>
+        </PublicMessage>
       </Shell>
     );
   }
@@ -241,34 +237,30 @@ export default function ConsentPage() {
   if (step === "invalid") {
     return (
       <Shell>
-        <Card>
-          <CardBody className="py-10 text-center">
-            <AlertCircle className="mx-auto size-8 text-text-subtle" aria-hidden="true" />
-            <h1 className="mt-4 text-lg font-semibold">This link is not valid</h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-text-muted">
-              It may have expired, been withdrawn, or been mistyped. Please ask the person
-              who gave it to you for a current one.
-            </p>
-            <p className="mt-6 text-xs text-text-subtle">
-              <a href="/rights" className="underline underline-offset-2">
-                Your rights under the DPDP Act
-              </a>
-            </p>
-          </CardBody>
-        </Card>
+        <PublicMessage heading="h1" icon={Unlink} title="This link is not valid">
+          <p>
+            It may have expired, been withdrawn, or been mistyped. Please ask the person who
+            gave it to you for a current one.
+          </p>
+        </PublicMessage>
       </Shell>
     );
   }
 
   return (
-    <Shell projectName={link?.project_name} siteLabel={link?.site_label}>
+    <Shell
+      projectName={link?.project_name}
+      siteLabel={link?.site_label}
+      // The age question and the receipt have an h1 of their own.
+      named={step !== "age" && step !== "done"}
+    >
+      <Steps current={step} />
+
       {error && (
         <Alert tone="danger" className="mb-4">
           {error}
         </Alert>
       )}
-
-      <Steps current={step} />
 
       {step === "identify" && link?.audience_mode === "sso" && (
         <SsoStep token={token} note={ssoNote} onError={setError} />
@@ -318,26 +310,24 @@ export default function ConsentPage() {
       )}
 
       {step === "opening" && (
-        <Card>
-          <CardBody className="space-y-4 py-8 text-center">
-            <CheckCircle2 className="mx-auto size-8 text-success-text" aria-hidden="true" />
-            <h2 className="text-lg font-semibold">Your contact is confirmed</h2>
-            {opening.failed ? (
-              <>
-                <p className="text-sm text-text-muted" role="alert">
-                  {opening.failed} You do not need a new code.
-                </p>
-                <Button variant="primary" loading={opening.busy} onClick={proceed}>
-                  Try again
-                </Button>
-              </>
-            ) : (
-              <p className="text-sm text-text-muted" role="status">
-                Opening the notice…
-              </p>
-            )}
-          </CardBody>
-        </Card>
+        <PublicMessage
+          icon={CheckCheck}
+          title="Your contact is confirmed"
+          actions={
+            opening.failed && (
+              <Button variant="primary" loading={opening.busy} onClick={proceed}>
+                <RotateCw aria-hidden="true" />
+                Try again
+              </Button>
+            )
+          }
+        >
+          {opening.failed ? (
+            <p role="alert">{opening.failed} You do not need a new code.</p>
+          ) : (
+            <p role="status">Opening the notice…</p>
+          )}
+        </PublicMessage>
       )}
 
       {step === "age" && (

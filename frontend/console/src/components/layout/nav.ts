@@ -63,6 +63,10 @@ export interface NavSection {
   items: NavItem[];
 }
 
+// The modules (2026-12-23), as enterprise consent platforms group them:
+// consent, notices and purposes, rights and incidents, workflows, the data
+// inventory, security and audit, settings. Presentational only - the server
+// decides which destinations a role has; a module with none is not shown.
 export const SECTIONS: NavSection[] = [
   {
     title: "Overview",
@@ -87,7 +91,65 @@ export const SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: "Governance",
+    title: "Consent management",
+    items: [
+      {
+        key: "consents",
+        href: "/consents",
+        label: "Consents",
+        icon: FileText,
+        keywords: "artefact register",
+      },
+      { key: "links", href: "/links", label: "Consent links", icon: Link2 },
+      { key: "sites", href: "/sites", label: "Collection sites", icon: MapPin },
+    ],
+  },
+  {
+    title: "Notices & purposes",
+    items: [
+      {
+        key: "notices",
+        href: "/notices",
+        label: "Notices",
+        icon: ScrollText,
+        keywords: "privacy notice",
+      },
+      // The Legal office's templates (0052). The DPO reaches theirs from
+      // Notices; the Legal PoC has no Notices section of their own yet.
+      {
+        key: "templates",
+        href: "/notices/templates",
+        label: "Notice templates",
+        icon: FileStack,
+        keywords: "tpl hr",
+      },
+      { key: "purposes", href: "/purposes", label: "Purposes", icon: ClipboardCheck },
+    ],
+  },
+  {
+    title: "Rights & incidents",
+    items: [
+      // The DPO's register of rights requests, and - for the administrator -
+      // the grievances escalated away from the DPO.
+      {
+        key: "requests",
+        href: "/requests",
+        label: "Rights requests",
+        icon: Scale,
+        keywords: "erasure access correction grievance",
+      },
+      // Personal data breaches: the register, and every duty's clock (S3-01).
+      {
+        key: "breaches",
+        href: "/breaches",
+        label: "Breaches",
+        icon: ShieldAlert,
+        keywords: "incident cert-in board rule 7 personal data breach",
+      },
+    ],
+  },
+  {
+    title: "Workflows",
     items: [
       {
         key: "projects",
@@ -104,23 +166,56 @@ export const SECTIONS: NavSection[] = [
         icon: FileCheck,
         keywords: "review",
       },
+      // What runs out: consents whose validity ends, data whose retention
+      // has passed (ADR 0047). The officers' register.
       {
-        key: "notices",
-        href: "/notices",
-        label: "Notices",
-        icon: ScrollText,
-        keywords: "privacy notice",
+        key: "retention",
+        href: "/retention",
+        label: "Retention",
+        icon: Hourglass,
+        keywords: "retention expiry validity erase anonymise reconsent lapse",
       },
-      { key: "purposes", href: "/purposes", label: "Purposes", icon: ClipboardCheck },
-      // The Legal office's templates (0052). The DPO reaches theirs from the
-      // Notices tab; the Legal PoC has no Notices section of their own yet.
+      // What the Privacy Office asked me to answer about retention.
       {
-        key: "templates",
-        href: "/notices/templates",
-        label: "Notice templates",
-        icon: FileStack,
-        keywords: "tpl hr",
+        key: "retention-actions",
+        href: "/retention-actions",
+        label: "Retention actions",
+        icon: ListTodo,
+        keywords: "retention erase erasure answer expiry",
       },
+    ],
+  },
+  {
+    title: "Data inventory",
+    items: [
+      {
+        key: "processors",
+        href: "/processors",
+        label: "Processors",
+        icon: Building2,
+        keywords: "vendor third party",
+      },
+      { key: "sources", href: "/sources", label: "Data sources", icon: Database },
+      { key: "collections", href: "/collections", label: "Collections", icon: Layers },
+      {
+        key: "imports",
+        href: "/imports",
+        label: "Imports",
+        icon: Boxes,
+        keywords: "manifest upload",
+      },
+      {
+        key: "exports",
+        href: "/exports",
+        label: "Exports",
+        icon: Upload,
+        keywords: "csv download",
+      },
+    ],
+  },
+  {
+    title: "HR privacy",
+    items: [
       // One run of a category: live as it is created (ADR 0033).
       {
         key: "hr-activities",
@@ -140,71 +235,42 @@ export const SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: "Consent",
+    title: "Security & audit",
     items: [
       {
-        key: "consents",
-        href: "/consents",
-        label: "Consents",
-        icon: FileText,
-        keywords: "artefact register",
-      },
-      { key: "links", href: "/links", label: "Consent links", icon: Link2 },
-      { key: "sites", href: "/sites", label: "Collection sites", icon: MapPin },
-    ],
-  },
-  {
-    title: "Registry",
-    items: [
-      {
-        key: "processors",
-        href: "/processors",
-        label: "Processors",
-        icon: Building2,
-        keywords: "vendor third party",
-      },
-      { key: "sources", href: "/sources", label: "Data sources", icon: Database },
-    ],
-  },
-  {
-    title: "Data movement",
-    items: [
-      { key: "collections", href: "/collections", label: "Collections", icon: Layers },
-      {
-        key: "exports",
-        href: "/exports",
-        label: "Exports",
-        icon: Upload,
-        keywords: "csv download",
+        key: "audit",
+        href: "/audit",
+        label: "Audit trail",
+        icon: ShieldCheck,
+        keywords: "log history",
       },
       {
-        key: "imports",
-        href: "/imports",
-        label: "Imports",
-        icon: Boxes,
-        keywords: "manifest upload",
+        key: "users",
+        href: "/users",
+        label: "Users",
+        icon: Users,
+        keywords: "staff accounts",
+      },
+      {
+        key: "delegate",
+        href: "/delegate",
+        label: "Delegations",
+        icon: HandHelping,
+        keywords: "cover leave",
       },
     ],
   },
   {
-    title: "Oversight",
+    title: "Settings",
     items: [
-      // The DPO's register of rights requests, and - for the administrator -
-      // the grievances escalated away from the DPO.
+      // The words of every email and SMS the platform sends.
       {
-        key: "requests",
-        href: "/requests",
-        label: "Rights requests",
-        icon: Scale,
-        keywords: "erasure access correction grievance",
-      },
-      // Personal data breaches: the register, and every duty's clock (S3-01).
-      {
-        key: "breaches",
-        href: "/breaches",
-        label: "Breaches",
-        icon: ShieldAlert,
-        keywords: "incident cert-in board rule 7 personal data breach",
+        key: "messages",
+        href: "/messages",
+        // The words the platform sends; not an inbox.
+        label: "Message templates",
+        icon: MessageSquareText,
+        keywords: "email sms templates",
       },
       // Who hears of a breach: the administrator keeps it with the two officers.
       {
@@ -213,23 +279,6 @@ export const SECTIONS: NavSection[] = [
         label: "Breach settings",
         icon: Settings2,
         keywords: "organisation board public link report recipients",
-      },
-      // What runs out: consents whose validity ends, data whose retention
-      // has passed (ADR 0047). The officers' register.
-      {
-        key: "retention",
-        href: "/retention",
-        label: "Retention",
-        icon: Hourglass,
-        keywords: "retention expiry validity erase anonymise reconsent lapse",
-      },
-      // What the Privacy Office asked me to answer about retention.
-      {
-        key: "retention-actions",
-        href: "/retention-actions",
-        label: "Retention actions",
-        icon: ListTodo,
-        keywords: "retention erase erasure answer expiry",
       },
       // Where DataVault is reached (0070): the administrator's.
       {
@@ -263,36 +312,6 @@ export const SECTIONS: NavSection[] = [
         icon: Activity,
         keywords:
           "grafana monitoring metrics alerts dashboards health servers prometheus logs",
-      },
-      {
-        key: "audit",
-        href: "/audit",
-        label: "Audit trail",
-        icon: ShieldCheck,
-        keywords: "log history",
-      },
-      {
-        key: "users",
-        href: "/users",
-        label: "Users",
-        icon: Users,
-        keywords: "staff accounts",
-      },
-      {
-        key: "delegate",
-        href: "/delegate",
-        label: "Delegations",
-        icon: HandHelping,
-        keywords: "cover leave",
-      },
-      // The words of every email and SMS the platform sends.
-      {
-        key: "messages",
-        href: "/messages",
-        // The words the platform sends; not an inbox.
-        label: "Message templates",
-        icon: MessageSquareText,
-        keywords: "email sms templates",
       },
     ],
   },
@@ -369,7 +388,29 @@ const DAILY_WORK: Record<string, string[]> = {
   management: ["analytics", "tickets"],
 };
 
-/** In the account menu and the header's bell, not the sidebar as well. */
+/** One word for a destination, where its name stands under an icon. */
+const SHORT: Record<string, string> = {
+  tickets: "Tasks",
+  projects: "Projects",
+  templates: "Templates",
+  "retention-actions": "Actions",
+  messages: "Templates",
+  audit: "Audit",
+  sources: "Sources",
+  sites: "Sites",
+  links: "Links",
+  approvals: "Approvals",
+  "hr-activities": "Activities",
+  "hr-categories": "Categories",
+};
+
+/** The name as the phone's bar and the tablet's strip have it (device-nav.tsx). */
+export function shortLabelFor(item: NavItem, role: string | undefined): string {
+  if (item.key === "requests") return role === "admin" ? "Grievances" : "Requests";
+  return SHORT[item.key] ?? labelFor(item, role);
+}
+
+/** In the page's corner - the account menu and the bell - not the sidebar as well. */
 const NOT_IN_SIDEBAR = new Set(["profile", "notifications"]);
 
 /** The sidebar: this role's daily work first, then the rest in their groups. */

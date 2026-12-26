@@ -10,23 +10,13 @@
  */
 "use client";
 
-import { LogOut } from "lucide-react";
+import { Inbox, KeyRound, LogOut, Unlink } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
-import { BrandMark } from "@/components/ui/graphics";
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { CodePanel, PublicMessage, PublicPage } from "@/components/layout/public-page";
+import { Button, Skeleton } from "@/components/ui/primitives";
 import {
   getLink,
   getTicket,
@@ -71,59 +61,48 @@ export default function HolderTicketPage() {
   }, [token, openTicket]);
 
   return (
-    <div className="min-h-dvh bg-bg-subtle">
-      <header className="brand-gradient">
-        <div className="mx-auto max-w-3xl px-4 py-10">
-          <span className="grid size-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <BrandMark className="size-6 text-white" />
-          </span>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white">
-            {link ? `A ticket for ${link.holder_label}` : "A ticket from the Privacy Office"}
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
-            The Privacy Office is answering a person&apos;s request about their personal data,
-            and has asked you for your part of the answer.
+    <PublicPage
+      icon={Inbox}
+      title={
+        link ? `A ticket for ${link.holder_label}` : "A ticket from the Privacy Office"
+      }
+      lede="The Privacy Office is answering a person's request about their personal data, and has asked you for your part of the answer."
+    >
+      {phase === "loading" && <Skeleton className="h-64" />}
+
+      {phase === "invalid" && (
+        <PublicMessage icon={Unlink} title="This link is not valid">
+          <p>
+            It may have been replaced by a newer one, or never existed. Ask the Privacy
+            Office for a new link.
           </p>
-        </div>
-      </header>
+        </PublicMessage>
+      )}
 
-      <main id="main" className="mx-auto max-w-3xl px-4 py-8">
-        {phase === "loading" && <Skeleton className="h-64" />}
+      {phase === "code" && link && (
+        <CodeStep token={token} link={link} onOpened={openTicket} />
+      )}
 
-        {phase === "invalid" && (
-          <Alert tone="warning" title="This link is not valid">
-            <p>
-              It may have been replaced by a newer one, or never existed. Ask the Privacy Office
-              for a new link.
-            </p>
-          </Alert>
-        )}
-
-        {phase === "code" && link && (
-          <CodeStep token={token} link={link} onOpened={openTicket} />
-        )}
-
-        {phase === "open" && detail && (
-          <div className="space-y-4">
-            <div className="flex justify-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => {
-                  await signOut(token).catch(() => undefined);
-                  setDetail(null);
-                  setPhase("code");
-                }}
-              >
-                <LogOut className="size-4" aria-hidden="true" />
-                Close the ticket on this device
-              </Button>
-            </div>
-            <TicketView token={token} detail={detail} onChange={setDetail} />
+      {phase === "open" && detail && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                await signOut(token).catch(() => undefined);
+                setDetail(null);
+                setPhase("code");
+              }}
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Close the ticket on this device
+            </Button>
           </div>
-        )}
-      </main>
-    </div>
+          <TicketView token={token} detail={detail} onChange={setDetail} />
+        </div>
+      )}
+    </PublicPage>
   );
 }
 
@@ -170,52 +149,40 @@ function CodeStep({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Rights request {link.reference}</CardTitle>
-        <p className="mt-1 text-sm text-text-muted">
+    <CodePanel
+      icon={KeyRound}
+      title={
+        <>
+          Rights request <span className="whitespace-nowrap">{link.reference}</span>
+        </>
+      }
+      note={
+        <>
           {link.state_label}
           {link.due_at && ` · answer by ${formatDate(link.due_at)}`}
-        </p>
-      </CardHeader>
-      <CardBody className="space-y-4 text-sm">
-        <p>
-          What the ticket asks is shown once you prove you read the address it was sent to. We
-          send a six-digit code to{" "}
-          <span className="font-medium">{link.code_goes_to ?? "the address on the ticket"}</span>; it
-          opens the ticket on this device for an hour.
-        </p>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <Button variant={sent ? "secondary" : "primary"} loading={pending && !sent} onClick={send}>
-          {sent ? "Resend code" : "Send code"}
-        </Button>
-        {sent && <p className="text-text-muted" role="status">{sent}</p>}
-        <p className="text-xs text-text-subtle">
-          <Link href="/help#ticket-link" className="underline underline-offset-2">
-            How answering a ticket works
-          </Link>
-        </p>
-        {sent && (
-          <form method="post" noValidate onSubmit={verify} className="space-y-3">
-            <Field label="Six-digit code" required>
-              {(p) => (
-                <Input
-                  {...p}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="000000"
-                  className="text-center font-mono text-lg tracking-[0.4em]"
-                />
-              )}
-            </Field>
-            <Button type="submit" variant="primary" loading={pending} disabled={code.length !== 6}>
-              Open the ticket
-            </Button>
-          </form>
-        )}
-      </CardBody>
-    </Card>
+        </>
+      }
+      sent={sent}
+      error={error}
+      code={code}
+      onCode={setCode}
+      onSend={send}
+      onOpen={verify}
+      open="Open the ticket"
+      sending={pending && !sent}
+      opening={pending && Boolean(sent)}
+      foot={
+        <Link href="/help#ticket-link" className="underline underline-offset-2">
+          How answering a ticket works
+        </Link>
+      }
+    >
+      What the ticket asks is shown once you prove you read the address it was sent to. We
+      send a six-digit code to{" "}
+      <span className="font-semibold">
+        {link.code_goes_to ?? "the address on the ticket"}
+      </span>
+      ; it opens the ticket on this device for an hour.
+    </CodePanel>
   );
 }

@@ -1,0 +1,1214 @@
+/* ===========================================================================
+   Portal lists (2026-12-25)
+
+   Her records as the staff console lists its own: a row of filters, then a card to
+   each record. Closed, a card is one line (`.rec-row`); pressed, it opens in place on
+   the record in names and values (`.rec-panel`). `RecordCard` (record-card.tsx) draws
+   it, `RecordList` (record-list.tsx) the frame, the pages and the foot.
+
+   Every line lines up with the ones above it: each item stands in a column of its
+   own. Nothing is ever wider than the page: the name keeps its room, and the longest
+   fact gives way first. Nothing here names a colour, so a list follows the theme. The
+   console's are in its own console-list.css; the two are kept alike by eye.
+   =========================================================================== */
+
+/* ================================================================ filters */
+
+/* One row over the table: search and the filters from the left, the page's
+   buttons at the right end. `filter-bar.tsx` puts what does not fit behind
+   "More filters". */
+.portal-sheet .list-tools {
+  justify-content: flex-start;
+}
+.portal-sheet .tool-actions {
+  margin-left: auto;
+}
+.portal-sheet .tool-search {
+  flex: 1 1 15rem;
+  min-width: 15rem;
+  max-width: 19rem;
+}
+.portal-sheet .tool-actions:empty {
+  display: none;
+}
+.portal-sheet .tool-break {
+  flex-basis: 100%;
+}
+@media (max-width: 39.99rem) {
+  .portal-sheet .tool-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .portal-sheet .tool-actions {
+    margin-left: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+/* One height, one corner, and a choice as wide as what it says. */
+.portal-sheet .list-tools {
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.portal-sheet .list-tools :is(.h-9, input.control) {
+  height: var(--ctl-h);
+  border-radius: var(--ctl-r);
+  box-shadow: none;
+}
+.portal-sheet .list-tools .tool-actions .h-9 {
+  height: var(--ctl-h);
+}
+/* A filter is a chip, and so is the button that opens the rest. */
+.portal-sheet .list-tools .tool :is(.h-9.rounded-full, label:has(> [type="checkbox"])) {
+  border-radius: 999px;
+}
+.portal-sheet .more-filters {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  height: var(--ctl-h);
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 0.6875rem;
+  color: var(--text-muted);
+  font-size: var(--f-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.portal-sheet .more-filters svg {
+  width: 0.9333rem;
+  height: 0.9333rem;
+  color: var(--accent-icon);
+}
+.portal-sheet .more-filters:is(:hover, [aria-expanded="true"], .is-set) {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.portal-sheet .more-filters:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.portal-sheet .more-count {
+  display: grid;
+  place-items: center;
+  min-width: 1.1333rem;
+  height: 1.1333rem;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-on);
+  font-size: var(--f-mark);
+}
+.portal-sheet .list-tools input.control.h-10 {
+  height: var(--ctl-h);
+  border-color: var(--border);
+  font-size: var(--f-text);
+}
+/* The search is a pill like the filters, with a blue glass. */
+.portal-sheet .list-tools [role="search"] {
+  position: relative;
+}
+.portal-sheet .list-tools [role="search"] input.control {
+  border-radius: 999px;
+  padding-left: 2.1333rem;
+}
+.portal-sheet .list-tools [role="search"] svg.left-3\.5 {
+  left: 0.75rem;
+  width: 0.9333rem;
+  height: 0.9333rem;
+  color: var(--accent-icon);
+}
+/* The search takes the room its place in the row has. */
+.portal-sheet .list-tools [role="search"] > .w-64 {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.portal-sheet .list-tools input.control {
+  text-overflow: ellipsis;
+}
+.portal-sheet .list-tools input.control:focus {
+  border-color: var(--accent);
+}
+.portal-sheet .list-tools .text-sm {
+  font-size: var(--f-text);
+}
+.portal-sheet .list-tools .text-xs {
+  font-size: var(--f-small);
+}
+.portal-sheet .list-tools label > .size-6 {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: none;
+  color: var(--accent-icon);
+}
+.portal-sheet .list-tools label.gap-2:has(> .size-6) {
+  gap: 0.25rem;
+}
+.portal-sheet .list-tools select {
+  field-sizing: content;
+  max-width: 11rem;
+  font-weight: 600;
+}
+.portal-sheet .list-tools .select-chevron {
+  padding-right: 1.75rem;
+  background-position: right 0.5rem center;
+}
+
+/* ================================================================== cards */
+
+.record-list {
+  container: records / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5333rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rec {
+  /* What stands before the name, and so where the open part begins. */
+  --mark: 1.8667rem;
+  --edge: 0.875rem;
+  --gap: 1rem;
+  /* The arrow and the open icon, at the right end. */
+  --tail: 3.2rem;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--f-text);
+  line-height: 1.2667rem;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.rec:hover,
+.rec[data-open] {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-raised);
+}
+.rec:has(.rec-toggle:focus-visible) {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--focus);
+}
+/* What has run out is marked down its side, as well as in its ring. */
+.rec[data-late]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0.6rem auto 0.6rem -1px;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: var(--btn);
+}
+
+/* ================================================================ the line */
+
+.rec-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.7333rem;
+  min-height: 2.9333rem;
+  padding: 0.4rem var(--edge);
+}
+.rec-who,
+.rec-who > .rec-line,
+.rec-facts {
+  display: contents;
+}
+/* Every item has a width of its own, the same on every card. None is squeezed:
+   what there is no room for is not on the line (record-fit.ts). The name and the
+   second text take what is over, and the second text gives way first. */
+.rec-row > :first-child {
+  flex: none;
+  margin-right: calc(var(--gap) - 0.7333rem);
+}
+.rec-lead {
+  flex: 1 1 var(--name);
+  max-width: calc(var(--name) + 8rem);
+}
+.rec-ref {
+  flex: 0 0 var(--code);
+}
+.rec-more {
+  flex: 1 9999 var(--line);
+  min-width: var(--line-least);
+  max-width: max(var(--line), var(--line-wide));
+}
+.rec-cell {
+  flex: 0 0 var(--w);
+  min-width: 0;
+}
+.rec-row > .rec-end {
+  flex: 0 0 var(--end);
+}
+.rec-row > .rec-tail {
+  flex: 0 0 var(--tail);
+}
+
+.rec-disc {
+  width: var(--mark);
+  height: var(--mark);
+}
+.rec-disc,
+.rec-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.rec-disc > svg {
+  width: 0.9333rem;
+  height: 0.9333rem;
+}
+.rec-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.rec-icon > svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* Who or what: the name, the reference, and what else tells it apart - first
+   what is flagged, then as much of the words as there is room for. */
+.rec-lead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+
+  & > :not(.rec-link) {
+    flex: none;
+  }
+}
+.rec-link {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(a, button).rec-link {
+  cursor: pointer;
+}
+:is(a, button).rec-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.rec-ref {
+  overflow: hidden;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.rec-more {
+  display: flex;
+  overflow: hidden;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.4667rem;
+
+  /* Holds the line's height, so a flag alone is level with the other columns. */
+  &::before {
+    content: "";
+    height: 100%;
+    margin-right: -0.5rem;
+  }
+  & > * {
+    flex: none;
+  }
+  & > .rec-text {
+    overflow: hidden;
+    flex: 0 0 auto;
+    max-width: 100%;
+    line-height: 1.4667rem;
+    text-overflow: ellipsis;
+  }
+}
+.rec-line {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  white-space: nowrap;
+}
+
+/* A fact: a word where the value needs one, and the value. */
+.rec-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rec-fact {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+.rec-word {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+}
+.rec-main {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-main .font-mono {
+  font-size: var(--f-small);
+}
+/* The value first: what stands beside it takes what is left. */
+.rec-fact > .rec-main {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.rec-fact > .rec-line {
+  flex: 0 9999 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+/* Read out, and seen in the open part. */
+.rec-fact:not([data-both="true"]) > .rec-line,
+.rec-state > .rec-line,
+.rec-time {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+/* Nothing there yet: said, but quietly. */
+.rec-none {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.rec-unit {
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  font-weight: 400;
+}
+
+.rec-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+.rec-chip {
+  overflow: hidden;
+  flex: 0 1 auto;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  padding: 0.1rem 0.5625rem;
+  color: var(--accent-text);
+  font-size: var(--f-small);
+  font-weight: 500;
+  line-height: 1.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-chip > svg {
+  display: inline;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.3125rem;
+  vertical-align: -0.1rem;
+  stroke-width: 2.5;
+}
+/* What she said no to: outlined, not filled. */
+.rec-chip[data-no] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text-muted);
+}
+
+.rec-more > .flag > svg {
+  display: inline;
+  width: 0.8rem;
+  height: 0.8rem;
+  vertical-align: -0.1rem;
+}
+
+.rec-state {
+  overflow: hidden;
+
+  & .inline-flex.rounded-full {
+    white-space: nowrap;
+  }
+}
+.rec-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+
+  &:has(> .rec-clock) {
+    justify-content: flex-start;
+  }
+}
+/* The arrow, and under everything that can be pressed on its own, the line. Then
+   the way into the record. */
+.rec-tail {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+}
+.rec-toggle,
+.rec-open {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  color: var(--accent-icon);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.rec-toggle {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-r);
+  }
+  & > svg {
+    width: 1.0667rem;
+    height: 1.0667rem;
+    transition: transform 200ms ease;
+  }
+  &[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+  }
+}
+.rec-open {
+  color: var(--accent-text);
+
+  & > svg {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2.25;
+  }
+  &:is(:hover, :focus-visible) {
+    background: var(--btn-fill);
+    color: var(--btn-on);
+  }
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--focus);
+  }
+}
+.rec-row:hover .rec-toggle,
+.rec-toggle[aria-expanded="true"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.rec-row :is(a, button):not(.rec-toggle) {
+  position: relative;
+  z-index: 1;
+}
+/* A target of 24px without a taller line. */
+.rec-main .min-h-6 {
+  margin-block: -0.2rem;
+}
+.rec-main a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+/* =================================================================== clock */
+
+.rec-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rec-ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 999px;
+  color: var(--accent-text);
+
+  & > svg:first-child {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+  & circle {
+    fill: none;
+    stroke: var(--viz-track);
+    stroke-width: 3.5;
+  }
+  & circle + circle {
+    stroke: var(--viz-one);
+    stroke-linecap: round;
+  }
+  & > b {
+    position: relative;
+    font-size: var(--f-mark);
+    font-weight: 700;
+  }
+  & > svg:last-child {
+    position: relative;
+    width: 0.8667rem;
+    height: 0.8667rem;
+  }
+}
+.rec-clock[data-level="near"] .rec-ring {
+  background: var(--accent-subtle);
+}
+.rec-clock[data-level="late"] .rec-ring {
+  background: var(--btn-fill);
+  color: var(--btn-on);
+}
+.rec-clock[data-level="late"] circle {
+  stroke: transparent;
+}
+.rec-clock:is([data-level="near"], [data-level="late"]) .rec-main {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.rec-clock[data-level="closed"] circle + circle {
+  stroke: var(--state-quiet);
+}
+
+/* ============================================================ the open part */
+
+/* It begins under the name, and its columns are the same on every card, so two
+   open records are compared by looking across. */
+.rec-panel {
+  border-top: 1px solid var(--row-line);
+  border-radius: 0 0 calc(var(--card-r) - 1px) calc(var(--card-r) - 1px);
+  background: var(--row-alt);
+  padding: 1rem var(--edge) 0.875rem calc(var(--edge) + var(--mark) + var(--gap));
+  animation: rec-open 180ms ease;
+}
+@keyframes rec-open {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+.rec-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.875rem 1.5rem;
+
+  & > .is-wide {
+    grid-column: 1 / -1;
+  }
+  & dt {
+    color: var(--text-muted);
+    font-size: var(--f-small);
+    line-height: 1.2rem;
+  }
+  & dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: break-word;
+  }
+  & > .is-wide dd {
+    max-width: 48rem;
+    font-weight: 400;
+  }
+  & dd a {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  & dd a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+  & dd .rec-unit {
+    white-space: nowrap;
+  }
+  & dd .font-mono {
+    font-size: var(--f-small);
+  }
+}
+.rec-note {
+  margin-top: 0.875rem;
+  border-top: 1px solid var(--row-line);
+  padding-top: 0.875rem;
+}
+/* A list on its way: lines of the same height, held. */
+.record-wait {
+  height: 2.9333rem;
+  border-radius: var(--card-r);
+}
+
+/* ============================================================ more room */
+
+/* What else each fact tells, and the time beside the day. */
+@container records (min-width: 104rem) {
+  .rec-more {
+    flex-basis: var(--line-wide);
+  }
+  .rec-cell {
+    flex-basis: var(--w-wide);
+  }
+  .rec-fact[data-both="wide"] > .rec-line,
+  .rec-time {
+    position: static;
+    overflow: visible;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+/* =============================================== what the line has room for */
+
+/* `data-from` is how wide the list is before the item is shown whole. A phone has
+   an order of its own, below. */
+@container records (min-width: 40.01rem) and (max-width: 103.99rem) {
+  .rec-row [data-from="wide"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 41.99rem) {
+  .rec-row [data-from="42"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 44.99rem) {
+  .rec-row [data-from="45"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 47.99rem) {
+  .rec-row [data-from="48"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 50.99rem) {
+  .rec-row [data-from="51"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 53.99rem) {
+  .rec-row [data-from="54"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 56.99rem) {
+  .rec-row [data-from="57"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 59.99rem) {
+  .rec-row [data-from="60"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 62.99rem) {
+  .rec-row [data-from="63"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 65.99rem) {
+  .rec-row [data-from="66"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 68.99rem) {
+  .rec-row [data-from="69"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 71.99rem) {
+  .rec-row [data-from="72"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 74.99rem) {
+  .rec-row [data-from="75"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 77.99rem) {
+  .rec-row [data-from="78"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 80.99rem) {
+  .rec-row [data-from="81"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 83.99rem) {
+  .rec-row [data-from="84"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 86.99rem) {
+  .rec-row [data-from="87"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 89.99rem) {
+  .rec-row [data-from="90"] {
+    display: none;
+  }
+}
+
+/* ============================================================ less room */
+
+/* A tablet: still one line, of what it has room for; a long name takes two. */
+@container records (max-width: 62rem) {
+  .rec-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rec-link {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+/* A phone: the name over its reference, and under them the state with the date
+   or the buttons. A name may take two lines, and a long address one of its own. */
+@container records (max-width: 40rem) {
+  .rec {
+    --mark: 2.2667rem;
+    --gap: 0.75rem;
+  }
+  .rec-row {
+    display: grid;
+    grid-template-columns: var(--mark) minmax(0, 1fr) auto var(--tail);
+    gap: 0.5rem var(--gap);
+    padding-block: 0.7rem;
+  }
+  .rec-row > :first-child {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin-right: 0;
+  }
+  .rec-who {
+    display: block;
+    grid-row: 1;
+    grid-column: 2 / 4;
+    min-width: 0;
+  }
+  .rec-lead {
+    max-width: none;
+  }
+  .rec-link {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .rec-who > .rec-line {
+    display: flex;
+    overflow: visible;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+  }
+  .rec-ref {
+    flex: 0 1 auto;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .rec-more {
+    overflow: visible;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    row-gap: 0;
+
+    & > .rec-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      flex: 0 1 auto;
+      max-width: 100%;
+      line-height: 1.3333rem;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+  /* Under a reference it is clear of the arrows, and has the card's whole width. */
+  .rec-ref ~ .rec-more:has(> .rec-text) {
+    flex-basis: calc(100% + var(--tail) + var(--gap));
+    max-width: none;
+    margin-right: calc(-1 * (var(--tail) + var(--gap)));
+  }
+  .rec-more:empty {
+    display: none;
+  }
+  .rec-row > .rec-tail {
+    grid-row: 1;
+    grid-column: 4;
+    align-self: start;
+  }
+  .rec-facts {
+    display: flex;
+    grid-row: 2;
+    grid-column: 2 / 5;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+  }
+  .rec-cell {
+    flex: 0 1 auto;
+  }
+  .rec-row:has(> .rec-end) > .rec-facts {
+    grid-column: 2;
+  }
+  .rec-facts > .rec-cell:not([data-state], :last-child),
+  .rec-row:has(> .rec-end) > .rec-facts:has(> [data-state]) > .rec-cell:not([data-state]) {
+    display: none;
+  }
+  .rec-row > .rec-end {
+    grid-row: 2;
+    grid-column: 3 / 5;
+  }
+  .rec-clock .rec-line {
+    display: none;
+  }
+  .rec-panel {
+    padding-left: var(--edge);
+  }
+  .rec-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+}
+
+/* The smallest phones: a long state beside a button keeps its last letter; under
+   that, the buttons take a line of their own. */
+@container records (max-width: 21.5rem) {
+  .portal-sheet .rec-row:has(> .rec-end) .rec-state .inline-flex.rounded-full.border {
+    padding-inline: 0.3125rem;
+  }
+}
+@container records (max-width: 19.5rem) {
+  .rec-row:has(> .rec-end) > .rec-facts {
+    grid-column: 2 / 5;
+  }
+  .rec-row > .rec-end {
+    grid-row: 3;
+    grid-column: 2 / 5;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec,
+  .rec *,
+  .rec-panel {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* A line's own button. */
+.portal-sheet .row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  height: var(--ctl-h-row);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 0.5625rem;
+  color: var(--text);
+  font-size: var(--f-small);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+.portal-sheet .row-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.portal-sheet .row-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* =================================================================== foot */
+
+.portal-sheet .list-foot {
+  padding: 0.8rem 0.25rem 0;
+}
+.portal-sheet .list-foot > * {
+  color: var(--text-subtle);
+  font-size: var(--f-small);
+}
+.portal-sheet .rows-choice {
+  height: var(--ctl-h-row);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface);
+  background-position: right 0.375rem center;
+  padding: 0 1.5rem 0 0.6875rem;
+  color: var(--text);
+  font-weight: 500;
+}
+.portal-sheet .page-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.8667rem;
+  height: var(--ctl-h-row);
+  border-radius: 999px;
+  padding: 0 0.375rem;
+  color: var(--text-muted);
+  font-size: var(--f-small);
+  font-weight: 500;
+}
+.portal-sheet .page-btn svg {
+  width: 0.9333rem;
+  height: 0.9333rem;
+}
+.portal-sheet .page-btn:not(:disabled):hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+.portal-sheet .page-btn[aria-current="page"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.portal-sheet .page-btn:disabled {
+  opacity: 0.4;
+}
+.portal-sheet :is(.page-btn, .rows-choice):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* ======================================================== a record's page */
+
+/* The head of a record's page (record-header.tsx). The buttons end where the card
+   does, and the picture takes what is over them. */
+.record-head {
+  display: grid;
+  gap: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+.record-picture {
+  display: grid;
+  min-height: 6rem;
+  place-items: center;
+  border-radius: 1rem;
+}
+.record-name {
+  min-width: 0;
+}
+.record-head .page-title {
+  font-size: var(--f-page);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.record-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (min-width: 48rem) {
+  .record-head {
+    grid-template: "picture name" auto "picture facts" 1fr "acts facts" auto / 17rem minmax(
+        0,
+        1fr
+      );
+    column-gap: 1.5rem;
+  }
+  .record-head:not(:has(.record-acts)) {
+    grid-template: "picture name" auto "picture facts" 1fr / 17rem minmax(0, 1fr);
+  }
+  .record-picture {
+    grid-area: picture;
+    min-height: 8rem;
+  }
+  .record-name {
+    grid-area: name;
+  }
+  .record-acts {
+    grid-area: acts;
+  }
+  .record-facts {
+    grid-area: facts;
+  }
+}
+/* A tablet, or a small laptop beside the menu: the room is the facts', not the
+   picture's. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .record-head,
+  .record-head:not(:has(.record-acts)) {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    column-gap: 1.125rem;
+  }
+  /* Three buttons or more: one row of them under both. */
+  .record-head:has(.record-acts > :nth-child(3)) {
+    grid-template-areas: "picture name" "picture facts" "acts acts";
+  }
+  .record-acts:has(> :nth-child(5)) {
+    --act: 30%;
+  }
+}
+/* The buttons share the picture's width, two to a row. */
+.record-acts > * {
+  flex: 1 1 var(--act, 7.25rem);
+  min-width: max-content;
+}
+.portal-frame
+  .portal-sheet
+  .record-acts[data-testid="page-actions"]
+  :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9) {
+  min-width: max-content;
+}
+/* What opens the rows behind it says so under the pointer. */
+.record-go {
+  border-radius: 0.375rem;
+  text-underline-offset: 3px;
+}
+dd > .record-go,
+.record-go > :first-child {
+  color: var(--accent-text);
+}
+.record-go:hover {
+  text-decoration: underline;
+}
+.record-go:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* One purpose of a consent: what it is at the left, what she said at the right. */
+.purpose-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  padding: 1rem 1.25rem;
+
+  & h2 {
+    color: var(--text);
+    font-size: var(--f-text);
+    font-weight: 600;
+  }
+  & :is(p, .purpose-said):not(.rich-text *) {
+    max-width: 70ch;
+    margin-top: 0.125rem;
+    color: var(--text-muted);
+    font-size: var(--f-text);
+  }
+  & dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.625rem;
+    color: var(--text-muted);
+    font-size: var(--f-small);
+  }
+  & dl > div {
+    display: flex;
+    gap: 0.375rem;
+  }
+  & dl svg {
+    flex: none;
+    width: 0.8667rem;
+    height: 0.8667rem;
+    margin-top: 0.15rem;
+    color: var(--accent-icon);
+  }
+  & dd {
+    color: var(--text);
+    font-weight: 500;
+  }
+}
+.purpose-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+}
+@media (max-width: 40rem) {
+  .purpose-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.875rem 1rem;
+  }
+  .purpose-end {
+    justify-content: space-between;
+  }
+}
+
+/* The files in an answer, or sent with a request. */
+.file-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.file-list:first-child {
+  margin-top: 0;
+}
+.file-line {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 0.5rem 0.875rem;
+  color: var(--text);
+  font-size: var(--f-text);
+
+  & > svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent-icon);
+  }
+}
+/* The size and the button go under a name that needs the line. */
+@media (max-width: 40rem) {
+  .file-line > .truncate {
+    flex: 1 1 70%;
+  }
+}

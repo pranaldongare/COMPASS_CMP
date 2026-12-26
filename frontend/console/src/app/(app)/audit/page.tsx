@@ -11,8 +11,13 @@
  * consent record, what did this person do, what has been done about this data
  * principal, what happened in the rights area last week. The filters live in
  * the URL, so an answer can be bookmarked and handed to somebody else; the
- * summary strip describes the rows the filters select before the rows do; and
+ * summary cards describe the rows the filters select before the rows do; and
  * the same filters produce the CSV, so the file is the page.
+ *
+ * Two tabs over one question (2026-12-25): the dashboard draws what the filters
+ * select, the entries list it. The filters stand above both, so a count and the
+ * rows behind it are always the same answer; pressing a mark on a chart filters
+ * the page in place.
  *
  * "Verify chain" walks the hash chain server-side. Each row carries a digest over
  * its own content and its predecessor's, so editing row N invalidates N and
@@ -21,10 +26,17 @@
  */
 "use client";
 
-import { CheckCircle2, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Cog, Download, ShieldAlert, ShieldCheck } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  Fact,
+  PersonFact,
+  RecordCard,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
 import { ActiveFilters } from "@/components/data-display/active-filters";
 import {
   AuditDetailDialog,
@@ -34,12 +46,12 @@ import {
 import { ResourceList, useCursorStack } from "@/components/data-display/resource-list";
 import { PageHeader } from "@/components/layout/app-shell";
 import { EmptyRecords } from "@/components/ui/graphics";
-import { Alert, Button, Skeleton, Td, Tr } from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+import { Alert, Button, Skeleton } from "@/components/ui/primitives";
+import { statusLabel } from "@/components/ui/status";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import {
   downloadAudit,
   useAudit,
-  useAuditSummary,
   useAuditVerify,
   useAuditVocabulary,
 } from "@/features/audit";
@@ -51,10 +63,84 @@ import {
   FILTER_KEYS,
   toApiParams,
 } from "@/features/audit/components/audit-filters";
-import { AuditSummaryStrip } from "@/features/audit/components/audit-summary";
-import { formatDateTime, humanise, saveBlob } from "@/lib/format";
+import { AuditDashboard } from "@/features/audit/components/audit-summary";
+import { kindIcon } from "@/features/audit/icons";
+import { useAuditPicture } from "@/features/audit/picture";
+import { eventWords, spelled } from "@/features/audit/words";
+import { saveBlob } from "@/lib/format";
 import { useToast } from "@/providers";
-import type { AuditEntry } from "@/types";
+import type { AuditEntry, AuditVocabulary } from "@/types";
+
+/** One entry, opened by the whole of its card. A listing that shows `notice#42`
+ *  and offers no way to find out which notice is a log, not a trail. */
+function EntryCard({
+  entry: e,
+  known,
+  onOpen,
+}: {
+  entry: AuditEntry;
+  /** The event as the trail's own vocabulary names it. */
+  known: AuditVocabulary["event_types"][number] | undefined;
+  onOpen: () => void;
+}) {
+  return (
+    <RecordCard
+      icon={kindIcon(e.event_type)}
+      title={known?.label ? spelled(known.label) : eventWords(e.event_type)}
+      onOpen={onOpen}
+      // Only where it says something the title does not. For an event with
+      // no mapped sentence the fallback *is* the title, and printing it
+      // twice reads as a rendering bug.
+      line={distinctSentence(e) ?? known?.group_label}
+      lineWidth={[15.5, 26]}
+      cols={[
+        [10, 18],
+        [17, 24],
+        [9, 11],
+      ]}
+      details={[
+        ["What happened", distinctSentence(e), "wide"],
+        ["Area", known?.group_label],
+        ["Done by", e.actor_name ?? "The platform"],
+        ["Their role", e.actor_role && statusLabel("role", e.actor_role)],
+        ["When", <When key="w" at={e.occurred_at} />],
+        ["Record", <EntityRef key="e" entry={e} />],
+        ["About", e.subject_name ?? "Nobody"],
+        ["Reason", e.reason],
+      ]}
+      openLabel="Open entry"
+    >
+      {/* Actor and subject are frequently different people: when a DCO
+          runs an export the actor is the DCO and the subject is nobody. */}
+      {e.actor_name ? (
+        <PersonFact
+          name={e.actor_name}
+          label={e.actor_role ? statusLabel("role", e.actor_role) : "By"}
+          both={e.actor_role ? "wide" : false}
+        />
+      ) : (
+        <Fact icon={Cog} label="Done by the platform">
+          System
+        </Fact>
+      )}
+      <Fact
+        label={
+          !e.subject_name
+            ? "About nobody"
+            : e.subject_name === e.actor_name
+              ? "Their own record"
+              : `About ${e.subject_name}`
+        }
+        both="wide"
+      >
+        <EntityRef entry={e} />
+      </Fact>
+      <WhenFact at={e.occurred_at} />
+    </RecordCard>
+  );
+}
+
+type AuditTab = "dashboard" | "entries";
 
 function AuditPage() {
   const router = useRouter();
@@ -70,18 +156,37 @@ function AuditPage() {
     for (const key of FILTER_KEYS) initial[key] = params.get(key) ?? "";
     return initial;
   });
+  // A link that asks about something - "Audit trail" on a record - wants its
+  // rows; the page opened by itself starts with the picture of the whole.
+  const [tab, setTab] = React.useState<AuditTab>(() => {
+    const asked = params.get("tab");
+    if (asked === "dashboard" || asked === "entries") return asked;
+    return FILTER_KEYS.some((key) => params.get(key)) ? "entries" : "dashboard";
+  });
   const [open, setOpen] = React.useState<AuditEntry | null>(null);
   const [verifying, setVerifying] = React.useState(false);
   const [downloading, setDownloading] = React.useState(false);
+
+  function address(asked: AuditFilterState, shown: AuditTab) {
+    const qs = new URLSearchParams();
+    for (const key of FILTER_KEYS) if (asked[key]) qs.set(key, asked[key]);
+    // Said only where it is not what the page would open on anyway.
+    if (shown !== (qs.size > 0 ? "entries" : "dashboard")) qs.set("tab", shown);
+    const search = qs.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  }
 
   function update(next: Partial<AuditFilterState>) {
     const merged = { ...filters, ...next };
     setFilters(merged);
     stack.reset();
-    const qs = new URLSearchParams();
-    for (const key of FILTER_KEYS) if (merged[key]) qs.set(key, merged[key]);
-    const search = qs.toString();
-    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+    address(merged, tab);
+  }
+
+  function show(next: string) {
+    const shown: AuditTab = next === "entries" ? "entries" : "dashboard";
+    setTab(shown);
+    address(filters, shown);
   }
 
   function clear(keys: (keyof AuditFilterState)[]) {
@@ -92,8 +197,8 @@ function AuditPage() {
 
   const apiParams = React.useMemo(() => toApiParams(filters), [filters]);
   const vocabulary = useAuditVocabulary();
-  const query = useAudit({ ...apiParams, cursor: stack.cursor, limit: 50 });
-  const summary = useAuditSummary(apiParams);
+  const query = useAudit({ ...apiParams, cursor: stack.cursor, limit: stack.limit });
+  const picture = useAuditPicture(filters, tab === "dashboard");
   const verification = useAuditVerify(verifying);
   const chips = describeFilters(filters, vocabulary.data, clear);
 
@@ -116,7 +221,7 @@ function AuditPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Oversight"
+        eyebrow="Security & audit"
         title="Audit trail"
         description="Append-only and hash-chained. Nothing here can be edited or deleted by anyone, including the Privacy Office. Ask it a question: about a person, a record, an area, a period."
         actions={
@@ -154,90 +259,50 @@ function AuditPage() {
         </Alert>
       )}
 
-      <AuditFilters value={filters} vocabulary={vocabulary.data} onChange={update} />
+      <Tabs value={tab} onValueChange={show} label="Audit trail" layout="underline">
+        <TabList className="tabs-line">
+          <Tab value="dashboard">Dashboard</Tab>
+          <Tab value="entries">Entries</Tab>
+        </TabList>
 
-      <ActiveFilters filters={chips} onClearAll={() => update({ ...EMPTY_FILTERS })} />
+        <AuditFilters value={filters} vocabulary={vocabulary.data} onChange={update} />
 
-      <AuditSummaryStrip
-        summary={summary.data}
-        vocabulary={vocabulary.data}
-        isLoading={summary.isLoading}
-      />
+        <ActiveFilters filters={chips} onClearAll={() => update({ ...EMPTY_FILTERS })} />
 
-      <ResourceList<AuditEntry>
-        pageSize={50}
-        query={query}
-        stack={stack}
-        caption="Audit entries, most recent first"
-        columns={["When", "Event", "Actor", "About", "Record"]}
-        keyOf={(e) => e.log_uuid}
-        empty={{
-          illustration: <EmptyRecords />,
-          title: chips.length ? "Nothing matches these filters" : "No audit entries",
-          description: chips.length
-            ? "Widen the question: remove a filter, or extend the dates."
-            : "Every write to the platform records one entry here.",
-        }}
-        row={(e) => (
-          // The whole row opens the entry. A listing that shows `notice#42` and
-          // offers no way to find out which notice is a log, not a trail.
-          <Tr
-            onClick={() => setOpen(e)}
-            className="cursor-pointer"
-            tabIndex={0}
-            role="button"
-            aria-label={`Open ${humanise(e.event_type.replace(/\./g, " "))}`}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                setOpen(e);
-              }
+        <TabPanel value="dashboard">
+          <AuditDashboard
+            picture={picture.data}
+            vocabulary={vocabulary.data}
+            error={picture.error?.userMessage()}
+            settling={picture.isPlaceholderData}
+            onFilter={update}
+          />
+        </TabPanel>
+
+        <TabPanel value="entries">
+          <ResourceList<AuditEntry>
+            query={query}
+            stack={stack}
+            caption="Audit entries, most recent first"
+            keyOf={(e) => e.log_uuid}
+            empty={{
+              illustration: <EmptyRecords />,
+              title: chips.length ? "Nothing matches these filters" : "No audit entries",
+              description: chips.length
+                ? "Widen the question: remove a filter, or extend the dates."
+                : "Every write to the platform records one entry here.",
             }}
-          >
-            <Td className="whitespace-nowrap text-text-muted">
-              {formatDateTime(e.occurred_at)}
-            </Td>
-            <Td>
-              <span className="font-medium">
-                {humanise(e.event_type.replace(/\./g, " "))}
-              </span>
-              {/* Only where it says something the title does not. For an event
-                  with no mapped sentence the fallback *is* the title, and
-                  printing it twice reads as a rendering bug. */}
-              {distinctSentence(e) && (
-                <p className="mt-0.5 max-w-md text-xs text-text-subtle">
-                  {distinctSentence(e)}
-                </p>
-              )}
-            </Td>
-            <Td>
-              {/* Actor and subject are frequently different people: when a DCO
-                  runs an export the actor is the DCO and the subject is nobody. */}
-              {e.actor_name ? (
-                <>
-                  <span className="text-text-muted">{e.actor_name}</span>
-                  {e.actor_role && (
-                    <StatusBadge
-                      kind="role"
-                      value={e.actor_role}
-                      dot={false}
-                      className="ml-1.5"
-                    />
-                  )}
-                </>
-              ) : (
-                <span className="text-xs text-text-subtle">system</span>
-              )}
-            </Td>
-            <Td className="text-text-muted">
-              {e.subject_name ?? <span className="text-xs text-text-subtle">—</span>}
-            </Td>
-            <Td className="max-w-xs">
-              <EntityRef entry={e} />
-            </Td>
-          </Tr>
-        )}
-      />
+            asList
+            row={(e) => (
+              <EntryCard
+                entry={e}
+                known={vocabulary.data?.event_types.find((x) => x.value === e.event_type)}
+                onOpen={() => setOpen(e)}
+              />
+            )}
+          />
+        </TabPanel>
+      </Tabs>
 
       <AuditDetailDialog entry={open} onClose={() => setOpen(null)} />
     </>

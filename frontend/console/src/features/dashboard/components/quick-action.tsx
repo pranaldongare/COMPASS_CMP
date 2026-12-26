@@ -16,13 +16,25 @@
  */
 "use client";
 
-import { Database, Link2, Plus, ShieldAlert, Sparkles, UserPlus } from "lucide-react";
+import {
+  CalendarPlus,
+  Database,
+  FolderKanban,
+  FolderPlus,
+  Link2,
+  type LucideIcon,
+  ShieldAlert,
+  Siren,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/primitives";
+import { ShortLabel } from "@/components/ui/short-label";
 import { RecordBreachForm } from "@/features/breach/components/record-breach";
 import { ActivityWizard } from "@/features/hr-activities/components/activity-wizard";
 import { NewTemplateButton } from "@/features/notice-templates/components/templates-panel";
@@ -54,12 +66,12 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
   const action = actionFor(me);
   if (!action) return null;
 
-  const copy = {
-    incident: { label: "Log an incident", icon: ShieldAlert },
-    project: { label: "Register a project", icon: Plus },
-    account: { label: "Provision an account", icon: UserPlus },
-    link: { label: "New consent link", icon: Link2 },
-    source: { label: "Register a data source", icon: Database },
+  const copy: { label: string; short?: string; icon: LucideIcon } = {
+    incident: { label: "Log an incident", short: "Log incident", icon: ShieldAlert },
+    project: { label: "New project", icon: FolderPlus },
+    account: { label: "New account", icon: UserPlus },
+    link: { label: "New consent link", short: "New link", icon: Link2 },
+    source: { label: "New source", icon: Database },
     activity: { label: "New activity", icon: Sparkles },
   }[action];
   const Icon = copy.icon;
@@ -70,7 +82,7 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
       <Button variant="primary" asChild>
         <Link href={action === "link" ? "/links" : "/sources?new=1"}>
           <Icon className="size-4" />
-          {copy.label}
+          <ShortLabel short={copy.short ?? copy.label}>{copy.label}</ShortLabel>
         </Link>
       </Button>
     );
@@ -84,13 +96,14 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
       {me?.role === "dpo" && <NewTemplateButton variant="secondary" size="md" />}
       <Button variant="primary" onClick={() => setOpen(true)}>
         <Icon className="size-4" />
-        {copy.label}
+        <ShortLabel short={copy.short ?? copy.label}>{copy.label}</ShortLabel>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         {action === "incident" && (
           <DialogContent
+            icon={Siren}
             title="Log an incident"
-            description="As it was noticed. Every time is entered, not filled in: the clocks run from what you type."
+            description="Give the times as they were: the clocks run from them."
             size="lg"
           >
             {/* Lands on the incident itself once logged. */}
@@ -98,10 +111,7 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
           </DialogContent>
         )}
         {action === "project" && (
-          <DialogContent
-            title="Register a project"
-            description="Add the project details and select the teams involved. You can set up collection sites next."
-          >
+          <DialogContent icon={FolderKanban} title="Register a project" size="lg">
             <ProjectForm
               onDone={(created) => {
                 setOpen(false);
@@ -111,18 +121,15 @@ export function QuickAction({ me }: { me: Me | null | undefined }) {
           </DialogContent>
         )}
         {action === "activity" && (
-          <DialogContent
-            title="New activity"
-            description="From a template version Legal approved. It is live, with its link, the moment you create it."
-            size="lg"
-          >
+          <DialogContent icon={CalendarPlus} title="New activity" size="lg">
             {open && <ActivityWizard onDone={() => setOpen(false)} />}
           </DialogContent>
         )}
         {action === "account" && (
           <DialogContent
+            icon={UserPlus}
             title="Provision an account"
-            description="No password is set here - an email invites them to set their own."
+            description="They are sent an email to set their own password."
             size="lg"
           >
             <UserForm onDone={() => setOpen(false)} />

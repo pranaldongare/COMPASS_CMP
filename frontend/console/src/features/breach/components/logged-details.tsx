@@ -12,16 +12,24 @@
 
 import * as React from "react";
 
+import { Segments } from "@/components/forms/layout";
 import { DescriptionItem, Field, Textarea } from "@/components/ui/primitives";
 import type { BreachCyberAttack, BreachLogged } from "@/types";
 
-/** The questions, in the order the office asks them. */
+/** The questions. What happened is a long answer and comes first; the rest are short
+ *  and stand two to a row. */
 export const LOGGED_FIELDS: {
   key: keyof BreachLogged;
   label: string;
   hint: string;
   rows?: number;
 }[] = [
+  {
+    key: "incident_details",
+    label: "What happened",
+    hint: "As much as is known now. Later findings go in the assessment.",
+    rows: 4,
+  },
   {
     key: "origin",
     label: "Where it started",
@@ -36,12 +44,6 @@ export const LOGGED_FIELDS: {
     key: "affected_systems",
     label: "Systems affected",
     hint: "Applications, databases, servers, networks or devices involved.",
-  },
-  {
-    key: "incident_details",
-    label: "What happened",
-    hint: "As much as is known now. Later findings go in the assessment.",
-    rows: 4,
   },
   {
     key: "impact_scale",
@@ -100,63 +102,33 @@ export function LoggedFields({
   onCyber: (next: BreachCyberAttack | null) => void;
 }) {
   return (
-    <fieldset className="space-y-3 rounded-md border border-border p-3">
-      <legend className="px-1 text-sm font-medium">What is known so far</legend>
-      <p className="text-xs text-text-muted">
-        All optional - answer what you can now. These are kept as logged; what is learned later
-        goes in the assessment.
-      </p>
-
-      <div className="space-y-1.5">
-        <p id="cyber-attack-label" className="text-sm font-medium">
-          Is it a cyber attack?
-        </p>
-        <div role="radiogroup" aria-labelledby="cyber-attack-label" className="flex flex-wrap gap-4">
-          {(Object.keys(CYBER_ATTACK) as BreachCyberAttack[]).map((k) => (
-            <label key={k} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="cyber-attack"
-                className="size-4 accent-[var(--accent)]"
-                checked={cyber === k}
-                onChange={() => onCyber(k)}
-              />
-              {CYBER_ATTACK[k]}
-            </label>
-          ))}
-          {cyber !== null && (
-            <button
-              type="button"
-              className="text-xs text-accent-text underline underline-offset-2"
-              onClick={() => onCyber(null)}
-            >
-              Clear
-            </button>
+    <>
+      <Segments
+        label="Is it a cyber attack?"
+        hint="Yes starts the CERT-In duty: six hours from when it was first noticed."
+        name="cyber-attack"
+        options={(Object.keys(CYBER_ATTACK) as BreachCyberAttack[]).map((k) => ({
+          value: k,
+          label: CYBER_ATTACK[k],
+        }))}
+        value={cyber}
+        onChange={onCyber}
+        onClear={() => onCyber(null)}
+      />
+      {LOGGED_FIELDS.map((f) => (
+        <Field key={f.key} label={f.label} hint={f.hint} wide={Boolean(f.rows) || f.key === "third_parties"}>
+          {(p) => (
+            <Textarea
+              {...p}
+              rows={f.rows ?? 2}
+              maxLength={8000}
+              value={value[f.key] ?? ""}
+              onChange={(e) => onChange({ ...value, [f.key]: e.target.value })}
+            />
           )}
-        </div>
-        <p className="text-xs text-text-subtle">
-          Yes starts the CERT-In duty: six hours from when it was first noticed.
-        </p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        {LOGGED_FIELDS.map((f) => (
-          <div key={f.key} className={f.rows ? "sm:col-span-2" : undefined}>
-            <Field label={f.label} hint={f.hint}>
-              {(p) => (
-                <Textarea
-                  {...p}
-                  rows={f.rows ?? 2}
-                  maxLength={8000}
-                  value={value[f.key] ?? ""}
-                  onChange={(e) => onChange({ ...value, [f.key]: e.target.value })}
-                />
-              )}
-            </Field>
-          </div>
-        ))}
-      </div>
-    </fieldset>
+        </Field>
+      ))}
+    </>
   );
 }
 

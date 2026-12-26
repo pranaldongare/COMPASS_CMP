@@ -121,3 +121,62 @@ class TestTheHash:
         from cmp.core.security import content_hash
 
         assert composer.hash_text("text") == content_hash("text")
+
+
+class TestAFormattedTemplate:
+    """ADR 0052: a formatted text takes formatted fillings; a plain one does not."""
+
+    RICH = (
+        '<h1 data-align="center">Notice</h1><p>{{purposes}}</p>'
+        "<p>About it: <strong>{{description}}</strong> Thank you.</p>"
+    )
+
+    def test_a_short_description_goes_into_its_sentence(self) -> None:
+        text = composer.compose(self.RICH, PURPOSES, "<p>Four <em>sessions</em></p>", max_length=99)
+        assert (
+            "<p>About it: <strong>Four </strong><strong><em>sessions</em></strong> Thank you.</p>"
+            in text
+        )
+        assert "<li><p><strong>Wellness sessions</strong> (required)</p>" in text
+        assert "{{" not in text
+
+    def test_a_longer_one_stands_between_the_halves(self) -> None:
+        text = composer.compose(
+            self.RICH, PURPOSES, "<p>First</p><ul><li>a</li></ul>", max_length=99
+        )
+        assert text.endswith(
+            "<p>About it:</p><p>First</p><ul><li><p>a</p></li></ul><p>Thank you.</p>"
+        )
+
+    def test_a_plain_template_composes_to_the_same_characters_as_ever(self) -> None:
+        plain = composer.compose(LOCKED, PURPOSES, "Four sessions", max_length=99)
+        formatted = composer.compose(
+            LOCKED, PURPOSES, "<p>Four <strong>sessions</strong></p>", max_length=99
+        )
+        assert plain == formatted
+        assert "<" not in plain
+
+    def test_the_filling_cannot_stand_out_more_than_the_notice(self) -> None:
+        text = composer.compose(
+            self.RICH, PURPOSES, "<h1><mark>LOOK</mark> here</h1>", max_length=99
+        )
+        assert "<mark>" not in text
+        assert text.count("<h1") == 1
+
+    def test_the_limit_counts_words_and_a_link_is_still_refused(self) -> None:
+        composer.check_description("<p><strong>12345</strong></p>", max_length=5)
+        with pytest.raises(ValidationFailed):
+            composer.check_description("<p><strong>123456</strong></p>", max_length=5)
+        with pytest.raises(ValidationFailed):
+            composer.check_description("<p>see <b>www.</b>example.org</p>", max_length=99)
+
+    def test_a_filled_slot_is_not_searched_for_the_other(self) -> None:
+        purposes = [{**PURPOSES[0], "name": "{{description}}"}]
+        text = composer.compose(self.RICH, purposes, "Mine", max_length=99)
+        assert text.count("Mine") == 1
+
+    def test_a_slot_formatted_in_part_is_named(self) -> None:
+        problems = composer.placeholder_problems("<p>{{pur<b>poses}}</b> {{description}}</p>")
+        assert problems == [
+            "{{purposes}} has formatting on only part of it; format all of it or none"
+        ]

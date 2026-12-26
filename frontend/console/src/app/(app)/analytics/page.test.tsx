@@ -21,10 +21,11 @@ import type {
   ReportSchedule,
 } from "@/types";
 
+const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn() };
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
   usePathname: () => window.location.pathname,
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  useRouter: () => router,
 }));
 
 let me: Me | null = null;
@@ -314,12 +315,35 @@ describe("figures", () => {
       }),
     ]);
     render(<AnalyticsPage />);
-    const tile = (await screen.findByRole("heading", { name: "People erased" })).closest(
-      "a",
-    ) as HTMLElement;
-    expect(within(tile).getAllByText("< 5").length).toBeGreaterThan(0);
-    expect(within(tile).getByText("Too few to show")).toBeInTheDocument();
-    expect(within(tile).queryByText("0")).not.toBeInTheDocument();
+    const tile = await screen.findByRole("link", { name: /People erased/ });
+    expect(tile).toHaveTextContent("< 5");
+    expect(tile).not.toHaveTextContent(/(^|\D)0(\D|$)/);
+  });
+
+  it("never draws a withheld figure as nought on the scorecard", async () => {
+    // Beside the counts that are shown: the small one is "< 5" there too.
+    const count = (key: string, title: string, over: Partial<Figure> = {}) =>
+      figure({
+        key,
+        title,
+        unit: "count",
+        kind: "live",
+        target: null,
+        amber: null,
+        status: null,
+        previous: null,
+        change: null,
+        series: [],
+        ...over,
+      });
+    serve(MANAGEMENT, [
+      count("rights.open", "Open requests", { value: 12 }),
+      count("rights.overdue", "Overdue requests", { value: 3 }),
+      count("consent.expiring_90d", "Consents expiring", { value: null, suppressed: true }),
+    ]);
+    render(<AnalyticsPage />);
+    const links = await screen.findAllByRole("link", { name: /Consents expiring/ });
+    for (const link of links) expect(link).toHaveTextContent("< 5");
   });
 
   it("names each group on the tab without a number beside it", async () => {
@@ -332,46 +356,40 @@ describe("figures", () => {
       figure({ key: "c", title: "Consents given", group: "Consent" }),
     ]);
     render(<AnalyticsPage />);
-    const groups = await screen.findByRole("navigation", { name: "Groups on this tab" });
-    const links = within(groups).getAllByRole("link");
-    expect(links.map((a) => a.textContent)).toEqual([
-      "Rights requests",
-      "Breaches",
-      "Consent",
-    ]);
+    const groups = await screen.findByRole("group", { name: "Topic" });
+    expect(
+      within(groups)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Rights requests", "Breaches", "Consent"]);
   });
 
-  it("reads each status in words, with the target and the change", async () => {
+  it("reads each figure with its value and its target, and counts those on target", async () => {
     serve(MANAGEMENT, [
       figure(),
       figure({ key: "a", title: "Breaches reported in time", status: "green", value: 100 }),
       figure({ key: "b", title: "Erasures confirmed", status: "red", value: 40 }),
     ]);
     render(<AnalyticsPage />);
-    const tile = (
-      await screen.findByRole("heading", { name: "Requests answered on time" })
-    ).closest("a") as HTMLElement;
-    expect(within(tile).getByText("Watch")).toBeInTheDocument();
-    expect(within(tile).getByText("92.5%")).toBeInTheDocument();
-    expect(within(tile).getByText("+4.5 points")).toBeInTheDocument();
-    expect(within(tile).getByText(/at least 95%/)).toBeInTheDocument();
-    expect(screen.getAllByText("On target").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Off target").length).toBeGreaterThan(0);
+    const [row] = await screen.findAllByRole("link", { name: /Requests answered on time/ });
+    expect(row).toHaveTextContent("92.5%");
+    expect(screen.getAllByText(/min 95%/).length).toBeGreaterThan(0);
+    expect(screen.getByText("1 of 3")).toBeInTheDocument();
+    expect(screen.getAllByText("on target").length).toBeGreaterThan(0);
   });
 
-  it("opens a figure's own page from its tile, with the period it was read under", async () => {
+  it("opens a figure's own page, with the period it was read under", async () => {
     window.history.replaceState(null, "", "/analytics?period=this_quarter");
     serve(MANAGEMENT, [figure()]);
     render(<AnalyticsPage />);
-    const tile = (
-      await screen.findByRole("heading", { name: "Requests answered on time" })
-    ).closest("a") as HTMLElement;
-    const href = tile.getAttribute("href") ?? "";
-    expect(href.startsWith("/analytics/figure/rights_on_time?")).toBe(true);
-    expect(href).toContain("period=this_quarter");
-    expect(href).toContain("from=management");
-    // Named for what it opens, once: the figure, its value and its status.
-    expect(tile).toHaveAccessibleName(/Requests answered on time, 92\.5%, Watch/);
+    for (const link of await screen.findAllByRole("link", {
+      name: /Requests answered on time/,
+    })) {
+      const href = link.getAttribute("href") ?? "";
+      expect(href.startsWith("/analytics/figure/rights_on_time?")).toBe(true);
+      expect(href).toContain("period=this_quarter");
+      expect(href).toContain("from=management");
+    }
   });
 
   it("puts the figures off target first, worst first, each a link to its page", async () => {
@@ -381,11 +399,12 @@ describe("figures", () => {
       figure({ key: "c", title: "Fine figure", status: "green", value: 99 }),
     ]);
     render(<AnalyticsPage />);
-    const strip = await screen.findByRole("region", { name: /Needs attention/ });
-    const links = within(strip).getAllByRole("link");
+    const list = await screen.findByRole("list", { name: "Figures against their targets" });
+    const links = within(list).getAllByRole("link");
     expect(links.map((l) => l.textContent)).toEqual([
       expect.stringContaining("Missed figure"),
       expect.stringContaining("Watched figure"),
+      expect.stringContaining("Fine figure"),
     ]);
     expect(links[0].getAttribute("href")).toContain("/analytics/figure/b?");
   });
@@ -431,13 +450,19 @@ describe("reports", () => {
     window.history.replaceState(null, "", "/analytics?tab=reports");
     const { user } = render(<AnalyticsPage />);
 
-    const table = await screen.findByRole("table", { name: "Reports" });
+    await screen.findAllByText("Management scorecard, October 2026");
+    // Each report a card, with its state and its error where it failed.
+    const cards = screen.getAllByRole("article");
+    const table = cards.find((c) => c.textContent?.includes("Management scorecard, October 2026"))!;
+    const failed = cards.find((c) => c.textContent?.includes("Board pack, October 2026"))!;
     expect(
       within(table).getByText("Management scorecard, October 2026"),
     ).toBeInTheDocument();
     expect(within(table).getByText("Ready")).toBeInTheDocument();
-    expect(within(table).getByText("Failed")).toBeInTheDocument();
-    expect(within(table).getByText("The record could not be read.")).toBeInTheDocument();
+    expect(within(failed).getByText("Failed")).toBeInTheDocument();
+    await user.click(within(failed).getByRole("button", { name: /^Details of/ }));
+    expect(within(failed).getByText("The record could not be read.")).toBeInTheDocument();
+    await user.click(within(table).getByRole("button", { name: /^Details of/ }));
     expect(within(table).getByText("20.0 KB")).toBeInTheDocument();
     expect(
       within(table).getByRole("button", {
@@ -447,9 +472,10 @@ describe("reports", () => {
 
     await user.click(
       within(table).getByRole("button", {
-        name: "Delete Management scorecard, October 2026",
+        name: "Actions for Management scorecard, October 2026",
       }),
     );
+    await user.click(await screen.findByRole("menuitem", { name: /^Delete/ }));
     const dialog = await screen.findByRole("dialog", { name: "Delete this report?" });
     expect(deleted).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Delete report" }));
@@ -472,7 +498,7 @@ describe("reports", () => {
 
     await user.click(await screen.findByRole("button", { name: "New report" }));
     const form = screen.getByRole("form", { name: "New report" });
-    await user.selectOptions(within(form).getByLabelText("Format"), "xlsx");
+    await user.click(within(form).getByRole("radio", { name: "Excel (.xlsx)" }));
     await user.selectOptions(within(form).getByLabelText("Period"), "this_fy");
     await user.selectOptions(within(form).getByLabelText("Office"), "rnd");
     await user.click(within(form).getByRole("button", { name: "Make report" }));
@@ -577,10 +603,10 @@ describe("settings", () => {
     expect(await screen.findByText(/1 withholds nothing/)).toBeInTheDocument();
     await user.click(
       await screen.findByRole("button", {
-        name: "Edit the target of Requests answered on time",
+        name: /^Edit/,
       }),
     );
-    const form = screen.getByRole("form", { name: "Target of Requests answered on time" });
+    const form = await screen.findByRole("form", { name: "Target of Requests answered on time" });
     const target = within(form).getByLabelText(/^Target/);
     await user.clear(target);
     await user.type(target, "90");
@@ -611,19 +637,35 @@ describe("finding and drilling into figures (2026-11-30)", () => {
       }),
     ]);
     const { user } = render(<AnalyticsPage />);
-    expect(await screen.findByText("Requests received")).toBeInTheDocument();
+    const every = async () => {
+      const list = (await screen.findByLabelText("Find a figure")).closest(
+        "section, article, div.card, [data-panel]",
+      );
+      return (list ?? document.body) as HTMLElement;
+    };
+    const names = async () =>
+      within(await every())
+        .getAllByRole("link")
+        .map((a) => a.textContent ?? "");
+    await screen.findByLabelText("Find a figure");
+    expect((await names()).some((n) => n.includes("Requests received"))).toBe(true);
 
     await user.selectOptions(screen.getByLabelText("Show"), "off_target");
-    expect(screen.queryByText("Requests received")).not.toBeInTheDocument();
-    expect(screen.getByText("Requests answered on time")).toBeInTheDocument();
+    expect((await names()).some((n) => n.includes("Requests received"))).toBe(false);
+    expect((await names()).some((n) => n.includes("Requests answered on time"))).toBe(true);
 
-    await user.click(screen.getByRole("button", { name: "Show every figure" }));
-    expect(await screen.findByText("Requests received")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Show"), "");
+    await user.type(screen.getByLabelText("Find a figure"), "received{Enter}");
+    expect((await names()).some((n) => n.includes("Requests received"))).toBe(true);
+    expect((await names()).some((n) => n.includes("Requests answered on time"))).toBe(
+      false,
+    );
   });
 
   it("opens the register narrowed to a slice of the requests received, for the period", async () => {
     me = makeMe({ role: "management", nav: ["analytics", "requests"], writes: [] });
-    serve(MANAGEMENT, [
+    const received = { ...MANAGEMENT.metrics[0], key: "rights.received", dims: ["type"] };
+    serve({ ...MANAGEMENT, metrics: [...MANAGEMENT.metrics, received] }, [
       figure({
         key: "rights.received",
         title: "Requests received",
@@ -639,16 +681,10 @@ describe("finding and drilling into figures (2026-11-30)", () => {
         ],
       }),
     ]);
-    render(<AnalyticsPage />);
-    const slice = await screen.findByRole("link", { name: /Erasure/ });
-    expect(slice).toHaveAttribute(
-      "href",
+    const { user } = render(<AnalyticsPage />);
+    await user.click(await screen.findByRole("button", { name: /^Erasure/ }));
+    expect(router.push).toHaveBeenCalledWith(
       "/requests?from=2026-11-01&to=2026-11-30&type=erasure",
-    );
-    // The chart's title opens the figure itself.
-    expect(screen.getByRole("link", { name: /What people asked for/ })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/analytics/figure/rights.received"),
     );
   });
 });

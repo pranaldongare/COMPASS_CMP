@@ -86,7 +86,7 @@ export const MODULES: TrainingModule[] = [
       },
       {
         title: "Notifications and your profile",
-        body: "The bell at the top right shows what happened to your work. Your name, top right, opens [[My profile]]: your contacts and the sessions signed in as you, any of which you can end.",
+        body: "The bell at the top right shows what happened to your work. Your initials, beside it, open the menu with [[My profile]]: your contacts and the sessions signed in as you, any of which you can end.",
         where: "profile",
       },
       {
@@ -198,7 +198,7 @@ export const MODULES: TrainingModule[] = [
     steps: [
       {
         title: "Register the project",
-        body: "Click [[Projects]], then [[Register a project]]. Enter the [[Project name]] - what a person would recognise it as - and its [[Description]]. Under [[Who will collect]] tick every processor that will collect. Click [[Register project]]; it starts [[In Draft]].",
+        body: "Click [[Projects]], then [[New project]]. Enter the [[Project name]] - what a person would recognise it as - and its [[Description]]. Under [[Who will collect]] tick every processor that will collect. Click [[Register project]]; it starts [[In Draft]].",
         where: "projects",
       },
       {
@@ -341,7 +341,7 @@ export const MODULES: TrainingModule[] = [
     steps: [
       {
         title: "Log the incident",
-        body: "[[Log an incident]] from your dashboard or [[Breaches]], with the time it was [[First noticed]] - not now. Answer what is known so far; [[Is it a cyber attack?]] Yes starts the CERT-In duty at once.",
+        body: "[[Log incident]] from your dashboard or [[Breaches]], with the time it was [[First noticed]] - not now. Answer what is known so far; [[Is it a cyber attack?]] Yes starts the CERT-In duty at once.",
         where: "breaches",
       },
       {
@@ -404,7 +404,7 @@ export const MODULES: TrainingModule[] = [
       },
       {
         title: "Register a processor",
-        body: "[[Processors]] › [[Register processor]]: legal name, type, contract reference, country and when security was confirmed. Tick [[We collect this ourselves]] for an in-house team.",
+        body: "[[Processors]] › [[New processor]]: legal name, type, contract reference, country and when security was confirmed. Tick [[We collect this ourselves]] for an in-house team.",
         where: "processors",
       },
       {
@@ -478,7 +478,7 @@ export const MODULES: TrainingModule[] = [
     steps: [
       {
         title: "Import a manifest",
-        body: "[[Imports]] › [[Import a manifest]]. [[Download the manifest template]] and fill it in; [[What the file must contain]] explains each column.",
+        body: "[[Imports]] › [[Import file]]. [[Download the manifest template]] and fill it in; [[What the file must contain]] explains each column.",
         where: "imports",
       },
       {
@@ -544,7 +544,7 @@ export const MODULES: TrainingModule[] = [
     steps: [
       {
         title: "Provision an account",
-        body: "[[Users]] › [[Provision account]]: full name, email, [[Role]] and [[Person type]]. A DCO or RCO also gets the processors they collect for. [[Create account]] sends an invitation; the account is [[Pending]] until they set a password.",
+        body: "[[Users]] › [[New account]]: full name, email, [[Role]] and [[Person type]]. A DCO or RCO also gets the processors they collect for. [[Create account]] sends an invitation; the account is [[Pending]] until they set a password.",
         where: "users",
       },
       {
@@ -557,7 +557,7 @@ export const MODULES: TrainingModule[] = [
       },
       {
         title: "Arrange cover",
-        body: "[[Delegations]] › [[Arrange cover for someone]]: whose work, who takes over, until when and why. Both are emailed.",
+        body: "[[Delegations]] › [[Arrange cover]]: whose work, who takes over, until when and why. Both are emailed.",
         where: "delegate",
       },
     ],

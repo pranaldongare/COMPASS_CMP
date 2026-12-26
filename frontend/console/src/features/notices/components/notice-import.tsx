@@ -19,12 +19,20 @@
  */
 "use client";
 
-import { AlertTriangle, CheckCircle2, FileText, Info, Loader2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileText,
+  Info,
+  Loader2,
+} from "lucide-react";
 import * as React from "react";
 
 import { FileInput, FormError } from "@/components/forms";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Badge, Button, Mono, Table, Td, Th, Tr } from "@/components/ui/primitives";
+import { Th } from "@/components/data-display/column-head";
+import { Alert, Badge, Button, Mono, Table, Td, Tr } from "@/components/ui/primitives";
 import {
   downloadNoticeTemplate,
   extractNoticeText,
@@ -122,40 +130,37 @@ export function NoticeImportForm({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="form-stack">
       <FormError message={error} />
 
       {/* Before the file input, because it is the step before choosing a file
           for anyone who does not already have the document. */}
-      <Alert tone="info">
-        <Info className="size-4" aria-hidden="true" />
-        <div className="flex flex-wrap items-center gap-x-1.5">
-          <span>Need the template?</span>
-          <button
-            type="button"
-            className="font-medium underline underline-offset-2"
-            onClick={async () => {
-              try {
-                // The server names the file, so the version in the filename is
-                // the version the parser was written against.
-                const download = await downloadNoticeTemplate();
-                saveBlob(download.blob, download.filename);
-              } catch {
-                toast.error("Could not download", "The template could not be fetched.");
-              }
-            }}
-          >
-            Download it
-          </button>
-          <span className="text-xs text-text-muted">
-            — fill in every placeholder, then upload it here.
-          </span>
-        </div>
-      </Alert>
+      <div className="field-given">
+        <FileText aria-hidden="true" />
+        <span>The .docx template to fill in</span>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={async () => {
+            try {
+              // The server names the file, so the version in the filename is
+              // the version the parser was written against.
+              const download = await downloadNoticeTemplate();
+              saveBlob(download.blob, download.filename);
+            } catch {
+              toast.error("Could not download", "The template could not be fetched.");
+            }
+          }}
+        >
+          <Download className="size-4" />
+          Download
+        </Button>
+      </div>
 
       <FileInput
         label="Notice document"
-        hint="The filled-in .docx template, which brings its purposes with it. Or a PDF or text file of the wording alone."
+        hint="The filled-in template brings its purposes with it. A PDF or text file brings the wording only."
         accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,application/pdf,.txt,text/plain"
         maxBytes={MAX_DOCUMENT_BYTES}
         file={file}
@@ -258,7 +263,7 @@ function Report({ report }: { report: NoticeDocumentReport }) {
 
       <div>
         <h4 className="mb-1.5 text-sm font-medium">Purposes</h4>
-        <div className="overflow-x-auto">
+        <div>
           <Table>
             <thead>
               <Tr>

@@ -9,19 +9,10 @@
  */
 "use client";
 
-import { Upload } from "lucide-react";
-import Link from "next/link";
+import { FileOutput, Layers, Upload } from "lucide-react";
 
-import {
-  Alert,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { Nothing, Row, Rows, Section, SectionLink } from "@/components/layout/record-body";
+import { Alert, Badge, Button, Skeleton } from "@/components/ui/primitives";
 import { EXPORT_TYPES } from "@/features/exchange/api";
 import { useCollections, useExports } from "@/features/exchange/queries";
 import { formatDate, formatDateTime, humanise } from "@/lib/format";
@@ -40,57 +31,52 @@ export function ProjectCollectionsCard({
   const items = collections.data?.items ?? [];
 
   return (
-    <Card id="collections" className="scroll-mt-20">
-      <CardHeader>
-        <CardTitle>Collections</CardTitle>
-      </CardHeader>
+    <Section id="collections" icon={Layers} title="Collections" open>
       {collections.isLoading ? (
-        <CardBody>
-          <Skeleton className="h-16" />
-        </CardBody>
+        <Skeleton className="h-16" />
       ) : collections.error ? (
-        <CardBody>
-          <Alert tone="danger" title="Could not load this project's collections">
-            {collections.error.userMessage()}
-          </Alert>
-        </CardBody>
+        <Alert tone="danger" title="Could not load this project's collections">
+          {collections.error.userMessage()}
+        </Alert>
       ) : items.length === 0 ? (
-        <EmptyState
-          title="No collections yet"
-          description="A collection is recorded when a site's data source reports what it gathered under this project's consent."
-        />
+        <Nothing icon={Layers}>No collections yet</Nothing>
       ) : (
-        <ul className="divide-y divide-border">
-          {items.map((c) => (
-            <li key={c.collection_uuid}>
-              <Link
+        <Rows facts={3}>
+          {items.map((c) => {
+            const short = c.mapped_asset_count < c.declared_asset_count;
+            return (
+              <Row
+                key={c.collection_uuid}
+                icon={Layers}
+                title={c.source_collection_ref}
                 href={withFrom(`/collections/${c.collection_uuid}`, from)}
-                className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-surface-hover"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{c.source_collection_ref}</p>
-                  <p className="mt-0.5 text-xs text-text-muted">
-                    Collected {formatDate(c.collected_on)} · {c.source_name}
-                    {c.site_label && ` · ${c.site_label}`}
-                  </p>
-                </div>
-                {/* Declared against mapped is the figure that matters: a gap
-                    is assets held with no consent behind them. */}
-                <span
-                  className={
-                    c.mapped_asset_count < c.declared_asset_count
-                      ? "tabular shrink-0 text-xs font-medium text-warning-text"
-                      : "tabular shrink-0 text-xs text-text-muted"
-                  }
-                >
-                  {c.mapped_asset_count} of {c.declared_asset_count} mapped
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                line={c.site_label ?? c.source_name}
+                facts={[
+                  { label: "Collected", value: formatDate(c.collected_on) },
+                  { label: "Data source", value: c.source_name },
+                  {
+                    label: "Assets mapped",
+                    value:
+                      c.declared_asset_count > 0
+                        ? `${c.mapped_asset_count} of ${c.declared_asset_count}`
+                        : c.mapped_asset_count,
+                  },
+                ]}
+                status={
+                  // Declared against mapped is the figure that matters: a gap is
+                  // assets held with no consent behind them.
+                  short && (
+                    <Badge tone="warning" dot>
+                      {c.declared_asset_count - c.mapped_asset_count} not mapped
+                    </Badge>
+                  )
+                }
+              />
+            );
+          })}
+        </Rows>
       )}
-    </Card>
+    </Section>
   );
 }
 
@@ -108,63 +94,52 @@ export function ProjectExportsCard({
   const items = exports.data ?? [];
 
   return (
-    <Card id="exports" className="scroll-mt-20">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle>Exports</CardTitle>
-        {canGenerate && (
-          <Button variant="secondary" size="sm" onClick={onGenerate}>
-            <Upload className="size-4" />
-            Generate export
-          </Button>
-        )}
-      </CardHeader>
-      {exports.isLoading ? (
-        <CardBody>
-          <Skeleton className="h-16" />
-        </CardBody>
-      ) : exports.error ? (
-        <CardBody>
-          <Alert tone="danger" title="Could not load this project's exports">
-            {exports.error.userMessage()}
-          </Alert>
-        </CardBody>
-      ) : items.length === 0 ? (
-        <EmptyState
-          title="No exports yet"
-          description={
-            canGenerate
-              ? "An export is the record of personal data leaving the platform for a site. Generate one when a site needs its consented list."
-              : "Exports can be generated once the project is approved."
-          }
-        />
-      ) : (
+    <Section
+      id="exports"
+      icon={Upload}
+      title="Exports"
+      open
+      actions={
         <>
-          <ul className="divide-y divide-border">
-            {items.map((e) => (
-              <li key={e.export_uuid} className="px-5 py-3">
-                <p className="text-sm font-medium">
-                  {EXPORT_TYPES[e.export_type]?.label ?? humanise(e.export_type)}
-                  <span className="ml-1.5 font-normal text-text-muted">
-                    {e.site_label ?? "Whole project"}
-                  </span>
-                </p>
-                <p className="mt-0.5 text-xs text-text-muted">
-                  {formatDateTime(e.exported_at)} · {e.row_count}{" "}
-                  {e.row_count === 1 ? "row" : "rows"}
-                  {e.exported_by_name && ` · by ${e.exported_by_name}`}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <CardBody className="border-t border-border text-xs text-text-muted">
-            Download them from the{" "}
-            <Link href="/exports" className="font-medium text-text hover:text-accent-text hover:underline">
-              Exports register
-            </Link>
-            , which checks each file against its recorded hash.
-          </CardBody>
+          {items.length > 0 && <SectionLink href="/exports">Exports register</SectionLink>}
+          {canGenerate && (
+            <Button variant="secondary" size="sm" onClick={onGenerate}>
+              <Upload className="size-4" />
+              Generate export
+            </Button>
+          )}
         </>
+      }
+    >
+      {exports.isLoading ? (
+        <Skeleton className="h-16" />
+      ) : exports.error ? (
+        <Alert tone="danger" title="Could not load this project's exports">
+          {exports.error.userMessage()}
+        </Alert>
+      ) : items.length === 0 ? (
+        <Nothing icon={Upload}>
+          {canGenerate
+            ? "No exports yet"
+            : "Exports can be generated once the project is approved"}
+        </Nothing>
+      ) : (
+        <Rows facts={3}>
+          {items.map((e) => (
+            <Row
+              key={e.export_uuid}
+              icon={FileOutput}
+              title={EXPORT_TYPES[e.export_type]?.label ?? humanise(e.export_type)}
+              line={e.site_label ?? "Whole project"}
+              facts={[
+                { label: "Generated", value: formatDateTime(e.exported_at) },
+                { label: "Generated by", value: e.exported_by_name ?? "—" },
+                { label: "Rows", value: e.row_count },
+              ]}
+            />
+          ))}
+        </Rows>
       )}
-    </Card>
+    </Section>
   );
 }

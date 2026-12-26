@@ -15,6 +15,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { softBreak } from "@/components/ui/soft-break";
 import { cn } from "@/lib/format";
 
 /* ==================================================================== Button */
@@ -194,6 +195,11 @@ export interface FieldProps {
   hint?: string;
   error?: string;
   required?: boolean;
+  /** Its place in a form's grid: the whole row, or one column of it. Left out, a
+   *  long answer takes the row and a short one a column (styles/forms.css). */
+  wide?: boolean;
+  /** At the far end of the label's line: how much is written, a way on. */
+  aside?: React.ReactNode;
   children: (props: {
     id: string;
     "aria-invalid": boolean | undefined;
@@ -208,29 +214,33 @@ export interface FieldProps {
  * `aria-describedby` points at whichever of hint/error is present, so a screen
  * reader announces the requirement and the failure rather than just "edit box".
  */
-export function Field({ label, hint, error, required, children }: FieldProps) {
+export function Field({ label, hint, error, required, wide, aside, children }: FieldProps) {
   const id = React.useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-text">
+    <div
+      className={cn("field", wide === true && "is-wide", wide === false && "is-column")}
+      data-required={required ? "" : undefined}
+    >
+      <label htmlFor={id} className="field-label">
         {label}
         {required && (
-          <span className="text-danger ml-0.5" aria-label="required">
+          <span className="field-star" aria-label="required">
             *
           </span>
         )}
       </label>
+      {aside && <div className="field-count">{aside}</div>}
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
       {error ? (
-        <p id={errorId} role="alert" className="text-xs text-danger-text">
+        <p id={errorId} role="alert" className="field-error">
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-xs text-text-subtle">
+        <p id={hintId} className="field-hint">
           {hint}
         </p>
       ) : null}
@@ -414,12 +424,18 @@ export function Th({ className, ...props }: React.ThHTMLAttributes<HTMLTableCell
   );
 }
 
-export function Td({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
+export function Td({
+  className,
+  children,
+  ...props
+}: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
       className={cn("px-3.5 py-4 border-b border-border/70 align-middle", className)}
       {...props}
-    />
+    >
+      {softBreak(children)}
+    </td>
   );
 }
 
@@ -455,7 +471,7 @@ export function DescriptionItem({
   return (
     <>
       <dt className="text-sm text-text-muted">{term}</dt>
-      <dd className="text-sm text-text break-words">{children}</dd>
+      <dd className="text-sm text-text wrap-anywhere">{softBreak(children)}</dd>
     </>
   );
 }
@@ -492,7 +508,7 @@ export function Avatar({ name, size = "md", className }: { name: string; size?: 
       aria-hidden="true"
       className={cn(
         "inline-grid shrink-0 place-items-center rounded-full font-semibold",
-        size === "sm" ? "size-6 text-[0.625rem]" : "size-8 text-xs",
+        size === "sm" ? "size-6 text-[length:var(--f-mark)]" : "size-8 text-xs",
         tone,
         className,
       )}
@@ -529,11 +545,17 @@ export function PersonCell({
 
 /* ================================================================= Monospace */
 /** For hashes, uuids and tokens: things that are compared character by character. */
-export function Mono({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+export function Mono({
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      className={cn("font-mono text-xs text-text-muted break-all", className)}
+      className={cn("font-mono text-xs text-text-muted wrap-anywhere", className)}
       {...props}
-    />
+    >
+      {softBreak(children)}
+    </span>
   );
 }

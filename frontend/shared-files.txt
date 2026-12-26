@@ -15,25 +15,21 @@
 # Moving them into one package both portals import is the better end state; it
 # changes how both apps install and build, and CI, so it waits on that decision.
 src/app/dkms/decrypt/route.ts
-src/app/favicon.ico
 src/app/globals.css
 src/app/help/layout.tsx
 src/app/layout.tsx
 src/components/data-display/activity-feed.tsx
 src/components/feedback/error-boundary.tsx
 src/components/forms/index.tsx
-src/components/layout/auth-layout.tsx
+src/components/layout/device-nav.tsx
 src/components/layout/use-drawer.test.tsx
 src/components/layout/use-drawer.ts
-src/components/layout/user-menu.tsx
 src/components/security/can.tsx
 src/components/security/security.test.tsx
 src/components/ui/charts.tsx
 src/components/ui/collapsible.tsx
 src/components/ui/dialog.tsx
-src/components/layout/pill-trail.tsx
 src/components/ui/graphics.tsx
-src/components/ui/panel.tsx
 src/components/ui/world-hex-data.ts
 src/components/ui/world-map.tsx
 src/components/ui/menu.tsx
@@ -120,12 +116,25 @@ src/components/layout/help-link.tsx
 src/components/layout/help-link.test.ts
 src/components/ui/dialog.test.tsx
 src/styles/controls.css
+src/styles/devices.css
+src/styles/brand.css
 src/styles/auth.css
 src/components/ui/overlay.tsx
 src/components/data-display/change-date.tsx
+src/components/data-display/record-fit.ts
+src/components/ui/soft-break.tsx
+src/components/ui/whole-text.tsx
 # The retention answer form (ADR 0047): an officer's colleague in the console,
 # an outside processor on the portal.
 src/features/retention/answer-form.tsx
 src/features/retention/types.ts
 src/components/data-display/linked-text.tsx
 src/components/data-display/linked-text.test.tsx
+src/components/forms/layout.tsx
+src/styles/forms.css
+# Formatted text as it is read (ADR 0052); the editor is the console's alone.
+src/components/data-display/rich-text.tsx
+src/components/data-display/rich-text.test.tsx
+src/lib/rich-text/index.ts
+src/lib/rich-text/rich-text.test.ts
+src/styles/rich-text.css

@@ -67,7 +67,7 @@ export function MakeReport({
             id={id}
             value={format}
             onChange={(e) => setFormat(e.target.value)}
-            className="h-9 w-auto"
+            className="h-9 w-auto rounded-full"
           >
             {info.formats.map((f) => (
               <option key={f} value={f}>

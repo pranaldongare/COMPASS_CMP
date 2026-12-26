@@ -20,18 +20,22 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { AuthLayout } from "@/components/layout/auth-layout";
+import { PortalAuth } from "@/components/layout/portal-auth";
 import { ReportIncidentLink } from "@/components/layout/report-incident-link";
+import { SignArt } from "@/components/layout/sign-art";
 import { AuthPageGate } from "@/components/security";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Input } from "@/components/ui/primitives";
+import { Alert, Button } from "@/components/ui/primitives";
+import { CodeField, EntryField, EntryInput } from "@/components/ui/sign-in-fields";
 import { checkEmployee, requestOtp, verifyOtp, type EmployeeCheck } from "@/features/auth";
+import { MediumChoice } from "@/features/auth/medium-choice";
 import { handOverContact, useHandedOverContact } from "@/features/auth/contact-handover";
 import { config } from "@/lib/config";
 import { ApiError } from "@/lib/errors";
@@ -45,53 +49,54 @@ const otpRequestSchema = z.object({
 type OtpRequestForm = z.infer<typeof otpRequestSchema>;
 
 export default function SignInPage() {
+  // Where the code went. The page is about the code from then on, and says so.
+  const [sentTo, setSentTo] = React.useState<string | null>(null);
   return (
-    <AuthLayout
-      title="Sign in"
-      subtitle="Enter the mobile number or email address you registered with and we will
-        send you a one-time code."
-      aside={
-        <>
-          New user?{" "}
-          <Link
-            href="/sign-up"
-            className="font-medium text-accent-text underline underline-offset-2"
-          >
-            Register
-          </Link>
-        </>
+    <PortalAuth
+      art={sentTo ? "mail" : "key"}
+      title={sentTo ? "Enter your code" : `Sign in to ${config.productName}`}
+      subtitle={
+        sentTo ? (
+          <>
+            <strong>Check your messages.</strong> A six-digit code is on its way to{" "}
+            <strong className="wrap-anywhere text-accent-text">{sentTo}</strong>
+          </>
+        ) : (
+          "No password needed: we send you a one-time code."
+        )
       }
       footer={
-        <div className="space-y-3">
-          <ReportIncidentLink />
-          <p className="text-center text-xs text-text-subtle">
-            <Link
-              href="/rights"
-              className="underline underline-offset-2 hover:text-text-muted"
-            >
-              Your rights and how to exercise them
-            </Link>
-          </p>
-          <p className="text-center text-xs text-text-subtle">
-            Nominated by someone? Once you have accepted, sign in here with the contact you
-            accepted from - or{" "}
-            <Link
-              href="/rights/nominee"
-              className="underline underline-offset-2 hover:text-text-muted"
-            >
-              Act on their behalf here
-            </Link>
-          </p>
-          <p className="text-center text-xs text-text-subtle">
-            Staff?{" "}
-            <a
-              href={config.staffPortalUrl}
-              className="underline underline-offset-2 hover:text-text-muted"
-            >
-              Sign in to the console
-            </a>
-          </p>
-        </div>
+        !sentTo && (
+          <>
+            <p className="auth-or">or</p>
+            <div className="auth-doors">
+              <Link href="/sign-up" className="auth-door">
+                <SignArt of="person" />
+                <span>
+                  <b>Create an account</b> All you need is your mobile number
+                </span>
+                <ArrowUpRight aria-hidden="true" />
+              </Link>
+              <ReportIncidentLink />
+            </div>
+          </>
+        )
+      }
+      foot={
+        sentTo ? undefined : (
+          <ul className="auth-links">
+            <li>
+              <Link href="/rights">Your rights and how to exercise them</Link>
+            </li>
+            <li>
+              Staff? <a href={config.staffPortalUrl}>Sign in to the console</a>
+            </li>
+            <li>
+              Nominated by someone?{" "}
+              <Link href="/rights/nominee">Act on their behalf here</Link>
+            </li>
+          </ul>
+        )
       }
     >
       {/* useSearchParams() forces client-side rendering, so Next requires a
@@ -99,10 +104,10 @@ export default function SignInPage() {
           whole page bails out of prerendering. */}
       <React.Suspense fallback={<FormSkeleton />}>
         <AuthPageGate>
-          <SubjectForm />
+          <SubjectForm sentTo={sentTo} onSent={setSentTo} />
         </AuthPageGate>
       </React.Suspense>
-    </AuthLayout>
+    </PortalAuth>
   );
 }
 
@@ -115,12 +120,16 @@ function FormSkeleton() {
   );
 }
 
-function SubjectForm() {
+function SubjectForm({
+  sentTo,
+  onSent,
+}: {
+  sentTo: string | null;
+  onSent: (contact: string | null) => void;
+}) {
   const router = useRouter();
   const hydrated = useHydrated();
   const params = useSearchParams();
-  const [sent, setSent] = React.useState(false);
-  const [contact, setContact] = React.useState("");
   const [failed, setFailed] = React.useState<string | null>(null);
   // Prefilled when arriving from sign-up, which hands over the address it just
   // registered, or found already registered. Retyping an address you entered
@@ -200,22 +209,15 @@ function SubjectForm() {
       );
       return;
     }
-    setContact(values.contact);
-    setSent(true);
+    onSent(values.contact);
   }
 
-  if (sent) {
+  if (sentTo) {
     return (
-      <div className="space-y-4">
-        {/* Said to everybody alike. A wrong code, a spent one and one never
-            sent get the same refusal, so the page says once, for all, that
-            five wrong tries cancel a code (2026-11-08). */}
-        <Alert tone="info" title="Check your messages">
-          A six-digit code is on its way to <strong>{contact}</strong>. It expires in ten
-          minutes, or after five wrong tries; then ask for another.
-        </Alert>
-        <SubjectVerifyForm contact={contact} next={params.get("next")} />
-        <Button variant="ghost" className="w-full" onClick={() => setSent(false)}>
+      <div className="space-y-3">
+        <SubjectVerifyForm contact={sentTo} next={params.get("next")} />
+        <Button variant="ghost" className="w-full" onClick={() => onSent(null)}>
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Use a different contact
         </Button>
       </div>
@@ -239,39 +241,14 @@ function SubjectForm() {
         />
       )}
       {failed && <Alert tone="danger">{failed}</Alert>}
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Sign in with</legend>
-        <div className="flex gap-4 text-sm">
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="medium"
-              value="mobile"
-              checked={medium === "mobile"}
-              onChange={() => setMedium("mobile")}
-            />
-            Mobile
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="medium"
-              value="email"
-              checked={medium === "email"}
-              onChange={() => setMedium("email")}
-            />
-            Email
-          </label>
-        </div>
-      </fieldset>
-      <Field
+      <MediumChoice value={medium} onChange={setMedium} legend="Sign in with" />
+      <EntryField
         label={medium === "mobile" ? "Mobile number" : "Email address"}
-        hint="The one you registered with. We will send a one-time code there."
+        icon={medium === "mobile" ? Smartphone : Mail}
         error={form.formState.errors.contact?.message}
-        required
       >
         {(props) => (
-          <Input
+          <EntryInput
             {...props}
             {...form.register("contact")}
             type={medium === "mobile" ? "tel" : "email"}
@@ -280,7 +257,7 @@ function SubjectForm() {
             autoFocus
           />
         )}
-      </Field>
+      </EntryField>
 
       <Button
         type="submit"
@@ -290,6 +267,7 @@ function SubjectForm() {
         disabled={!hydrated}
       >
         Send code
+        <ArrowRight className="go" aria-hidden="true" />
       </Button>
     </form>
   );
@@ -323,20 +301,16 @@ function SubjectVerifyForm({ contact, next }: { contact: string; next: string | 
   return (
     <form method="post" onSubmit={submit} className="space-y-4" noValidate>
       {error && <Alert tone="danger">{error}</Alert>}
-      <Field label="Six-digit code" required>
-        {(props) => (
-          <Input
-            {...props}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            placeholder="000000"
-            className="h-14 text-center indent-[0.5em] font-mono text-2xl tracking-[0.5em]"
-            autoFocus
-          />
-        )}
-      </Field>
+      {/* Said to everybody alike. A wrong code, a spent one and one never sent
+          get the same refusal, so the page says once, for all, that five wrong
+          tries cancel a code (2026-11-08). */}
+      <CodeField
+        label="Six-digit code"
+        hint="It expires in ten minutes, or after five wrong tries; then ask for another."
+        value={code}
+        onChange={setCode}
+        autoFocus
+      />
       <Button
         type="submit"
         variant="primary"
@@ -345,6 +319,7 @@ function SubjectVerifyForm({ contact, next }: { contact: string; next: string | 
         disabled={!hydrated || code.length !== 6}
       >
         Verify
+        <ArrowRight className="go" aria-hidden="true" />
       </Button>
     </form>
   );

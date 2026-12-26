@@ -70,8 +70,8 @@ export function UseTemplateForm({
   return (
     <div className="space-y-4">
       <FormError message={error} />
-      <form method="post" onSubmit={lookUp} noValidate className="flex flex-wrap items-end gap-2">
-        <div className="min-w-48 flex-1">
+      <form method="post" onSubmit={lookUp} noValidate className="field-with-button">
+        <div className="min-w-0 flex-1">
           <Field
             label="Template ID"
             hint="The ID the Privacy Office gave you, like TPL-0007."
@@ -92,8 +92,6 @@ export function UseTemplateForm({
         <Button
           type="submit"
           variant="secondary"
-          size="sm"
-          className="h-9.5"
           disabled={typed.trim().length < 3}
           loading={found.isFetching}
         >
@@ -114,7 +112,7 @@ export function UseTemplateForm({
       )}
 
       {t && (
-        <div className="rounded-md border border-border p-4">
+        <div className="found">
           <p className="text-sm font-semibold">
             <Mono>{t.template_code}</Mono> · {t.title}
           </p>
@@ -149,13 +147,6 @@ export function UseTemplateForm({
         </div>
       )}
 
-      {t && t.status === "active" && (
-        <p className="text-xs text-text-muted">
-          This project gets its own draft notice: the wording, the purposes and every language
-          are copied, under the project&apos;s own notice code. Nothing is approved yet, and a
-          later change to the template does not reach it.
-        </p>
-      )}
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

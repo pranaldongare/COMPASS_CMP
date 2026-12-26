@@ -47,7 +47,7 @@ export function LinkedText({ text }: { text: string | null | undefined }) {
             href={p.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="break-all text-accent-text underline underline-offset-2"
+            className="wrap-anywhere text-accent-text underline underline-offset-2"
           >
             {p.text}
           </a>

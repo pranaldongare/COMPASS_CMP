@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { Pipeline } from "@/components/ui/charts";
+import { Check, FileText, type LucideIcon, ShieldCheck, UserRound } from "lucide-react";
 
 export type Step =
   | "loading"
@@ -30,11 +30,11 @@ export type Step =
  * flow can be in, not places it goes, and showing them as stops on a journey
  * would be a lie about the journey.
  */
-export const STEP_LABELS: Array<{ key: Step; label: string }> = [
-  { key: "identify", label: "Your details" },
-  { key: "verify", label: "Confirm" },
-  { key: "notice", label: "The notice" },
-  { key: "done", label: "Done" },
+export const STEP_LABELS: Array<{ key: Step; label: string; icon: LucideIcon }> = [
+  { key: "identify", label: "Your details", icon: UserRound },
+  { key: "verify", label: "Confirm", icon: ShieldCheck },
+  { key: "notice", label: "The notice", icon: FileText },
+  { key: "done", label: "Done", icon: Check },
 ];
 
 export function Steps({ current }: { current: Step }) {
@@ -48,8 +48,28 @@ export function Steps({ current }: { current: Step }) {
         : current;
   const index = STEP_LABELS.findIndex((s) => s.key === shown);
   return (
-    <div className="mb-5">
-      <Pipeline steps={STEP_LABELS} currentIndex={index} />
-    </div>
+    <ol aria-label="Progress" className="steps is-row">
+      {STEP_LABELS.map(({ key, label, icon: Icon }, i) => {
+        // The last one is reached by finishing: nothing is left to do on it.
+        const state =
+          i < index || shown === "done" ? "done" : i === index ? "current" : "todo";
+        return (
+          <li
+            key={key}
+            className="step"
+            data-state={state}
+            aria-current={i === index ? "step" : undefined}
+          >
+            <span aria-hidden="true" className="step-dot">
+              {state === "done" ? <Check /> : <Icon />}
+            </span>
+            <b>{label}</b>
+            <span className="sr-only">
+              {state === "done" ? "done" : state === "current" ? "now" : "to do"}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

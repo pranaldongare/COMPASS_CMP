@@ -88,7 +88,10 @@ function AnalyticsPageView() {
   const catalogue = useCatalogue();
   return (
     <>
-      <PageHeader title="Analytics" />
+      <PageHeader
+        title="Analytics"
+        description="The figures the organisation reports on, against their targets: management, audit reports, data quality, the record of processing and scheduled reports."
+      />
       {catalogue.isLoading ? (
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-10 w-96 max-w-full" />
@@ -139,17 +142,13 @@ function AnalyticsTabs({ catalogue }: { catalogue: Catalogue }) {
   }
 
   const isFigures = FIGURES.has(tab);
-  // A breakdown is chosen on a figure's own page and on each chart now
-  // (2026-11-24), so the toolbar offers none.
-  const dims: string[] = [];
   const office = catalogue.may_choose_office ? filters.office || undefined : undefined;
   const period = periodParams(filters);
   const report = TABS[tab]?.report;
-  const showToolbar = isFigures || tab === "audit" || tab === "inventory";
 
   return (
-    <Tabs value={tab} onValueChange={setTab} label="Analytics">
-      <TabList>
+    <Tabs value={tab} onValueChange={setTab} label="Analytics" layout="underline">
+      <TabList className="tabs-line">
         {tabs.map((t) => (
           <Tab key={t} value={t}>
             {TABS[t].label}
@@ -157,15 +156,28 @@ function AnalyticsTabs({ catalogue }: { catalogue: Catalogue }) {
         ))}
       </TabList>
 
-      {showToolbar && (
+      {isFigures && (
         <AnalyticsToolbar
           catalogue={catalogue}
           filters={filters}
           set={set}
-          dims={dims}
-          showCompare={isFigures}
-          showPeriod={tab !== "inventory"}
-          showOffice={tab !== "audit"}
+          // How the registers stand now has no period, and none before it.
+          showCompare={tab !== "quality"}
+          showPeriod={tab !== "quality"}
+          action={
+            report && period && canWriteReports ? (
+              <MakeReport
+                key={report}
+                catalogue={catalogue}
+                kind={report}
+                params={{
+                  ...(tab === "quality" ? {} : period),
+                  ...(office ? { office: office as OfficeCode } : {}),
+                }}
+                onMade={toReports}
+              />
+            ) : null
+          }
         />
       )}
 
@@ -176,28 +188,30 @@ function AnalyticsTabs({ catalogue }: { catalogue: Catalogue }) {
             <>
               {FIGURES.has(t) && (
                 <>
-                  <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                    <p className="max-w-3xl text-sm text-text-muted">{TABS[t].about}</p>
-                    {report && period && canWriteReports && (
-                      <MakeReport
-                        catalogue={catalogue}
-                        kind={report}
-                        params={{
-                          ...(t === "quality" ? {} : period),
-                          ...(office ? { office: office as OfficeCode } : {}),
-                        }}
-                        onMade={toReports}
-                      />
-                    )}
-                  </div>
-                  <FiguresPanel section={t} catalogue={catalogue} filters={filters} />
+                  <p className="sr-only">{TABS[t].about}</p>
+                  <FiguresPanel
+                    section={t}
+                    catalogue={catalogue}
+                    filters={filters}
+                    set={set}
+                  />
                 </>
               )}
               {t === "audit" && (
-                <AuditPanel catalogue={catalogue} filters={filters} onMade={toReports} />
+                <AuditPanel
+                  catalogue={catalogue}
+                  filters={filters}
+                  set={set}
+                  onMade={toReports}
+                />
               )}
               {t === "inventory" && (
-                <InventoryPanel catalogue={catalogue} office={office} onMade={toReports} />
+                <InventoryPanel
+                  catalogue={catalogue}
+                  filters={filters}
+                  set={set}
+                  onMade={toReports}
+                />
               )}
               {t === "reports" && (
                 <ReportsPanel catalogue={catalogue} canWrite={canWriteReports} />

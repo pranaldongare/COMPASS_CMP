@@ -277,9 +277,7 @@ describe("PublicReportsCard", () => {
 
       expect(screen.queryByText(/proved/)).not.toBeInTheDocument();
       expect(
-        screen.getByText(
-          /found by email once identity was verified: the address a request with no account gave, or an account's address once a code sent to it has come back, as at sign-up or sign-in\. A code from the rights form, one read back to an officer, or one that accepted a nomination on an account already there, does not count\./,
-        ),
+        screen.getByText(/found by email once identity was verified/),
       ).toBeInTheDocument();
     });
 

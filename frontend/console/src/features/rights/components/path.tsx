@@ -318,7 +318,7 @@ function ExitCard({ step }: { step: Step }) {
       <div className="min-w-0">
         <p className={cn("text-sm font-medium", exit.taken ? "text-danger-text" : "text-text-muted")}>
           {exit.title}
-          {exit.taken && <span className="ml-2 text-2xs font-semibold uppercase tracking-wide">taken</span>}
+          {exit.taken && <span className="ml-2 text-2xs font-semibold">taken</span>}
         </p>
         <p className="mt-0.5 text-xs">{exit.detail}</p>
       </div>

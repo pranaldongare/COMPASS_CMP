@@ -1,60 +1,10 @@
 /**
- * What a route shows while it loads and when it fails (2026-10-10).
- *
- * Used by `error.tsx`, `global-error.tsx` and `loading.tsx`. Before these, a
- * crash in a page showed the framework's bare error screen. The failure panel
- * says something went wrong, offers to try again and the way home, and shows
- * the error's digest - the reference the server logged it under - never the
- * message or stack, which can carry data.
+ * What a route shows while it loads (2026-10-10): `loading.tsx`.
+ * What it shows when it fails is in components/errors.
  */
 "use client";
 
-import { AlertTriangle, RotateCcw } from "lucide-react";
-import Link from "next/link";
-import * as React from "react";
-
-import { Button, Skeleton } from "@/components/ui/primitives";
-
-export function RouteError({
-  error,
-  retry,
-}: {
-  error: Error & { digest?: string };
-  retry: () => void;
-}) {
-  React.useEffect(() => {
-    // An error tracker hooks in here in a deployment; the console in development.
-    console.error("Route error", error);
-  }, [error]);
-
-  return (
-    <div className="flex min-h-[60vh] items-center justify-center px-6 py-12">
-      <div className="animate-in max-w-md text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-warning-subtle text-warning-text">
-          <AlertTriangle className="size-6" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-xl font-semibold">Something went wrong</h1>
-        <p className="mt-2 text-sm text-text-muted">
-          This page could not be shown. Nothing you entered has been lost by trying again.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button variant="primary" onClick={() => retry()}>
-            <RotateCcw aria-hidden="true" />
-            Try again
-          </Button>
-          <Button variant="secondary" asChild>
-            <Link href="/">Go home</Link>
-          </Button>
-        </div>
-        {error.digest && (
-          <p className="mt-6 text-xs text-text-subtle">
-            Reference <span className="font-mono">{error.digest}</span>
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
+import { Skeleton } from "@/components/ui/primitives";
 
 /** A page-shaped placeholder: a title, a toolbar and a table. */
 export function RouteLoading() {

@@ -163,7 +163,7 @@ describe("a breach notice by its link", () => {
     expect(screen.getByText(NOTICE.measures)).toBeInTheDocument();
     expect(screen.getByText(NOTICE.protective_steps)).toBeInTheDocument();
     expect(screen.getByText(NOTICE.contact)).toBeInTheDocument();
-    expect(screen.getByText(/Breach BR-2026-000007/)).toBeInTheDocument();
+    expect(screen.getByText("BR-2026-000007")).toBeInTheDocument();
 
     // Neither the notice nor the code is kept in the browser.
     expect(window.sessionStorage.length).toBe(0);

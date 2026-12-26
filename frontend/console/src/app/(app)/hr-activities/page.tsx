@@ -5,30 +5,34 @@
  */
 "use client";
 
-import { Plus, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { CalendarPlus, FileStack, Sparkles } from "lucide-react";
 import * as React from "react";
 
-import { PageHeader } from "@/components/layout/app-shell";
-import { FilterBar, FilterSelect, SearchBox } from "@/components/data-display/resource-list";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useLocalStack } from "@/components/data-display/pager";
 import {
-  Alert,
-  Button,
-  EmptyState,
-  Mono,
-  Table,
-  TableSkeleton,
-  Td,
-  Th,
-  Tr,
-} from "@/components/ui/primitives";
-import { StatusBadge } from "@/components/ui/status";
+  counted,
+  Fact,
+  RecordCard,
+  RecordWait,
+  StateFact,
+  WhenFact,
+  When,
+} from "@/components/data-display/record-card";
+import { PageHeader } from "@/components/layout/app-shell";
+import {
+  FilterBar,
+  FilterSelect,
+  RecordList,
+  SearchBox,
+} from "@/components/data-display/resource-list";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Alert, Button, EmptyState } from "@/components/ui/primitives";
+import { StatusBadge, statusLabel } from "@/components/ui/status";
 import { useHrCategories } from "@/features/hr-categories";
 import { useHrActivities } from "@/features/hr-activities";
 import { ActivityWizard } from "@/features/hr-activities/components/activity-wizard";
-import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/providers";
+import { RichText } from "@/components/data-display/rich-text";
 
 export default function HrActivitiesPage() {
   const { me } = useAuth();
@@ -37,6 +41,7 @@ export default function HrActivitiesPage() {
   const [status, setStatus] = React.useState("approved");
   const [category, setCategory] = React.useState("");
   const [q, setQ] = React.useState("");
+  const stack = useLocalStack(`${status}|${category}|${q}`);
   const categories = useHrCategories();
   const activities = useHrActivities({
     status: status || undefined,
@@ -47,7 +52,7 @@ export default function HrActivitiesPage() {
 
   const newButton = isPoc ? (
     <Button variant="primary" size="sm" onClick={() => setCreating(true)}>
-      <Plus className="size-4" />
+      <Sparkles className="size-4" />
       New activity
     </Button>
   ) : null;
@@ -90,7 +95,7 @@ export default function HrActivitiesPage() {
         </FilterBar>
 
         {activities.isLoading ? (
-          <TableSkeleton rows={4} cols={6} />
+          <RecordWait />
         ) : activities.error ? (
           <Alert tone="danger" title="Could not load the activities">
             {activities.error.userMessage()}
@@ -98,60 +103,69 @@ export default function HrActivitiesPage() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={<Sparkles />}
-            title={q || category || status !== "approved" ? "No activities match" : "No activities yet"}
+            title={
+              q || category || status !== "approved"
+                ? "No activities match"
+                : "No activities yet"
+            }
             description="An activity is one run of a category: a wellness week, a CSR drive, a background check."
             action={newButton}
           />
         ) : (
-          <Table>
-            <caption className="sr-only">HR activities</caption>
-            <thead>
-              <tr>
-                <Th>Activity</Th>
-                <Th>Category</Th>
-                <Th>Template</Th>
-                <Th>Status</Th>
-                <Th>Consents</Th>
-                <Th>Created</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((a) => (
-                <Tr key={a.activity_uuid}>
-                  <Td>
-                    <Link
-                      href={`/hr-activities/${a.activity_uuid}`}
-                      className="font-medium text-text hover:text-accent-text hover:underline"
-                    >
-                      {a.name}
-                    </Link>
-                  </Td>
-                  <Td>
-                    <Mono>{a.category_code}</Mono>
-                  </Td>
-                  <Td className="text-text-muted">
-                    <Mono>{a.template_code}</Mono> v{a.template_version}
-                  </Td>
-                  <Td>
-                    <StatusBadge kind="project" value={a.status} />
-                  </Td>
-                  <Td className="tabular text-text-muted">{a.consent_count}</Td>
-                  <Td className="whitespace-nowrap text-text-muted">
-                    {formatDateTime(a.created_at)}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <RecordList
+            items={rows}
+            stack={stack}
+            label="HR activities"
+            keyOf={(a) => a.activity_uuid}
+            row={(a) => (
+              <RecordCard
+                icon={Sparkles}
+                title={a.name}
+                href={`/hr-activities/${a.activity_uuid}`}
+                code={a.category_code}
+                nameWidth={16}
+                codeWidth={7}
+                cols={[[11, 17], 6.5, 8.75, [9, 11.5]]}
+                details={[
+                  [
+                    "What it is",
+                    a.description && <RichText text={a.description} />,
+                    "wide",
+                  ],
+                  ["Category", a.category_name],
+                  ["Template", `${a.template_title} (${a.template_code})`],
+                  ["Template version", a.template_version],
+                  [
+                    "Notice",
+                    a.notice_code && `${a.notice_code}, version ${a.notice_version}`,
+                  ],
+                  ["Consents recorded", a.consent_count],
+                  ["Link", a.link_status && statusLabel("link", a.link_status)],
+                  ["Created by", a.created_by_name],
+                  ["Created", <When key="c" at={a.created_at} />],
+                ]}
+                openLabel="Open activity"
+              >
+                <Fact
+                  icon={FileStack}
+                  label={`Template · version ${a.template_version}`}
+                  both="wide"
+                >
+                  {a.template_code}
+                </Fact>
+                <Fact label="Recorded">{counted(a.consent_count, "consent")}</Fact>
+                <StateFact>
+                  <StatusBadge kind="project" value={a.status} />
+                </StateFact>
+                <WhenFact at={a.created_at} label="Created" />
+              </RecordCard>
+            )}
+          />
         )}
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent
-          title="New HR activity"
-          description="Made from a template version Legal approved. It is live, with its link, as soon as you create it."
-          size="lg"
-        >
+        <DialogContent icon={CalendarPlus} title="New HR activity" size="lg">
           {creating && <ActivityWizard onDone={() => setCreating(false)} />}
         </DialogContent>
       </Dialog>

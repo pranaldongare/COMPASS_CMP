@@ -60,7 +60,7 @@ export function SessionWarning() {
       // acted on before it stops being actionable.
       role="alert"
       aria-live="assertive"
-      className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-4 sm:bottom-4"
+      className="fixed inset-x-0 bottom-[var(--bar-h,0px)] z-50 flex justify-center p-4 sm:bottom-4"
     >
       <div className="pointer-events-auto flex w-full max-w-lg flex-col gap-3 rounded-xl border border-warning-border bg-warning-subtle p-4 shadow-lg sm:flex-row sm:items-center sm:gap-4">
         <div className="flex-1">

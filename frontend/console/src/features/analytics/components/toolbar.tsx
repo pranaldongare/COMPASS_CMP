@@ -1,7 +1,7 @@
 /**
  * The Analytics page's one row of filters: the period (with the first and
  * last day when "Custom dates"), the office for management, the comparison
- * with the period before, and the breakdown the visible figures allow.
+ * with the period before, and what the open tab adds of its own.
  *
  * Every choice lives in the address, so a link opens the page as it was.
  */
@@ -74,85 +74,84 @@ export function AnalyticsToolbar({
   catalogue,
   filters,
   set,
-  dims,
   showCompare,
   showPeriod = true,
   showOffice = true,
+  more,
+  action,
 }: {
   catalogue: Catalogue;
   filters: AnalyticsFilters;
   set: ReturnType<typeof useAnalyticsFilters>[1];
-  /** The breakdowns the figures on show allow; none hides the choice. */
-  dims: string[];
   showCompare: boolean;
   showPeriod?: boolean;
   /** Management's office choice, where the tab's figures can take one. */
   showOffice?: boolean;
+  /** The tab's own filters, in the same row. */
+  more?: React.ReactNode;
+  /** The tab's own button, at the right end of the row, as on every list. */
+  action?: React.ReactNode;
 }) {
   const periods = catalogue.periods.map((p) => ({ value: p.key, label: p.label }));
-  const dimOptions = catalogue.dimensions
-    .filter((d) => dims.includes(d.key))
-    .map((d) => ({ value: d.key, label: d.label }));
   const backwards =
     filters.period === "custom" &&
     filters.start &&
     filters.end &&
     filters.end < filters.start;
 
+  // Nothing to choose here: no empty row over the tab.
+  const office = showOffice && catalogue.may_choose_office;
+  if (!showPeriod && !office && !showCompare && !more && !action) return null;
+
   return (
     <>
-      <FilterBar>
-        {showPeriod && (
-          <FilterSelect
-            label="Period"
-            value={filters.period}
-            onChange={(v) => set.setPeriod(v || DEFAULT_PERIOD)}
-            options={periods}
-            allLabel={null}
-          />
-        )}
-        {showPeriod && filters.period === "custom" && (
-          <>
-            <FilterDate
-              label="From"
-              value={filters.start}
-              onChange={set.setStart}
-              max={filters.end || undefined}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <FilterBar>
+          {showPeriod && (
+            <FilterSelect
+              label="Period"
+              value={filters.period}
+              onChange={(v) => set.setPeriod(v || DEFAULT_PERIOD)}
+              options={periods}
+              allLabel={null}
             />
-            <FilterDate
-              label="To"
-              value={filters.end}
-              onChange={set.setEnd}
-              min={filters.start || undefined}
+          )}
+          {showPeriod && filters.period === "custom" && (
+            <>
+              <FilterDate
+                label="From"
+                value={filters.start}
+                onChange={set.setStart}
+                max={filters.end || undefined}
+              />
+              <FilterDate
+                label="To"
+                value={filters.end}
+                onChange={set.setEnd}
+                min={filters.start || undefined}
+              />
+            </>
+          )}
+          {office && (
+            <FilterSelect
+              label="Office"
+              value={filters.office}
+              onChange={set.setOffice}
+              options={[...OFFICES]}
+              allLabel="All offices"
             />
-          </>
-        )}
-        {showOffice && catalogue.may_choose_office && (
-          <FilterSelect
-            label="Office"
-            value={filters.office}
-            onChange={set.setOffice}
-            options={[...OFFICES]}
-            allLabel="All offices"
-          />
-        )}
-        {dimOptions.length > 0 && (
-          <FilterSelect
-            label="Breakdown"
-            value={dimOptions.some((d) => d.value === filters.dim) ? filters.dim : ""}
-            onChange={set.setDim}
-            options={dimOptions}
-            allLabel="None"
-          />
-        )}
-        {showCompare && (
-          <FilterToggle
-            label="Compare with previous period"
-            checked={filters.compare}
-            onChange={set.setCompare}
-          />
-        )}
-      </FilterBar>
+          )}
+          {showCompare && (
+            <FilterToggle
+              label="Compare with previous period"
+              checked={filters.compare}
+              onChange={set.setCompare}
+            />
+          )}
+          {more}
+        </FilterBar>
+        {action}
+      </div>
       {showPeriod && filters.period === "custom" && (!filters.start || !filters.end) && (
         <p className="-mt-2 mb-4 text-xs text-text-muted">
           Choose the first and the last day.
@@ -164,22 +163,5 @@ export function AnalyticsToolbar({
         </p>
       )}
     </>
-  );
-}
-
-/** The breakdowns a section's figures allow, in the catalogue's order. Only
- *  management reads the offices side by side. */
-export function dimsFor(catalogue: Catalogue, section: string): string[] {
-  const allowed = new Set(
-    catalogue.metrics.filter((m) => m.section === section).flatMap((m) => m.dims),
-  );
-  if (!catalogue.may_choose_office) allowed.delete("office");
-  return catalogue.dimensions.map((d) => d.key).filter((k) => allowed.has(k));
-}
-
-export function useDimLabel(catalogue: Catalogue): (key: string) => string {
-  return React.useCallback(
-    (key: string) => catalogue.dimensions.find((d) => d.key === key)?.label ?? key,
-    [catalogue],
   );
 }

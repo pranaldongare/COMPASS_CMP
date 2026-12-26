@@ -34,7 +34,7 @@ from cmp.schemas.common import (
     Acknowledged,
     CodeText,
     CountryCode,
-    LongText,
+    LightText,
     Out,
     Page,
     Schema,
@@ -95,8 +95,8 @@ class PurposeIn(Schema):
     #: always leaves it. A code of that shape cannot be chosen by hand.
     purpose_code: CodeText | None = None
     name: ShortText
-    description: LongText
-    uses: LongText
+    description: LightText
+    uses: LightText
     lawful_basis: str
     s7_clause: str | None = None
     data_categories: Annotated[list[str], Field(min_length=1, max_length=50)]
@@ -139,8 +139,8 @@ class PurposeIn(Schema):
 
 class PurposeUpdate(Schema):
     name: ShortText | None = None
-    description: LongText | None = None
-    uses: LongText | None = None
+    description: LightText | None = None
+    uses: LightText | None = None
     lawful_basis: str | None = None
     s7_clause: str | None = None
     data_categories: list[str] | None = None

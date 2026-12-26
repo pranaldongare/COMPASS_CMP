@@ -49,7 +49,9 @@ vi.mock("@/providers", () => ({
 function serveProject(status = "approved") {
   server.use(
     http.get(`${API}/projects/${PROJECT}`, () =>
-      HttpResponse.json(makeProject({ project_uuid: PROJECT, project_status: status as never })),
+      HttpResponse.json(
+        makeProject({ project_uuid: PROJECT, project_status: status as never }),
+      ),
     ),
     http.get(`${API}/projects/${PROJECT}/summary`, () =>
       HttpResponse.json({
@@ -66,7 +68,11 @@ function serveProject(status = "approved") {
           collections: 0,
         },
         consents: { total: 0, consented: 0, partial: 0, declined: 0, withdrawn: 0 },
-        readiness: { notice_published: true, rule3_complete: true, approvals_with_proof: 1 },
+        readiness: {
+          notice_published: true,
+          rule3_complete: true,
+          approvals_with_proof: 1,
+        },
       }),
     ),
     http.get(`${API}/projects/${PROJECT}/history`, () => HttpResponse.json([])),
@@ -104,6 +110,20 @@ beforeEach(() => {
   window.history.replaceState(null, "", `/projects/${PROJECT}`);
 });
 
+/** The link on one of the numbers at the top, once it has been counted. */
+async function factLink(label: string): Promise<HTMLElement> {
+  let link: HTMLElement | null = null;
+  await vi.waitFor(() => {
+    link =
+      screen
+        .getAllByText(label)
+        .map((e) => e.closest("div")?.querySelector<HTMLElement>("a") ?? null)
+        .find((a) => a?.textContent?.includes("1")) ?? null;
+    expect(link).not.toBeNull();
+  });
+  return link!;
+}
+
 describe("the project workspace", () => {
   it("opens on the overview with one next move at the top", async () => {
     serveProject();
@@ -127,7 +147,12 @@ describe("the project workspace", () => {
     // belongs to the card it changes.
     const header = screen.getByTestId("page-actions");
     expect(within(header).getByRole("link", { name: /audit trail/i })).toBeInTheDocument();
-    for (const name of [/add site/i, /upload a notice/i, /upload approval/i, /generate export/i])
+    for (const name of [
+      /add site/i,
+      /upload a notice/i,
+      /upload approval/i,
+      /generate export/i,
+    ])
       expect(within(header).queryByRole("button", { name })).toBeNull();
   });
 
@@ -137,7 +162,10 @@ describe("the project workspace", () => {
     render(<ProjectDetailPage />);
 
     expect(await screen.findByText("Pune campus")).toBeVisible();
-    expect(screen.getByRole("tab", { name: /Consent/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Consent/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     // Added on the card, once: the sites card has a site, so no empty state
     // repeats the control.
     expect(screen.getAllByRole("button", { name: /add site/i })).toHaveLength(1);
@@ -147,12 +175,15 @@ describe("the project workspace", () => {
     serveProject();
     const { user } = render(<ProjectDetailPage />);
 
-    const sites = await screen.findByRole("link", { name: /^Sites\s*1$/ });
+    const sites = await factLink("Sites");
     expect(sites).toHaveAttribute("href", "#sites");
 
-    await user.click(screen.getByRole("link", { name: /^Notices\s*1$/ }));
+    await user.click(await factLink("Notices"));
     await act(async () => {});
-    expect(screen.getByRole("tab", { name: "Setup" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Setup" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("leaves a figure this role cannot open as a number", async () => {
@@ -160,9 +191,10 @@ describe("the project workspace", () => {
     serveProject();
     render(<ProjectDetailPage />);
 
-    await screen.findByRole("link", { name: /^Sites\s*1$/ });
-    expect(screen.queryByRole("link", { name: /^Exports\s*0$/ })).toBeNull();
-    expect(screen.getByText("Exports")).toBeInTheDocument();
+    await factLink("Sites");
+    const consents = screen.getByText("Active links").closest("div") as HTMLElement;
+    expect(consents).toHaveTextContent(/\d/);
+    expect(within(consents).queryByRole("link")).toBeNull();
   });
 
   it("names a tab in the address and adopts it on arrival", async () => {
@@ -185,9 +217,21 @@ describe("the project workspace", () => {
           project_uuid: PROJECT,
           project_name: "Retail footfall study",
           project_status: "approved",
-          counts: { notices: 1, sites: 1, approvals: 1, purposes: 2, active_links: 0, exports: 0, collections: 0 },
+          counts: {
+            notices: 1,
+            sites: 1,
+            approvals: 1,
+            purposes: 2,
+            active_links: 0,
+            exports: 0,
+            collections: 0,
+          },
           consents: { total: 3, consented: 2, partial: 1, declined: 0, withdrawn: 0 },
-          readiness: { notice_published: true, rule3_complete: true, approvals_with_proof: 1 },
+          readiness: {
+            notice_published: true,
+            rule3_complete: true,
+            approvals_with_proof: 1,
+          },
         }),
       ),
       http.get(`${API}/projects/${PROJECT}/consents`, ({ request }) => {
@@ -223,7 +267,10 @@ describe("the project workspace", () => {
     await user.click(partial);
     await act(async () => {});
 
-    expect(screen.getByRole("tab", { name: /Consent/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Consent/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     const row = await screen.findByRole("link", { name: "Asha Rao" });
     expect(row).toHaveAttribute("href", "/consents/44444444-4444-4444-8444-444444444444");
     expect(screen.getByText("1 of 2")).toBeInTheDocument();

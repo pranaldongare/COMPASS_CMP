@@ -13,7 +13,14 @@
  */
 "use client";
 
-import { KeyRound, Send, ShieldEllipsis, UserCheck, UserX } from "lucide-react";
+import {
+  KeyRound,
+  Send,
+  ShieldCheck,
+  ShieldEllipsis,
+  UserCheck,
+  UserX,
+} from "lucide-react";
 import * as React from "react";
 
 import { type Question, useConfirm } from "@/components/ui/confirm";
@@ -172,7 +179,7 @@ export function useAccountActions(): {
   const dialogs = (
     <>
       <Dialog open={Boolean(changingRole)} onOpenChange={(o) => !o && setChangingRole(null)}>
-        <DialogContent title="Change role" description="Audited, and it ends every session.">
+        <DialogContent icon={ShieldCheck} title="Change role" description="Audited, and it ends every session.">
           {changingRole && <RoleChangeForm user={changingRole} onDone={() => setChangingRole(null)} />}
         </DialogContent>
       </Dialog>

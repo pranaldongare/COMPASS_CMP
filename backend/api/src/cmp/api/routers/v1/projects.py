@@ -35,7 +35,7 @@ from cmp.domain.consent import service as consent_service
 from cmp.domain.projects import service as service
 from cmp.domain.projects.state_machine import COLLECTION_OWNERS
 from cmp.infrastructure.storage import read_upload, save_approval_proof
-from cmp.schemas.common import Acknowledged, LongText, Out, Page, Schema, ShortText
+from cmp.schemas.common import Acknowledged, FormattedText, Out, Page, Schema, ShortText
 
 router = APIRouter(tags=["projects"])
 
@@ -62,7 +62,7 @@ class ProjectOut(Out):
 
 class ProjectIn(Schema):
     project_name: ShortText
-    description: LongText
+    description: FormattedText
     #: Who will collect. At least one, and several is ordinary - a study running
     #: at a partner campus and in-house at the same time names both.
     #:
@@ -76,7 +76,7 @@ class ProjectIn(Schema):
 
 class ProjectUpdate(Schema):
     project_name: ShortText | None = None
-    description: LongText | None = None
+    description: FormattedText | None = None
     internal_project_name: ShortText | None = None
     requesting_team: Annotated[str | None, Field(default=None, max_length=120)] = None
 

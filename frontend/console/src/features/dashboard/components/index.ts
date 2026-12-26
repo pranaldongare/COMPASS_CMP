@@ -1,21 +1,14 @@
-/**
- * The dashboard's parts.
- *
- * The page was 490 lines: four lookup tables, two derivations, three cards and
- * the composition of all of them. What was hard to see in that file is the
- * thing the page actually does — decide which figures a chart has already
- * explained, and show the rest as tiles.
- */
-
+/** The dashboard's parts. */
+export { KpiRow } from "@/features/dashboard/components/kpi-row";
+export { QuickAction } from "@/features/dashboard/components/quick-action";
+export { AllClear, WorkPanel } from "@/features/dashboard/components/work-panel";
 export {
-  COUNT_LABELS,
-  COUNT_LINKS,
-  WARNING_COUNTS,
-  LIFECYCLE,
-} from "@/features/dashboard/components/config";
-export { COUNT_ICONS } from "@/features/dashboard/components/icons";
-export { consentComposition, roleBlurb } from "@/features/dashboard/components/helpers";
-export { ClearQueues, QueueCard } from "@/features/dashboard/components/queue-card";
-export { RecentCard } from "@/features/dashboard/components/recent-card";
+  askName,
+  asksChart,
+  dueChart,
+  MoreFigures,
+  newChart,
+  useStanding,
+} from "@/features/dashboard/components/charts";
+export { RecentPanel } from "@/features/dashboard/components/recent-panel";
 export { DashboardSkeleton } from "@/features/dashboard/components/skeleton";
-export * from "@/features/dashboard/components/attention-list";

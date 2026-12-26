@@ -27,10 +27,14 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 from fpdf import FPDF
 from fpdf.enums import TableCellFillMode, XPos, YPos
 from fpdf.fonts import FontFace
+
+from cmp.core import richtext
+from cmp.infrastructure.pdf.formatted import draw as draw_formatted
 
 FONTS = Path(__file__).parent / "fonts"
 
@@ -98,7 +102,14 @@ class Verbatim:
     caption: str = ""
 
 
-Block = Heading | Paragraph | Banner | Fields | Table | Verbatim
+@dataclass(frozen=True, slots=True)
+class Formatted:
+    """A formatted text as it was shown, in a panel: a quotation (ADR 0052)."""
+
+    blocks: Sequence[richtext.Block]
+
+
+Block = Heading | Paragraph | Banner | Fields | Table | Verbatim | Formatted
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,7 +149,15 @@ def _font_files() -> tuple[tuple[str, str, Path], ...]:
         (_BASE, "", Path(regular) if regular else FONTS / "NotoSans-Regular.ttf"),
         (_BASE, "B", Path(bold) if bold else FONTS / "NotoSans-Bold.ttf"),
     ]
-    files += [(f"{_BASE}{s}", "", FONTS / f"NotoSans{s}-Regular.ttf") for s in _SCRIPTS]
+    # Italics are Noto's whatever the brand face: it provides none. The Indian
+    # scripts have no italic at all and are set upright.
+    files += [
+        (_BASE, "I", FONTS / "NotoSans-Italic.ttf"),
+        (_BASE, "BI", FONTS / "NotoSans-BoldItalic.ttf"),
+    ]
+    for script in _SCRIPTS:
+        files.append((f"{_BASE}{script}", "", FONTS / f"NotoSans{script}-Regular.ttf"))
+        files.append((f"{_BASE}{script}", "B", FONTS / f"NotoSans{script}-Bold.ttf"))
     missing = [str(p) for _, _, p in files if not p.is_file()]
     if missing:
         raise FileNotFoundError(f"PDF fonts missing: {', '.join(missing)}")
@@ -156,6 +175,19 @@ class _Pdf(FPDF):
         self.set_fallback_fonts([f"{_BASE}{s}" for s in _SCRIPTS])
         self.set_text_shaping(True)
         self.alias_nb_pages()
+
+    def set_font(self, family: str | None = None, style: Any = "", size: float = 0) -> None:
+        """fpdf2 does nothing when the face asked for is the last one asked for.
+        But a line in an Indian script leaves its own fallback font in place, and
+        the English after it would be printed in that: as empty boxes. Asking
+        again always sets it."""
+        if family:
+            self.font_family = ""
+        super().set_font(family, style, size)
+
+    def get_fallback_font(self, char: str, style: str = "") -> str | None:
+        """The Indian scripts have no italic: upright, rather than not at all."""
+        return super().get_fallback_font(char, style.replace("I", ""))
 
     def header(self) -> None:
         if not self._doc.header:
@@ -350,4 +382,6 @@ def render(doc: Document) -> bytes:
                 _table(pdf, block.headers, block.rows, block.widths)
             case Verbatim():
                 _verbatim(pdf, block)
+            case Formatted():
+                draw_formatted(pdf, block.blocks, family=_BASE, ink=_INK, panel=_PANEL, rule=_RULE)
     return bytes(pdf.output())

@@ -43,10 +43,10 @@ export function RequestDocuments({ request: r }: { request: RightsRequestDetail 
 
   return (
     <div className="mt-4">
-      <p className="text-2xs font-semibold tracking-wide text-text-subtle uppercase">
+      <p className="text-2xs font-semibold text-text-subtle">
         Documents from the requester · {documents.length}
       </p>
-      <ul className="mt-1 divide-y divide-border rounded-md border border-border">
+      <ul className="mt-1 divide-y divide-border rounded-md bg-bg-subtle">
         {documents.map((d) => (
           <li key={d.attachment_uuid} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
             <Paperclip className="size-3.5 shrink-0 text-text-subtle" aria-hidden="true" />

@@ -63,7 +63,7 @@ test.describe("a draft notice, as the Privacy Office", () => {
 
     // The checklist's own line: the summary card's figure is labelled
     // "Blocking publication" too.
-    await expect(page.getByText(/item\(s\) blocking publication/i)).toBeVisible({
+    await expect(page.getByText(/blocks? publication$/i)).toBeVisible({
       timeout: 15_000,
     });
     const lines = page
@@ -96,7 +96,7 @@ test.describe("a draft notice, as the Privacy Office", () => {
 
     await page.goto(`/notices/${uuid}`);
     await expect(page).toHaveURL(/\/notices\/[0-9a-f-]{36}/, { timeout: 15_000 });
-    const blocking = page.getByText(/item\(s\) blocking publication/i);
+    const blocking = page.getByText(/blocks? publication$/i);
     await expect(blocking).toBeVisible({ timeout: 15_000 });
     // Read on Overview, where the checklist is, before the Purposes tab hides it.
     const said = (await blocking.innerText()).trim();

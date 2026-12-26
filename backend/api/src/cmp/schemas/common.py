@@ -16,6 +16,7 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
+from cmp.core import richtext
 from cmp.validation.common import plausible_dob
 
 T = TypeVar("T")
@@ -110,7 +111,24 @@ LongText = Annotated[str, StringConstraints(min_length=1, max_length=20_000)]
 #: a long notice because section 5 requires it to, and refusing it is refusing
 #: the lawful document. The request body limit still bounds it - `MAX_UPLOAD_BYTES`,
 #: 25 MB by default, enforced by `BodyLimitMiddleware`.
-NoticeText = Annotated[str, StringConstraints(min_length=1)]
+#: Plain, or formatted (ADR 0052, `cmp.core.richtext`): what arrives is reduced
+#: to the canonical subset before anything stores or hashes it.
+NoticeText = Annotated[
+    str, StringConstraints(min_length=1), AfterValidator(richtext.accepted("full"))
+]
+
+#: A formatted markup is longer than its words; the limit people are held to
+#: counts the words (`richtext.visible_length`), and this one bounds the body.
+_MARKUP = StringConstraints(min_length=1, max_length=200_000)
+
+#: A text people outside read, with the formatting a document has: a project's
+#: description.
+FormattedText = Annotated[
+    str, _MARKUP, AfterValidator(richtext.accepted("full", max_length=20_000))
+]
+#: The same with emphasis and lists only: what a purpose says, which is shown
+#: beside a choice and inside a notice Legal approved.
+LightText = Annotated[str, _MARKUP, AfterValidator(richtext.accepted("light", max_length=20_000))]
 #: Indian only (2026-11-20, `cmp.validation.contacts.indian_mobile`).
 Mobile = Annotated[
     str,

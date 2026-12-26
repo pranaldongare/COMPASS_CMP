@@ -24,7 +24,15 @@
  */
 "use client";
 
-import { AlertTriangle, CheckCircle2, Clock, Inbox, MessageSquareReply, Send, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Inbox,
+  MessageSquareReply,
+  Send,
+  ShieldAlert,
+} from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -35,9 +43,10 @@ import {
   SearchBox,
   useFilterParam,
 } from "@/components/data-display/resource-list";
+import { Choice, ChoiceGroup } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
 import { FileInput } from "@/components/forms";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { EmptyQueue } from "@/components/ui/graphics";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import {
@@ -139,7 +148,7 @@ function TicketsInner() {
 
       {breach.data && breach.data.length > 0 && (
         <section id={BREACH_TICKETS_ANCHOR} className="mb-8 scroll-mt-6 space-y-3" aria-label="Breach tickets">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-text-subtle">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-subtle">
             <ShieldAlert className="size-4" aria-hidden="true" />
             Breach tickets · {breachOpen.length} open
           </h2>
@@ -251,7 +260,7 @@ function Group({ icon, title, tickets, wanted }: { icon: React.ReactNode; title:
   if (tickets.length === 0) return null;
   return (
     <section className="mb-8 space-y-3">
-      <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-text-subtle">
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-text-subtle">
         {icon}
         {title} · {tickets.length}
       </h2>
@@ -350,7 +359,7 @@ function TicketCard({ ticket: t, openAtFirst }: { ticket: MyTicket; openAtFirst?
           </div>
         )}
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-text-subtle">What you are asked</p>
+          <p className="text-xs font-medium text-text-subtle">What you are asked</p>
           <p className="mt-1 whitespace-pre-wrap text-sm">{t.instruction ?? "See the Privacy Office."}</p>
         </div>
         {t.return_summary && (
@@ -377,6 +386,7 @@ function TicketCard({ ticket: t, openAtFirst }: { ticket: MyTicket; openAtFirst?
       </CardBody>
       <Dialog open={responding} onOpenChange={(next) => !next && setResponding(false)}>
         <DialogContent
+          icon={MessageSquareReply}
           title={`${t.reference} · ${t.label}`}
           description={
             toDo
@@ -484,7 +494,7 @@ function Respond({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => void }
     <div className="space-y-4">
       {brief && (
         <details open={!detail.data?.messages.some((m) => m.kind === "brief")}>
-          <summary className="cursor-pointer text-xs font-medium uppercase tracking-wider text-text-subtle">
+          <summary className="cursor-pointer text-xs font-medium text-text-subtle">
             What the platform already knows
           </summary>
           <div className="mt-2">
@@ -525,7 +535,7 @@ function Respond({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => void }
           label="Answer or messages"
           layout="underline"
         >
-          <TabList>
+          <TabList className="tabs-line">
             <Tab value="answer" icon={Send}>
               Answer the ticket
             </Tab>
@@ -559,7 +569,7 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
     <form
       method="post"
       noValidate
-      className="space-y-4 rounded-md border border-accent-border bg-accent-subtle/40 p-4"
+      className="form-stack"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!outcome || !summary.trim()) return;
@@ -573,28 +583,23 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
         }
       }}
     >
-      <div>
-        <h3 className="text-sm font-semibold">Your answer to the Privacy Office</h3>
-        <p className="mt-0.5 text-xs text-text-muted">
-          This is what answers the ticket. The office reviews it, then accepts it or sends it back.
-        </p>
-      </div>
       {t.sent_back_at && t.sent_back_reason && (
         <Alert tone="warning" title="Sent back to you">
           <p className="text-sm">{t.sent_back_reason}</p>
         </Alert>
       )}
       {error && <Alert tone="danger">{error}</Alert>}
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">1 · What was done?</legend>
+      <ChoiceGroup label="1 · What was done?" hint="Only “Completed” counts as done.">
         {(Object.keys(RETURN_OUTCOME_COPY) as ReturnOutcome[]).map((o) => (
-          <label key={o} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="outcome" className="size-4 accent-[var(--accent)]" checked={outcome === o} onChange={() => setOutcome(o)} />
-            {RETURN_OUTCOME_COPY[o]}
-          </label>
+          <Choice
+            key={o}
+            name="outcome"
+            title={RETURN_OUTCOME_COPY[o]}
+            checked={outcome === o}
+            onChange={() => setOutcome(o)}
+          />
         ))}
-        <p className="text-xs text-text-muted">Only “Completed” counts as done. If it is partially done or not applicable, say why below.</p>
-      </fieldset>
+      </ChoiceGroup>
       <Field label="2 · What you hold, and what you did" required>
         {(p) => <Textarea {...p} rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} />}
       </Field>
@@ -606,12 +611,12 @@ function AnswerForm({ ticket: t, onDone }: { ticket: MyTicket; onDone: () => voi
         file={file}
         onChange={setFile}
       />
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button type="submit" variant="primary" loading={ret.isPending} disabled={!outcome || !summary.trim()}>
           <Send className="size-4" aria-hidden="true" />
           Submit answer
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

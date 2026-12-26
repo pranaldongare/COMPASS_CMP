@@ -15,36 +15,33 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Building2,
+  CalendarDays,
   Database,
+  Fingerprint,
+  Handshake,
   ListChecks,
   Pencil,
+  ShieldCheck,
   Tag,
+  Upload,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import { FactOf, Facts, Section } from "@/components/layout/record-body";
+import { ErrorFor } from "@/components/errors";
 import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader } from "@/components/layout/record-header";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  Skeleton,
-} from "@/components/ui/primitives";
+import { Button, Skeleton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { SourceForm } from "@/features/registry/components/forms";
-import { SourceOwner } from "@/features/registry/components/source-owner";
+
 import { useSource } from "@/features/registry";
-import { formatDateTime, humanise } from "@/lib/format";
+import { formatDate, formatDateTime, humanise } from "@/lib/format";
 import {
   ReinstateRecord,
   SuspendRecord,
@@ -59,16 +56,13 @@ export default function SourceDetailPage() {
   // As on the register: the DPO and the administrator edit sources.
   const canEdit = me?.role === "dpo" || me?.role === "admin";
 
-  if (source.error) {
+  if (source.error && (!source.data || !source.error.isTransient)) {
     return (
-      <>
-        <PageHeader title="Data source" breadcrumb={<BackLink />} />
-        <Alert tone="danger" title="Could not load this data source">
-          {source.error.isForbidden
-            ? "You don't have access to this record."
-            : source.error.userMessage()}
-        </Alert>
-      </>
+      <ErrorFor
+        error={source.error}
+        what="data source"
+        back={{ href: "/sources", label: "All data sources" }}
+      />
     );
   }
   if (source.isLoading || !source.data) {
@@ -89,9 +83,7 @@ export default function SourceDetailPage() {
         title={s.name}
         meta={
           <>
-            <span className="text-2xs font-semibold tracking-wider text-accent-text uppercase">
-              Data source
-            </span>
+            <span className="text-2xs font-semibold text-accent-text">Data source</span>
             <StatusBadge kind="record" value={s.status} />
             <span className="font-mono">{s.source_code}</span>
           </>
@@ -121,18 +113,16 @@ export default function SourceDetailPage() {
             label: "Processor",
             value: (s.processor_uuid && s.processor_name) || "First party",
             icon: Building2,
-            tint: 0,
             href:
               s.processor_uuid && s.processor_name
                 ? `/processors/${s.processor_uuid}`
                 : undefined,
           },
-          { label: "Role", value: humanise(s.source_role), icon: Tag, tint: 1 },
+          { label: "Role", value: humanise(s.source_role), icon: Tag },
           {
             label: "Exchange",
             value: humanise(s.exchange_mode),
             icon: ArrowLeftRight,
-            tint: 2,
           },
           {
             label: "Authoritative for",
@@ -140,83 +130,68 @@ export default function SourceDetailPage() {
               s.is_authoritative_for.length === 1 ? "identifier" : "identifiers"
             }`,
             icon: ListChecks,
-            tint: 3,
           },
+          { label: "Accountable", value: s.owner_name || "Nobody yet", icon: UserRound },
+          { label: "Registered", value: formatDate(s.created_at), icon: CalendarDays },
         ]}
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Who runs it</CardTitle>
-          </CardHeader>
-          <CardBody>
-            <DescriptionList>
-              <DescriptionItem term="Processor">
-                {s.processor_uuid && s.processor_name ? (
-                  <Link
-                    href={`/processors/${s.processor_uuid}`}
-                    className="text-accent-text hover:underline"
-                  >
-                    {s.processor_name}
-                  </Link>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-text-muted">
-                    <Building2 className="size-3.5" aria-hidden="true" />
-                    First party - the organisation runs it itself
-                  </span>
-                )}
-              </DescriptionItem>
-              <DescriptionItem term="Collected by">
-                {s.is_in_house === null
-                  ? "Not known"
-                  : s.is_in_house
-                    ? "In-house"
-                    : "A third party"}
-              </DescriptionItem>
-              <DescriptionItem term="Accountable">
-                <SourceOwner source={s} />
-              </DescriptionItem>
-            </DescriptionList>
-          </CardBody>
-        </Card>
+      <div className="rb-two">
+        <Section icon={Building2} title="Who runs it">
+          <Facts columns={1}>
+            <FactOf icon={Building2} label="Processor">
+              {s.processor_uuid && s.processor_name ? (
+                <Link
+                  href={`/processors/${s.processor_uuid}`}
+                  className="text-accent-text hover:underline"
+                >
+                  {s.processor_name}
+                </Link>
+              ) : (
+                "First party - the organisation runs it itself"
+              )}
+            </FactOf>
+            <FactOf icon={Handshake} label="Collected by">
+              {s.is_in_house === null
+                ? "Not known"
+                : s.is_in_house
+                  ? "In-house"
+                  : "A third party"}
+            </FactOf>
+            <FactOf icon={UserRound} label="Accountable">
+              {s.owner_name ?? "Nobody yet"}
+              {s.owner_role === "rco" && (
+                <span className="rb-line block">R&amp;D Collection Owner</span>
+              )}
+            </FactOf>
+          </Facts>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>How it exchanges data</CardTitle>
-          </CardHeader>
-          <CardBody>
-            <DescriptionList>
-              <DescriptionItem term="Role">{humanise(s.source_role)}</DescriptionItem>
-              <DescriptionItem term="Exchange">{humanise(s.exchange_mode)}</DescriptionItem>
-              <DescriptionItem term="Identifier scheme">
-                {s.id_scheme ?? "None"}
-              </DescriptionItem>
-              <DescriptionItem term="Authoritative for">
-                {s.is_authoritative_for.length === 0 ? (
-                  <span className="text-text-muted">
-                    Nothing - it never overwrites our values
-                  </span>
-                ) : (
-                  <span className="flex flex-wrap gap-1">
-                    {s.is_authoritative_for.map((field) => (
-                      <Badge key={field} tone="neutral" dot={false}>
-                        {humanise(field)}
-                      </Badge>
-                    ))}
-                  </span>
-                )}
-              </DescriptionItem>
-              <DescriptionItem term="Registered">
-                {formatDateTime(s.created_at)}
-              </DescriptionItem>
-            </DescriptionList>
-          </CardBody>
-        </Card>
+        <Section icon={ArrowLeftRight} title="How it exchanges data">
+          <Facts>
+            <FactOf icon={Tag} label="Role">
+              {humanise(s.source_role)}
+            </FactOf>
+            <FactOf icon={Upload} label="Exchange">
+              {humanise(s.exchange_mode)}
+            </FactOf>
+            <FactOf icon={Fingerprint} label="Identifier scheme">
+              {s.id_scheme ?? "None"}
+            </FactOf>
+            <FactOf icon={CalendarDays} label="Registered">
+              {formatDateTime(s.created_at)}
+            </FactOf>
+            <FactOf icon={ShieldCheck} label="Authoritative for" wide>
+              {s.is_authoritative_for.length === 0
+                ? "Nothing - it never overwrites our values"
+                : s.is_authoritative_for.map(humanise).join(", ")}
+            </FactOf>
+          </Facts>
+        </Section>
       </div>
 
       <Dialog open={editing} onOpenChange={(o) => !o && setEditing(false)}>
-        <DialogContent title="Edit data source" size="lg">
+        <DialogContent icon={Database} title="Edit data source" size="lg">
           {editing && <SourceForm source={s} onDone={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>

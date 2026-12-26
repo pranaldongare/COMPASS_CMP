@@ -1997,7 +1997,7 @@ endpoint for it.
 | Field | Type | Required | Validation | Description |
 |---|---|---:|---|---|
 | `data_categories` | array of `string` or `null` | No | — | — |
-| `uses` | `string` or `null` | No | max length: `20000` | — |
+| `uses` | `string` or `null` | No | min length: `1`; max length: `200000` | — |
 
 <a id="schema-validationerror"></a>
 #### `ValidationError`

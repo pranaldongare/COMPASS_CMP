@@ -23,7 +23,7 @@
  */
 "use client";
 
-import { Eraser } from "lucide-react";
+import { Eraser, Inbox } from "lucide-react";
 import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -93,14 +93,14 @@ export function PublicReportsCard({ request: r }: { request: RightsRequestDetail
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Reports from the public link</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Inbox className="size-4" aria-hidden="true" />
+          Reports from the public link
+        </CardTitle>
         <p className="mt-1 text-xs text-text-muted">
           Reports sent through the public link that an office did not take up, found by
-          email once identity was verified: the address a request with no account gave, or
-          an account&apos;s address once a code sent to it has come back, as at sign-up or
-          sign-in. A code from the rights form, one read back to an officer, or one that
-          accepted a nomination on an account already there, does not count. Both offices
-          can read them under Dismissed reports.
+          email once identity was verified. Both offices can read them under Dismissed
+          reports.
         </p>
       </CardHeader>
       <CardBody className="space-y-4">

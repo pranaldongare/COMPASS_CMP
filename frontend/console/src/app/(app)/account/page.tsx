@@ -18,7 +18,9 @@
 import { KeyRound, Mail, Monitor, UserRound } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
 import { PageHeader } from "@/components/layout/app-shell";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
   Alert,
   Badge,
@@ -33,6 +35,7 @@ import {
   Input,
   Skeleton,
 } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { NameEditor } from "@/features/account/components/name-editor";
 import { SessionsCard } from "@/features/account/components/sessions-card";
@@ -73,7 +76,7 @@ export default function AccountPage() {
             column wider than its track and the whole page scroll sideways. */}
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onValueChange={setTab} label="My profile" layout="underline">
-            <TabList>
+            <TabList className="tabs-line">
               <Tab value="contacts" icon={Mail}>
                 Contacts
               </Tab>
@@ -92,7 +95,7 @@ export default function AccountPage() {
                 sessions={sessions.data}
                 loading={sessions.isLoading}
                 onChanged={() => sessions.refetch()}
-                warning="End anything you do not recognise. A session you cannot account for is the earliest sign that a password has leaked."
+                warning="End any session you do not recognise."
               />
             </TabPanel>
             <TabPanel value="password">
@@ -157,10 +160,6 @@ function ContactsCard({ me }: { me: Me }) {
           <Mail className="size-4" aria-hidden="true" />
           Contacts
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          How we reach you, and how you sign in to the data principal&apos;s portal. A
-          contact you add works only once a code sent to it has come back.
-        </p>
       </CardHeader>
       <CardBody className="space-y-4">
         {me.email && (
@@ -169,7 +168,7 @@ function ContactsCard({ me }: { me: Me }) {
             label="Work email"
             value={me.email}
             verifiedAt={me.email_verified_at}
-            hint="Your organisation's address, and how you sign in here. If you may lose it one day, add a personal one below."
+            hint="Your organisation's address, and how you sign in here."
             inputType="email"
           />
         )}
@@ -178,7 +177,7 @@ function ContactsCard({ me }: { me: Me }) {
           label="Mobile"
           value={me.mobile}
           verifiedAt={me.mobile_verified_at}
-          hint="An administrator may set this for you. Either way it is confirmed by a code sent to the number."
+          hint="Confirmed by a code sent to the number."
           inputType="tel"
           placeholder="+91 ..."
           onSave={async (mobile) =>
@@ -190,7 +189,7 @@ function ContactsCard({ me }: { me: Me }) {
           label="Personal email"
           value={me.secondary_email}
           verifiedAt={me.secondary_email_verified_at}
-          hint="An address that stays yours. Once confirmed it signs you in to the portal, even if the work one no longer can."
+          hint="A personal address that signs you in to the portal."
           inputType="email"
           placeholder="you@example.org"
           onSave={async (secondary_email) =>
@@ -312,8 +311,8 @@ function ContactRow({
           <p className="text-xs font-medium text-text-muted">{label}</p>
           {/* A long address wraps inside its box rather than running under the
               buttons, where on a narrow window it caught the click meant for them. */}
-          <p className="text-sm break-all">
-            {value ?? <span className="text-text-muted">None given</span>}
+          <p className="text-sm wrap-anywhere">
+            {softBreak(value) ?? <span className="text-text-muted">None given</span>}
           </p>
           {hint && <p className="mt-0.5 max-w-prose text-xs text-text-subtle">{hint}</p>}
         </div>
@@ -367,7 +366,7 @@ function ContactRow({
             e.preventDefault();
             void save();
           }}
-          className="space-y-2"
+          className="form-box form-stack"
           noValidate
         >
           <Field label={label} required>
@@ -383,7 +382,10 @@ function ContactRow({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -393,10 +395,7 @@ function ContactRow({
             >
               Save and send a code
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
-              Cancel
-            </Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
 
@@ -407,7 +406,7 @@ function ContactRow({
             e.preventDefault();
             void confirm();
           }}
-          className="space-y-2"
+          className="form-box form-stack"
           noValidate
         >
           <Field
@@ -428,7 +427,10 @@ function ContactRow({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
+              Later
+            </Button>
             <Button
               type="submit"
               variant="primary"
@@ -438,10 +440,7 @@ function ContactRow({
             >
               Confirm
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMode("view")}>
-              Later
-            </Button>
-          </div>
+          </DialogFooter>
         </form>
       )}
     </div>
@@ -476,46 +475,48 @@ function PasswordCard() {
       <CardHeader>
         <CardTitle>Change your password</CardTitle>
         <p className="mt-1 text-xs text-text-muted">
-          Changing it signs out every other session. A password change is usually a response
-          to suspicion, and leaving other sessions alive would defeat it.
+          Changing it signs out every other session.
         </p>
       </CardHeader>
       <CardBody>
-        <form method="post" onSubmit={submit} className="max-w-sm space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="form-stack" noValidate>
           {error && <Alert tone="danger">{error}</Alert>}
 
-          <Field label="Current password" required>
-            {(props) => (
-              <Input
-                {...props}
-                type="password"
-                autoComplete="current-password"
-                value={current}
-                onChange={(e) => setCurrent(e.target.value)}
-              />
-            )}
-          </Field>
+          <FormGrid>
+            <Field label="Current password" required>
+              {(props) => (
+                <Input
+                  {...props}
+                  type="password"
+                  autoComplete="current-password"
+                  value={current}
+                  onChange={(e) => setCurrent(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label="New password" hint="At least 8 characters." required>
+              {(props) => (
+                <Input
+                  {...props}
+                  type="password"
+                  autoComplete="new-password"
+                  value={next}
+                  onChange={(e) => setNext(e.target.value)}
+                />
+              )}
+            </Field>
+          </FormGrid>
 
-          <Field label="New password" hint="At least 8 characters." required>
-            {(props) => (
-              <Input
-                {...props}
-                type="password"
-                autoComplete="new-password"
-                value={next}
-                onChange={(e) => setNext(e.target.value)}
-              />
-            )}
-          </Field>
-
-          <Button
-            type="submit"
-            variant="primary"
-            loading={busy}
-            disabled={!current || next.length < 12}
-          >
-            Change password
-          </Button>
+          <DialogFooter>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={busy}
+              disabled={!current || next.length < 12}
+            >
+              Change password
+            </Button>
+          </DialogFooter>
         </form>
       </CardBody>
     </Card>

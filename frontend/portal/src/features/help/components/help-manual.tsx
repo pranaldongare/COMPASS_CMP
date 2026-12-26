@@ -30,7 +30,7 @@ export function Rich({ text }: { text: string }) {
         i % 2 === 1 ? (
           <span
             key={i}
-            className="mx-0.5 inline-block rounded-md border border-border bg-bg-inset px-1.5 py-px text-[0.86em] font-medium whitespace-nowrap text-text"
+            className="mx-0.5 inline-block rounded-md border border-border bg-bg-inset px-1.5 py-px text-xs font-medium text-text sm:whitespace-nowrap"
           >
             {part}
           </span>
@@ -333,7 +333,7 @@ export function HelpManual({
             <BookOpen className="size-3.5" aria-hidden="true" />
             Help manual
           </p>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight">
             {product} <span className="text-accent">Manual</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-text-muted">{intro}</p>
@@ -361,7 +361,7 @@ export function HelpManual({
                 }}
                 placeholder="Search the manual - e.g. withdraw, export, code"
                 className={cn(
-                  "h-12 w-full rounded-xl border border-border-strong bg-surface pr-10 pl-11 text-base shadow-[var(--shadow-sm)]",
+                  "h-12 w-full rounded-xl border border-border-strong bg-surface pr-10 pl-11 text-base text-ellipsis shadow-[var(--shadow-sm)]",
                   "outline-none placeholder:text-text-subtle focus:border-accent focus:ring-2 focus:ring-[var(--accent-subtle)]",
                   "[&::-webkit-search-cancel-button]:hidden",
                 )}
@@ -389,7 +389,7 @@ export function HelpManual({
                   id={roleId}
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-border-strong bg-surface px-3 text-sm shadow-[var(--shadow-sm)] outline-none focus:border-accent focus:ring-2 focus:ring-[var(--accent-subtle)]"
+                  className="h-12 w-full rounded-xl border border-border-strong bg-surface px-3 text-sm text-ellipsis shadow-[var(--shadow-sm)] outline-none focus:border-accent focus:ring-2 focus:ring-[var(--accent-subtle)]"
                 >
                   <option value="">Every role</option>
                   {roles.map((r) => (
@@ -460,7 +460,7 @@ export function HelpManual({
                 aria-labelledby={`${section.id}-title`}
                 className="scroll-mt-24 rounded-2xl border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-7"
               >
-                <header className="mb-5 flex flex-wrap items-start gap-3">
+                <header className="mb-5 flex items-start gap-3">
                   <span
                     aria-hidden="true"
                     className="brand-gradient grid size-9 shrink-0 place-items-center rounded-xl text-sm font-semibold text-white shadow-[var(--shadow-sm)]"
@@ -478,16 +478,16 @@ export function HelpManual({
                       </a>
                     </h2>
                     <p className="mt-1 text-sm text-text-muted">{section.summary}</p>
+                    {section.roles && roles && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {section.roles.map((r) => (
+                          <Badge key={r} tone="neutral">
+                            {roles.find((o) => o.value === r)?.label ?? r}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  {section.roles && roles && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {section.roles.map((r) => (
-                        <Badge key={r} tone="neutral">
-                          {roles.find((o) => o.value === r)?.label ?? r}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
                 </header>
                 <div className="space-y-5">
                   {section.blocks.map((block, i) => (

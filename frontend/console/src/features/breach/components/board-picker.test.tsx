@@ -193,7 +193,7 @@ describe("BoardPicker", () => {
     const { unmount } = render(<Harness holds />);
     expect(screen.getByText("The board's mail waits for validation")).toBeInTheDocument();
     expect(
-      screen.getByText(/goes to the addresses chosen here at the first Yes/),
+      screen.getByText(/goes to these addresses at the first Yes/),
     ).toBeInTheDocument();
     unmount();
 

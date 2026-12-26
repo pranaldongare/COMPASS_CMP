@@ -91,13 +91,8 @@ export function NoticeCopyForm({
             )}
           </Field>
 
-          <Alert tone="warning" title="What comes across, and what does not">
-            <p className="leading-relaxed">
-              The wording, the purposes and every language rendition are copied. The legal
-              approvals are not — a lawyer signed that text off for the other
-              project&rsquo;s recipients, and carrying the sign-off over would launder an
-              approval nobody gave. Re-approve each rendition here before publishing.
-            </p>
+          <Alert tone="warning">
+            Legal approvals are not copied. Approve each language before publishing.
           </Alert>
         </div>
       )}

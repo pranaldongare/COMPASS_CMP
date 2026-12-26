@@ -20,13 +20,15 @@ import Link from "next/link";
 import * as React from "react";
 
 import { FormError, useApiForm } from "@/components/forms";
+import { FormGrid, FormSection, FormSections, PickList } from "@/components/forms/layout";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Field, Input } from "@/components/ui/primitives";
 import { useCreateProject, useUpdateProject } from "@/features/projects";
 import { projectSchema, registerProjectSchema } from "@/features/projects/schemas";
 import { useAllProcessors } from "@/features/registry";
 import { useToast } from "@/providers";
 import type { Project } from "@/types";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 export function ProjectForm({
   project,
@@ -61,13 +63,6 @@ export function ProjectForm({
   const chosen = form.watch("processor_uuids") ?? [];
   const busy = create.isPending || update.isPending;
 
-  function toggle(uuid: string) {
-    const next = chosen.includes(uuid)
-      ? chosen.filter((u) => u !== uuid)
-      : [...chosen, uuid];
-    form.setValue("processor_uuids", next, { shouldValidate: true, shouldDirty: true });
-  }
-
   const onSubmit = form.submit(async (values) => {
     const payload = {
       ...values,
@@ -98,76 +93,80 @@ export function ProjectForm({
     onDone(created);
   });
 
+  const details = (
+    <>
+      <Field
+        label="Project name"
+        hint="What a data subject would recognise it as."
+        error={form.formState.errors.project_name?.message}
+        required
+        wide
+      >
+        {(p) => (
+          <Input
+            {...p}
+            {...form.register("project_name")}
+            placeholder="Gait Identification Study 2026"
+          />
+        )}
+      </Field>
+
+      <Field
+        label="Description"
+        error={form.formState.errors.description?.message}
+        required
+        wide
+      >
+        {(p) => (
+          <RichField
+            {...p}
+            control={form.control}
+            name="description"
+            label="Description"
+            rows={4}
+            placeholder="Collection of gait video and facial images for model training."
+          />
+        )}
+      </Field>
+
+      <Field label="Internal name" hint="Optional. Not shown to data subjects.">
+        {(p) => (
+          <Input
+            {...p}
+            {...form.register("internal_project_name")}
+            placeholder="GAIT-2026"
+          />
+        )}
+      </Field>
+
+      <Field label="Requesting team" hint="Optional.">
+        {(p) => (
+          <Input
+            {...p}
+            {...form.register("requesting_team")}
+            placeholder="Computer Vision"
+          />
+        )}
+      </Field>
+    </>
+  );
+
   return (
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      <div className="space-y-4">
-        <Field
-          label="Project name"
-          hint="What a data subject would recognise it as."
-          error={form.formState.errors.project_name?.message}
-          required
-        >
-          {(p) => (
-            <Input
-              {...p}
-              {...form.register("project_name")}
-              placeholder="Gait Identification Study 2026"
-            />
-          )}
-        </Field>
+      {project ? (
+        <FormGrid>{details}</FormGrid>
+      ) : (
+        <FormSections>
+          <FormSection title="The project">{details}</FormSection>
 
-        <Field
-          label="Description"
-          error={form.formState.errors.description?.message}
-          required
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              {...form.register("description")}
-              rows={3}
-              placeholder="Collection of gait video and facial images for model training."
-            />
-          )}
-        </Field>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Internal name" hint="Optional. Not shown to data subjects.">
-            {(p) => (
-              <Input
-                {...p}
-                {...form.register("internal_project_name")}
-                placeholder="GAIT-2026"
-              />
-            )}
-          </Field>
-
-          <Field label="Requesting team" hint="Optional.">
-            {(p) => (
-              <Input
-                {...p}
-                {...form.register("requesting_team")}
-                placeholder="Computer Vision"
-              />
-            )}
-          </Field>
-        </div>
-
-        {!project && (
-          <fieldset>
-            <legend className="text-sm font-medium">Who will collect</legend>
-            <p className="mt-0.5 mb-2 text-xs text-text-muted">
-              Choose one or more. A study can run at a partner site and in-house at the same
-              time. The data sources under each are chosen later, once it is approved.
-            </p>
-
+          <FormSection title="Who will collect" columns={1}>
             {!processors?.length ? (
               <Alert tone="info">
                 No active processors are registered yet, and a project cannot be registered
-                without one. The Privacy Office registers them; ask them, then come back.
-                You can see the register at{" "}
+                without one. Ask the Privacy Office to register them. You can see the
+                register at{" "}
                 <Link
                   href="/processors"
                   className="font-medium underline underline-offset-2"
@@ -177,49 +176,30 @@ export function ProjectForm({
                 .
               </Alert>
             ) : (
-              <div className="grid gap-1.5 sm:grid-cols-2">
-                {processors.map((pr) => (
-                  <label
-                    key={pr.processor_uuid}
-                    className="grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 rounded-lg border border-border px-2.5 py-2 text-sm transition-colors hover:bg-bg-inset has-[:checked]:border-accent-border has-[:checked]:bg-accent-subtle"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={chosen.includes(pr.processor_uuid)}
-                      onChange={() => toggle(pr.processor_uuid)}
-                      className="size-4 rounded border-border-strong accent-[var(--accent)]"
-                    />
-                    <span className="block min-w-0 truncate font-medium">
-                      {pr.legal_name}
-                    </span>
-                    <span className="col-start-2 flex items-center gap-1 text-2xs text-text-muted">
-                      {pr.is_in_house ? (
-                        <Home className="size-3" aria-hidden="true" />
-                      ) : (
-                        <Building2 className="size-3" aria-hidden="true" />
-                      )}
-                      {pr.is_in_house ? "collected in-house" : "collected by a third party"}
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <PickList
+                label="Processors"
+                hint="Choose one or more: a partner site, in-house, or both."
+                error={form.formState.errors.processor_uuids?.message}
+                required
+                find="Find a processor"
+                items={processors.map((pr) => ({
+                  value: pr.processor_uuid,
+                  label: pr.legal_name,
+                  icon: pr.is_in_house ? Home : Building2,
+                  note: pr.is_in_house ? "In-house" : "Third party",
+                }))}
+                value={chosen}
+                onChange={(next) =>
+                  form.setValue("processor_uuids", next, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+              />
             )}
-
-            {form.formState.errors.processor_uuids?.message && (
-              <p className="mt-2 text-xs text-danger-text">
-                {form.formState.errors.processor_uuids.message}
-              </p>
-            )}
-
-            <RoutingNote
-              inHouse={chosen.some((u) => byUuid(processors, u)?.is_in_house)}
-              thirdParty={chosen.some(
-                (u) => byUuid(processors, u)?.is_in_house === false,
-              )}
-            />
-          </fieldset>
-        )}
-      </div>
+          </FormSection>
+        </FormSections>
+      )}
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={() => onDone()}>
@@ -230,34 +210,5 @@ export function ProjectForm({
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-function byUuid<T extends { processor_uuid: string }>(
-  items: T[] | undefined,
-  uuid: string,
-) {
-  return items?.find((i) => i.processor_uuid === uuid);
-}
-
-/**
- * What happens after approval, said before the choice is made.
- *
- * The routing consequence is invisible otherwise: the same form produces a
- * project that lands in somebody else's queue or comes back to the author, and
- * which one depends on a checkbox whose label does not say so.
- */
-function RoutingNote({ inHouse, thirdParty }: { inHouse: boolean; thirdParty: boolean }) {
-  if (!inHouse && !thirdParty) return null;
-  return (
-    <Alert tone="info" className="mt-3">
-      Once the DPO approves this,{" "}
-      {thirdParty &&
-        "the DCO Admin assigns the data sources for the third-party collection"}
-      {thirdParty && inHouse && ", and "}
-      {inHouse &&
-        "it comes back to you to name the data sources and an R&D Collection Owner"}
-      .
-    </Alert>
   );
 }

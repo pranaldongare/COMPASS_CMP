@@ -75,12 +75,9 @@ export function CopyTo({ message }: { message: MessageTemplate }) {
   }
 
   return (
-    <div className="space-y-2 rounded-md border border-border p-3">
+    <div className="form-box form-stack">
       {testMode}
-      <Field
-        label="Copy to"
-        hint="Email only. Up to 5 addresses, one per line - a team mailbox, an approvals inbox. Each copy gets the same email, in Cc."
-      >
+      <Field label="Copy to" hint="Email only. Up to 5 addresses, one per line.">
         {(p) => (
           <Textarea
             {...p}

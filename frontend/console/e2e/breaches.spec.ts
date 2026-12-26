@@ -86,11 +86,11 @@ test.describe("the DPO", () => {
     // Nothing is owed at logging: the organisation's board's duty waits for a
     // validation of yes, so an incident that is junk can close untold.
     await expect(page.getByText(/^No duty yet\./)).toBeVisible();
-    await expect(page.getByRole("row", { name: /Organisation's board/ })).toHaveCount(0);
+    await expect(page.locator(".rb-row", { hasText: "Organisation's board" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Notify Organization Board" })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Mark reportable to CERT-In" }).click();
-    const certIn = page.getByRole("row", { name: /Report to CERT-In/ });
+    const certIn = page.locator(".rb-row", { hasText: "Report to CERT-In" });
     await expect(certIn).toBeVisible();
     // Five hours after noticing, under an hour is left - not six.
     await expect(certIn.getByText(/^\d+ min left$/)).toBeVisible();
@@ -119,10 +119,10 @@ test.describe("the DPO", () => {
     await expect(next).toContainText("Also due: Report to CERT-In");
     await openTab(page, "Duties");
     // Thirty minutes from the yes, not from when it was noticed five hours ago.
-    await expect(page.getByRole("row", { name: /Organisation's board/ }).getByText(/^(29|30) min left$/)).toBeVisible();
-    await expect(page.getByRole("row", { name: /Board - initial intimation/ })).toBeVisible();
-    await expect(page.getByRole("row", { name: /Board - detailed report/ })).toBeVisible();
-    await expect(page.getByRole("row", { name: /Principals notified/ })).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Organisation's board" }).getByText(/^(29|30) min left$/)).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Board - initial intimation" })).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Board - detailed report" })).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Principals notified" })).toBeVisible();
     // And after the yes: validation neither allows it nor stands in its way.
     await expect(certIn.getByRole("button", { name: "Not reportable to CERT-In" })).toBeVisible();
 
@@ -163,7 +163,7 @@ test.describe("the DPO", () => {
     });
     await page.reload();
     await openTab(page, "Duties");
-    await expect(page.getByRole("row", { name: /Principals notified/ }).getByText("Done")).toBeVisible();
+    await expect(page.locator(".rb-row", { hasText: "Principals notified" }).getByText("Done")).toBeVisible();
 
     await expect(page.getByText("Report to CERT-In is outstanding")).toBeVisible();
     await expect(page.getByText("Principals notified is outstanding")).toHaveCount(0);

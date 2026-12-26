@@ -15,7 +15,8 @@
 import { CalendarClock } from "lucide-react";
 import * as React from "react";
 
-import { useDialogPart } from "@/components/ui/dialog";
+import { FormGrid } from "@/components/forms/layout";
+import { DialogFooter, useDialogPart } from "@/components/ui/dialog";
 import { Button, Field, Input, Textarea } from "@/components/ui/primitives";
 import { todayLocal } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
@@ -87,33 +88,38 @@ export function ChangeDate({
   }
   const tooLate = Boolean(latest && date && date > latest.date);
   return (
-    <div {...part} className="w-full space-y-3 rounded-md border border-border p-3">
-      <p className="text-xs text-text-muted">
-        {told} The old date, the new date and the reason are kept on the ticket, and the change is recorded in the audit trail.
-      </p>
-      <Field
-        label={`New ${label.toLowerCase()} date`}
-        required
-        hint={latest ? `${latest.hint} (${formatDate(localDay(latest.date))}).` : undefined}
-        error={tooLate ? `No later than ${formatDate(localDay(latest!.date))}.` : undefined}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            type="date"
-            min={earliest}
-            max={latest?.date}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Reason" required hint="The other side reads this.">
-        {(p) => (
-          <Textarea {...p} rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
-        )}
-      </Field>
-      <div className="flex justify-end gap-2">
+    <div {...part} className="form-box w-full">
+      <FormGrid>
+        <Field
+          label={`New ${label.toLowerCase()} date`}
+          required
+          wide
+          hint={latest ? `${latest.hint} (${formatDate(localDay(latest.date))}).` : undefined}
+          error={tooLate ? `No later than ${formatDate(localDay(latest!.date))}.` : undefined}
+        >
+          {(p) => (
+            <Input
+              {...p}
+              type="date"
+              min={earliest}
+              max={latest?.date}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label="Reason"
+          required
+          hint={`${told} The old date, the new date and the reason are kept on the ticket and the audit trail.`}
+          wide
+        >
+          {(p) => (
+            <Textarea {...p} rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
+          )}
+        </Field>
+      </FormGrid>
+      <DialogFooter>
         <Button
           variant="ghost"
           size="sm"
@@ -133,7 +139,7 @@ export function ChangeDate({
         >
           Change the date
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }

@@ -22,13 +22,15 @@ import * as React from "react";
 import { z } from "zod";
 
 import { CheckboxGroup, FormError, useApiForm } from "@/components/forms";
-import { Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
+import { FormSection, FormSections, SwitchRow } from "@/components/forms/layout";
+import { Button, Field, Input, Select } from "@/components/ui/primitives";
 import { DialogFooter } from "@/components/ui/dialog";
 import { useDataCategories, useEnums } from "@/features/meta";
 import { durationDays } from "@/lib/format";
 import { type PurposeInput, useCreatePurpose, useUpdatePurpose } from "@/features/registry";
 import type { Purpose } from "@/types";
 import { useToast } from "@/providers";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 // No code: the platform gives each new purpose the next `PUR-0001` (2026-11-11).
 const schema = z
@@ -124,8 +126,8 @@ export function PurposeForm({
     <form method="post" onSubmit={onSubmit} noValidate>
       <FormError message={form.formError} />
 
-      <div className="space-y-4">
-        <div className={purpose ? "grid gap-4 sm:grid-cols-2" : undefined}>
+      <FormSections>
+        <FormSection title="What it is">
           {/* Given by the platform when the purpose is created, and fixed. */}
           {purpose && (
             <Field label="Code" hint="Given by the platform. Appears in exports.">
@@ -133,54 +135,76 @@ export function PurposeForm({
             </Field>
           )}
 
-          <Field label="Name" error={form.formState.errors.name?.message} required>
+          <Field
+            label="Name"
+            error={form.formState.errors.name?.message}
+            required
+            wide={!purpose}
+          >
             {(p) => (
               <Input {...p} {...form.register("name")} placeholder="Gait model training" />
             )}
           </Field>
-        </div>
 
-        <Field
-          label="Description"
-          hint="What a data subject reads. Plain language, not internal shorthand."
-          error={form.formState.errors.description?.message}
-          required
-        >
-          {(p) => <Textarea {...p} {...form.register("description")} rows={2} />}
-        </Field>
+          <Field
+            wide
+            label="Description"
+            hint="What a data subject reads. Use plain language."
+            error={form.formState.errors.description?.message}
+            required
+          >
+            {(p) => (
+              <RichField
+                {...p}
+                control={form.control}
+                name="description"
+                label="Description"
+                profile="light"
+                rows={2}
+              />
+            )}
+          </Field>
 
-        <Field
-          label="What this allows"
-          hint="Rule 3(b)(ii): the specific uses this purpose enables."
-          error={form.formState.errors.uses?.message}
-          required
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              {...form.register("uses")}
-              rows={2}
-              placeholder="Train, validate and benchmark models. No decisions are made about you."
-            />
-          )}
-        </Field>
+          <Field
+            wide
+            label="What this allows"
+            hint="Rule 3(b)(ii): the specific uses."
+            error={form.formState.errors.uses?.message}
+            required
+          >
+            {(p) => (
+              <RichField
+                {...p}
+                control={form.control}
+                name="uses"
+                label="What this allows"
+                profile="light"
+                rows={2}
+                placeholder="Train, validate and benchmark models. No decisions are made about you."
+              />
+            )}
+          </Field>
+        </FormSection>
 
-        <CheckboxGroup
-          label="Data collected"
-          hint="Rule 3(b)(i): itemised. A vague category cannot be consented to meaningfully."
-          error={form.formState.errors.data_categories?.message}
-          options={categories?.items ?? []}
-          value={selected}
-          onChange={(next) =>
-            form.setValue("data_categories", next, { shouldValidate: true })
-          }
-        />
+        <FormSection title="Data" columns={1}>
+          <CheckboxGroup
+            label="Data collected"
+            hint="Rule 3(b)(i): tick every kind. A vague one cannot be consented to."
+            error={form.formState.errors.data_categories?.message}
+            options={categories?.items ?? []}
+            value={selected}
+            onChange={(next) =>
+              form.setValue("data_categories", next, { shouldValidate: true })
+            }
+          />
+        </FormSection>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <FormSection title="Consent">
           <Field
             label="Lawful basis"
             error={form.formState.errors.lawful_basis?.message}
             required
+            wide={basis !== "legitimate_use_s7"}
           >
             {(p) => (
               <Select {...p} {...form.register("lawful_basis")}>
@@ -212,9 +236,40 @@ export function PurposeForm({
               )}
             </Field>
           )}
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+          <Field
+            label="Consent validity (days)"
+            hint="Leave blank for no expiry."
+            error={form.formState.errors.consent_validity_days?.message}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="number"
+                min={1}
+                {...form.register("consent_validity_days")}
+                placeholder="none"
+              />
+            )}
+          </Field>
+
+          <Field
+            label="When consent lapses"
+            hint="Erasing cannot be undone, and never happens unattended."
+          >
+            {(p) => (
+              <Select {...p} {...form.register("lapse_behaviour")}>
+                {enums?.lapse_behaviour?.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </FormSection>
+
+        <FormSection title="Keeping and erasure" columns={3}>
           <Field
             label="Retention (days)"
             error={form.formState.errors.retention_days?.message}
@@ -256,79 +311,28 @@ export function PurposeForm({
               </Select>
             )}
           </Field>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Consent validity (days)"
-            hint="Leave blank for no expiry. After this, the lapse behaviour applies."
-            error={form.formState.errors.consent_validity_days?.message}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                type="number"
-                min={1}
-                {...form.register("consent_validity_days")}
-                placeholder="none"
-              />
-            )}
-          </Field>
+          <SwitchRow
+            title="Tell each person before their data is erased"
+            note="By email and SMS, at the time set in Retention settings."
+            {...form.register("notify_before_erasure")}
+          />
+        </FormSection>
 
-          <Field
-            label="When consent lapses"
-            hint="Quarantine marks the data; erase is irreversible and is never done unattended."
-          >
-            {(p) => (
-              <Select {...p} {...form.register("lapse_behaviour")}>
-                {enums?.lapse_behaviour?.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        </div>
-
-        <div className="space-y-2 rounded-md border border-border p-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-[var(--accent)]"
-              {...form.register("cross_border_permitted")}
-            />
-            Transfer outside India is permitted for this purpose
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-[var(--accent)]"
-              {...form.register("permitted_for_minors")}
-            />
-            May be used for data of children
-          </label>
-          <p className="text-xs text-text-subtle">
-            Both carry additional obligations under the Act. Leave them off unless the DPIA
-            covers them.
-          </p>
-        </div>
-
-        <div className="space-y-2 rounded-md border border-border p-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-[var(--accent)]"
-              {...form.register("notify_before_erasure")}
-            />
-            Tell each person before their data is erased
-          </label>
-          <p className="text-xs text-text-subtle">
-            When the retention period has passed and the data is due to go. The notice goes
-            by email and SMS, at the time set in Retention settings.
-          </p>
-        </div>
-      </div>
+        {/* Both carry more duties under the Act: off, unless the DPIA covers them. */}
+        <FormSection title="Only if the DPIA covers it" columns={1}>
+          <SwitchRow
+            title="Transfer outside India is permitted for this purpose"
+            note="Only if the DPIA covers it."
+            {...form.register("cross_border_permitted")}
+          />
+          <SwitchRow
+            title="May be used for data of children"
+            note="Only if the DPIA covers it."
+            {...form.register("permitted_for_minors")}
+          />
+        </FormSection>
+      </FormSections>
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>

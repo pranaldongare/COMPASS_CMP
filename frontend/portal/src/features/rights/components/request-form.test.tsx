@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MyRequestForm as Form } from "@/features/rights/components/request-form";
 import { ToastProvider } from "@/providers/toast-provider";
 import { makeMyRequest } from "@/test/fixtures";
-import { fireEvent, render, screen, waitFor } from "@/test/render";
+import { fireEvent, render, screen, waitFor, within } from "@/test/render";
 import { API, errorResponse, HttpResponse, http, server } from "@/test/server";
 
 const created = makeMyRequest({ request_uuid: "12121212-1212-4212-8212-121212121212" });
@@ -91,10 +91,10 @@ describe("MyRequestForm", () => {
     );
     const onDone = vi.fn();
     const { user } = render(<MyRequestForm onDone={onDone} />);
-    const which = await screen.findByLabelText(/which office is this for/i);
+    const which = await screen.findByRole("group", { name: /which office is this for/i });
     await user.type(screen.getByLabelText(/your request/i), "Everything you hold about me");
     expect(screen.getByRole("button", { name: /send the request/i })).toBeDisabled();
-    await user.selectOptions(which, "both");
+    await user.click(within(which).getByRole("radio", { name: "Both" }));
     await user.click(screen.getByRole("button", { name: /send the request/i }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(body).toMatchObject({ office: "both" });
@@ -109,7 +109,7 @@ describe("MyRequestForm", () => {
     );
     render(<MyRequestForm onDone={() => {}} />);
     await screen.findByLabelText(/your request/i);
-    expect(screen.queryByLabelText(/which office is this for/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/which office is this for/i)).not.toBeInTheDocument();
   });
 
   it("says what it will not take, and lets a chosen file be taken off", async () => {

@@ -10,30 +10,51 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download } from "lucide-react";
+import {
+  Archive,
+  ArrowLeft,
+  BadgeCheck,
+  BellRing,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+  Database,
+  Download,
+  FolderKanban,
+  Hourglass,
+  ListTodo,
+  Lock,
+  RefreshCw,
+  Target,
+  UserRound,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
 
+import {
+  FactOf,
+  Facts,
+  Nothing,
+  Quote,
+  Row,
+  Rows,
+  Section,
+} from "@/components/layout/record-body";
 import { PageHeader } from "@/components/layout/app-shell";
+import { RecordHeader } from "@/components/layout/record-header";
 import { useConfirm } from "@/components/ui/confirm";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardBody,
-  CardHeader,
-  CardTitle,
-  DescriptionItem,
-  DescriptionList,
-  EmptyState,
   Field,
   Skeleton,
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import {
@@ -64,7 +85,7 @@ const CHANNEL: Record<RetentionAction["channel"], string> = {
   none: "Nobody to ask",
 };
 
-function ActionCard({
+function ActionRow({
   review,
   action,
 }: {
@@ -122,144 +143,156 @@ function ActionCard({
   }
 
   const open = action.status === "open" || action.status === "sent_back";
+  const answer = action.outcome
+    ? `${
+        review.kind === "validity"
+          ? action.reconsent
+            ? "Invite them to consent again"
+            : "Do not invite them again"
+          : OUTCOME_LABEL[action.outcome]
+      }${action.keep_until ? `, until ${formatDate(action.keep_until)}` : ""}`
+    : "Not yet";
+  // Only what there is to say under the row.
+  const more =
+    action.reason ||
+    action.evidence_hash ||
+    action.sent_back_reason ||
+    action.accepted_at ||
+    back !== null ||
+    problem;
   return (
-    <div className="space-y-3 rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-medium">{action.label}</p>
-          <p className="text-xs text-text-muted">
-            {action.kind === "owner" ? "Answers for the project" : "Holds the data"} ·{" "}
-            {CHANNEL[action.channel]}
-            {action.assignee_name ? ` · ${action.assignee_name}` : ""}
-          </p>
-        </div>
+    <Row
+      icon={action.kind === "owner" ? UserRound : Database}
+      title={action.label}
+      line={`${action.kind === "owner" ? "Answers for the project" : "Holds the data"} · ${CHANNEL[action.channel]}${
+        action.assignee_name ? ` · ${action.assignee_name}` : ""
+      }`}
+      facts={[
+        { label: "Answer by", value: formatDate(action.due_at) },
+        {
+          label: "Answered",
+          value: action.answered_at
+            ? `${formatDateTime(action.answered_at)}${
+                action.answered_by_name ? ` by ${action.answered_by_name}` : " by link"
+              }`
+            : "Not yet",
+        },
+        { label: "Answer", value: answer },
+      ]}
+      status={
         <Badge tone={actionTone(action.status, action.overdue)} dot>
           {action.overdue && open ? "Overdue" : ACTION_LABEL[action.status]}
         </Badge>
-      </div>
-      <DescriptionList>
-        <DescriptionItem term="Answer by">{formatDate(action.due_at)}</DescriptionItem>
-        {action.answered_at && (
-          <DescriptionItem term="Answered">
-            {formatDateTime(action.answered_at)}
-            {action.answered_by_name ? ` by ${action.answered_by_name}` : " by link"}
-          </DescriptionItem>
-        )}
-        {action.outcome && (
-          <DescriptionItem term="Answer">
-            {review.kind === "validity"
-              ? action.reconsent
-                ? "Invite them to consent again"
-                : "Do not invite them again"
-              : OUTCOME_LABEL[action.outcome]}
-            {action.keep_until ? `, until ${formatDate(action.keep_until)}` : ""}
-          </DescriptionItem>
-        )}
-        {action.reason && <DescriptionItem term="Reason">{action.reason}</DescriptionItem>}
-        {action.evidence_hash && (
-          <DescriptionItem term="Proof">
-            <button
-              type="button"
-              className="text-accent-text underline underline-offset-2"
-              onClick={async () => {
-                try {
-                  const got = await downloadEvidence(
-                    review.review_uuid,
-                    action.action_uuid,
-                  );
-                  saveBlob(got.blob, got.filename);
-                } catch (err) {
-                  setProblem(said(err, "The proof could not be downloaded."));
-                }
-              }}
-            >
-              {action.evidence_name ?? "Download"}
-            </button>
-            <span className="block font-mono text-xs text-text-muted">
-              SHA-256 {action.evidence_hash.slice(0, 16)}…
-            </span>
-          </DescriptionItem>
-        )}
-        {action.sent_back_reason && (
-          <DescriptionItem term="Sent back because">
-            {action.sent_back_reason}
-          </DescriptionItem>
-        )}
-        {action.accepted_at && (
-          <DescriptionItem term="Accepted">
-            {formatDateTime(action.accepted_at)}
-            {action.accepted_by_name ? ` by ${action.accepted_by_name}` : ""}
-          </DescriptionItem>
-        )}
-      </DescriptionList>
-      {back !== null && (
-        <form
-          method="post"
-          noValidate
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (back.trim()) sendBack.mutate(back.trim());
-          }}
-        >
-          <Field label="What is missing" required>
-            {(props) => (
-              <Textarea
-                {...props}
-                rows={3}
-                maxLength={2000}
-                value={back}
-                onChange={(e) => setBack(e.target.value)}
-              />
+      }
+      actions={
+        review.status !== "closed" &&
+        back === null && (
+          <>
+            {action.status === "answered" && (
+              <>
+                <Button size="sm" onClick={onAccept} disabled={accept.isPending}>
+                  {accept.isPending ? "Accepting…" : "Accept"}
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setBack("")}>
+                  Send back
+                </Button>
+              </>
             )}
-          </Field>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={!back.trim() || sendBack.isPending}>
-              {sendBack.isPending ? "Sending…" : "Send it back"}
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setBack(null)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
-      {review.status !== "closed" && back === null && (
-        <div className="flex flex-wrap gap-2">
-          {action.status === "answered" && (
-            <>
-              <Button size="sm" onClick={onAccept} disabled={accept.isPending}>
-                {accept.isPending ? "Accepting…" : "Accept"}
+            {open && (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={aside.isPending}
+                onClick={async () => {
+                  if (
+                    await confirm.ask({
+                      title: "Set this action aside?",
+                      consequence: `${action.label} will not be asked again for this review.`,
+                      confirmLabel: "Set aside",
+                      tone: "danger",
+                    })
+                  )
+                    aside.mutate();
+                }}
+              >
+                Not needed
               </Button>
-              <Button size="sm" variant="secondary" onClick={() => setBack("")}>
-                Send back
-              </Button>
-            </>
+            )}
+          </>
+        )
+      }
+    >
+      {(more || confirm.dialog) && (
+        <>
+          {action.reason && <Quote>{action.reason}</Quote>}
+          {action.sent_back_reason && (
+            <p className="mt-2">Sent back because: {action.sent_back_reason}</p>
           )}
-          {open && (
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={aside.isPending}
-              onClick={async () => {
-                if (
-                  await confirm.ask({
-                    title: "Set this action aside?",
-                    consequence: `${action.label} will not be asked again for this review.`,
-                    confirmLabel: "Set aside",
-                    tone: "danger",
-                  })
-                )
-                  aside.mutate();
+          {action.evidence_hash && (
+            <p className="mt-2">
+              Proof:{" "}
+              <button
+                type="button"
+                className="font-semibold text-accent-text hover:underline"
+                title={`SHA-256 ${action.evidence_hash}`}
+                onClick={async () => {
+                  try {
+                    const got = await downloadEvidence(
+                      review.review_uuid,
+                      action.action_uuid,
+                    );
+                    saveBlob(got.blob, got.filename);
+                  } catch (err) {
+                    setProblem(said(err, "The proof could not be downloaded."));
+                  }
+                }}
+              >
+                {action.evidence_name ?? "Download"}
+              </button>
+            </p>
+          )}
+          {action.accepted_at && (
+            <p className="mt-2">
+              Accepted {formatDateTime(action.accepted_at)}
+              {action.accepted_by_name ? ` by ${action.accepted_by_name}` : ""}
+            </p>
+          )}
+          {back !== null && (
+            <form
+              method="post"
+              noValidate
+              className="mt-3 space-y-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (back.trim()) sendBack.mutate(back.trim());
               }}
             >
-              Not needed
-            </Button>
+              <Field label="What is missing" required>
+                {(props) => (
+                  <Textarea
+                    {...props}
+                    rows={3}
+                    maxLength={2000}
+                    value={back}
+                    onChange={(e) => setBack(e.target.value)}
+                  />
+                )}
+              </Field>
+              <div className="flex gap-2">
+                <Button type="submit" disabled={!back.trim() || sendBack.isPending}>
+                  {sendBack.isPending ? "Sending…" : "Send it back"}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setBack(null)}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
           )}
-        </div>
+          {problem && <Alert tone="danger">{problem}</Alert>}
+          {confirm.dialog}
+        </>
       )}
-      {problem && <Alert tone="danger">{problem}</Alert>}
-      {confirm.dialog}
-    </div>
+    </Row>
   );
 }
 
@@ -280,11 +313,8 @@ function Close({ review }: { review: RetentionReviewDetail }) {
     (a) => a.status !== "accepted" && a.status !== "not_needed",
   ).length;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Close the review</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
+    <Section icon={CheckCircle2} title="Close the review">
+      <div className="space-y-3">
         {waiting > 0 || review.actions_list.length === 0 ? (
           <p className="text-sm text-text-muted">
             {review.actions_list.length === 0
@@ -310,8 +340,8 @@ function Close({ review }: { review: RetentionReviewDetail }) {
           </>
         )}
         {problem && <Alert tone="danger">{problem}</Alert>}
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -330,15 +360,8 @@ function Certificate({ review }: { review: RetentionReviewDetail }) {
     }
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Certificate</CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-3">
-        <p className="text-sm text-text-muted">
-          Which consents, what each one asked answered, who accepted it and who closed the
-          review. Consents by number; each download is on the audit trail.
-        </p>
+    <Section icon={BadgeCheck} title="Certificate">
+      <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => get("pdf")} disabled={busy !== null}>
             <Download className="size-4" aria-hidden="true" />
@@ -354,8 +377,8 @@ function Certificate({ review }: { review: RetentionReviewDetail }) {
             {busy === "csv" ? "Making…" : "CSV"}
           </Button>
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -369,8 +392,8 @@ export default function RetentionReviewPage() {
   return (
     <>
       <PageHeader
+        heading={!r}
         title={r ? r.reference : "Retention review"}
-        description={r ? `${KIND_LABEL[r.kind]} · ${r.project_name}` : undefined}
         breadcrumb={
           <Link
             href="/retention"
@@ -385,136 +408,159 @@ export default function RetentionReviewPage() {
       ) : found.error || !r ? (
         <Alert tone="danger">{said(found.error, "The review could not be loaded.")}</Alert>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Who is asked</CardTitle>
-              </CardHeader>
-              <CardBody className="space-y-3">
-                {r.actions_list.length === 0 ? (
-                  <EmptyState
-                    title="Nobody asked yet"
-                    description={
-                      r.kind === "validity" && r.project_status !== "approved"
-                        ? "The project is not active, so nobody is asked to invite these people again."
-                        : "The people responsible are asked when the review falls due."
-                    }
-                  />
-                ) : (
-                  r.actions_list.map((a) => (
-                    <ActionCard key={a.action_uuid} review={r} action={a} />
-                  ))
-                )}
-              </CardBody>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>People ({r.people_list.length})</CardTitle>
-              </CardHeader>
-              <div className="overflow-x-auto">
-                <Table>
-                  <thead>
-                    <tr>
-                      <Th>Person</Th>
-                      <Th>Consent</Th>
-                      <Th>Ended by</Th>
-                      <Th>Due</Th>
-                      <Th>State</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.people_list.map((p) => (
-                      <Tr key={`${p.consent_uuid}`}>
-                        <Td className="font-mono text-xs">P-{p.person_no}</Td>
-                        <Td>
-                          <Link
-                            href={`/consents/${p.consent_uuid}`}
-                            className="font-mono text-xs text-accent-text hover:underline"
-                          >
-                            C-{p.consent_no}
-                          </Link>
-                        </Td>
-                        <Td>{p.ended_by === "withdrawal" ? "Withdrawal" : "Validity"}</Td>
-                        <Td>{formatDate(p.due_at)}</Td>
-                        <Td>
-                          {p.state === "held" ? (
-                            <Badge tone="warning">Legal hold</Badge>
-                          ) : p.state === "renewed" ? (
-                            <Badge tone="success">Consented again</Badge>
-                          ) : (
-                            <Badge>In the review</Badge>
-                          )}
-                          {p.notified_at && (
-                            <span className="block text-xs text-text-muted">
-                              Told {formatDate(p.notified_at)}
-                            </span>
-                          )}
-                          {p.invited_at && (
-                            <span className="block text-xs text-text-muted">
-                              Invited {formatDate(p.invited_at)}
-                            </span>
-                          )}
-                        </Td>
-                      </Tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-            </Card>
-          </div>
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>The review</CardTitle>
-              </CardHeader>
-              <CardBody>
-                <DescriptionList>
-                  <DescriptionItem term="Status">{STATUS_LABEL[r.status]}</DescriptionItem>
-                  <DescriptionItem term="Purpose">
-                    {r.purpose_code} · {r.purpose_name}
-                  </DescriptionItem>
-                  <DescriptionItem term={r.is_activity ? "HR activity" : "Project"}>
-                    {r.project_name}
-                  </DescriptionItem>
-                  <DescriptionItem term="Falls due">
-                    {formatDate(r.first_due_at)}
-                    {r.last_due_at && r.last_due_at !== r.first_due_at
-                      ? ` – ${formatDate(r.last_due_at)}`
-                      : ""}
-                  </DescriptionItem>
+        <>
+          <RecordHeader
+            icon={Hourglass}
+            title={r.reference}
+            meta={
+              <>
+                <span className="text-2xs font-semibold text-accent-text">
+                  Retention review
+                </span>
+                <Badge tone={r.status === "closed" ? "success" : "accent"} dot>
+                  {STATUS_LABEL[r.status]}
+                </Badge>
+                <span>{KIND_LABEL[r.kind]}</span>
+              </>
+            }
+            lead={{
+              label: r.people_list.length === 1 ? "Person" : "People",
+              value: r.people_list.length,
+            }}
+            facts={[
+              {
+                label: r.is_activity ? "HR activity" : "Project",
+                value: r.project_name,
+                icon: FolderKanban,
+              },
+              { label: "Purpose", value: r.purpose_name, icon: Target },
+              {
+                label: "Falls due",
+                value: r.first_due_at ? formatDate(r.first_due_at) : "No date",
+                icon: CalendarClock,
+              },
+              {
+                label: "Answers open",
+                value: `${r.actions_open} of ${r.actions}`,
+                icon: ListTodo,
+              },
+            ]}
+          />
+          <div className="rb-body">
+            <Section icon={ListTodo} title="Who is asked" open>
+              {r.actions_list.length === 0 ? (
+                <Nothing icon={ListTodo}>
+                  {r.kind === "validity" && r.project_status !== "approved"
+                    ? "The project is not active, so nobody is asked to invite these people again."
+                    : "The people responsible are asked when the review falls due."}
+                </Nothing>
+              ) : (
+                <Rows facts={3}>
+                  {r.actions_list.map((a) => (
+                    <ActionRow key={a.action_uuid} review={r} action={a} />
+                  ))}
+                </Rows>
+              )}
+            </Section>
+
+            <div className="rb-two">
+              {/* The purpose, the project and the date are in the head's card. */}
+              <Section icon={Hourglass} title="The review">
+                <Facts>
+                  <FactOf icon={Target} label="Purpose code">
+                    {r.purpose_code}
+                  </FactOf>
+                  <FactOf icon={BellRing} label="People told before erasure">
+                    {r.notify_before_erasure ? "Yes" : "No"}
+                  </FactOf>
+                  {r.last_due_at && r.last_due_at !== r.first_due_at && (
+                    <FactOf icon={CalendarClock} label="Last falls due">
+                      {formatDate(r.last_due_at)}
+                    </FactOf>
+                  )}
                   {r.validity_days != null && (
-                    <DescriptionItem term="Consent lasts">
+                    <FactOf icon={CalendarDays} label="Consent lasts">
                       {r.validity_days} days
-                    </DescriptionItem>
+                    </FactOf>
                   )}
                   {r.retention_days != null && (
-                    <DescriptionItem term="Kept after it ends">
+                    <FactOf icon={Archive} label="Kept after it ends">
                       {r.retention_days} days
-                    </DescriptionItem>
+                    </FactOf>
                   )}
-                  <DescriptionItem term="People told before erasure">
-                    {r.notify_before_erasure ? "Yes" : "No"}
-                  </DescriptionItem>
                   {r.held > 0 && (
-                    <DescriptionItem term="On legal hold">{r.held}</DescriptionItem>
+                    <FactOf icon={Lock} label="On legal hold">
+                      {r.held}
+                    </FactOf>
                   )}
                   {r.renewed > 0 && (
-                    <DescriptionItem term="Consented again">{r.renewed}</DescriptionItem>
+                    <FactOf icon={RefreshCw} label="Consented again">
+                      {r.renewed}
+                    </FactOf>
                   )}
                   {r.closed_at && (
-                    <DescriptionItem term="Closed">
+                    <FactOf icon={CheckCircle2} label="Closed" wide>
                       {formatDateTime(r.closed_at)}
                       {r.closed_by_name ? ` by ${r.closed_by_name}` : ""}
                       {r.close_note ? `. ${r.close_note}` : ""}
-                    </DescriptionItem>
+                    </FactOf>
                   )}
-                </DescriptionList>
-              </CardBody>
-            </Card>
-            {r.status !== "closed" ? <Close review={r} /> : <Certificate review={r} />}
+                </Facts>
+              </Section>
+              {r.status !== "closed" ? <Close review={r} /> : <Certificate review={r} />}
+            </div>
+
+            <Section icon={Users} title="People" open>
+              <Table>
+                <thead>
+                  <tr>
+                    <Th>Person</Th>
+                    <Th>Consent</Th>
+                    <Th>Ended by</Th>
+                    <Th>Due</Th>
+                    <Th>State</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.people_list.map((p) => (
+                    <Tr key={`${p.consent_uuid}`}>
+                      <Td className="font-mono text-xs">P-{p.person_no}</Td>
+                      <Td>
+                        <Link
+                          href={`/consents/${p.consent_uuid}`}
+                          className="font-mono text-xs text-accent-text hover:underline"
+                        >
+                          C-{p.consent_no}
+                        </Link>
+                      </Td>
+                      <Td>{p.ended_by === "withdrawal" ? "Withdrawal" : "Validity"}</Td>
+                      <Td>{formatDate(p.due_at)}</Td>
+                      <Td>
+                        {p.state === "held" ? (
+                          <Badge tone="warning">Legal hold</Badge>
+                        ) : p.state === "renewed" ? (
+                          <Badge tone="success">Consented again</Badge>
+                        ) : (
+                          <Badge>In the review</Badge>
+                        )}
+                        {p.notified_at && (
+                          <span className="block text-xs text-text-muted">
+                            Told {formatDate(p.notified_at)}
+                          </span>
+                        )}
+                        {p.invited_at && (
+                          <span className="block text-xs text-text-muted">
+                            Invited {formatDate(p.invited_at)}
+                          </span>
+                        )}
+                      </Td>
+                    </Tr>
+                  ))}
+                </tbody>
+              </Table>
+            </Section>
           </div>
-        </div>
+        </>
       )}
     </>
   );

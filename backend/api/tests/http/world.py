@@ -370,10 +370,12 @@ async def build(http: httpx.AsyncClient, session_for: SessionFactory, queued: li
     w.export_uuid = export.json().get("export_uuid", "")
 
     # ---- a manifest of what the site collected under her consent (DCO)
+    # Collected today: a consent never covers what was collected before it.
+    collected = datetime.now(UTC).date().isoformat()
     manifest = (
         "source_collection_ref,source_asset_ref,asset_type,collected_on,subject_role,consent_uuid\n"
-        f"run-{tag},clip-001.mp4,video,2026-09-01,consented,{w.consent_uuid}\n"
-        f"run-{tag},clip-002.mp4,video,2026-09-01,incidental,\n"
+        f"run-{tag},clip-001.mp4,video,{collected},consented,{w.consent_uuid}\n"
+        f"run-{tag},clip-002.mp4,video,{collected},incidental,\n"
     )
     await call(
         http,

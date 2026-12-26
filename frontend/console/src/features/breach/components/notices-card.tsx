@@ -20,8 +20,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FilePlus2, Megaphone, Save, Send } from "lucide-react";
 import * as React from "react";
 
+import { FormGrid } from "@/components/forms/layout";
 import { useConfirm } from "@/components/ui/confirm";
-import { ConfirmDialog } from "@/components/ui/dialog";
+import { ConfirmDialog, DialogFooter } from "@/components/ui/dialog";
+import { Th } from "@/components/data-display/column-head";
 import {
   Alert,
   Badge,
@@ -34,7 +36,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   Tr,
 } from "@/components/ui/primitives";
 import { approveNotice, draftNotice, editNotice, getNotices, sendNotice } from "@/features/breach/api";
@@ -220,11 +221,7 @@ export function NoticesCard({ breach }: { breach: Breach }) {
           <Megaphone className="mr-2 inline size-4" aria-hidden="true" />
           Notice to the affected people
         </CardTitle>
-        <p className="mt-1 text-xs text-text-muted">
-          Rule 7(1): concise, clear and plain, without delay, to each person&apos;s account and their registered email or mobile;
-          to someone with no account, by email and SMS. Nothing is sent until you approve and send it. The words go to
-          everyone listed: name nobody.
-        </p>
+        <p className="mt-1 text-xs text-text-muted">The words go to everyone listed: name nobody.</p>
       </CardHeader>
       <CardBody className="space-y-4">
         {data && (
@@ -237,7 +234,7 @@ export function NoticesCard({ breach }: { breach: Breach }) {
         )}
 
         {approved && (
-          <div className="rounded-md border border-border p-3 text-sm">
+          <div className="form-box is-plain text-sm">
             <p className="font-medium">
               Version {approved.version} <Badge tone="success">Approved</Badge>
             </p>
@@ -256,7 +253,7 @@ export function NoticesCard({ breach }: { breach: Breach }) {
         )}
 
         {draft && shown && data && (
-          <div className="space-y-3 rounded-md border border-border p-3">
+          <div className="form-stack">
             <p className="text-sm font-medium">
               Version {draft.version} <Badge tone="info">Draft</Badge>
             </p>
@@ -271,23 +268,26 @@ export function NoticesCard({ breach }: { breach: Breach }) {
                 . Read the end of each before approving.
               </Alert>
             )}
-            {data.contents.map((c) => (
-              <Field key={c.key} label={c.label} required>
-                {(p) => (
-                  <Textarea
-                    {...p}
-                    value={shown[c.key]}
-                    maxLength={NOTICE_WORDS_MAX}
-                    // What is typed while a save is on its way would be lost
-                    // when the saved words come back.
-                    disabled={!open || save.isPending || approve.isPending}
-                    onChange={(e) => setWords({ ...shown, [c.key]: e.target.value })}
-                  />
-                )}
-              </Field>
-            ))}
+            <FormGrid>
+              {data.contents.map((c) => (
+                <Field key={c.key} label={c.label} required>
+                  {(p) => (
+                    <Textarea
+                      {...p}
+                      rows={4}
+                      value={shown[c.key]}
+                      maxLength={NOTICE_WORDS_MAX}
+                      // What is typed while a save is on its way would be lost
+                      // when the saved words come back.
+                      disabled={!open || save.isPending || approve.isPending}
+                      onChange={(e) => setWords({ ...shown, [c.key]: e.target.value })}
+                    />
+                  )}
+                </Field>
+              ))}
+            </FormGrid>
             {open && (
-              <div className="flex flex-wrap justify-end gap-2">
+              <DialogFooter>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -319,7 +319,7 @@ export function NoticesCard({ breach }: { breach: Breach }) {
                   <CheckCircle2 className="size-4" />
                   Approve
                 </Button>
-              </div>
+              </DialogFooter>
             )}
             {words !== null && <p className="text-xs text-text-muted">Save the draft before approving it.</p>}
           </div>

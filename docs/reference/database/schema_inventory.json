@@ -1,6 +1,6 @@
 {
-  "commit": "ee1ab766b9e8ce09e686b5dd88d430fcaea82d60",
-  "migration_head": "0078",
+  "commit": "4e9e5ef7dae73b7d8f8b733fe2b6da5944fd1a85",
+  "migration_head": "0080",
   "migrations": [
     {
       "revision": "0001",
@@ -309,9 +309,17 @@
     {
       "revision": "0078",
       "source": "backend/api/migrations/versions/0078_adult_confirmation.py"
+    },
+    {
+      "revision": "0079",
+      "source": "backend/api/migrations/versions/0079_consent_review_fixes.py"
+    },
+    {
+      "revision": "0080",
+      "source": "backend/api/migrations/versions/0080_formatted_text.py"
     }
   ],
-  "postgres_version": "16.15",
+  "postgres_version": "16.16",
   "tables": [
     {
       "name": "v_current_consent",
@@ -18488,7 +18496,7 @@
       "table_name": "project",
       "name": "project_description_length",
       "kind": "c",
-      "definition": "CHECK (((activity_description IS NULL) OR (char_length(activity_description) <= 4000)))",
+      "definition": "CHECK (((activity_description IS NULL) OR (char_length(activity_description) <= 200000)))",
       "columns": [
         "activity_description"
       ],

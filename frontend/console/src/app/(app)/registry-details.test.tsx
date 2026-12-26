@@ -58,7 +58,8 @@ describe("Register records, to read", () => {
     server.use(http.get(`${API}/sources/${UUID}`, () => HttpResponse.json(source)));
     const { unmount } = render(<SourceDetailPage />);
     expect(await screen.findByRole("heading", { name: "Gait rig" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Acme Labs" })).toHaveAttribute("href", `/processors/${PROC}`);
+    for (const link of screen.getAllByRole("link", { name: "Acme Labs" }))
+      expect(link).toHaveAttribute("href", `/processors/${PROC}`);
     expect(screen.getByRole("button", { name: /edit/i })).toBeInTheDocument();
     unmount();
 
@@ -83,15 +84,22 @@ describe("Register records, to read", () => {
           created_at: "2026-09-01T10:00:00Z",
         }),
       ),
-      http.get(`${API}/sources`, () => HttpResponse.json({ items: [source], next_cursor: null, total: 1 })),
+      http.get(`${API}/sources`, () =>
+        HttpResponse.json({ items: [source], next_cursor: null, total: 1 }),
+      ),
       http.get(`${API}/processors/${UUID}/respondents`, () => HttpResponse.json([])),
     );
     const { user } = render(<ProcessorDetailPage />);
     expect(await screen.findByRole("heading", { name: "Acme Labs" })).toBeInTheDocument();
-    expect(screen.getByText(/not recorded - an export to this processor is refused/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/not recorded - an export to this processor is refused/i),
+    ).toBeInTheDocument();
     // The sources are on their own tab (2026-10-10).
     await user.click(screen.getByRole("tab", { name: /data sources/i }));
-    expect(await screen.findByRole("link", { name: "Gait rig" })).toHaveAttribute("href", `/sources/${UUID}`);
+    expect(await screen.findByRole("link", { name: "Gait rig" })).toHaveAttribute(
+      "href",
+      `/sources/${UUID}`,
+    );
   });
 
   it("shows an account and how its person type changed", async () => {
@@ -148,8 +156,14 @@ describe("Register records, to read", () => {
       }),
     );
     const { user } = render(<SourcesPage />);
-    expect(await screen.findByRole("link", { name: "Gait rig" })).toHaveAttribute("href", `/sources/${UUID}`);
-    await user.selectOptions(screen.getByLabelText("Processor"), await screen.findByRole("option", { name: "Acme Labs" }));
+    expect(await screen.findByRole("link", { name: "Gait rig" })).toHaveAttribute(
+      "href",
+      `/sources/${UUID}`,
+    );
+    await user.selectOptions(
+      screen.getByLabelText("Processor"),
+      await screen.findByRole("option", { name: "Acme Labs" }),
+    );
     await vi.waitFor(() => expect(asked.at(-1)).toBe(PROC));
   });
 });
