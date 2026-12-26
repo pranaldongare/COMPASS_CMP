@@ -8,9 +8,8 @@
    one thing in colour - its state - and the rest is even, quiet text.
 
    A list (`.list-card`, or a table straight on the page) never scrolls
-   sideways: its columns add up to its width (`--w`, set by `Th`), one line
-   to a cell, and a longer value ends in an ellipsis with the whole of it under
-   the pointer. A table inside a record's card is read in full. So is a list
+   sideways: its columns add up to its width (`--w`, set by `Th`), and a value
+   longer than its column takes a second line, so nothing is cut. A table inside a record's card is read in full. So is a list
    that says `reads-full`: the breach register, whose rows carry legal duties.
    =========================================================================== */
 
@@ -199,6 +198,19 @@
 .console-sheet .when > .due-chip {
   margin-left: 0;
 }
+/* A heading stands over what is under it: buttons at the right end of a row have
+   theirs there too. */
+.console-sheet
+  .scroll-x
+  > table:has(> tbody > tr > td.text-right:last-child)
+  > thead
+  > tr
+  > th:last-child {
+  text-align: right;
+}
+.console-sheet td:last-child > .when {
+  justify-content: flex-end;
+}
 .console-sheet .when {
   display: inline-flex;
   flex-wrap: wrap;
@@ -234,14 +246,15 @@
         var(--w, 10) / var(--soft, 75)
     );
   }
+  /* A long name takes a second line rather than lose its end; a date, a count and
+     a reference are one token and never break (above). */
   & > tbody > tr > td {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
-  & > tbody > tr > td > :is(p, div, a.block) {
-    overflow: hidden;
-    text-overflow: ellipsis;
+  & > tbody > tr > td .truncate {
+    overflow: visible;
+    white-space: normal;
   }
   /* Buttons are never cut. */
   & > tbody > tr > td:has(button, .row-btn) {
@@ -320,7 +333,7 @@
 .console-sheet .scroll-x > table .inline-grid.rounded-full.font-semibold {
   width: 1.7333rem;
   height: 1.7333rem;
-  font-size: 0.6333rem;
+  font-size: var(--f-mark);
 }
 .console-sheet .scroll-x > table .flex.gap-3:has(> .inline-grid.rounded-full) {
   gap: 0.625rem;
@@ -336,7 +349,7 @@
   width: 1.3333rem;
   height: 1.3333rem;
   margin-right: 0.4375rem;
-  font-size: 0.5333rem;
+  font-size: var(--f-mark);
   vertical-align: middle;
 }
 /* A count out of a total. */
@@ -516,7 +529,7 @@
     --t-edge: 0.5rem;
   }
   .console-sheet .scroll-x > table > thead th {
-    font-size: 0.7667rem;
+    font-size: var(--f-small);
   }
   .console-sheet .scroll-x > table > thead th > .col-label {
     white-space: normal;
@@ -530,7 +543,7 @@
   }
   .console-sheet .scroll-x > table .inline-flex.rounded-full.border.px-2.py-0\.5 {
     padding-inline: 0.375rem;
-    font-size: 0.7333rem;
+    font-size: var(--f-small);
   }
   .console-sheet .scroll-x > table .row-btn {
     gap: 0;
@@ -626,8 +639,9 @@
     }
   }
 }
-/* A phone: a row is a block, each value beside its heading. The headings come
-   from the table itself (`--c1`, `--c2`... set by `Th`). */
+/* A tablet or a phone: a row is a block, each value beside its heading, in two
+   columns where there is room for two. The headings come from the table itself
+   (`--c1`, `--c2`... set by `Th`). */
 @container sheet (max-width: 46rem) {
   .console-sheet .scroll-x > table:has(.col-label) {
     display: block;
@@ -654,15 +668,19 @@
       display: block;
       height: auto;
       min-height: 1.875rem;
-      padding: 0.25rem 0 0.25rem 9.5rem;
+      padding: 0.25rem 0 0.25rem 7.75rem;
       border: 0;
       text-align: left;
+      overflow-wrap: anywhere;
+    }
+    & > tbody > tr > td > .when {
+      justify-content: flex-start;
     }
     & > tbody > tr > td::before {
       content: var(--label, "");
       position: absolute;
       left: 0;
-      width: 7.5rem;
+      width: 7.25rem;
       color: var(--text-subtle);
       font-size: var(--t-small);
       font-weight: 400;
@@ -711,5 +729,17 @@
   }
   .console-sheet .scroll-x > table > tbody > tr > td:nth-child(11) {
     --label: var(--c11);
+  }
+}
+/* Two to a line on a tablet: half the height, and no empty half. */
+@container sheet (min-width: 34rem) and (max-width: 46rem) {
+  .console-sheet .scroll-x > table:has(.col-label) > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+
+    & > td[colspan] {
+      grid-column: 1 / -1;
+    }
   }
 }

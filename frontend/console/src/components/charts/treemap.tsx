@@ -76,12 +76,25 @@ function squarify(counts: number[], width: number, height: number): Box[] {
   return boxes;
 }
 
-/** Room for the whole name, on two lines at most and no word cut in two. */
-function named(name: string, box: Box): boolean {
-  const wide = (words: string) => words.length * 6.3;
-  const room = box.w - 22;
-  const word = Math.max(...name.split(" ").map(wide));
-  return word < room && box.h > (wide(name) < room ? 52 : 67);
+/** A letter and a line of a tile's name, at the largest of the root sizes. */
+const LETTER = 8.1;
+const LINE = 17;
+
+/** The lines a tile has for its name; none where it does not go in whole. */
+function named(name: string, box: Box): number {
+  const across = Math.floor((box.w - 22) / LETTER);
+  const down = Math.floor((box.h - 40) / LINE);
+  let lines = 1;
+  let used = 0;
+  for (const word of name.split(" ")) {
+    if (word.length > across) return 0;
+    if (used && used + 1 + word.length > across) {
+      lines += 1;
+      used = word.length;
+    } else used += (used ? 1 : 0) + word.length;
+  }
+  // A large tile says what it can; a small one leaves its name to the note.
+  return lines <= down || down > 4 ? down : 0;
 }
 
 export function Treemap({
@@ -167,8 +180,13 @@ export function Treemap({
                   {number(t.count)}
                 </span>
               )}
-              {full && (
-                <span className="line-clamp-2 text-2xs leading-tight">{t.name}</span>
+              {full > 0 && (
+                <span
+                  className="line-clamp-2 text-2xs leading-tight"
+                  style={{ WebkitLineClamp: full }}
+                >
+                  {t.name}
+                </span>
               )}
             </span>
           </Mark>

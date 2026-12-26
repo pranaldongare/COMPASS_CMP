@@ -62,6 +62,7 @@ import { RecordHeader } from "@/components/layout/record-header";
 import { AuditTrailLink } from "@/components/data-display/audit-link";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Skeleton } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { listBreachTickets } from "@/features/breach/api";
 import { AffectedCard } from "@/features/breach/components/affected-card";
@@ -373,7 +374,7 @@ function Reported({ breach: b }: { breach: Breach }) {
       <Facts columns={3}>
         <FactOf icon={UserRound} label="Reported by">
           {b.reported.reporter_name}
-          <span className="rb-line block">{b.reported.reporter_email}</span>
+          <span className="rb-line block">{softBreak(b.reported.reporter_email)}</span>
         </FactOf>
         <FactOf icon={CalendarClock} label="Arrived">
           {formatDateTime(b.reported.received_at)}

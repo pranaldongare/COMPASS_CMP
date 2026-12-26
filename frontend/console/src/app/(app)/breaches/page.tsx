@@ -229,7 +229,10 @@ function BreachesPageView() {
         }
       />
 
-      <section aria-label="Needs attention" className="mb-6 grid gap-4 sm:grid-cols-3">
+      <section
+        aria-label="Needs attention"
+        className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>:last-child]:col-span-2"
+      >
         <StatTile
           label="New reports waiting"
           value={reports}
@@ -468,6 +471,8 @@ function BreachCard({
   const named = /^(.+?): (.+)$/.exec(location);
   // One line has room for one duty: what is late, or falls due soonest.
   const [next, ...rest] = [...due].sort((x, y) => urgency(x) - urgency(y));
+  // The rest of what the clock says is in the open part, with the other duties.
+  const told = next && clockText(next.state, next.clock).split(" (")[0];
   return (
     <RecordCard
       icon={ShieldAlert}
@@ -484,9 +489,9 @@ function BreachCard({
       code={b.reference}
       line={named ? `${named[2]} · ${named[1]}` : location}
       codeWidth={6.25}
-      lineWidth={[0, 16]}
-      nameWidth={17}
-      cols={[[15, 18], [0, 7.5], 8.75, 5.5, [9, 12]]}
+      lineWidth={[0, 13]}
+      nameWidth={17.5}
+      cols={[[13, 23.5], [0, 7.5], 8.9, 5.5, [9, 12]]}
       details={[
         ["Place", named ? `${named[2]} (${named[1]})` : location],
         ["Validation", OUTCOME_COPY[b.determination]],
@@ -537,8 +542,7 @@ function BreachCard({
           <>
             <AlarmClock aria-hidden="true" />
             <span>
-              <b>{clockText(next.state, next.clock)}</b>{" "}
-              <span className="rec-unit">{next.label}</span>
+              <b>{told}</b> <span className="rec-unit rec-if-wide">{next.label}</span>
             </span>
             {rest.length > 0 && <span className="rec-unit">+{rest.length}</span>}
           </>
@@ -547,7 +551,6 @@ function BreachCard({
         )}
       </div>
       <Fact
-        wide
         label={
           b.tickets_overdue > 0
             ? `${b.tickets_overdue} past their date`

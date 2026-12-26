@@ -74,8 +74,7 @@
 
 .rec-row {
   position: relative;
-  display: grid;
-  grid-template-columns: var(--cols);
+  display: flex;
   align-items: center;
   justify-content: space-between;
   column-gap: 0.7333rem;
@@ -87,19 +86,34 @@
 .rec-facts {
   display: contents;
 }
-.rec-facts > * {
+/* Every item has a width of its own, the same on every card. None is squeezed:
+   what there is no room for is not on the line (record-fit.ts). The name and the
+   second text take what is over, and the second text gives way first. */
+.rec-row > :first-child {
+  flex: none;
+  margin-right: calc(var(--gap) - 0.7333rem);
+}
+.rec-lead {
+  flex: 1 1 var(--name);
+  max-width: calc(var(--name) + 8rem);
+}
+.rec-ref {
+  flex: 0 0 var(--code);
+}
+.rec-more {
+  flex: 1 9999 var(--line);
+  min-width: var(--line-least);
+  max-width: max(var(--line), var(--line-wide));
+}
+.rec-cell {
+  flex: 0 0 var(--w);
   min-width: 0;
 }
-/* The mark stands in the name's column. */
-.rec-row > :first-child,
-.rec-lead {
-  grid-area: 1 / 1;
+.rec-row > .rec-end {
+  flex: 0 0 var(--end);
 }
-.rec-row > :first-child {
-  justify-self: start;
-}
-.rec-lead {
-  margin-left: calc(var(--mark) + var(--gap));
+.rec-row > .rec-tail {
+  flex: 0 0 var(--tail);
 }
 
 .console-sheet .rec-row > .inline-grid.rounded-full.font-semibold,
@@ -108,7 +122,7 @@
   height: var(--mark);
 }
 .console-sheet .rec-row > .inline-grid.rounded-full.font-semibold {
-  font-size: 0.7333rem;
+  font-size: var(--f-small);
 }
 .rec-disc,
 .rec-icon {
@@ -129,7 +143,7 @@
   height: 1.6rem;
 }
 .console-sheet .rec-row .rec-person {
-  font-size: 0.6333rem;
+  font-size: var(--f-mark);
 }
 .rec-icon > svg {
   width: 0.8rem;
@@ -176,7 +190,6 @@
   display: flex;
   overflow: hidden;
   flex-wrap: wrap;
-  min-width: 0;
   align-content: flex-start;
   align-items: center;
   gap: 0.5rem;
@@ -193,8 +206,8 @@
   }
   & > .rec-text {
     overflow: hidden;
-    flex: 1 1 3.5rem;
-    min-width: 0;
+    flex: 0 0 auto;
+    max-width: 100%;
     line-height: 1.4667rem;
     text-overflow: ellipsis;
   }
@@ -245,14 +258,13 @@
 /* Read out, and seen in the open part. */
 .rec-fact:not([data-both="true"]) > .rec-line,
 .rec-state > .rec-line,
-.rec-time {
+.rec-time,
+.rec-if-wide {
   position: absolute;
+  overflow: hidden;
   width: 1px;
   height: 1px;
   clip-path: inset(50%);
-}
-:is(.rec-fact, .rec-more)[data-wide] {
-  display: none;
 }
 /* Nothing there yet: said, but quietly. */
 .rec-none {
@@ -463,7 +475,7 @@
   }
   & > b {
     position: relative;
-    font-size: 0.7333rem;
+    font-size: var(--f-mark);
     font-weight: 700;
   }
   & > svg:last-child {
@@ -599,115 +611,234 @@
 
 /* What else each fact tells, and the time beside the day. */
 @container records (min-width: 104rem) {
-  .rec-row {
-    grid-template-columns: var(--cols-wide);
+  .rec-more {
+    flex-basis: var(--line-wide);
+  }
+  .rec-cell {
+    flex-basis: var(--w-wide);
   }
   .rec-fact[data-both="wide"] > .rec-line,
-  .rec-time {
+  .rec-time,
+  .rec-if-wide {
     position: static;
+    overflow: visible;
     width: auto;
     height: auto;
     clip-path: none;
   }
-  :is(.rec-fact, .rec-more)[data-wide] {
-    display: flex;
+}
+
+/* =============================================== what the line has room for */
+
+/* `data-from` is how wide the list is before the item is shown whole. A phone has
+   an order of its own, below. */
+@container records (min-width: 40.01rem) and (max-width: 103.99rem) {
+  .rec-row [data-from="wide"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 41.99rem) {
+  .rec-row [data-from="42"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 44.99rem) {
+  .rec-row [data-from="45"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 47.99rem) {
+  .rec-row [data-from="48"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 50.99rem) {
+  .rec-row [data-from="51"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 53.99rem) {
+  .rec-row [data-from="54"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 56.99rem) {
+  .rec-row [data-from="57"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 59.99rem) {
+  .rec-row [data-from="60"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 62.99rem) {
+  .rec-row [data-from="63"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 65.99rem) {
+  .rec-row [data-from="66"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 68.99rem) {
+  .rec-row [data-from="69"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 71.99rem) {
+  .rec-row [data-from="72"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 74.99rem) {
+  .rec-row [data-from="75"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 77.99rem) {
+  .rec-row [data-from="78"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 80.99rem) {
+  .rec-row [data-from="81"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 83.99rem) {
+  .rec-row [data-from="84"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 86.99rem) {
+  .rec-row [data-from="87"] {
+    display: none;
+  }
+}
+@container records (min-width: 40.01rem) and (max-width: 89.99rem) {
+  .rec-row [data-from="90"] {
+    display: none;
   }
 }
 
 /* ============================================================ less room */
 
-/* A tablet: still one line, with the name, its state - or its last fact, where
-   it has none - and its buttons. The rest is in the open part. */
+/* A tablet: still one line, of what it has room for; a long name takes two. */
 @container records (max-width: 62rem) {
-  .rec-row {
-    grid-template-columns: var(--mark) minmax(0, 1fr) 8.75rem auto var(--tail);
-  }
-  .rec-who {
-    display: grid;
-    grid-area: 1 / 2;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    align-items: center;
-    column-gap: var(--gap);
-  }
-  .rec-lead {
-    margin-left: 0;
-  }
-  .rec-lead:only-child {
-    grid-column: 1 / -1;
-  }
-  .rec-who > .rec-line {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .rec-ref {
-    flex: 0 1 var(--code);
-  }
-  .rec-more {
-    flex: 1 1 0;
-  }
-  .rec-facts {
-    display: flex;
-    grid-column: 3;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .rec-facts:has(> .rec-state) > :not(.rec-state),
-  .rec-facts:not(:has(> .rec-state)) > :not(:last-child) {
-    display: none;
-  }
-  .rec-end {
-    grid-column: 4;
-    width: var(--end);
-  }
-  .rec-tail {
-    grid-column: 5;
-  }
   .rec-details {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .rec-link {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }
-/* A phone: the name over its reference, and the state with the buttons under. */
+/* A phone: the name over its reference, and under them the state with the date
+   or the buttons. A name may take two lines, and a long address one of its own. */
 @container records (max-width: 40rem) {
   .rec {
     --mark: 2.2667rem;
     --gap: 0.75rem;
   }
   .rec-row {
+    display: grid;
     grid-template-columns: var(--mark) minmax(0, 1fr) auto var(--tail);
-    row-gap: 0.5rem;
+    gap: 0.5rem var(--gap);
     padding-block: 0.7rem;
+  }
+  .rec-row > :first-child {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin-right: 0;
   }
   .rec-who {
     display: block;
+    grid-row: 1;
     grid-column: 2 / 4;
+    min-width: 0;
   }
-  /* Beside a long reference there is no room for it: it goes under. */
+  .rec-lead {
+    max-width: none;
+  }
+  .rec-link {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
   .rec-who > .rec-line {
+    display: flex;
+    overflow: visible;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0 0.5rem;
   }
   .rec-ref {
     flex: 0 1 auto;
+    line-height: 1.3;
+    white-space: normal;
   }
   .rec-more {
-    flex: 1 1 6.5rem;
+    overflow: visible;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    row-gap: 0;
+
+    & > .rec-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      flex: 0 1 auto;
+      max-width: 100%;
+      line-height: 1.3333rem;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
   }
-  .rec-more[data-wide] {
-    display: flex;
+  /* Under a reference it is clear of the arrows, and has the card's whole width. */
+  .rec-ref ~ .rec-more:has(> .rec-text) {
+    flex-basis: calc(100% + var(--tail) + var(--gap));
+    max-width: none;
+    margin-right: calc(-1 * (var(--tail) + var(--gap)));
   }
-  .rec-tail {
+  .rec-more:empty {
+    display: none;
+  }
+  .rec-row > .rec-tail {
     grid-row: 1;
     grid-column: 4;
+    align-self: start;
   }
   .rec-facts {
+    display: flex;
     grid-row: 2;
+    grid-column: 2 / 5;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+  }
+  .rec-cell {
+    flex: 0 1 auto;
+  }
+  .rec-row:has(> .rec-end) > .rec-facts {
     grid-column: 2;
   }
-  .rec-end {
+  .rec-facts > .rec-cell:not([data-state], :last-child),
+  .rec-row:has(> .rec-end) > .rec-facts:has(> [data-state]) > .rec-cell:not([data-state]) {
+    display: none;
+  }
+  .rec-row > .rec-end {
     grid-row: 2;
     grid-column: 3 / 5;
-    width: auto;
   }
   .rec-clock .rec-line {
     display: none;
@@ -721,6 +852,24 @@
   }
   .rec-duties {
     flex-direction: column;
+  }
+}
+
+/* The smallest phones: a long state beside a button keeps its last letter; under
+   that, the buttons take a line of their own. */
+@container records (max-width: 21.5rem) {
+  .console-sheet .rec-row:has(> .rec-end) .rec-state .inline-flex.rounded-full.border {
+    padding-inline: 0.3125rem;
+  }
+}
+@container records (max-width: 19.5rem) {
+  .rec-row:has(> .rec-end) > .rec-facts {
+    grid-column: 2 / 5;
+  }
+  .rec-row > .rec-end {
+    grid-row: 3;
+    grid-column: 2 / 5;
+    justify-content: flex-start;
   }
 }
 

@@ -130,9 +130,9 @@ function CollectionsPageView() {
               )
             }
             code={c.source_collection_ref}
-            codeWidth={8.5}
-            nameWidth={22}
-            cols={[[14.5, 28], 9.5, 9.5]}
+            codeWidth={10.2}
+            nameWidth={14.25}
+            cols={[[15.4, 28], 9.5, 9.5]}
             details={[
               ["Project", c.project_name],
               ["Site", c.site_label],

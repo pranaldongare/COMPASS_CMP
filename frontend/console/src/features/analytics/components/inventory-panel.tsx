@@ -402,8 +402,8 @@ const CARDS: Record<Register, React.ComponentType<EntryProps>> = {
         href={href}
         openLabel="Open purpose"
         code={text(r.purpose_code)}
-        codeWidth={9.5}
-        cols={[[13, 20], [8, 11], 6]}
+        codeWidth={9.9}
+        cols={[[14.5, 20], [8, 11], 6]}
         details={[
           ["Data used", list(r.data_categories).map(humanise).join(", ")],
           ["Lawful basis", basis(r.lawful_basis)],

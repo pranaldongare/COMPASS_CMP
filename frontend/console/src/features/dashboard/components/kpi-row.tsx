@@ -253,7 +253,7 @@ export function KpiRow({
   return (
     <section
       aria-label="At a glance"
-      className="grid grid-cols-2 gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"
+      className="grid grid-cols-2 gap-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none"
     >
       {figures.map((f, i) => (
         <FactTile

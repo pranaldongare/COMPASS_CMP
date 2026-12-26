@@ -16,3 +16,23 @@ export function useSize(host: React.RefObject<HTMLElement | null>) {
   }, [host]);
   return size;
 }
+
+/** A letter of a chart's small text, in pixels, a little over its average. */
+export const LETTER = 6.8;
+
+/** What of a name goes on so many lines of a width: whole words, then dots. */
+export function fitWords(name: string, width: number, lines: number): string {
+  const across = Math.floor(width / LETTER);
+  const kept: string[] = [];
+  let line = 1;
+  let used = 0;
+  for (const word of name.split(" ")) {
+    if (used && used + 1 + word.length > across) {
+      if (line === lines) return `${kept.join(" ").replace(/[,·-]$/, "")}…`;
+      line += 1;
+      used = word.length;
+    } else used += (used ? 1 : 0) + word.length;
+    kept.push(word);
+  }
+  return name;
+}

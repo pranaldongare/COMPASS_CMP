@@ -25,7 +25,7 @@ export function Allowed({
         ]}
         className="max-w-56"
       />
-      <p className="mt-3 text-[0.8125rem] text-text-muted">
+      <p className="mt-3 text-xs text-text-muted">
         <span className="tabular font-semibold text-text">
           {number(granted)} of {number(asked)}
         </span>{" "}
@@ -35,9 +35,9 @@ export function Allowed({
         {states.map((s) => (
           <div
             key={s.key}
-            className="flex min-w-0 flex-1 flex-col-reverse px-1 text-center"
+            className="flex min-w-0 flex-1 flex-col-reverse justify-end px-1 text-center"
           >
-            <dt className="truncate text-xs text-text-muted">{s.name}</dt>
+            <dt className="mt-0.5 text-xs leading-tight text-text-muted">{s.name}</dt>
             <dd className="tabular text-lg leading-tight font-bold text-text">
               {number(s.count)}
             </dd>

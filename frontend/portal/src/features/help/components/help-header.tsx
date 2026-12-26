@@ -27,8 +27,10 @@ export function HelpHeader({ back }: { back: { href: string; label: string } }) 
             <BrandMark className="size-5 text-white" />
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm">{config.appName}</span>
-            <span className="block text-2xs font-normal text-text-subtle">Help manual</span>
+            <span className="block text-sm leading-tight">{config.appName}</span>
+            <span className="block text-2xs font-normal text-text-subtle max-sm:hidden">
+              Help manual
+            </span>
           </span>
         </Link>
         <div className="flex-1" />

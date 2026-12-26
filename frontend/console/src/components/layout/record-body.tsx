@@ -13,6 +13,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Avatar } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { cn } from "@/lib/format";
 
 export function Section({
@@ -176,9 +177,7 @@ export function Row({
           {facts.map((fact) => (
             <div key={fact.label}>
               <dt>{fact.label}</dt>
-              <dd title={typeof fact.value === "string" ? fact.value : undefined}>
-                {fact.value}
-              </dd>
+              <dd>{softBreak(fact.value)}</dd>
             </div>
           ))}
         </dl>
@@ -231,7 +230,7 @@ export function FactOf({
       )}
       <div>
         <dt>{label}</dt>
-        <dd>{children}</dd>
+        <dd>{softBreak(children)}</dd>
       </div>
     </div>
   );

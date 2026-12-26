@@ -152,8 +152,9 @@ function UsersPageView() {
             title={u.full_name}
             href={`/users/${u.uuid}`}
             line={u.email ?? u.mobile}
-            lineWidth={[13, 15]}
-            cols={[[13, 17], 6.5, 9.75]}
+            lineWidth={[14.2, 15]}
+            lineLeast={14}
+            cols={[[10.8, 17], 6.6, 9.75]}
             endWidth={4.2}
             details={[
               ["Email", u.email],

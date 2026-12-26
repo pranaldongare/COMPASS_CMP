@@ -854,7 +854,7 @@ export function AuditDashboard({
   if (!picture)
     return (
       <div className="mb-5 space-y-3">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-32 rounded-2xl" />
           ))}

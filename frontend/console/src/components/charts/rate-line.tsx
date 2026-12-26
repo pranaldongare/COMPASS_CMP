@@ -151,13 +151,14 @@ export function RateLine({
           )}
         </div>
       </div>
-      <div className="relative mr-3 ml-14 h-5" aria-hidden="true">
+      <div className="@container relative mr-3 ml-14 h-5" aria-hidden="true">
         {moments.map((m, i) =>
           (last - i) % every === 0 ? (
             <span
               key={m.key}
               className={cn(
                 "absolute top-2 text-2xs whitespace-nowrap text-text-subtle",
+                ((last - i) / every) % 2 === 1 && "@max-[31rem]:hidden",
                 i === last ? "-translate-x-full" : i > 0 && "-translate-x-1/2",
               )}
               style={{ left: `${x(i)}%` }}

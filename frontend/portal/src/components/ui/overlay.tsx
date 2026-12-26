@@ -39,7 +39,7 @@ export function Tooltip({
             side={side}
             sideOffset={6}
             collisionPadding={8}
-            className="menu-in z-50 max-w-xs rounded-md bg-text px-2.5 py-1.5 text-xs leading-snug text-text-inverse shadow-[var(--shadow-raised)]"
+            className="menu-in z-50 max-w-xs rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs leading-snug text-text shadow-[var(--shadow-pop)]"
           >
             {content}
           </TooltipPrimitive.Content>

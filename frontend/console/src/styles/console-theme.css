@@ -26,15 +26,18 @@
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* One scale for the sidebar, the pages, the tables, the records and the
-     dialogs (2026-12-24, the user's order: one font style, one look). Five
-     sizes: a page's name and a large figure; a greeting; a heading; what is
-     read or pressed; what stands beside it. Tailwind's steps are set to the
-     same five in console-content.css, so a component cannot fall between. */
+     dialogs (2026-12-24, the user's order: one font style, one look). Six
+     sizes, the same in both apps: the number a card is about; a page's name; a
+     greeting; a heading; what is read or pressed; what stands beside it.
+     Tailwind's steps are set to the same six in console-content.css, so a component cannot fall between. */
+  --f-figure: 1.8667rem;
   --f-page: 1.4667rem;
   --f-lead: 1.1333rem;
   --f-head: 0.9333rem;
   --f-text: 0.8667rem;
   --f-small: 0.8rem;
+  /* Not words: the initials in a small circle, a count in a dot. */
+  --f-mark: 0.6667rem;
   /* Three shapes: a card, what stands inside one, and a pill for anything that
      is pressed. Two heights for what is pressed: on a page, and in a row. */
   --card-r: 0.75rem;
@@ -98,7 +101,7 @@
    console-content.css. The sign-in page sets its own root, and a phone keeps
    the full size for touch. */
 @media (min-width: 64rem) {
-  html:has(.console-rail) {
+  html:has(.console-rail, .console-help) {
     font-size: 93.75%;
   }
 }

@@ -60,7 +60,7 @@ export function MetricTiles<T extends string>({
     <div
       role="group"
       aria-label="Figure drawn below"
-      className="grid grid-cols-2 gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"
+      className="grid grid-cols-2 gap-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none"
     >
       {metrics.map((m, i) => {
         const Icon = m.icon;
@@ -71,7 +71,7 @@ export function MetricTiles<T extends string>({
             aria-pressed={m.key === value}
             aria-label={`${m.name}: ${m.text ?? `${number(m.count)}${m.more ?? ""}`}, ${m.hint}`}
             onClick={() => onChange(m.key)}
-            className="chart-in group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 text-left shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none motion-reduce:hover:translate-y-0 max-sm:px-3.5"
+            className="chart-in group @container relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 text-left shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none motion-reduce:hover:translate-y-0 max-sm:px-3.5"
             style={{ "--place": i } as React.CSSProperties}
           >
             <span className="flex items-center gap-2.5">
@@ -81,11 +81,11 @@ export function MetricTiles<T extends string>({
               >
                 <Icon className="size-4" />
               </span>
-              <span className="text-[0.8125rem] leading-tight font-medium text-text-muted">
+              <span className="text-xs leading-tight font-medium text-text-muted">
                 {m.name}
               </span>
             </span>
-            <span className="tabular mt-3 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
+            <span className="tabular mt-3 block text-4xl leading-none font-bold tracking-tight text-text">
               {m.text ?? <Running value={m.count} />}
               {m.more}
             </span>
@@ -94,7 +94,7 @@ export function MetricTiles<T extends string>({
               <Sparkline
                 values={m.trend}
                 color="var(--viz-one)"
-                className="absolute right-4 bottom-4 h-10 w-24 opacity-55 transition-opacity group-hover:opacity-100 max-xl:w-16 max-sm:hidden"
+                className="absolute right-4 bottom-4 h-10 w-24 opacity-55 transition-opacity group-hover:opacity-100 @max-[18rem]:w-16 @max-[14.5rem]:hidden"
                 label={m.name}
               />
             )}
@@ -137,17 +137,17 @@ export function FactTile({
         >
           <Icon className="size-4" />
         </span>
-        <span className="min-w-0 flex-1 text-[0.8125rem] leading-tight font-medium text-text-muted">
+        <span className="min-w-0 flex-1 text-xs leading-tight font-medium text-text-muted">
           {name}
         </span>
         {href && (
           <ArrowUpRight
-            className="size-4 shrink-0 self-start text-text-subtle transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text"
+            className="size-4 shrink-0 self-start text-text-subtle transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text max-sm:hidden"
             aria-hidden="true"
           />
         )}
       </span>
-      <span className="tabular mt-3 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
+      <span className="tabular mt-3 block text-4xl leading-none font-bold tracking-tight text-text">
         {value}
       </span>
       {hint && (
@@ -165,14 +165,14 @@ export function FactTile({
         <Sparkline
           values={trend}
           color="var(--viz-one)"
-          className="absolute right-4 bottom-4 h-10 w-24 opacity-55 transition-opacity group-hover:opacity-100 max-xl:w-16 max-sm:hidden"
+          className="absolute right-4 bottom-4 h-10 w-24 opacity-55 transition-opacity group-hover:opacity-100 @max-[18rem]:w-16 @max-[14.5rem]:hidden"
           label={name}
         />
       )}
     </>
   );
   const box =
-    "chart-in relative block overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 shadow-[var(--shadow-xs)] max-sm:px-3.5";
+    "chart-in @container relative block overflow-hidden rounded-2xl border border-border bg-surface px-[18px] pt-4 pb-3.5 shadow-[var(--shadow-xs)] max-sm:px-3.5";
   const place = { "--place": order } as React.CSSProperties;
   if (!href)
     return (

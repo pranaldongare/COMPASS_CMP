@@ -87,7 +87,7 @@ export function ActivityFeed({
         <ol>
           {rows.map((entry) => (
             <li key={entry.log_uuid} className="border-b border-border/50 last:border-b-0">
-              <div className="group relative grid h-[2.625rem] grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2.5 text-[0.8125rem] transition-colors hover:bg-[var(--row-hover)]">
+              <div className="group relative grid h-[2.625rem] grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2.5 text-xs transition-colors hover:bg-[var(--row-hover)]">
                 <span
                   aria-hidden="true"
                   className="size-[9px] justify-self-center rounded-full bg-accent ring-4 ring-accent-subtle"
@@ -185,7 +185,7 @@ export function ActivityFeed({
                   ) : (
                     <span className="text-text-subtle">system</span>
                   )}
-                  <span className="relative z-10">
+                  <span className="relative z-10 max-w-full min-w-0">
                     <EntityRef entry={entry} />
                   </span>
                 </span>

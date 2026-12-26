@@ -165,18 +165,18 @@ function Banner({ first, now }: { first: string; now: Date }) {
   return (
     <div className="hero-line flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-border bg-surface px-6 py-6 shadow-[var(--shadow-xs)] sm:col-span-2 lg:col-span-12">
       <div className="min-w-0">
-        <p className="mb-1 text-[0.6875rem] font-semibold text-accent-text">
+        <p className="mb-1 text-2xs font-semibold text-accent-text">
           Temporary access
         </p>
-        <h2 className="text-[1.625rem] leading-tight font-bold tracking-tight">
+        <h2 className="text-2xl leading-tight font-bold tracking-tight">
           Good day, {first}
         </h2>
-        <p className="mt-1 text-[0.8125rem] text-text-muted">
+        <p className="mt-1 text-xs text-text-muted">
           You were asked to help with a breach. Your tickets are below.
         </p>
       </div>
       <div className="relative flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-[0.8125rem] text-text-muted">
+        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-xs text-text-muted">
           <Calendar className="size-4" aria-hidden="true" />
           <time dateTime={dayKey(now)}>{DAY_CHIP.format(now)}</time>
         </span>
@@ -332,7 +332,7 @@ function Attention({ f }: { f: Figs }) {
               <li key={row.key} className="border-b border-border/60 last:border-b-0">
                 <Link
                   href={row.tickets.length === 1 ? ticketHref(row.tickets[0]) : ALL}
-                  className="group grid h-[2.875rem] grid-cols-[1.375rem_3.5rem_minmax(0,1fr)_auto_1.125rem] items-center px-[18px] text-[0.8125rem] transition-colors hover:bg-[var(--row-hover)]"
+                  className="group grid h-[2.875rem] grid-cols-[1.375rem_3.5rem_minmax(0,1fr)_auto_1.125rem] items-center px-[18px] text-xs transition-colors hover:bg-[var(--row-hover)]"
                 >
                   <span
                     className={cn("size-[9px] rounded-full", mark.dot)}
@@ -350,7 +350,7 @@ function Attention({ f }: { f: Figs }) {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "mr-2.5 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold",
+                      "mr-2.5 rounded-full px-2.5 py-0.5 text-2xs font-semibold",
                       mark.tagClass,
                     )}
                   >
@@ -419,7 +419,7 @@ function TicketList({
               <li key={t.ticket_uuid} className="border-b border-border/60 last:border-b-0">
                 <Link
                   href={ticketHref(t)}
-                  className="grid h-12 grid-cols-[minmax(0,8.25rem)_minmax(0,1fr)_7.75rem] items-center gap-2 px-[18px] text-[0.8125rem] transition-colors hover:bg-[var(--row-hover)]"
+                  className="grid h-12 grid-cols-[minmax(0,8.25rem)_minmax(0,1fr)_7.75rem] items-center gap-2 px-[18px] text-xs transition-colors hover:bg-[var(--row-hover)]"
                 >
                   <span className="truncate font-mono text-xs text-text-muted">
                     {t.breach_reference}
@@ -428,7 +428,7 @@ function TicketList({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "grid size-[26px] shrink-0 place-items-center rounded-full text-[0.6875rem] font-bold",
+                        "grid size-[26px] shrink-0 place-items-center rounded-full text-2xs font-bold",
                         urgent ? "bg-danger-subtle text-danger-text" : "nav-tint-0",
                       )}
                     >
@@ -438,7 +438,7 @@ function TicketList({
                   </span>
                   <span
                     className={cn(
-                      "justify-self-end rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap",
+                      "justify-self-end rounded-full px-2.5 py-0.5 text-2xs font-semibold whitespace-nowrap",
                       p.className,
                     )}
                   >
@@ -495,7 +495,7 @@ function Activity({ tickets }: { tickets: MyBreachTicket[] }) {
             <li key={e.key} className="border-b border-border/60 last:border-b-0">
               <Link
                 href={ticketHref(e.t)}
-                className="flex min-h-12 items-center gap-3 px-[18px] py-2.5 text-[0.8125rem] transition-colors hover:bg-[var(--row-hover)]"
+                className="flex min-h-12 items-center gap-3 px-[18px] py-2.5 text-xs transition-colors hover:bg-[var(--row-hover)]"
               >
                 <span
                   className="size-[9px] shrink-0 rounded-full bg-accent ring-4 ring-accent-subtle"

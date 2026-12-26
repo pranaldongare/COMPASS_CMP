@@ -422,14 +422,14 @@ export function StackedArea({
           )}
         </div>
       </div>
-      <div className="relative mr-3 ml-9 h-5" aria-hidden="true">
+      <div className="@container relative mr-3 ml-9 h-5" aria-hidden="true">
         {ticks.map((i, k) => (
           <span
             key={moments[i].key}
             className={cn(
               "absolute top-2 text-2xs whitespace-nowrap text-text-subtle",
-              // A phone has room for every other one.
-              (ticks.length - 1 - k) % 2 === 1 && "max-sm:hidden",
+              // A narrow card has room for every other one.
+              (ticks.length - 1 - k) % 2 === 1 && "@max-[31rem]:hidden",
               columns || (i > 0 && i < last)
                 ? "-translate-x-1/2"
                 : i === last && "-translate-x-full",

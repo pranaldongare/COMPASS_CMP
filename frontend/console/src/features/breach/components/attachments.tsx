@@ -239,7 +239,7 @@ export function AttachmentsCard({ breach }: { breach: Breach }) {
                     <Badge tone="neutral" dot={false}>
                       {ATTACHMENT_KIND[a.kind]}
                     </Badge>
-                    <span className="break-all font-medium">{a.file_name}</span>
+                    <span className="wrap-anywhere font-medium">{a.file_name}</span>
                   </p>
                   {a.note && <p className="mt-0.5 text-sm text-text-muted">{a.note}</p>}
                   <p className="mt-0.5 text-xs text-text-subtle">

@@ -31,6 +31,7 @@ import * as React from "react";
 import { ChosenHead } from "@/components/data-display/pick-list";
 import { PublicFoot, PublicPage } from "@/components/layout/public-page";
 import { Alert, Mono, Skeleton } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { getRights, type RightsPayload } from "@/features/rights";
 import { REQUEST_ICON } from "@/features/rights/components/copy";
 import { PublicRequestForm } from "@/features/rights/components/request-form";
@@ -168,10 +169,10 @@ export default function RightsPage() {
                   Data Protection Officer
                 </h2>
                 <a
-                  href={`mailto:${data.dpo_contact}`}
-                  className="font-semibold break-all text-accent-text underline underline-offset-2"
+                  href={`mailto:${softBreak(data.dpo_contact)}`}
+                  className="font-semibold wrap-anywhere text-accent-text underline underline-offset-2"
                 >
-                  {data.dpo_contact}
+                  {softBreak(data.dpo_contact)}
                 </a>
               </section>
               <section className="chosen side-note">

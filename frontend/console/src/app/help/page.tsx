@@ -35,7 +35,7 @@ function Help() {
   const role = ROLES.some((r) => r.value === me?.role) ? (me?.role ?? "") : "";
 
   return (
-    <div id="top" className="min-h-dvh">
+    <div id="top" className="console-frame console-help min-h-dvh">
       <HelpHeader
         back={
           me
@@ -45,7 +45,7 @@ function Help() {
             : { href: "/sign-in", label: "Sign in" }
         }
       />
-      <main id="main">
+      <main id="main" className="console-sheet">
         <HelpManual
           product="SPARC"
           intro={INTRO}

@@ -85,8 +85,10 @@ export function RequestCard({ request: r }: { request: RightsRequestRow }) {
       code={r.reference}
       codeWidth={7}
       line={r.submitted_contact}
-      lineWidth={[10, 13]}
-      cols={[[11.1, 15.5], 8.4, [5.25, 12]]}
+      lineWidth={[15, 16]}
+      lineLeast={14.9}
+      cols={[[11.3, 15.5], 8.4, [5.25, 14.2]]}
+      yields={[2]}
       end={<Deadline request={r} />}
       endWidth={13}
       details={[

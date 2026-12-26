@@ -73,7 +73,7 @@ export function RecentPanel({
                 type="button"
                 onClick={() => setEntry(e)}
                 className={cn(
-                  "group grid min-h-12 w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-[0.8125rem] transition-colors @lg:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_6.5rem]",
+                  "group grid min-h-12 w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-xs transition-colors @lg:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_6.5rem]",
                   PRESS,
                 )}
               >
@@ -84,20 +84,17 @@ export function RecentPanel({
                   <Icon className="size-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-medium text-text">
+                  <span className="block leading-snug font-medium text-text">
                     {eventWords(e.event_type.replace(/^auth\./, ""))}
                   </span>
-                  <span className="block truncate text-xs text-text-muted @lg:hidden">
+                  <span className="block text-xs wrap-anywhere text-text-muted @lg:hidden">
                     {about(e)}
                   </span>
                 </span>
-                <span
-                  className="hidden min-w-0 truncate text-text-muted @lg:block"
-                  title={about(e)}
-                >
+                <span className="hidden min-w-0 leading-snug wrap-anywhere text-text-muted @lg:block">
                   {about(e)}
                 </span>
-                <span className="hidden min-w-0 truncate text-text-muted @lg:block">
+                <span className="hidden min-w-0 leading-snug text-text-muted @lg:block">
                   {e.actor_name ?? "System"}
                 </span>
                 <time

@@ -139,8 +139,8 @@ export default function ExportsPage() {
             // there is no single one to name — each row in the file names its
             // own. The per-site exports that predate it name theirs.
             line={e.site_label ?? "Whole project"}
-            lineWidth={[8, 11]}
-            cols={[10, [5.5, 14], 8, [9.75, 12.5]]}
+            lineWidth={[6, 11]}
+            cols={[10, [5.5, 14.4], 9.2, [9.75, 12.5]]}
             endWidth={7}
             details={[
               ["What it covers", e.site_label ?? "Whole project"],

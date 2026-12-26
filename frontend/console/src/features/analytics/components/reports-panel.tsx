@@ -318,8 +318,8 @@ function ReportList({
                   key={r.report_uuid}
                   icon={FileText}
                   title={r.title}
-                  nameWidth={17}
-                  cols={[[6, 8], [9, 13], 6.5, [9.25, 12]]}
+                  nameWidth={17.9}
+                  cols={[[6, 8], [9, 13], 6.5, [9.75, 12.5]]}
                   endWidth={canWrite ? 9 : 7}
                   end={
                     <span className="inline-flex items-center gap-1.5">
@@ -686,7 +686,7 @@ function ScheduleList({
               key={s.schedule_uuid}
               icon={CalendarClock}
               title={s.title}
-              cols={[[6, 8], [11, 16], 6, [9.25, 12]]}
+              cols={[[6, 8], [11, 16], 6, [9.75, 12.5]]}
               endWidth={canWrite ? 2.5 : 0}
               end={
                 canWrite && (

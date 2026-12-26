@@ -94,9 +94,10 @@ export default function SitesPage() {
             title={s.site_label}
             href={`/projects/${s.project_uuid}#sites`}
             line={s.location}
-            lineWidth={[9.9, 14]}
-            nameWidth={11}
-            cols={[[15.9, 24], [16.9, 17.5], [5, 13], 5.6]}
+            lineWidth={[12.2, 14]}
+            lineLeast={12.1}
+            nameWidth={13.4}
+            cols={[[16.2, 23.4], [16.7, 17.5], [5, 12.6], 5.6]}
             details={[
               ["Location", s.location],
               ["Operated by", s.processor_name ?? "Our own team"],

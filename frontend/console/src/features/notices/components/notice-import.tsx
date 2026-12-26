@@ -263,7 +263,7 @@ function Report({ report }: { report: NoticeDocumentReport }) {
 
       <div>
         <h4 className="mb-1.5 text-sm font-medium">Purposes</h4>
-        <div className="overflow-x-auto">
+        <div>
           <Table>
             <thead>
               <Tr>

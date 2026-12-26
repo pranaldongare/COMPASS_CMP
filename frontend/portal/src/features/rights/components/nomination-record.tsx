@@ -295,7 +295,7 @@ function Reference({ uuid }: { uuid: string }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <KeyRound className="text-accent-icon size-4 flex-none" aria-hidden="true" />
-      <Mono className="min-w-0 flex-1 font-semibold break-all text-text">{uuid}</Mono>
+      <Mono className="min-w-0 flex-1 font-semibold wrap-anywhere text-text">{uuid}</Mono>
       <Button variant="secondary" size="sm" onClick={() => void copy()}>
         <Copy aria-hidden="true" />
         {copied ? "Copied" : "Copy"}

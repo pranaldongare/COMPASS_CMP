@@ -196,7 +196,7 @@ function MintedPanel({ link, onDone }: { link: RemintedLink; onDone: () => void 
       </Alert>
 
       <div className="link-shown mt-4">
-        <Mono className="block text-sm break-all">{url}</Mono>
+        <Mono className="block text-sm wrap-anywhere">{url}</Mono>
       </div>
 
       <Button

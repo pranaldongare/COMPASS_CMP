@@ -388,6 +388,28 @@ const DAILY_WORK: Record<string, string[]> = {
   management: ["analytics", "tickets"],
 };
 
+/** One word for a destination, where its name stands under an icon. */
+const SHORT: Record<string, string> = {
+  tickets: "Tasks",
+  projects: "Projects",
+  templates: "Templates",
+  "retention-actions": "Actions",
+  messages: "Templates",
+  audit: "Audit",
+  sources: "Sources",
+  sites: "Sites",
+  links: "Links",
+  approvals: "Approvals",
+  "hr-activities": "Activities",
+  "hr-categories": "Categories",
+};
+
+/** The name as the phone's bar and the tablet's strip have it (device-nav.tsx). */
+export function shortLabelFor(item: NavItem, role: string | undefined): string {
+  if (item.key === "requests") return role === "admin" ? "Grievances" : "Requests";
+  return SHORT[item.key] ?? labelFor(item, role);
+}
+
 /** In the page's corner - the account menu and the bell - not the sidebar as well. */
 const NOT_IN_SIDEBAR = new Set(["profile", "notifications"]);
 

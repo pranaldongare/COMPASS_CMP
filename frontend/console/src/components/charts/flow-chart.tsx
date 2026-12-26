@@ -7,7 +7,7 @@
 import * as React from "react";
 
 import { NoData, number, TIP } from "@/components/charts/panel";
-import { useSize } from "@/components/charts/size";
+import { fitWords, LETTER, useSize } from "@/components/charts/size";
 import { cn } from "@/lib/format";
 
 export interface FlowEnd {
@@ -87,7 +87,7 @@ export function FlowChart({
 
   // A phone has room for the names, not for their numbers too.
   const tight = w < 460;
-  const label = tight ? 100 : 136;
+  const label = tight ? 100 : w < 640 ? 148 : 184;
   const [x0, x1] = [label + BAR, w - label - BAR];
   const [fromCounts, toCounts] = [from.map((l) => l.count), to.map((r) => r.count)];
   const unit = h > 0 ? Math.min(worth(fromCounts, h), worth(toCounts, h)) : 0;
@@ -136,6 +136,13 @@ export function FlowChart({
               r[side === "left" ? "l" : "r"].key === e.key &&
               isLit(r.l.key, r.r.key),
           ));
+    // Cut here and not by the stylesheet: a browser leaves the dots out of text
+    // that is set to the right.
+    const shown = fitWords(
+      e.name,
+      label - (tight ? 16 : 22 + LETTER * number(e.count).length),
+      Math.max(1, Math.min(3, Math.floor((at.slot + 4) / 14))),
+    );
     const words = (
       <span
         className={cn(
@@ -145,7 +152,12 @@ export function FlowChart({
             "group-hover:bg-surface-hover group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent-border)]",
         )}
       >
-        <span className="line-clamp-2 min-w-0 leading-[1.15] text-text">{e.name}</span>
+        <span
+          className="min-w-0 leading-[1.15] text-text"
+          title={shown === e.name ? undefined : e.name}
+        >
+          {shown}
+        </span>
         <span
           className={cn(
             "tabular shrink-0 font-semibold text-text-muted",

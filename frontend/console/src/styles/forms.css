@@ -66,6 +66,31 @@
 .field-count > button {
   cursor: pointer;
 }
+/* A long label goes to a second line beside it, not under it. A fieldset's name
+   takes no part in a grid, so there it keeps off by its own padding. */
+fieldset > .field-label:has(+ .field-count) {
+  padding-right: 6rem;
+}
+div.field:has(> .field-count) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(58%);
+  align-content: start;
+  column-gap: 0.75rem;
+
+  & > * {
+    grid-column: 1 / -1;
+  }
+  & > .field-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  & > .field-count {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+}
 .field-count + * {
   margin-top: 0.4375rem;
 }
@@ -1033,7 +1058,7 @@ button.pick-row {
 }
 :root .dialog > .dialog-head h2 {
   color: var(--title);
-  font-size: 1.1333rem;
+  font-size: var(--f-lead);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -1070,10 +1095,11 @@ button.pick-row {
   }
 }
 
-/* A phone zooms the page in on a field whose words are under 16px. */
-@media (max-width: 40rem) and (pointer: coarse) {
+/* A phone or a tablet zooms the page in on a field whose words are under 16px. */
+@media (max-width: 63.99rem) and (pointer: coarse) {
   .control:not(.auth-form *, .list-tools *, .rounded-full),
-  .pick-find > input {
+  .pick-find > input,
+  :root .list-tools [role="search"] input.control.control {
     font-size: 1rem;
   }
 }

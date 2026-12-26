@@ -191,8 +191,9 @@ function ConsentsPageView() {
             code={`Consent ${c.consent_no}`}
             codeWidth={5.25}
             line={c.subject_email ?? `Person ${c.person_no}`}
-            lineWidth={[10.75, 13]}
-            cols={[[16, 26], 6.4, 6.5, [9.4, 12.5]]}
+            lineWidth={[15, 16]}
+            lineLeast={14.9}
+            cols={[[16.7, 28.2], 6.4, 6.5, [9.4, 12.5]]}
             details={[
               ["Email", c.subject_email],
               ["Mobile", c.subject_mobile],

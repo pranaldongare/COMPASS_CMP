@@ -53,8 +53,8 @@ export function RequestClocks({ rows, empty }: { rows: Clocked[]; empty: string 
                 <span className="sr-only">{sign.says}: </span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-baseline gap-2 text-[0.8125rem]">
-                  <span className="min-w-0 flex-1 truncate font-medium text-text">
+                <span className="flex items-baseline gap-2 text-xs">
+                  <span className="min-w-0 flex-1 leading-snug font-medium text-text">
                     {REQUEST_TYPE_COPY[request.request_type].label}
                     <span className="text-xs font-normal text-text-muted max-sm:block sm:ml-2">
                       {request.reference}

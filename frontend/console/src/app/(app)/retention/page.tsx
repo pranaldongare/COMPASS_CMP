@@ -259,10 +259,10 @@ function ReviewCard({ review: r }: { review: RetentionReview }) {
         )
       }
       code={r.reference}
-      codeWidth={7}
+      codeWidth={9.8}
       line={`${r.purpose_name} · ${r.purpose_code}`}
       lineWidth={[0, 18]}
-      nameWidth={20}
+      nameWidth={14.8}
       cols={[7.5, [5, 9], 7.5, 7, [7.5, 13]]}
       details={[
         ["Purpose", `${r.purpose_name} (${r.purpose_code})`],

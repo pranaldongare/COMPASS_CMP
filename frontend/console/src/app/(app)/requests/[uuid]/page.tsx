@@ -51,6 +51,7 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { RecordHeader, type RecordFact } from "@/components/layout/record-header";
 import { CollapsibleCard } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { RequestDataVaultCard } from "@/features/datavault/components/request-datavault-card";
 import { ClockColumn } from "@/features/rights/components/clock-column";
@@ -316,7 +317,7 @@ export default function RequestDetailPage() {
                           {r.subject_name}
                         </Link>
                         <span className="block text-xs text-text-subtle">
-                          {r.subject_email}
+                          {softBreak(r.subject_email)}
                           {r.subject_mobile && ` · ${r.subject_mobile}`}
                         </span>
                       </>
@@ -330,7 +331,7 @@ export default function RequestDetailPage() {
                     )}
                   </FactOf>
                   <FactOf icon={Mail} label="Contact given">
-                    {r.submitted_contact}
+                    {softBreak(r.submitted_contact)}
                   </FactOf>
                   {r.consent_uuid && (
                     <FactOf icon={Filter} label="Confined to" wide>

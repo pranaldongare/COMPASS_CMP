@@ -371,13 +371,13 @@ function VersionFields({
               {v.dpo_contact}
             </FactOf>
             <FactOf icon={Undo2} label="Withdraw consent">
-              <span className="break-all">{v.withdraw_url}</span>
+              {v.withdraw_url}
             </FactOf>
             <FactOf icon={Scale} label="Exercise rights">
-              <span className="break-all">{v.exercise_rights_url}</span>
+              {v.exercise_rights_url}
             </FactOf>
             <FactOf icon={Landmark} label="Board complaint">
-              <span className="break-all">{v.board_complaint_url}</span>
+              {v.board_complaint_url}
             </FactOf>
           </Facts>
         </CardBody>

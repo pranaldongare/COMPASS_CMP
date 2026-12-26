@@ -24,6 +24,7 @@ import {
   Select,
   Skeleton,
 } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { useAddRespondent, useRemoveRespondent, useRespondents } from "@/features/registry";
 import { useStaff } from "@/features/users/queries";
 import { humanise } from "@/lib/format";
@@ -105,7 +106,7 @@ export function RespondentsPanel({ processor }: { processor: Processor }) {
                     </Badge>
                   )}
                 </p>
-                <p className="text-xs text-text-muted">{rs.contact}</p>
+                <p className="text-xs text-text-muted">{softBreak(rs.contact)}</p>
               </div>
               {canEdit && (
                 <Button

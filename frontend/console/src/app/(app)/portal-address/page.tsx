@@ -146,7 +146,7 @@ export default function PortalAddressPage() {
             </CardHeader>
             <CardBody className="space-y-2 text-sm">
               <p>
-                <Mono className="break-all">{query.data.in_use}</Mono>
+                <Mono className="wrap-anywhere">{query.data.in_use}</Mono>
               </p>
               <p className="text-xs text-text-muted">
                 {query.data.portal_url

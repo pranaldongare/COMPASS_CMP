@@ -157,10 +157,11 @@ function LinksPageView() {
             title={l.site_label}
             href={`/projects/${l.project_uuid}#links`}
             line={l.project_name}
-            lineWidth={[13.5, 16]}
-            nameWidth={11}
-            cols={[[6.25, 8], 6.25, 6, [9.25, 11.75]]}
-            endWidth={9.25}
+            lineWidth={[13, 16]}
+            lineLeast={12.8}
+            nameWidth={13.4}
+            cols={[[6.25, 8], 5.5, 6, [8.6, 11.4]]}
+            endWidth={8.5}
             details={[
               ["Site", l.site_label],
               ["Project", l.project_name],

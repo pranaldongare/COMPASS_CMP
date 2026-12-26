@@ -23,6 +23,7 @@ src/components/data-display/activity-feed.tsx
 src/components/feedback/error-boundary.tsx
 src/components/forms/index.tsx
 src/components/layout/auth-layout.tsx
+src/components/layout/device-nav.tsx
 src/components/layout/use-drawer.test.tsx
 src/components/layout/use-drawer.ts
 src/components/layout/user-menu.tsx
@@ -120,9 +121,13 @@ src/components/layout/help-link.tsx
 src/components/layout/help-link.test.ts
 src/components/ui/dialog.test.tsx
 src/styles/controls.css
+src/styles/devices.css
 src/styles/auth.css
 src/components/ui/overlay.tsx
 src/components/data-display/change-date.tsx
+src/components/data-display/record-fit.ts
+src/components/ui/soft-break.tsx
+src/components/ui/whole-text.tsx
 # The retention answer form (ADR 0047): an officer's colleague in the console,
 # an outside processor on the portal.
 src/features/retention/answer-form.tsx

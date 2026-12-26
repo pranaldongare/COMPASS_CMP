@@ -67,7 +67,7 @@ export function ChartPanel({
             </h2>
             {answer && (
               <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5">
-                <span className="tabular text-[1.375rem] leading-none font-bold tracking-tight text-text">
+                <span className="tabular text-2xl leading-none font-bold tracking-tight text-text">
                   {answer.value}
                 </span>
                 <span className="text-xs text-text-muted">{answer.words}</span>

@@ -129,7 +129,7 @@ function MintedLinkPanel({ link, onDone }: { link: MintedLink; onDone: () => voi
       </Alert>
 
       <div className="mt-4 link-shown">
-        <Mono className="block text-sm break-all">{url}</Mono>
+        <Mono className="block text-sm wrap-anywhere">{url}</Mono>
       </div>
 
       <Button

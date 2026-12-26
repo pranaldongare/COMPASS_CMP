@@ -35,6 +35,7 @@ import {
   Input,
   Skeleton,
 } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { NameEditor } from "@/features/account/components/name-editor";
 import { SessionsCard } from "@/features/account/components/sessions-card";
@@ -310,8 +311,8 @@ function ContactRow({
           <p className="text-xs font-medium text-text-muted">{label}</p>
           {/* A long address wraps inside its box rather than running under the
               buttons, where on a narrow window it caught the click meant for them. */}
-          <p className="text-sm break-all">
-            {value ?? <span className="text-text-muted">None given</span>}
+          <p className="text-sm wrap-anywhere">
+            {softBreak(value) ?? <span className="text-text-muted">None given</span>}
           </p>
           {hint && <p className="mt-0.5 max-w-prose text-xs text-text-subtle">{hint}</p>}
         </div>

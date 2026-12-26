@@ -122,6 +122,7 @@ export default function HrActivitiesPage() {
                 title={a.name}
                 href={`/hr-activities/${a.activity_uuid}`}
                 code={a.category_code}
+                nameWidth={16}
                 codeWidth={7}
                 cols={[[11, 17], 6.5, 8.75, [9, 11.5]]}
                 details={[

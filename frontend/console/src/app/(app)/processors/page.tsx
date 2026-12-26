@@ -208,8 +208,8 @@ export default function ProcessorsPage() {
             href={`/processors/${p.processor_uuid}`}
             line={humanise(p.type)}
             lineWidth={4.5}
-            nameWidth={15.5}
-            cols={[7.5, [12, 17], 5.75, 13.25]}
+            nameWidth={16.8}
+            cols={[10.7, 16.8, 5.75, 13.25]}
             endWidth={4.2}
             details={[
               ["Type", humanise(p.type)],

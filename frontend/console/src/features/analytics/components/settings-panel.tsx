@@ -393,7 +393,7 @@ function Threshold({
           </Button>
         </form>
       ) : (
-        <p className="tabular text-[1.875rem] leading-none font-bold text-text">{value}</p>
+        <p className="tabular text-4xl leading-none font-bold text-text">{value}</p>
       )}
     </Card>
   );

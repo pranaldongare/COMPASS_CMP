@@ -252,7 +252,7 @@ export default function NominationAcceptPage() {
               <KeyRound aria-hidden="true" />
               <span>
                 <Mono
-                  className="font-semibold break-all text-text"
+                  className="font-semibold wrap-anywhere text-text"
                   data-testid="nomination-reference"
                 >
                   {view.nomination_uuid}

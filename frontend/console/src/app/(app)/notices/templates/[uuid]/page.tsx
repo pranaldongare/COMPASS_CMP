@@ -353,13 +353,13 @@ function Details({ template: t }: { template: NoticeTemplateDetail }) {
           {t.dpo_contact}
         </FactOf>
         <FactOf icon={Undo2} label="Withdraw consent">
-          <span className="break-all">{t.withdraw_url}</span>
+          {t.withdraw_url}
         </FactOf>
         <FactOf icon={Scale} label="Exercise rights">
-          <span className="break-all">{t.exercise_rights_url}</span>
+          {t.exercise_rights_url}
         </FactOf>
         <FactOf icon={Landmark} label="Board complaint">
-          <span className="break-all">{t.board_complaint_url}</span>
+          {t.board_complaint_url}
         </FactOf>
         <FactOf icon={CalendarClock} label="Last changed">
           {formatDateTime(t.updated_at)}

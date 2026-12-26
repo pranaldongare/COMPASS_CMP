@@ -395,7 +395,7 @@ export default function NoticeDetailPage() {
               <FactOf icon={Undo2} label="Withdraw consent">
                 <a
                   href={n.withdraw_url}
-                  className="break-all text-accent-text hover:underline"
+                  className="wrap-anywhere text-accent-text hover:underline"
                 >
                   {n.withdraw_url}
                 </a>
@@ -403,7 +403,7 @@ export default function NoticeDetailPage() {
               <FactOf icon={Scale} label="Exercise rights">
                 <a
                   href={n.exercise_rights_url}
-                  className="break-all text-accent-text hover:underline"
+                  className="wrap-anywhere text-accent-text hover:underline"
                 >
                   {n.exercise_rights_url}
                 </a>
@@ -411,7 +411,7 @@ export default function NoticeDetailPage() {
               <FactOf icon={Landmark} label="Board complaint">
                 <a
                   href={n.board_complaint_url}
-                  className="break-all text-accent-text hover:underline"
+                  className="wrap-anywhere text-accent-text hover:underline"
                 >
                   {n.board_complaint_url}
                 </a>

@@ -13,8 +13,11 @@
  *   then the destinations, each with a round icon disc, the current page a green
  *   pill. It has one width, and nothing folds;
  * - no top bar: the page starts at the top of the window, with three round
- *   buttons in its corner - help, updates, the account. A phone keeps a slim bar,
- *   for the button that opens the sidebar as a drawer;
+ *   buttons in its corner - help, updates, the account. A phone has them in a slim
+ *   bar;
+ * - on a phone and a tablet the pages used most stay in sight, at the foot or
+ *   down the side, and the sidebar opens from there (device-nav.tsx and
+ *   styles/devices.css, 2026-12-26);
  * - the **page** beside it, on a pale green ground: its name at the top left,
  *   level with the corner's buttons, with its icon before it.
  */
@@ -26,18 +29,17 @@ import {
   CircleHelp,
   FileText,
   House,
-  Menu,
   Scale,
   ShieldAlert,
   UserRound,
   UserRoundCheck,
-  X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { AccountMenu } from "@/components/layout/account-menu";
+import { DeviceNav } from "@/components/layout/device-nav";
 import { useDrawer } from "@/components/layout/use-drawer";
 import { BrandMark } from "@/components/ui/graphics";
 import { Tooltip } from "@/components/ui/overlay";
@@ -53,6 +55,8 @@ interface NavItem {
   key?: string;
   href: string;
   label: string;
+  /** One word, where it stands under an icon (device-nav.tsx). */
+  short: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -65,6 +69,7 @@ interface NavSection {
 const BREACH_NOTICES: NavItem = {
   href: "/breach-notices",
   label: "Breach notices",
+  short: "Breaches",
   icon: ShieldAlert,
 };
 
@@ -74,29 +79,55 @@ const SECTIONS: NavSection[] = [
     items: [
       // The portal's home (2026-10-11): what she agreed to and what she
       // asked for, on one page, each figure opening the page below it.
-      { href: "/home", label: "Home", icon: House },
+      { href: "/home", label: "Home", short: "Home", icon: House },
       // The server's "consents" and "requests" keys. On the staff console the
       // same keys lead to the registers; here they lead to her own records.
-      { key: "consents", href: "/my-consents", label: "My consents", icon: FileText },
-      { key: "requests", href: "/my-requests", label: "My requests", icon: Scale },
+      {
+        key: "consents",
+        href: "/my-consents",
+        label: "My consents",
+        short: "Consents",
+        icon: FileText,
+      },
+      {
+        key: "requests",
+        href: "/my-requests",
+        label: "My requests",
+        short: "Requests",
+        icon: Scale,
+      },
       // Granted with requests: a nomination is the right to have a request
       // made for you (s.14). Its own page, not the foot of My requests.
       {
         key: "requests",
         href: "/my-nominations",
         label: "My nominations",
+        short: "Nominees",
         icon: UserRoundCheck,
       },
       // The full list behind the corner's bell. "My profile" is on the
       // account card, with sign-out (UX review 2026-10-05).
-      { key: "notifications", href: "/notifications", label: "Updates", icon: Bell },
+      {
+        key: "notifications",
+        href: "/notifications",
+        label: "Updates",
+        short: "Updates",
+        icon: Bell,
+      },
     ],
   },
   {
     // The public reporting page (ADR 0037), which had no way in but the link
     // the Privacy Office hands out (2026-11-16). No key: it is everybody's.
     title: "Something wrong?",
-    items: [{ href: "/report-incident", label: "Report an incident", icon: ShieldAlert }],
+    items: [
+      {
+        href: "/report-incident",
+        label: "Report an incident",
+        short: "Report",
+        icon: ShieldAlert,
+      },
+    ],
   },
 ];
 
@@ -107,6 +138,17 @@ const ICONS: Pick<NavItem, "href" | "icon">[] = [
   BREACH_NOTICES,
   { href: "/account", icon: UserRound },
 ];
+
+/** Everything there is, the four a phone has room for first. */
+const FIRST = ["/home", "/my-consents", "/my-requests", "/notifications"];
+
+function mostUsed(sections: NavSection[]) {
+  const place = (href: string) => FIRST.indexOf(href) + 1 || FIRST.length + 1;
+  return sections
+    .flatMap((section) => section.items)
+    .sort((a, b) => place(a.href) - place(b.href))
+    .map(({ href, short, icon }) => ({ href, label: short, icon }));
+}
 
 /** The server says which destinations this account has; nothing renders that
  *  it did not grant. A breach notice was reached only from the update that
@@ -125,6 +167,7 @@ function useSections(): NavSection[] {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const sections = useSections();
   // The drawer is open for one route. Navigating anywhere closes it, which is
   // derived here rather than done in an effect: an effect would render the
   // drawer over the new page for one frame before closing it.
@@ -137,14 +180,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="portal-frame flex min-h-dvh">
+      <DeviceNav
+        items={mostUsed(sections)}
+        pathname={pathname}
+        mark={<Mark />}
+        menuOpen={mobileOpen}
+        onMenu={() => setMobileOpen(!mobileOpen)}
+      />
       <Sidebar
+        sections={sections}
         pathname={pathname}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
       />
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <PhoneBar mobileOpen={mobileOpen} onDrawer={() => setMobileOpen(!mobileOpen)} />
+        <PhoneBar />
         <CornerTools />
 
         {/* Inert under the open drawer: not reachable by Tab, not read out. */}
@@ -156,6 +207,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The product's mark: the shield, white on the green disc. */
+function Mark() {
+  return (
+    <span aria-hidden="true" className="disc size-9">
+      <BrandMark className="size-5" />
+    </span>
+  );
+}
+
 /** The product's mark and name. */
 function Lockup() {
   return (
@@ -164,9 +224,7 @@ function Lockup() {
       aria-label={`${config.productName} home`}
       className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg px-1.5 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
     >
-      <span aria-hidden="true" className="disc size-9">
-        <BrandMark className="size-5" />
-      </span>
+      <Mark />
       <span className="min-w-0 leading-tight">
         <span className="lockup-name block truncate text-lg leading-5 font-black tracking-tight text-text">
           {config.productName}
@@ -206,7 +264,7 @@ function BellLink({ className }: { className: string }) {
  */
 function CornerTools() {
   return (
-    <header className="no-print pointer-events-none absolute inset-x-0 top-0 z-20 hidden lg:block">
+    <header className="no-print pointer-events-none absolute inset-x-0 top-0 z-20 hidden md:block">
       <div className="flex w-full justify-end px-4 pt-3">
         <div className="corner-tools pointer-events-auto flex items-center gap-2">
           <Tooltip content="Help manual" side="bottom">
@@ -226,22 +284,15 @@ function CornerTools() {
 const barButton =
   "bar-btn relative inline-grid size-9 shrink-0 place-items-center rounded-lg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]";
 
-/** Below lg only, where the sidebar is a drawer and needs a button. */
-function PhoneBar({ mobileOpen, onDrawer }: { mobileOpen: boolean; onDrawer: () => void }) {
+/** A phone's only: the product, and what the page's corner has elsewhere. */
+function PhoneBar() {
   return (
-    <header className="portal-bar no-print sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b px-3 sm:px-4 lg:hidden">
-      <button
-        type="button"
-        className={barButton}
-        onClick={onDrawer}
-        aria-expanded={mobileOpen}
-        aria-controls="sidebar-nav"
-        aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-      >
-        {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-      </button>
+    <header className="portal-bar no-print sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b px-3 sm:px-4 md:hidden">
       <Lockup />
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        <Link href="/help" aria-label="Help manual" className={barButton}>
+          <CircleHelp className="size-[1.125rem]" />
+        </Link>
         <BellLink className={barButton} />
         <AccountMenu />
       </div>
@@ -250,15 +301,16 @@ function PhoneBar({ mobileOpen, onDrawer }: { mobileOpen: boolean; onDrawer: () 
 }
 
 function Sidebar({
+  sections,
   pathname,
   mobileOpen,
   onClose,
 }: {
+  sections: NavSection[];
   pathname: string;
   mobileOpen: boolean;
   onClose: () => void;
 }) {
-  const sections = useSections();
   const drawer = useDrawer<HTMLDivElement>(mobileOpen, onClose);
   return (
     <>
@@ -266,7 +318,7 @@ function Sidebar({
           because the menu button and Escape already do the job. */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-14 z-20 bg-[var(--shade)] lg:hidden"
+          className="app-shade fixed inset-0 z-20 bg-[var(--shade)] lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -278,9 +330,7 @@ function Sidebar({
         className={cn(
           "portal-rail no-print shrink-0 flex-col",
           "lg:sticky lg:top-0 lg:z-20 lg:h-dvh lg:w-[13.25rem]",
-          mobileOpen
-            ? "fixed top-14 bottom-0 left-0 z-20 flex w-[17rem] shadow-[var(--shadow-pop)]"
-            : "hidden lg:flex",
+          mobileOpen ? "app-drawer flex" : "hidden lg:flex",
         )}
       >
         <div className="hidden px-2.5 pt-3.5 pb-4 lg:block">
@@ -374,7 +424,7 @@ export function PageHeader({
   const pathname = usePathname() ?? "";
   const Disc = ICONS.find((d) => d.href === pathname)?.icon;
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pr-40">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 md:pr-40">
       <div className="min-w-0">
         <div className="head-name">
           {back ? (

@@ -35,7 +35,7 @@ function Named({
   if (!sent) return <span className="text-text-subtle">Not given</span>;
   return (
     <span>
-      <Mono className="break-all">{sent}</Mono>
+      <Mono className="wrap-anywhere">{sent}</Mono>
       <span className="block text-xs text-text-subtle">
         Not found among this person&apos;s records
       </span>
@@ -111,7 +111,7 @@ export function AssetTable({
   erasure?: boolean;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div>
       <Table>
         <thead>
           <Tr>
@@ -149,7 +149,7 @@ export function AssetTable({
               <Td>{a.mid ?? <span className="text-text-subtle">Not given</span>}</Td>
               <Td>
                 {a.datapath ? (
-                  <Mono className="break-all">{a.datapath}</Mono>
+                  <Mono className="wrap-anywhere">{a.datapath}</Mono>
                 ) : (
                   <span className="text-text-subtle">Not given</span>
                 )}

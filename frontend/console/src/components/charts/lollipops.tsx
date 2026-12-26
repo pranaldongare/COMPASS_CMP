@@ -41,10 +41,12 @@ export function Lollipops({
         const row = (
           <>
             <span className="min-w-0">
-              <span className="block truncate text-xs font-semibold text-text">
+              <span className="block text-xs leading-tight font-semibold text-text">
                 {p.name}
               </span>
-              <span className="block truncate text-2xs text-text-subtle">{p.detail}</span>
+              <span className="block text-2xs leading-tight text-text-subtle">
+                {p.detail}
+              </span>
             </span>
             <span className="flex items-center">
               <span

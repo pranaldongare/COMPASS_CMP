@@ -297,8 +297,8 @@
 /* =================================================================== type */
 
 /* The scale in console-theme.css, given to Tailwind's steps, so a component's
-   `text-sm` is the sidebar's and the tables' size. On the 15px root: 22 for a
-   name, 17 for a greeting, 14 for a heading, 13 to read and 12 beside it. */
+   `text-sm` is the sidebar's and the tables' size. On the 15px root: 28 for a
+   figure, 22 for a name, 17 for a greeting, 14 for a heading, 13 to read and 12 beside it. */
 html:has(.console-frame) {
   --text-2xs: var(--f-small);
   --text-2xs--line-height: 1.15rem;
@@ -316,6 +316,8 @@ html:has(.console-frame) {
   --text-2xl--line-height: 1.8667rem;
   --text-3xl: var(--f-page);
   --text-3xl--line-height: 1.8667rem;
+  --text-4xl: var(--f-figure);
+  --text-4xl--line-height: 2.2667rem;
 }
 /* Words stand as the face spaces them, in the case they are written in: a
    label is told by its weight, not by capitals. What is typed in capitals -
@@ -597,6 +599,56 @@ html:has(.console-frame) {
   background: var(--accent);
 }
 
+/* As many as a record can have must fit the page. A small laptop: closer, and past
+   six of them without their icons. */
+@media (min-width: 64rem) and (max-width: 84.99rem) {
+  .console-sheet [role="tablist"].tabs-line.border-b:has(> [role="tab"]:nth-child(6)) {
+    gap: 1rem;
+  }
+}
+@media (min-width: 64rem) and (max-width: 77.99rem) {
+  .console-sheet [role="tablist"].tabs-line.border-b:has(> [role="tab"]:nth-child(7)) {
+    gap: 0.8125rem;
+
+    & > [role="tab"] {
+      font-size: var(--f-text);
+    }
+    & > [role="tab"] > svg {
+      display: none;
+    }
+  }
+}
+/* A tablet or a phone: small pills that take a second line. Nothing is left
+   behind an edge to be found by dragging. */
+@media (max-width: 63.99rem) {
+  .console-sheet [role="tablist"].tabs-line.border-b {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 0.4375rem;
+    border-bottom: 0;
+  }
+  .console-sheet [role="tablist"].tabs-line.border-b > [role="tab"],
+  .console-sheet
+    [role="tablist"].tabs-line.border-b
+    > [role="tab"]:not([aria-selected="true"], :disabled):hover {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    padding: 0.375rem 0.8125rem;
+    font-size: var(--f-text);
+  }
+  .console-sheet [role="tablist"].tabs-line.border-b > [role="tab"][aria-selected="true"] {
+    border-color: transparent;
+    background: var(--btn-fill);
+    color: var(--btn-on);
+  }
+  .console-sheet
+    [role="tablist"].tabs-line.border-b
+    > [role="tab"][aria-selected="true"]::after {
+    background: none;
+  }
+}
+
 /* A switch of two or three, on a chart: the same shape, quieter. */
 .console-sheet [role="group"].bg-bg-inset,
 .console-sheet [role="group"].bg-bg-inset > [aria-pressed] {
@@ -786,7 +838,9 @@ p[role="alert"].text-xs.text-danger-text::before {
   .console-sheet .tool-actions {
     margin-left: 0;
     max-width: 100%;
-    overflow-x: auto;
+  }
+  .console-sheet .tool-actions > [data-testid="page-actions"] {
+    flex-wrap: wrap;
   }
 }
 /* Beside a button of the page's own, the filters take the row up to it. */
@@ -890,7 +944,7 @@ p[role="alert"].text-xs.text-danger-text::before {
   border-radius: 999px;
   background: var(--btn);
   color: var(--btn-on);
-  font-size: 0.6667rem;
+  font-size: var(--f-mark);
 }
 .console-sheet .list-tools input.control.h-10 {
   height: var(--ctl-h);
@@ -1207,7 +1261,7 @@ input[type="file"]::file-selector-button {
   min-width: 0;
 }
 .record-head .page-title {
-  font-size: 1.5rem;
+  font-size: var(--f-page);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -1219,14 +1273,14 @@ input[type="file"]::file-selector-button {
 }
 @media (min-width: 48rem) {
   .record-head {
-    grid-template: "picture name" auto "picture facts" 1fr "acts facts" auto / 16rem minmax(
+    grid-template: "picture name" auto "picture facts" 1fr "acts facts" auto / 17rem minmax(
         0,
         1fr
       );
     column-gap: 1.5rem;
   }
   .record-head:not(:has(.record-acts)) {
-    grid-template: "picture name" auto "picture facts" 1fr / 16rem minmax(0, 1fr);
+    grid-template: "picture name" auto "picture facts" 1fr / 17rem minmax(0, 1fr);
   }
   .record-picture {
     grid-area: picture;
@@ -1242,9 +1296,26 @@ input[type="file"]::file-selector-button {
     grid-area: facts;
   }
 }
+/* A tablet, or a small laptop beside the menu: the room is the facts', not the
+   picture's. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .record-head,
+  .record-head:not(:has(.record-acts)) {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    column-gap: 1.125rem;
+  }
+  /* Three buttons or more: one row of them under both. */
+  .record-head:has(.record-acts > :nth-child(3)) {
+    grid-template-areas: "picture name" "picture facts" "acts acts";
+  }
+  .record-acts:has(> :nth-child(5)) {
+    --act: 30%;
+  }
+}
 /* The buttons share the picture's width, two to a row. */
 .record-acts > * {
-  flex: 1 1 7.25rem;
+  flex: 1 1 var(--act, 7.25rem);
+  min-width: max-content;
 }
 .console-sheet .record-acts[data-testid="page-actions"] > .from-accent {
   order: -1;
@@ -1260,13 +1331,13 @@ input[type="file"]::file-selector-button {
   .console-sheet
   .record-acts[data-testid="page-actions"]
   :is(a, button).inline-flex.rounded-full.font-medium:is(.h-8, .h-9) {
-  min-width: 0;
+  min-width: max-content;
 }
 .console-sheet .record-person.record-person {
   width: 4.5rem;
   height: 4.5rem;
   background: var(--surface);
-  font-size: 1.5rem;
+  font-size: var(--f-page);
 }
 /* What opens the rows behind it says so under the pointer. */
 .record-go {
@@ -1283,4 +1354,49 @@ dd > .record-go,
 .record-go:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+/* =============================================================== the manual */
+
+/* The same corners as every other page's bar. */
+.console-help > header > div {
+  max-width: none;
+  height: 3.75rem;
+  padding-inline: 1rem;
+}
+.console-help > header {
+  background: linear-gradient(90deg, var(--rail-top) 0%, var(--rail-end) 125%);
+  backdrop-filter: none;
+}
+.console-help > header .brand-gradient {
+  border-radius: 999px;
+}
+.console-help h1 {
+  color: var(--title);
+  font-weight: 700;
+}
+.console-help h1 > span {
+  color: var(--title-end);
+}
+/* Whom to ask, on the pale green every card's head has. */
+.console-help section.brand-gradient {
+  border: 1px solid var(--accent-border);
+  background: linear-gradient(120deg, var(--rail-top) 0%, var(--rail-end) 100%);
+  box-shadow: none;
+  color: var(--text);
+}
+.console-help section.brand-gradient :is(p, div, a, h2 > span) {
+  color: inherit;
+}
+.console-help section.brand-gradient h2 {
+  color: var(--title);
+}
+.console-help section.brand-gradient a[href^="mailto"] {
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-on);
+  box-shadow: none;
+}
+.console-help section.brand-gradient > svg {
+  color: rgb(255 255 255 / 0.5);
 }

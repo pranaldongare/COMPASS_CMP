@@ -91,8 +91,8 @@ export function LinkedRequestCard({ request: r }: { request: RightsRequestDetail
           <FactOf icon={CalendarDays} label="Asked">{formatDateTime(linked.received_at)}</FactOf>
           <FactOf icon={CalendarClock} label="Due">{formatDate(linked.due_at)}</FactOf>
           <FactOf icon={Reply} label="Answered">
-            {linked.responded_at ? formatDateTime(linked.responded_at) : "Not yet"}
-            <Badge tone={timeliness.late ? "danger" : "success"} dot={false} className="ml-2">
+            {linked.responded_at ? formatDateTime(linked.responded_at) : "Not yet"}{" "}
+            <Badge tone={timeliness.late ? "danger" : "success"} dot={false} className="ml-2 max-lg:ml-0">
               {timeliness.text}
             </Badge>
           </FactOf>

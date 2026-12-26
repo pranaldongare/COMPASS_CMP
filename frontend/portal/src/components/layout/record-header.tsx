@@ -10,6 +10,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Card } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { cn } from "@/lib/format";
 
 export interface RecordFact {
@@ -91,7 +92,7 @@ function Lead({ label, value, share, href }: RecordLead) {
   const part = share === undefined ? undefined : Math.min(1, Math.max(0, share));
   const body = (
     <>
-      <span className="tabular block text-[1.75rem] leading-none font-bold tracking-tight text-text">
+      <span className="tabular block text-4xl leading-none font-bold tracking-tight text-text">
         {value ?? `${Math.round((part ?? 0) * 100)}%`}
       </span>
       <span className="mt-1.5 block text-xs text-text-muted">{label}</span>
@@ -108,7 +109,7 @@ function Lead({ label, value, share, href }: RecordLead) {
       )}
     </>
   );
-  const box = "min-w-32 text-center max-sm:w-full";
+  const box = "min-w-32 text-center max-lg:w-full";
   return href ? (
     <Going href={href} className={cn(box, "record-go")}>
       {body}
@@ -119,8 +120,6 @@ function Lead({ label, value, share, href }: RecordLead) {
 }
 
 function FactItem({ label, value, icon, href, whole }: RecordFact) {
-  // Cut to one line, unless asked not to be; the whole value under the pointer.
-  const title = typeof value === "string" ? value : undefined;
   return (
     <div className={cn("flex min-w-0 items-center gap-3", whole && "max-sm:col-span-full")}>
       <span
@@ -131,19 +130,13 @@ function FactItem({ label, value, icon, href, whole }: RecordFact) {
       </span>
       <div className="min-w-0">
         <dt className="text-xs text-text-muted">{label}</dt>
-        <dd
-          className={cn(
-            "tabular text-sm font-semibold text-text",
-            whole ? "wrap-anywhere" : "truncate",
-          )}
-          title={title}
-        >
+        <dd className="tabular text-sm leading-snug font-semibold wrap-anywhere text-text">
           {href ? (
             <Going href={href} className="record-go">
-              {value}
+              {softBreak(value)}
             </Going>
           ) : (
-            value
+            softBreak(value)
           )}
         </dd>
       </div>

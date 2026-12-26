@@ -272,7 +272,7 @@ function LinkCard({ activity: a }: { activity: HrActivityDetail }) {
             </FactOf>
           </Facts>
           {link.url_path && (
-            <p className="mt-4 truncate rounded-md bg-bg-subtle px-3 py-2 text-xs">
+            <p className="mt-4 rounded-md bg-bg-subtle px-3 py-2 text-xs wrap-anywhere">
               <Mono>{link.url_path}</Mono>
             </p>
           )}

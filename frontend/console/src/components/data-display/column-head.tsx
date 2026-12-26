@@ -13,14 +13,13 @@ import { Th as PlainTh } from "@/components/ui/primitives";
 const WIDTHS: [RegExp, number][] = [
   [/^actions$/i, 13],
   [/^action$/i, 8.6],
-  [/ id$|^id$/i, 7.4],
+  [/ id$|^id$/i, 6.2],
+  [/^(purposes|subjects|declared|mapped|version)$/i, 6.2],
+  [/^data subject$|^email or mobile$|^contact$/i, 16],
   [/^reference$|sha-/i, 9.6],
   [/^internal name$/i, 9.4],
   [/^code$/i, 10],
-  [
-    /^version$|^type$|^person type$|^country$|^retention$|^purposes$|^subjects$|^declared$|^mapped$/i,
-    7,
-  ],
+  [/^type$|^person type$|^country$|^retention$/i, 7],
   [/^languages$|^active links$|^registrations$|^uses$|^rows$/i, 8.4],
   [/^(processors|hr pocs|templates|consents|people|answers|activities)$/i, 8.4],
   [/^falls due$/i, 9],
@@ -43,7 +42,7 @@ export function columnWidth(label: string): number {
 
 /**
  * The columns that give way when a list is short of room: names and long text,
- * which end in an ellipsis. A reference, a date, a state, a count or a button
+ * which take another line. A reference, a date, a state, a count or a button
  * keeps its whole width.
  */
 const LONG_TEXT =

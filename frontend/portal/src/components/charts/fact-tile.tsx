@@ -40,17 +40,17 @@ export function FactTile({
         >
           <Icon className="size-4" />
         </span>
-        <span className="min-w-0 flex-1 text-[0.8125rem] leading-tight font-medium text-text-muted">
+        <span className="min-w-0 flex-1 text-xs leading-tight font-medium text-text-muted">
           {name}
         </span>
         {href && (
           <ArrowUpRight
-            className="size-4 shrink-0 text-accent-text opacity-0 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="size-4 shrink-0 text-accent-text opacity-0 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:hidden"
             aria-hidden="true"
           />
         )}
       </span>
-      <span className="tabular mt-2.5 block text-[1.875rem] leading-none font-bold tracking-tight text-text">
+      <span className="tabular mt-2.5 block text-4xl leading-none font-bold tracking-tight text-text">
         {value}
       </span>
       {hint && (

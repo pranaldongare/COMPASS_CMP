@@ -126,7 +126,7 @@ function ApprovalsPageView() {
             codeWidth={7.5}
             line={humanise(a.approval_type)}
             lineWidth={[6, 9]}
-            cols={[[9, 19], [0, 8], 8.75, 9.75]}
+            cols={[[9, 19.8], [0, 8.5], 8.75, 9.75]}
             endWidth={5.75}
             details={[
               ["Type", humanise(a.approval_type)],
@@ -160,7 +160,7 @@ function ApprovalsPageView() {
               label={`Uploaded ${formatDateTime(a.uploaded_at)}`}
               both="wide"
             />
-            <Fact label="Proof SHA-256" wide>
+            <Fact label="Proof SHA-256">
               <Mono>{shortHash(a.proof_file_hash)}</Mono>
             </Fact>
             <StateFact label="Project status">

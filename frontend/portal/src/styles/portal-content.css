@@ -274,8 +274,8 @@
 /* =================================================================== type */
 
 /* The scale in portal-theme.css, given to Tailwind's steps, so a component's
-   `text-sm` is the sidebar's and the tables' size. On the 15px root: 22 for a
-   name, 17 for a greeting, 14 for a heading, 13 to read and 12 beside it. */
+   `text-sm` is the sidebar's and the tables' size. On the 15px root: 28 for a
+   figure, 22 for a name, 17 for a greeting, 14 for a heading, 13 to read and 12 beside it. */
 html:has(.portal-frame) {
   --text-2xs: var(--f-small);
   --text-2xs--line-height: 1.15rem;
@@ -293,6 +293,8 @@ html:has(.portal-frame) {
   --text-2xl--line-height: 1.8667rem;
   --text-3xl: var(--f-page);
   --text-3xl--line-height: 1.8667rem;
+  --text-4xl: var(--f-figure);
+  --text-4xl--line-height: 2.2667rem;
 }
 /* Words stand as the face spaces them, in the case they are written in: a
    label is told by its weight, not by capitals. What is typed in capitals -
@@ -572,6 +574,56 @@ html:has(.portal-frame) {
   [role="tablist"].tabs-line.border-b
   > [role="tab"][aria-selected="true"]::after {
   background: var(--accent);
+}
+
+/* As many as a record can have must fit the page. A small laptop: closer, and past
+   six of them without their icons. */
+@media (min-width: 64rem) and (max-width: 84.99rem) {
+  .portal-sheet [role="tablist"].tabs-line.border-b:has(> [role="tab"]:nth-child(6)) {
+    gap: 1rem;
+  }
+}
+@media (min-width: 64rem) and (max-width: 77.99rem) {
+  .portal-sheet [role="tablist"].tabs-line.border-b:has(> [role="tab"]:nth-child(7)) {
+    gap: 0.8125rem;
+
+    & > [role="tab"] {
+      font-size: var(--f-text);
+    }
+    & > [role="tab"] > svg {
+      display: none;
+    }
+  }
+}
+/* A tablet or a phone: small pills that take a second line. Nothing is left
+   behind an edge to be found by dragging. */
+@media (max-width: 63.99rem) {
+  .portal-sheet [role="tablist"].tabs-line.border-b {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 0.4375rem;
+    border-bottom: 0;
+  }
+  .portal-sheet [role="tablist"].tabs-line.border-b > [role="tab"],
+  .portal-sheet
+    [role="tablist"].tabs-line.border-b
+    > [role="tab"]:not([aria-selected="true"], :disabled):hover {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    padding: 0.375rem 0.8125rem;
+    font-size: var(--f-text);
+  }
+  .portal-sheet [role="tablist"].tabs-line.border-b > [role="tab"][aria-selected="true"] {
+    border-color: transparent;
+    background: var(--btn-fill);
+    color: var(--btn-on);
+  }
+  .portal-sheet
+    [role="tablist"].tabs-line.border-b
+    > [role="tab"][aria-selected="true"]::after {
+    background: none;
+  }
 }
 
 /* A switch of two or three, on a chart: the same shape, quieter. */

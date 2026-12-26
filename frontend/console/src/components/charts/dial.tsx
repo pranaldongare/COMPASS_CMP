@@ -47,7 +47,7 @@ export function Dial({
           />
         ))}
       </svg>
-      <p className="absolute inset-x-0 bottom-0 text-center text-[1.875rem] leading-none font-bold text-text">
+      <p className="absolute inset-x-0 bottom-0 text-center text-4xl leading-none font-bold text-text">
         {value}
       </p>
     </div>

@@ -72,7 +72,7 @@ export function Dumbbells({
           const [low, high] = [Math.min(p.from, p.to), Math.max(p.from, p.to)];
           const row = (
             <>
-              <span className="truncate text-xs text-text">{p.name}</span>
+              <span className="text-xs leading-tight text-text">{p.name}</span>
               <span aria-hidden="true" className="relative mx-2 h-6">
                 <span className="absolute inset-x-0 top-1/2 h-px bg-[var(--viz-grid)]" />
                 <span

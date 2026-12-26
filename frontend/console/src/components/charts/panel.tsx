@@ -67,7 +67,7 @@ export function ChartPanel({
             </h2>
             {answer && (
               <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
-                <span className="tabular text-[1.375rem] leading-none font-bold tracking-tight text-text">
+                <span className="tabular text-2xl leading-none font-bold tracking-tight text-text">
                   {answer.value}
                 </span>
                 <span className="text-xs text-text-muted">{answer.words}</span>
@@ -102,7 +102,7 @@ export function ChartChoice<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex rounded-full bg-bg-inset p-0.5"
+      className="flex max-w-full flex-wrap rounded-[0.875rem] bg-bg-inset p-0.5"
     >
       {options.map(({ value: option, name, icon: Icon }) => (
         <button

@@ -31,6 +31,7 @@ import { ChartPanel, FactTile, MonthColumns, number, PRESS } from "@/components/
 import { distinctSentence } from "@/components/data-display/audit-detail";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Skeleton } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { StatusBadge } from "@/components/ui/status";
 import {
   activityByMonth,
@@ -218,7 +219,7 @@ export default function HomePage() {
         <ChartPanel
           icon={ShieldCheck}
           title="What you allow"
-          className="lg:col-span-4"
+          className="lg:col-span-5 xl:col-span-4"
           order={4}
         >
           {consents.isLoading ? (
@@ -243,7 +244,7 @@ export default function HomePage() {
                 }
               : undefined
           }
-          className="lg:col-span-8"
+          className="lg:col-span-7 xl:col-span-8"
           order={6}
         >
           {updates.isLoading ? (
@@ -411,7 +412,6 @@ function Row({
   icon: Icon,
   name,
   note,
-  whole = false,
   end,
 }: {
   href: string;
@@ -419,8 +419,6 @@ function Row({
   name: string;
   /** Its reference, under the name. */
   note?: string;
-  /** The name in full, on as many lines as it needs. */
-  whole?: boolean;
   end: React.ReactNode;
 }) {
   return (
@@ -428,7 +426,7 @@ function Row({
       <Link
         href={href}
         className={cn(
-          "group flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 text-[0.8125rem] transition-colors",
+          "group flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 text-xs transition-colors",
           PRESS,
         )}
       >
@@ -439,15 +437,10 @@ function Row({
           <Icon className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span
-            className={cn("block font-medium text-text", !whole && "truncate")}
-            title={whole ? undefined : name}
-          >
-            {name}
-          </span>
+          <span className="block leading-snug font-medium text-text">{name}</span>
           {note && (
-            <span className={cn("block text-xs text-text-muted", !whole && "truncate")}>
-              {note}
+            <span className="block text-xs wrap-anywhere text-text-muted">
+              {softBreak(note)}
             </span>
           )}
         </span>

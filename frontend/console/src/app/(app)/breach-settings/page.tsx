@@ -247,7 +247,7 @@ function BoardList({ settings }: { settings: BreachSettings }) {
               {settings.board_recipients.map((r) => (
                 <Tr key={r.recipient_uuid}>
                   <Td>{r.full_name ?? <span className="text-text-subtle">No name</span>}</Td>
-                  <Td className="text-sm break-all">{r.email}</Td>
+                  <Td className="text-sm wrap-anywhere">{r.email}</Td>
                   <Td className="text-sm">
                     {formatDateTime(r.added_at)}
                     {r.added_by_name && <span className="block text-xs text-text-subtle">{r.added_by_name}</span>}
@@ -377,7 +377,7 @@ function EscalationList({ settings }: { settings: BreachSettings }) {
               {settings.escalation_recipients.map((r) => (
                 <Tr key={r.recipient_uuid}>
                   <Td>{r.full_name ?? <span className="text-text-subtle">No name</span>}</Td>
-                  <Td className="text-sm break-all">{r.email}</Td>
+                  <Td className="text-sm wrap-anywhere">{r.email}</Td>
                   <Td className="text-sm">
                     {formatDateTime(r.added_at)}
                     {r.added_by_name && <span className="block text-xs text-text-subtle">{r.added_by_name}</span>}

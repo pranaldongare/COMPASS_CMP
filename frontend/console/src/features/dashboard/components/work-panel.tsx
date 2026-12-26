@@ -27,7 +27,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { type At, ChartPanel, number, PRESS } from "@/components/charts";
-import { Avatar, Card } from "@/components/ui/primitives";
+import { Avatar, Card, Select } from "@/components/ui/primitives";
 import {
   dueWords,
   howMany,
@@ -118,7 +118,29 @@ export function WorkPanel({
       {...at}
     >
       {kinds.length > 1 && (
-        <div role="group" aria-label="Kind of work" className="mb-2 flex flex-wrap gap-1.5">
+        // On a phone so many pills are half a screen: there they are one choice.
+        <Select
+          aria-label="Kind of work"
+          value={kind ?? ""}
+          onChange={(event) => {
+            onKind(event.target.value || null);
+            setOpen(false);
+          }}
+          className="mt-1 mb-2 font-semibold sm:hidden"
+        >
+          {pills.map((p) => (
+            <option key={p.key ?? "all"} value={p.key ?? ""}>
+              {p.name} ({p.count})
+            </option>
+          ))}
+        </Select>
+      )}
+      {kinds.length > 1 && (
+        <div
+          role="group"
+          aria-label="Kind of work"
+          className="mb-2 flex flex-wrap gap-1.5 max-sm:hidden"
+        >
           {pills.map((p) => (
             <button
               key={p.key ?? "all"}
@@ -193,12 +215,10 @@ function Row({ task: t }: { task: Task }) {
       <span
         className={cn("min-w-0", !t.todo && !t.code && "@lg:col-span-2 @2xl:col-span-3")}
       >
-        <span className="block truncate font-medium text-text" title={t.name}>
-          {t.name}
-        </span>
+        <span className="block leading-snug font-medium text-text">{t.name}</span>
         {/* Beside the name where there is a column for it. */}
         {(t.todo || t.code) && (
-          <span className="block truncate text-xs text-text-muted @lg:hidden">
+          <span className="block text-xs text-text-muted @lg:hidden">
             {t.todo || t.code}
           </span>
         )}
@@ -206,21 +226,15 @@ function Row({ task: t }: { task: Task }) {
       {(t.todo || t.code) && (
         <span
           className={cn(
-            "hidden min-w-0 truncate text-text-muted @lg:block",
+            "hidden min-w-0 leading-snug text-text-muted @lg:block",
             !t.code && "@2xl:col-span-2",
           )}
-          title={t.todo}
         >
           {t.todo}
         </span>
       )}
       {t.code && (
-        <span
-          className="tabular hidden truncate text-xs text-text-subtle @2xl:block"
-          title={t.code}
-        >
-          {t.code}
-        </span>
+        <span className="tabular hidden text-xs text-text-subtle @2xl:block">{t.code}</span>
       )}
       <span className="flex justify-end">
         {t.count !== null ? (
@@ -253,7 +267,7 @@ function Row({ task: t }: { task: Task }) {
     </>
   );
   const row =
-    "group grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-3 rounded-xl px-2 py-1.5 text-[0.8125rem] @lg:grid-cols-[2rem_minmax(0,1.15fr)_minmax(0,1fr)_auto_1rem] @2xl:grid-cols-[2rem_minmax(0,1.3fr)_minmax(0,1fr)_7.5rem_6rem_1rem]";
+    "group grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-3 rounded-xl px-2 py-1.5 text-xs @lg:grid-cols-[2rem_minmax(0,1.15fr)_minmax(0,1fr)_auto_1rem] @2xl:grid-cols-[2rem_minmax(0,1.3fr)_minmax(0,1fr)_7.5rem_6rem_1rem]";
   return (
     <li className="border-b border-border/60 last:border-b-0">
       {t.href ? (

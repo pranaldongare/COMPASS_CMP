@@ -28,7 +28,7 @@ export function FigureLink({
       className="group flex h-full items-center gap-2 rounded-xl border border-border px-3.5 py-3 transition-colors hover:border-accent-border hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-[var(--accent-border)] focus-visible:outline-none"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-xs text-text-muted" title={name}>
+        <span className="block text-xs leading-tight text-text-muted" title={name}>
           {name}
         </span>
         <span className="mt-1 flex flex-wrap items-baseline gap-x-2">

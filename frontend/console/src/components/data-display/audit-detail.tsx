@@ -180,8 +180,10 @@ export function EntityRef({ entry }: { entry: AuditEntry }) {
 
   const body = (
     <>
-      {entry.entity_noun && <span className="text-text-subtle">{entry.entity_noun}:</span>}
-      <span className="truncate">{entityLabel(entry)}</span>
+      {entry.entity_noun && (
+        <span className="shrink-0 text-text-subtle">{entry.entity_noun}:</span>
+      )}
+      <span className="min-w-0 overflow-hidden text-ellipsis">{entityLabel(entry)}</span>
       {entry.entity_href && (
         <ArrowUpRight
           className="size-3.5 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"

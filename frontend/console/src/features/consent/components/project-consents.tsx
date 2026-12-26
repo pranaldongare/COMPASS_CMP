@@ -18,6 +18,7 @@ import { FilterBar, FilterSelect } from "@/components/data-display/resource-list
 import { Th } from "@/components/data-display/column-head";
 import { Nothing, Section, SectionLink } from "@/components/layout/record-body";
 import { Alert, Skeleton, Table, Td, Tr } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { StatusBadge } from "@/components/ui/status";
 import { useConsents } from "@/features/consent/queries";
 import type { Uuid } from "@/types";
@@ -120,7 +121,7 @@ export function ProjectConsents({
                       {c.subject_name}
                     </Link>
                     <p className="mt-0.5 text-xs text-text-subtle">
-                      {c.subject_email ?? c.subject_mobile}
+                      {softBreak(c.subject_email ?? c.subject_mobile)}
                     </p>
                   </Td>
                   <Td className="tabular whitespace-nowrap text-text-muted">

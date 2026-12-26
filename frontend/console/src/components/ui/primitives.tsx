@@ -15,6 +15,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { softBreak } from "@/components/ui/soft-break";
 import { cn } from "@/lib/format";
 
 /* ==================================================================== Button */
@@ -423,12 +424,18 @@ export function Th({ className, ...props }: React.ThHTMLAttributes<HTMLTableCell
   );
 }
 
-export function Td({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
+export function Td({
+  className,
+  children,
+  ...props
+}: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
       className={cn("px-3.5 py-4 border-b border-border/70 align-middle", className)}
       {...props}
-    />
+    >
+      {softBreak(children)}
+    </td>
   );
 }
 
@@ -464,7 +471,7 @@ export function DescriptionItem({
   return (
     <>
       <dt className="text-sm text-text-muted">{term}</dt>
-      <dd className="text-sm text-text break-words">{children}</dd>
+      <dd className="text-sm text-text wrap-anywhere">{softBreak(children)}</dd>
     </>
   );
 }
@@ -501,7 +508,7 @@ export function Avatar({ name, size = "md", className }: { name: string; size?: 
       aria-hidden="true"
       className={cn(
         "inline-grid shrink-0 place-items-center rounded-full font-semibold",
-        size === "sm" ? "size-6 text-[0.625rem]" : "size-8 text-xs",
+        size === "sm" ? "size-6 text-[length:var(--f-mark)]" : "size-8 text-xs",
         tone,
         className,
       )}
@@ -538,11 +545,17 @@ export function PersonCell({
 
 /* ================================================================= Monospace */
 /** For hashes, uuids and tokens: things that are compared character by character. */
-export function Mono({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+export function Mono({
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      className={cn("font-mono text-xs text-text-muted break-all", className)}
+      className={cn("font-mono text-xs text-text-muted wrap-anywhere", className)}
       {...props}
-    />
+    >
+      {softBreak(children)}
+    </span>
   );
 }

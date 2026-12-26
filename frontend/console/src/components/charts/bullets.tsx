@@ -86,7 +86,7 @@ export function Bullets({
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline gap-2 text-xs">
-                <span className="min-w-0 flex-1 truncate text-text">{r.name}</span>
+                <span className="min-w-0 flex-1 leading-tight text-text">{r.name}</span>
                 {r.aim && (
                   <span className="shrink-0 text-2xs text-text-subtle">{r.aim}</span>
                 )}

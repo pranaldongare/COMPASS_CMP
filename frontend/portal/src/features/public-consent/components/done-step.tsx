@@ -37,7 +37,7 @@ export function DoneStep({ receipt }: { receipt: { uuid: string; declined: boole
       </p>
       <p className="text-xs">
         Your reference:{" "}
-        <Mono className="font-semibold break-all text-text">{receipt.uuid}</Mono>
+        <Mono className="font-semibold wrap-anywhere text-text">{receipt.uuid}</Mono>
       </p>
     </PublicMessage>
   );

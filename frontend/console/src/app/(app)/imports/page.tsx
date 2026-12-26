@@ -108,6 +108,7 @@ export default function ImportsPage() {
             code={b.source_code}
             codeWidth={7.5}
             line={b.project_name && b.file_name}
+            nameWidth={14.5}
             lineWidth={12}
             cols={[9, 6.5, [9.25, 12]]}
             details={[

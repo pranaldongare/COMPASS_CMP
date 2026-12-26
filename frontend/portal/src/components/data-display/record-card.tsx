@@ -16,15 +16,14 @@ import { ChevronDown, ExternalLink, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+import { fitLine, leastOf, type Room, roomAt } from "@/components/data-display/record-fit";
+import { softBreak } from "@/components/ui/soft-break";
 import { formatDateTime, formatRelative } from "@/lib/format";
 
 /** A name and its value in the open part. Nothing to show is said too, so the
  *  columns hold. `wide` is for a sentence: it takes the whole width, and no line at
  *  all where there is none. */
 export type Detail = readonly [name: string, value: React.ReactNode, wide?: "wide"];
-
-/** Room in rem: on a laptop, and on a wide screen. 0 is not shown there. */
-type Room = number | [laptop: number, wide: number];
 
 export function RecordCard({
   icon: Icon,
@@ -37,7 +36,9 @@ export function RecordCard({
   flags,
   line,
   lineWidth = 0,
+  lineLeast,
   cols,
+  yields,
   end,
   endWidth = 0,
   details,
@@ -61,8 +62,13 @@ export function RecordCard({
   flags?: React.ReactNode;
   line?: React.ReactNode;
   lineWidth?: Room;
+  /** What it is worth showing in, where that is not three fifths of it: a whole
+   *  address, for one. */
+  lineLeast?: number;
   /** The most each fact may take, in order. */
   cols: Room[];
+  /** Which facts leave a narrow line first (record-fit.ts). */
+  yields?: number[];
   /** The line's buttons, and the room they always have. */
   end?: React.ReactNode;
   endWidth?: number;
@@ -75,17 +81,32 @@ export function RecordCard({
 }) {
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
-  const room = [codeWidth, lineWidth, ...cols];
+  const facts = React.Children.toArray(children);
+  const state = facts
+    .map((f) => React.isValidElement(f) && f.type === StateFact)
+    .lastIndexOf(true);
+  const from = fitLine({
+    name: nameWidth,
+    code: codeWidth,
+    line: lineWidth,
+    lineLeast,
+    facts: cols,
+    end: endWidth,
+    state,
+    yields,
+  });
   return (
     <article className="rec" data-late={late || undefined} data-open={open || undefined}>
       <div
         className="rec-row"
         style={
           {
+            "--name": `${nameWidth}rem`,
             "--code": `${codeWidth}rem`,
+            "--line": `${roomAt(lineWidth, 0)}rem`,
+            "--line-least": `${leastOf(roomAt(lineWidth, 0), lineLeast)}rem`,
+            "--line-wide": `${roomAt(lineWidth, 1)}rem`,
             "--end": `${endWidth}rem`,
-            "--cols": columns(nameWidth, room, endWidth, 0),
-            "--cols-wide": columns(nameWidth, room, endWidth, 1),
           } as React.CSSProperties
         }
       >
@@ -106,17 +127,36 @@ export function RecordCard({
           </div>
           {codeWidth > 0 && (
             <div className="rec-line">
-              <span className="rec-ref">{code}</span>
+              <span className="rec-ref" data-from={from.code}>
+                {code}
+              </span>
               {lineWidth !== 0 && (
-                <span className="rec-more">
+                <span className="rec-more" data-from={from.line}>
                   {flags}
-                  {line && <span className="rec-text">{line}</span>}
+                  {line && <span className="rec-text">{softBreak(line)}</span>}
                 </span>
               )}
             </div>
           )}
         </div>
-        <div className="rec-facts">{children}</div>
+        <div className="rec-facts">
+          {facts.map((fact, i) => (
+            <div
+              key={i}
+              className="rec-cell"
+              data-from={from.facts[i]}
+              data-state={i === state || undefined}
+              style={
+                {
+                  "--w": `${roomAt(cols[i] ?? 8, 0)}rem`,
+                  "--w-wide": `${roomAt(cols[i] ?? 8, 1)}rem`,
+                } as React.CSSProperties
+              }
+            >
+              {fact}
+            </div>
+          ))}
+        </div>
         {endWidth > 0 && <div className="rec-end">{end}</div>}
         <div className="rec-tail">
           {/* Stretched over the whole line in CSS; a link or a button on the
@@ -162,26 +202,6 @@ export function RecordCard({
       )}
     </article>
   );
-}
-
-function at(width: Room, screen: 0 | 1): number {
-  return typeof width === "number" ? width : width[screen];
-}
-
-/** The tracks of one line. The name stands in one with the mark before it, and it
- *  and the buttons never give way; room that is left goes between them all
- *  (portal-list.css). */
-function columns(name: number, room: Room[], end: number, screen: 0 | 1): string {
-  const named = (rem: number) => `calc(var(--mark) + var(--gap) + ${rem}rem)`;
-  return [
-    screen === 0 ? named(name) : `minmax(${named(name)}, ${named(name + 8)})`,
-    ...room
-      .map((width) => at(width, screen))
-      .filter((width) => width > 0)
-      .map((width) => `minmax(0, ${width}rem)`),
-    ...(end > 0 ? [`${end}rem`] : []),
-    "var(--tail)",
-  ].join(" ");
 }
 
 /** A moment in the open part: when, and how long ago. */

@@ -315,7 +315,7 @@ export function BreachContacts({ breach }: { breach: Breach }) {
             {rows.map((c) => (
               <Tr key={c.contact_uuid}>
                 <Td>{c.full_name ?? <span className="text-text-subtle">No name</span>}</Td>
-                <Td className="text-sm break-all">{c.email ?? "—"}</Td>
+                <Td className="text-sm wrap-anywhere">{c.email ?? "—"}</Td>
                 <Td className="text-sm whitespace-nowrap">{c.mobile ?? "—"}</Td>
                 <Td className="text-sm">
                   <Badge tone="neutral">

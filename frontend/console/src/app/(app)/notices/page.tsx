@@ -132,10 +132,10 @@ function NoticesPageView() {
               )
             }
             code={n.notice_code}
-            codeWidth={14.5}
+            codeWidth={14.9}
             line={`Version ${n.version}`}
             lineWidth={[7, 11.5]}
-            cols={[12, 6, [9.5, 12]]}
+            cols={[11.5, 6.5, [9.4, 12]]}
             details={[
               ["Notice code", n.notice_code],
               ["Version", n.version],

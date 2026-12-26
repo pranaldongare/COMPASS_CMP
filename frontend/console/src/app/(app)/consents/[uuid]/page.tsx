@@ -61,6 +61,7 @@ import { RecordHeader } from "@/components/layout/record-header";
 
 import { Th } from "@/components/data-display/column-head";
 import { Alert, Badge, Skeleton, Table, Td, Tr } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { StatusBadge } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
 import { useConsent, useConsentAssets, useConsentGrants } from "@/features/consent";
@@ -258,7 +259,7 @@ export default function ConsentDetailPage() {
           <Section icon={UserRound} title="Data subject">
             <Facts columns={3}>
               <FactOf icon={Mail} label="Email">
-                {record.subject_email}
+                {softBreak(record.subject_email)}
               </FactOf>
               <FactOf icon={Phone} label="Mobile">
                 {record.subject_mobile ?? "—"}

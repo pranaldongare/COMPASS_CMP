@@ -40,6 +40,7 @@ import {
   Textarea,
 } from "@/components/ui/primitives";
 import { ShortLabel } from "@/components/ui/short-label";
+import { softBreak } from "@/components/ui/soft-break";
 import {
   claimIncidentReport,
   dismissIncidentReport,
@@ -136,7 +137,7 @@ function ReportDialog({
             <DescriptionItem term="Reported by">
               {report.reporter_name}
               <span className="block text-xs text-text-subtle">
-                {report.reporter_email}
+                {softBreak(report.reporter_email)}
               </span>
             </DescriptionItem>
             <DescriptionItem term="Arrived">

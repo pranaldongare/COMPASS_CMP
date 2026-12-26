@@ -54,10 +54,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 /** Mirrors the real shell's geometry so nothing jumps when it resolves:
- *  the sidebar down the left, the page beside it, and a phone's bar. */
+ *  the sidebar down the left, the page beside it, and on a phone or a
+ *  tablet the places of its bars. */
 function ShellSkeleton() {
   return (
     <div className="portal-frame flex min-h-dvh">
+      <div className="device-nav" />
       <div className="portal-rail hidden w-[13.25rem] shrink-0 space-y-2 px-2.5 pt-4 lg:block">
         <div className="rail-wait mb-6 h-9 w-40 rounded-full" />
         {Array.from({ length: 5 }).map((_, i) => (
@@ -65,13 +67,13 @@ function ShellSkeleton() {
         ))}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="portal-bar flex h-14 items-center gap-3 border-b px-4 lg:hidden">
+        <div className="portal-bar flex h-14 items-center gap-3 border-b px-4 md:hidden">
           <Skeleton className="h-8 w-32 rounded-lg" />
           <Skeleton className="ml-auto size-9 rounded-full" />
         </div>
         <div className="space-y-4 px-4 pt-5">
           <Skeleton className="h-8 w-56" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-28 rounded-xl" />
             ))}

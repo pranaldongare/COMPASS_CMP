@@ -31,6 +31,7 @@ import {
   Input,
   Skeleton,
 } from "@/components/ui/primitives";
+import { softBreak } from "@/components/ui/soft-break";
 import { StatusBadge } from "@/components/ui/status";
 import { ApiError } from "@/lib/errors";
 import {
@@ -334,8 +335,10 @@ function ContactRow({
           <p className="text-xs font-medium text-text-muted">{label}</p>
           {/* A long address wraps inside its box rather than running under the
               buttons, where on a phone it caught the tap meant for them. */}
-          <p className="text-sm font-semibold break-all">
-            {value ?? <span className="font-normal text-text-muted">None given</span>}
+          <p className="text-sm font-semibold wrap-anywhere">
+            {softBreak(value) ?? (
+              <span className="font-normal text-text-muted">None given</span>
+            )}
           </p>
           {hint && <p className="mt-0.5 max-w-prose text-xs text-text-subtle">{hint}</p>}
         </div>

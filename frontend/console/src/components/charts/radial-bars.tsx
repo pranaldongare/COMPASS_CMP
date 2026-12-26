@@ -85,7 +85,7 @@ export function RadialBars({
         {rows.map((r) => {
           const row = (
             <>
-              <span className="min-w-0 flex-1 truncate text-text">{r.name}</span>
+              <span className="min-w-0 flex-1 leading-tight text-text">{r.name}</span>
               <span className="tabular font-semibold text-text">{number(r.count)}</span>
             </>
           );

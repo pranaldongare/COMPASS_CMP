@@ -13,8 +13,10 @@
  *   a green pill. It has one width and every group open: nothing folds;
  * - no top bar: the page starts at the top of the window, with three round
  *   buttons in its corner - help, notifications, the account. Ctrl K still
- *   opens the command palette. A phone keeps a slim bar, for the button that
- *   opens the sidebar as a drawer;
+ *   opens the command palette. A phone has them in a slim bar;
+ * - on a phone and a tablet the pages used most stay in sight, at the foot or
+ *   down the side, and the sidebar opens from there (device-nav.tsx and
+ *   styles/devices.css, 2026-12-26);
  * - the **page** beside it, on a pale green ground: its name at the
  *   top left, level with the corner's buttons, with a disc before it, or on
  *   a record the way back. No path is shown (2026-12-24, the user's order).
@@ -26,7 +28,7 @@
  */
 "use client";
 
-import { ArrowLeft, Bell, CircleHelp, Menu, X } from "lucide-react";
+import { ArrowLeft, Bell, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
@@ -38,11 +40,13 @@ import {
   rememberVisit,
   useCommandPaletteShortcut,
 } from "@/components/layout/command-palette";
+import { DeviceNav, DEVICE_NAV_MOST } from "@/components/layout/device-nav";
 import {
   destinationOf,
   labelFor,
   locate,
   sectionsFor,
+  shortLabelFor,
   sidebarFor,
   type NavSection,
 } from "@/components/layout/nav";
@@ -91,17 +95,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (hereHref) rememberVisit(hereHref);
   }, [hereHref]);
 
+  const sidebar = sidebarFor(me);
   return (
     <div className="console-frame flex min-h-dvh">
+      <DeviceNav
+        items={sidebar
+          .flatMap((section) => section.items)
+          .slice(0, DEVICE_NAV_MOST)
+          .map((item) => ({
+            href: item.href,
+            label: shortLabelFor(item, me?.role),
+            icon: item.icon,
+            badge: badgeOf(item.key),
+          }))}
+        pathname={pathname}
+        mark={<Mark />}
+        menuOpen={mobileOpen}
+        onMenu={() => setMobileOpen(!mobileOpen)}
+      />
       <Sidebar
-        sections={sidebarFor(me)}
+        sections={sidebar}
         pathname={pathname}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
       />
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <PhoneBar mobileOpen={mobileOpen} onDrawer={() => setMobileOpen(!mobileOpen)} />
+        <PhoneBar />
         <CornerTools />
 
         {/* Inert under the open drawer: not reachable by Tab, not read out. */}
@@ -194,7 +214,7 @@ function BellLink({ className }: { className: string }) {
  */
 function CornerTools() {
   return (
-    <header className="no-print pointer-events-none absolute inset-x-0 top-0 z-20 hidden lg:block">
+    <header className="no-print pointer-events-none absolute inset-x-0 top-0 z-20 hidden md:block">
       <div className="flex w-full justify-end px-4 pt-3">
         <div className="corner-tools pointer-events-auto flex items-center gap-2">
           <Tooltip content="Help manual" side="bottom">
@@ -214,22 +234,15 @@ function CornerTools() {
 const barButton =
   "bar-btn relative inline-grid size-9 shrink-0 place-items-center rounded-lg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]";
 
-/** Below lg only, where the sidebar is a drawer and needs a button. */
-function PhoneBar({ mobileOpen, onDrawer }: { mobileOpen: boolean; onDrawer: () => void }) {
+/** A phone's only: the product, and what the page's corner has elsewhere. */
+function PhoneBar() {
   return (
-    <header className="console-bar no-print sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b px-3 sm:px-4 lg:hidden">
-      <button
-        type="button"
-        className={barButton}
-        onClick={onDrawer}
-        aria-expanded={mobileOpen}
-        aria-controls="sidebar-nav"
-        aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-      >
-        {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-      </button>
+    <header className="console-bar no-print sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b px-3 sm:px-4 md:hidden">
       <Lockup />
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        <Link href="/help" aria-label="Help manual" className={barButton}>
+          <CircleHelp className="size-[1.125rem]" />
+        </Link>
         <BellLink className={barButton} />
         <AccountMenu />
       </div>
@@ -267,7 +280,7 @@ function Sidebar({
           because the menu button and Escape already do the job. */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-14 z-20 bg-[rgb(20_80_52/0.42)] lg:hidden"
+          className="app-shade fixed inset-0 z-20 bg-[rgb(20_80_52/0.42)] lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -279,9 +292,7 @@ function Sidebar({
         className={cn(
           "console-rail no-print shrink-0 flex-col",
           "lg:sticky lg:top-0 lg:z-20 lg:h-dvh lg:w-[13.25rem]",
-          mobileOpen
-            ? "fixed top-14 bottom-0 left-0 z-20 flex w-[17rem] shadow-[var(--shadow-pop)]"
-            : "hidden lg:flex",
+          mobileOpen ? "app-drawer flex" : "hidden lg:flex",
         )}
       >
         <div className="hidden px-2.5 pt-3.5 pb-4 lg:block">
@@ -315,8 +326,7 @@ function Sidebar({
                       <span className="min-w-0 flex-1 truncate" title={label}>
                         {label}
                       </span>
-                      {item.key === "tickets" && <TicketsBadge />}
-                      {item.key === "requests" && <RequestsBadge />}
+                      {badgeOf(item.key)}
                     </Link>
                   </li>
                 );
@@ -408,7 +418,7 @@ export function PageHeader({
   );
 
   return (
-    <div className="page-head mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pr-40">
+    <div className="page-head mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-3 md:pr-40">
       <div className="min-w-0">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <div className="head-name">
@@ -440,6 +450,13 @@ export function PageHeader({
       {own && slot ? createPortal(buttons, slot) : buttons}
     </div>
   );
+}
+
+/** What waits at a destination, beside its name or over its icon. */
+function badgeOf(key: string): React.ReactNode {
+  if (key === "tickets") return <TicketsBadge />;
+  if (key === "requests") return <RequestsBadge />;
+  return null;
 }
 
 /**

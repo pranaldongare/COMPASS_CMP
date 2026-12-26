@@ -136,7 +136,7 @@ function PurposesPageView() {
             href={`/purposes/${p.purpose_uuid}`}
             code={p.purpose_code}
             codeWidth={8.5}
-            cols={[[9, 17], [7.5, 14], 6, 6]}
+            cols={[[9, 17], [7.5, 14], 8.4, 6]}
             endWidth={canWrite ? 4.2 : 0}
             details={[
               ["What it is for", p.description, "wide"],

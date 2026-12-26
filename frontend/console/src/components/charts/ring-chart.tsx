@@ -113,7 +113,7 @@ export function RingChart({
                 className="size-2.5 shrink-0 rounded-full"
                 style={{ background: slotColor(r.slot) }}
               />
-              <span className="min-w-0 flex-1 truncate text-text">{r.name}</span>
+              <span className="min-w-0 flex-1 leading-tight text-text">{r.name}</span>
               <span className="tabular font-semibold text-text">{number(r.count)}</span>
               <span className="tabular w-8 text-right text-text-muted">
                 {percent(r.count, total)}
