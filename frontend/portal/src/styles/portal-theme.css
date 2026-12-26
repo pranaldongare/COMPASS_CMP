@@ -2,7 +2,7 @@
    Portal theme (2026-12-25)
 
    The staff console's look, for the people whose data it is about, layered over
-   the shared tokens in `themes.css`: the light green sidebar, the round buttons
+   the shared tokens in `themes.css`: the light blue sidebar, the round buttons
    in the page's top right corner with the account card, the phone's bar, the
    page headings and the sign-in pages. What is inside a page is dressed by
    portal-content.css, and this portal's own pages by portal-pages.css.
@@ -15,7 +15,7 @@
    The frame's look follows the reference the user named, with our own name,
    words and drawings: solid round icon discs. One face throughout: Figtree.
 
-   The colour is green everywhere (2026-12-24): the sidebar's own values are
+   The colour is blue everywhere (2026-12-24): the sidebar's own values are
    here, every page's, the sign-in ones included, in portal-content.css.
    Unlayered rules here outrank Tailwind's utilities.
    =========================================================================== */
@@ -46,12 +46,12 @@
   --ctl-h: 2.2667rem;
   --ctl-h-row: 1.8667rem;
 
-  /* The sidebar and the account card: light green (2026-12-24, the user's
+  /* The sidebar and the account card: light blue (2026-12-24, the user's
      order). Change it here alone; dark has its own, below. */
-  --rail-top: #d6f1e0;
-  --rail-end: #c1e8d0;
+  --rail-top: #dfe8fe;
+  --rail-end: #c8d8fb;
   --rail-glow: rgb(255 255 255 / 0.45);
-  /* Its words are the page's: the text, and a heading's green for its groups. */
+  /* Its words are the page's: the text, and a heading's blue for its groups. */
   --rail-name: var(--text);
   --rail-text: var(--text);
   --rail-label: var(--title);
@@ -59,31 +59,33 @@
   --rail-disc-ink: var(--accent-text);
   --rail-hover: rgb(255 255 255 / 0.6);
   /* The page you are on, the product's mark, the account and every main button
-     (`--btn`, portal-content.css): one fresh green with white on it. */
-  --rail-mark: #429e6a;
-  --rail-mark-2: #429e6a;
+     (`--btn`, portal-content.css): one blue with white on it. */
+  --rail-mark: #1428a0;
+  --rail-mark-2: #1428a0;
   --rail-on: #ffffff;
-  --rail-ring: rgb(23 130 74 / 0.32);
-  --rail-focus: #246940;
+  --rail-ring: rgb(20 40 160 / 0.32);
+  --rail-focus: #1428a0;
 
-  /* The names of things - a page, a record, a person greeted: green, not the
+  /* The names of things - a page, a record, a person greeted: blue, not the
      near-black of the text. On the sign-in pages the last word is fresher. */
-  --title: #1f7046;
-  --title-end: #389561;
+  --title: #1428a0;
+  --title-end: #0f62dc;
 }
-/* The same green after dark, deeper, so the sidebar does not glare. */
+/* The same blue after dark, deeper, so the sidebar does not glare. */
 :root.dark {
   --rail-label: var(--title-end);
-  --rail-top: #1f4f3a;
-  --rail-end: #2b684b;
-  --rail-glow: rgb(52 211 133 / 0.14);
+  --rail-top: #1a2660;
+  --rail-mark: #3a5fe5;
+  --rail-mark-2: #3a5fe5;
+  --rail-end: #22317a;
+  --rail-glow: rgb(135 177 254 / 0.14);
   --rail-disc: rgb(255 255 255 / 0.12);
-  --rail-disc-ink: #c9f2db;
+  --rail-disc-ink: #dbe7fe;
   --rail-hover: rgb(255 255 255 / 0.1);
-  --rail-ring: rgb(52 190 120 / 0.4);
-  --rail-focus: #a6e6c3;
-  --title: #f5fcf7;
-  --title-end: #a8e9c5;
+  --rail-ring: rgb(98 154 255 / 0.4);
+  --rail-focus: #c0d6fe;
+  --title: #f8fafe;
+  --title-end: #c4d8fe;
 }
 
 /* The frame's elements: the sidebar, a phone's bar, the corner's buttons with
@@ -128,7 +130,7 @@
 .portal-bar {
   background: var(--surface);
   border-color: var(--border);
-  box-shadow: 0 2px 10px -6px rgb(11 51 32 / 0.22);
+  box-shadow: 0 2px 10px -6px rgb(9 21 72 / 0.22);
 }
 .bar-btn {
   color: var(--text-muted);
@@ -145,8 +147,8 @@
   }
 }
 
-/* The rail: light green, paler at its foot. Every destination has a round icon
-   disc; the page you are on is a green pill, its words and its disc white. */
+/* The rail: light blue, paler at its foot. Every destination has a round icon
+   disc; the page you are on is a blue pill, its words and its disc white. */
 .portal-rail {
   background:
     radial-gradient(130% 34% at 0% 100%, var(--rail-glow), transparent 72%),
@@ -208,7 +210,7 @@
   background: var(--btn-fill);
   color: var(--rail-on);
   font-weight: 700;
-  box-shadow: 0 6px 14px -10px rgb(6 60 32 / 0.55);
+  box-shadow: 0 6px 14px -10px rgb(9 21 92 / 0.55);
 }
 .portal-nav-item[aria-current="page"] .nav-disc {
   background: #ffffff;
@@ -238,7 +240,7 @@
   background: var(--surface);
   color: var(--accent-text);
   outline: none;
-  box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
+  box-shadow: 0 4px 12px -6px rgb(9 21 72 / 0.28);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -441,7 +443,7 @@
   border-radius: 999px;
   background: #ffffff;
   color: var(--on-white);
-  box-shadow: 0 1px 3px rgb(11 51 32 / 0.3);
+  box-shadow: 0 1px 3px rgb(9 21 72 / 0.3);
   transition: transform 220ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .account-switch svg {
@@ -614,7 +616,7 @@
   :is(.font-medium, .font-semibold) {
   font-weight: 700;
 }
-/* The headings inside a page take the same green. */
+/* The headings inside a page take the same blue. */
 .portal-sheet :is(h2, h3) {
   color: var(--title);
 }
@@ -643,7 +645,7 @@
   background: var(--surface);
   padding: 0.65rem;
   color: var(--accent-text);
-  box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
+  box-shadow: 0 4px 12px -6px rgb(9 21 72 / 0.28);
 }
 .head-back > a:hover > svg {
   border-color: var(--btn);
@@ -679,7 +681,7 @@
   gap: 0.75rem;
 }
 /* The page's own icon, and a record's in its card, drawn as the product's mark
-   is at the head of the sidebar: a solid green disc in a soft ring. */
+   is at the head of the sidebar: a solid blue disc in a soft ring. */
 .title-disc {
   width: 2.1333rem;
   height: 2.1333rem;
@@ -698,11 +700,11 @@
 .portal-auth :is(button, a).inline-flex.rounded-full.select-none {
   border-radius: 999px;
 }
-/* Primary: the green, with white words. */
+/* Primary: the blue, with white words. */
 .portal-auth .bg-linear-135.from-accent {
-  box-shadow: 0 1px 1px rgb(9 70 39 / 0.12);
+  box-shadow: 0 1px 1px rgb(12 26 104 / 0.12);
 }
-/* Secondary: white, outlined and lettered in green. */
+/* Secondary: white, outlined and lettered in blue. */
 .portal-auth :is(button, a).inline-flex.select-none.border.bg-surface {
   border-color: var(--accent-border);
   box-shadow: none;
@@ -728,7 +730,7 @@
 
 /* The sign-in frame (components/layout/portal-auth.tsx): a poster at the left, the
    form on white at the right. The fields' own look is the shared auth.css; here they
-   take the portal's green and shape. */
+   take the portal's blue and shape. */
 .portal-auth {
   color: var(--text);
   background: var(--surface);
@@ -795,10 +797,10 @@
 
 /* On a phone, where the poster is gone, its ground comes in from the top. */
 .auth-sheet {
-  background: radial-gradient(130% 18rem at 50% 0, #d9f3e4, transparent) var(--surface);
+  background: radial-gradient(130% 18rem at 50% 0, #dfeaff, transparent) var(--surface);
 }
 .dark .auth-sheet {
-  background: radial-gradient(130% 18rem at 50% 0, #2b684b, transparent) var(--surface);
+  background: radial-gradient(130% 18rem at 50% 0, #233c8b, transparent) var(--surface);
 }
 @media (min-width: 64rem) {
   .auth-sheet,
@@ -827,7 +829,7 @@
   flex: none;
   width: 4.5rem;
   height: 4.5rem;
-  filter: drop-shadow(0 0.625rem 0.5rem rgb(20 80 52 / 0.2));
+  filter: drop-shadow(0 0.625rem 0.5rem rgb(17 35 110 / 0.2));
 }
 .auth-head .sign-art {
   margin-block: -0.5rem;
@@ -878,7 +880,7 @@
   height: 100dvh;
   min-height: 35rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #e9f8ef 0%, #cdeeda 55%, #b4e4c8 100%);
+  background: linear-gradient(180deg, #edf3fe 0%, #d3e2ff 55%, #b4cefe 100%);
 }
 @media (min-width: 64rem) {
   .auth-ground {
@@ -897,23 +899,23 @@
   bottom: -22%;
   width: 105%;
   height: 52%;
-  background: linear-gradient(180deg, #a9dfc1, #8fd3ad 60%);
+  background: linear-gradient(180deg, #a5c4fd, #7dabfb 60%);
 }
 .auth-ground::after {
   bottom: -30%;
   left: -20%;
   width: 140%;
   height: 48%;
-  background: linear-gradient(180deg, #86cda5, #6dbf91 60%);
+  background: linear-gradient(180deg, #709ff3, #4e7fde 60%);
 }
 .dark .auth-ground {
-  background: linear-gradient(180deg, #1f4d39 0%, #265b43 55%, #2d6a4e 100%);
+  background: linear-gradient(180deg, #15255f 0%, #1d3174 55%, #253f8d 100%);
 }
 .dark .auth-ground::before {
-  background: linear-gradient(180deg, #34775a, #2d6a4e 60%);
+  background: linear-gradient(180deg, #345097, #253f8d 60%);
 }
 .dark .auth-ground::after {
-  background: linear-gradient(180deg, #3f8a67, #367a5a 60%);
+  background: linear-gradient(180deg, #3f64b6, #35539d 60%);
 }
 .auth-words {
   padding: var(--auth-top) 1.5rem 0;
@@ -951,10 +953,10 @@
   content: "";
   position: absolute;
   inset: 86% 11% -5%;
-  background: radial-gradient(closest-side, rgb(20 80 52 / 0.42), transparent);
+  background: radial-gradient(closest-side, rgb(17 35 110 / 0.42), transparent);
 }
 .dark .scene::after {
-  background: radial-gradient(closest-side, rgb(6 28 18 / 0.6), transparent);
+  background: radial-gradient(closest-side, rgb(4 8 29 / 0.6), transparent);
 }
 /* Everything leans a little after the pointer, the nearer the further. */
 .scene-part,
@@ -985,7 +987,7 @@
 }
 .scene-part[data-floats] {
   animation: scene-float 6s ease-in-out calc(var(--i) * -1.7s) infinite alternate;
-  filter: drop-shadow(0 1.25rem 1rem rgb(20 80 52 / 0.2));
+  filter: drop-shadow(0 1.25rem 1rem rgb(17 35 110 / 0.2));
 }
 @keyframes scene-float {
   from {
@@ -1015,7 +1017,7 @@
 }
 .scene-part[data-part="hand"] {
   transform-origin: 0 0;
-  filter: drop-shadow(0 0.75rem 0.5rem rgb(20 80 52 / 0.3));
+  filter: drop-shadow(0 0.75rem 0.5rem rgb(17 35 110 / 0.3));
   animation: scene-hand var(--lap) ease-in-out infinite;
 }
 @keyframes scene-hand {
@@ -1121,7 +1123,7 @@ main.portal-auth
   border: 1.5px solid var(--border-strong);
   border-radius: var(--auth-r);
   background: var(--surface);
-  box-shadow: 0 1px 2px rgb(20 80 52 / 0.05);
+  box-shadow: 0 1px 2px rgb(17 35 110 / 0.05);
   color: var(--text);
   font-size: 1rem;
   text-overflow: ellipsis;
@@ -1149,7 +1151,7 @@ main.portal-auth
   .auth-form
   input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(64 154 103 / 0.16);
+  box-shadow: 0 0 0 4px rgb(20 40 160 / 0.16);
   outline: none;
 }
 /* The browser's own fill would paint the box; keep ours. */
@@ -1160,7 +1162,7 @@ main.portal-auth
 .entry-input::-ms-reveal {
   display: none;
 }
-/* On a disc of its own, at the start of the field; green once she is in it. */
+/* On a disc of its own, at the start of the field; blue once she is in it. */
 .entry-icon {
   position: absolute;
   top: 0.4375rem;
@@ -1260,7 +1262,7 @@ main.portal-auth
 .otp:focus-within .otp-box[data-next] {
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 4px rgb(64 154 103 / 0.16);
+  box-shadow: 0 0 0 4px rgb(20 40 160 / 0.16);
 }
 /* The caret the unseen input cannot show. */
 .otp:focus-within .otp-box[data-next]:not([data-filled])::after {
@@ -1301,7 +1303,7 @@ main.portal-auth .auth-form button[type="submit"].inline-flex.select-none {
   background: linear-gradient(180deg, var(--grad-from), var(--btn) 55%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 14px 24px -12px rgb(35 110 68 / 0.6);
+    0 14px 24px -12px rgb(22 43 147 / 0.6);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -1323,7 +1325,7 @@ main.portal-auth
   border-radius: 999px;
   background: #ffffff;
   padding: calc((var(--auth-h) - 0.875rem) * 0.27);
-  color: #2f8355;
+  color: #1428a0;
   transition: transform 180ms ease;
 }
 .portal-auth .auth-form button[type="submit"]:hover:not(:disabled) .go {

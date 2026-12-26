@@ -1,5 +1,5 @@
 /** The ground a phone's profile stands on: hills, a house and its trees. A picture
- *  only, in the theme's greens (`.land` in styles/portal-phone.css). */
+ *  only, in the theme's blues (`.land` in styles/portal-phone.css). */
 export function Landscape() {
   return (
     <svg

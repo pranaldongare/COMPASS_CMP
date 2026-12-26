@@ -1,6 +1,6 @@
 /**
  * A heading in two colours: its opening words in the text colour, its last in
- * the fresher green - "Create your *account*". One word stays
+ * the fresher blue - "Create your *account*". One word stays
  * whole. Only for the portal's own headings: a record's name is somebody's
  * data and is never cut in two.
  */
@@ -9,7 +9,7 @@ export function TwoTone({
   tail: given,
 }: {
   children: string;
-  /** How many words at the end take the green, where the count is not enough. */
+  /** How many words at the end take the blue, where the count is not enough. */
   tail?: number;
 }) {
   const words = children.trim().split(/\s+/);

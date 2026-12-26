@@ -1,7 +1,7 @@
 /* ===========================================================================
    Colour themes (2026-12-24)
 
-   Mint is the portal's own look, in portal-theme.css and portal-content.css.
+   Samsung blue is the portal's own look, in portal-theme.css and portal-content.css.
    A person may choose another on their account card: components/layout/tint.ts
    sets `data-tint` on the root. Each theme is a combination of colours chosen by
    hand for it, and one sheet below that says what they are used for:
@@ -15,7 +15,7 @@
      tint    the band over a table or card    line         every border
      rail    the sidebar, running to `rail-2`
 
-   The same rules as mint: one theme, one colour for every state, no red. White
+   The same rules as Samsung blue: one theme, one colour for every state, no red. White
    on `brand` and on `blend` is 4.5:1, `quiet` on a band 5.4:1 and `deep` on one
    6.4:1, or more. Neighbours in a chart are told apart by a colour-blind eye too.
 
@@ -23,12 +23,12 @@
    the circles on the card show the themes' own.
    =========================================================================== */
 
-/* Mint, for its circle alone. */
-[data-tint="mint"] {
-  --c-brand: #4baa74;
-  --c-blend: #378759;
-  --c-mate: #8ad3a9;
-  --c-rail-2: #c1e8d0;
+/* Samsung blue, for its circle alone. */
+[data-tint="samsung"] {
+  --c-brand: #1428a0;
+  --c-blend: #1428a0;
+  --c-mate: #6d95f6;
+  --c-rail-2: #c8d8fb;
 }
 
 /* Emerald, blending to sea green; aqua beside it. */
@@ -404,7 +404,7 @@
   --shadow-glow: 0 0 0 3px color-mix(in oklab, var(--c-lift) 26%, transparent);
 }
 
-/* The small pictures in a form's fields are drawn in mint's green, and a picture
+/* The small pictures in a form's fields are drawn in Samsung blue, and a picture
    cannot be told another colour: here they are the neutral of the page. */
 :root[data-tint] input.control {
   background-blend-mode: luminosity;

@@ -1,7 +1,7 @@
 /**
  * A list and the chosen one beside it, as My consents and My requests are.
  *
- * Each item is a card of its own with a round icon, and the chosen one is mint.
+ * Each item is a card of its own with a round icon, and the chosen one is pale blue.
  * The record opens at the right in a card whose head is the staff console's
  * record head made small (2026-12-25): the picture band, the name, its state, and
  * what can be done. On a phone the two take turns, with a way back. The look is

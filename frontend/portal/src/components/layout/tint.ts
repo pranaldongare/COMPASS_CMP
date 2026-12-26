@@ -1,18 +1,18 @@
 /**
- * The colour theme a person reads in: mint, the portal's own, or one they choose
+ * The colour theme a person reads in: Samsung blue, the portal's own, or one they choose
  * on their account card (2026-12-25, as on the staff console).
  *
  * The themes themselves are in styles/portal-tints.css, read from `data-tint`
  * on <html>. The name of the theme is kept in this browser only; it says nothing
  * about the person. The sign-in and public pages
- * stay mint.
+ * stay Samsung blue.
  */
 "use client";
 
 import * as React from "react";
 
 export const TINTS = [
-  { key: "mint", label: "Mint" },
+  { key: "samsung", label: "Samsung" },
   { key: "emerald", label: "Emerald" },
   { key: "teal", label: "Teal" },
   { key: "blue", label: "Blue" },
@@ -24,8 +24,8 @@ export const TINTS = [
 
 export type Tint = (typeof TINTS)[number]["key"];
 
-const KEY = "cmp-tint";
-const DEFAULT: Tint = "mint";
+const KEY = "cmp-tint-2";
+const DEFAULT: Tint = "samsung";
 const listeners = new Set<() => void>();
 let current: Tint | null = null;
 

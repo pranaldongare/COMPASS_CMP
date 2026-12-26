@@ -86,7 +86,7 @@ export function ConsoleAuth({
           <div className="auth-head">
             <div className="min-w-0 flex-1">
               <h1 className="auth-title">
-                {/* "Sign in to" stays whole; the product's name takes the green. */}
+                {/* "Sign in to" stays whole; the product's name takes the blue. */}
                 <TwoTone tail={title.endsWith(` ${config.productName}`) ? 1 : undefined}>
                   {title}
                 </TwoTone>

@@ -3,7 +3,7 @@
  * rights, a consent link, an incident report, a nomination, and the links sent to
  * people outside the organisation.
  *
- * It is the signed-in portal with the sidebar laid flat: the same mint in a slim
+ * It is the signed-in portal with the sidebar laid flat: the same pale blue in a slim
  * bar from edge to edge, the product's name in its left corner and Help and signing
  * in in the right one, wherever the page's own column stands. Under it the page's icon and name, one sentence, and
  * white cards on the pale ground. What is read here is often a legal text, so

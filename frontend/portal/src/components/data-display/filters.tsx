@@ -1,6 +1,6 @@
 /**
  * What narrows a list: a search that follows the typing, a choice, a date. Each is
- * a pill, green once it is set. The staff console's, for `FilterBar`.
+ * a pill, blue once it is set. The staff console's, for `FilterBar`.
  */
 "use client";
 
@@ -60,7 +60,7 @@ export function FilterSelect({
 }) {
   const id = React.useId();
   const set = Boolean(value);
-  // A filter that is set turns green and gains an x, so what narrows the list is
+  // A filter that is set turns blue and gains an x, so what narrows the list is
   // visible at a glance and one click undoes it.
   return (
     <div className={cn(pillClass(set), "pl-1.5")}>
@@ -227,7 +227,7 @@ export function SearchBox({
 SearchBox.leadsRow = true;
 
 /**
- * A date filter in the same shape as `FilterSelect`: the label inside, green
+ * A date filter in the same shape as `FilterSelect`: the label inside, blue
  * once set. `value` and `onChange` carry `YYYY-MM-DD`, as the browser's own
  * date field does.
  */

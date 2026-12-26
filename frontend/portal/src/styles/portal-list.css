@@ -106,7 +106,7 @@
   border-color: var(--border);
   font-size: var(--f-text);
 }
-/* The search is a pill like the filters, with a green glass. */
+/* The search is a pill like the filters, with a blue glass. */
 .portal-sheet .list-tools [role="search"] {
   position: relative;
 }

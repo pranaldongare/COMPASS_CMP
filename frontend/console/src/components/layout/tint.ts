@@ -1,17 +1,17 @@
 /**
- * The colour theme a person works in: mint, the console's own, or one they
+ * The colour theme a person works in: Samsung blue, the console's own, or one they
  * choose on their account card (2026-12-24, asked for by the user).
  *
  * The themes themselves are in styles/console-tints.css, read from `data-tint`
  * on <html>. The name of the theme is kept in this browser only; it says nothing
- * about the person. The sign-in pages stay mint.
+ * about the person. The sign-in pages stay Samsung blue.
  */
 "use client";
 
 import * as React from "react";
 
 export const TINTS = [
-  { key: "mint", label: "Mint" },
+  { key: "samsung", label: "Samsung" },
   { key: "emerald", label: "Emerald" },
   { key: "teal", label: "Teal" },
   { key: "blue", label: "Blue" },
@@ -23,8 +23,8 @@ export const TINTS = [
 
 export type Tint = (typeof TINTS)[number]["key"];
 
-const KEY = "cmp-tint";
-const DEFAULT: Tint = "mint";
+const KEY = "cmp-tint-2";
+const DEFAULT: Tint = "samsung";
 const listeners = new Set<() => void>();
 let current: Tint | null = null;
 

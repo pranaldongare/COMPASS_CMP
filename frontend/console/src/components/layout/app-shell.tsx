@@ -8,16 +8,16 @@
  * The layout (2026-12-24, after the reference privacy suite the user named;
  * styles/console-theme.css):
  *
- * - a light green **sidebar** the height of the window: the product at the top, then
+ * - a light blue **sidebar** the height of the window: the product at the top, then
  *   the destinations in groups, each with a round icon disc, the current page
- *   a green pill. It has one width and every group open: nothing folds;
+ *   a blue pill. It has one width and every group open: nothing folds;
  * - no top bar: the page starts at the top of the window, with three round
  *   buttons in its corner - help, notifications, the account. Ctrl K still
  *   opens the command palette. A phone has them in a slim bar;
  * - on a phone and a tablet the pages used most stay in sight, at the foot or
  *   down the side, and the sidebar opens from there (device-nav.tsx and
  *   styles/devices.css, 2026-12-26);
- * - the **page** beside it, on a pale green ground: its name at the
+ * - the **page** beside it, on a pale blue ground: its name at the
  *   top left, level with the corner's buttons, with a disc before it, or on
  *   a record the way back. No path is shown (2026-12-24, the user's order).
  *
@@ -154,13 +154,10 @@ function nameCutCell(event: MouseEvent) {
   }
 }
 
-/** The product's mark: the shield, white on the green disc. */
+/** The product's mark: the shield, white on the blue disc. */
 function Mark() {
   return (
-    <span
-      aria-hidden="true"
-      className="disc size-9 shadow-[0_0_0_4px_rgb(26_119_242/0.22)]"
-    >
+    <span aria-hidden="true" className="disc size-9 shadow-[0_0_0_4px_rgb(20_40_160/0.22)]">
       <BrandMark className="size-5" />
     </span>
   );
@@ -280,7 +277,7 @@ function Sidebar({
           because the menu button and Escape already do the job. */}
       {mobileOpen && (
         <div
-          className="app-shade fixed inset-0 z-20 bg-[rgb(20_80_52/0.42)] lg:hidden"
+          className="app-shade fixed inset-0 z-20 bg-[rgb(17_35_110/0.42)] lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />

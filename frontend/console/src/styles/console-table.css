@@ -295,7 +295,7 @@
   font-size: var(--t-small);
   font-weight: 600;
 }
-/* The row's own number: text, and a link's green where it opens the record. It
+/* The row's own number: text, and a link's blue where it opens the record. It
    leaves the bold to the name: one bold thing to a row. */
 .console-sheet .scroll-x > table .id-chip,
 .console-sheet .scroll-x > table .id-chip > .font-mono {

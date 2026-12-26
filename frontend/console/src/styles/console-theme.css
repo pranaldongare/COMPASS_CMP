@@ -2,7 +2,7 @@
    Console theme (2026-12-24)
 
    The staff console's own frame, layered over the shared tokens in
-   `themes.css`: the light green sidebar, the round buttons in the page's top right
+   `themes.css`: the light blue sidebar, the round buttons in the page's top right
    corner with the account card, the phone's bar, the page headings and the
    sign-in pages. What is inside a page - its tables, filters, cards, figures,
    buttons and status chips - is dressed by console-content.css.
@@ -14,7 +14,7 @@
    The frame's look follows the reference the user named, with our own name,
    words and drawings: solid round icon discs. One face throughout: Figtree.
 
-   The colour is green everywhere (2026-12-24): the sidebar's own values are
+   The colour is blue everywhere (2026-12-24): the sidebar's own values are
    here, every page's, the sign-in ones included, in console-content.css.
    Unlayered rules here outrank Tailwind's utilities.
    =========================================================================== */
@@ -45,12 +45,12 @@
   --ctl-h: 2.2667rem;
   --ctl-h-row: 1.8667rem;
 
-  /* The sidebar and the account card: light green (2026-12-24, the user's
+  /* The sidebar and the account card: light blue (2026-12-24, the user's
      order). Change it here alone; dark has its own, below. */
-  --rail-top: #d6f1e0;
-  --rail-end: #c1e8d0;
+  --rail-top: #dfe8fe;
+  --rail-end: #c8d8fb;
   --rail-glow: rgb(255 255 255 / 0.45);
-  /* Its words are the page's: the text, and a heading's green for its groups. */
+  /* Its words are the page's: the text, and a heading's blue for its groups. */
   --rail-name: var(--text);
   --rail-text: var(--text);
   --rail-label: var(--title);
@@ -58,31 +58,33 @@
   --rail-disc-ink: var(--accent-text);
   --rail-hover: rgb(255 255 255 / 0.6);
   /* The page you are on, the product's mark, the account and every main button
-     (`--btn`, console-content.css): one fresh green with white on it. */
-  --rail-mark: #429e6a;
-  --rail-mark-2: #429e6a;
+     (`--btn`, console-content.css): one blue with white on it. */
+  --rail-mark: #1428a0;
+  --rail-mark-2: #1428a0;
   --rail-on: #ffffff;
-  --rail-ring: rgb(23 130 74 / 0.32);
-  --rail-focus: #246940;
+  --rail-ring: rgb(20 40 160 / 0.32);
+  --rail-focus: #1428a0;
 
-  /* The names of things - a page, a record, a person greeted: green, not the
+  /* The names of things - a page, a record, a person greeted: blue, not the
      near-black of the text. On the sign-in pages the last word is fresher. */
-  --title: #1f7046;
-  --title-end: #389561;
+  --title: #1428a0;
+  --title-end: #0f62dc;
 }
-/* The same green after dark, deeper, so the sidebar does not glare. */
+/* The same blue after dark, deeper, so the sidebar does not glare. */
 :root.dark {
   --rail-label: var(--title-end);
-  --rail-top: #1f4f3a;
-  --rail-end: #2b684b;
-  --rail-glow: rgb(52 211 133 / 0.14);
+  --rail-top: #1a2660;
+  --rail-mark: #3a5fe5;
+  --rail-mark-2: #3a5fe5;
+  --rail-end: #22317a;
+  --rail-glow: rgb(135 177 254 / 0.14);
   --rail-disc: rgb(255 255 255 / 0.12);
-  --rail-disc-ink: #c9f2db;
+  --rail-disc-ink: #dbe7fe;
   --rail-hover: rgb(255 255 255 / 0.1);
-  --rail-ring: rgb(52 190 120 / 0.4);
-  --rail-focus: #a6e6c3;
-  --title: #f5fcf7;
-  --title-end: #a8e9c5;
+  --rail-ring: rgb(98 154 255 / 0.4);
+  --rail-focus: #c0d6fe;
+  --title: #f8fafe;
+  --title-end: #c4d8fe;
 }
 
 /* The frame's elements: the sidebar, a phone's bar, the corner's buttons with
@@ -127,7 +129,7 @@
 .console-bar {
   background: var(--surface);
   border-color: var(--border);
-  box-shadow: 0 2px 10px -6px rgb(11 51 32 / 0.22);
+  box-shadow: 0 2px 10px -6px rgb(9 21 72 / 0.22);
 }
 .bar-btn {
   color: var(--text-muted);
@@ -144,8 +146,8 @@
   }
 }
 
-/* The rail: light green, paler at its foot. Every destination has a round icon
-   disc; the page you are on is a green pill, its words and its disc white. */
+/* The rail: light blue, paler at its foot. Every destination has a round icon
+   disc; the page you are on is a blue pill, its words and its disc white. */
 .console-rail {
   background:
     radial-gradient(130% 34% at 0% 100%, var(--rail-glow), transparent 72%),
@@ -207,7 +209,7 @@
   background: var(--btn-fill);
   color: var(--rail-on);
   font-weight: 700;
-  box-shadow: 0 6px 14px -10px rgb(6 60 32 / 0.55);
+  box-shadow: 0 6px 14px -10px rgb(9 21 92 / 0.55);
 }
 .console-nav-item[aria-current="page"] .nav-disc {
   background: #ffffff;
@@ -242,7 +244,7 @@
   background: var(--surface);
   color: var(--accent-text);
   outline: none;
-  box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
+  box-shadow: 0 4px 12px -6px rgb(9 21 72 / 0.28);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -445,7 +447,7 @@
   border-radius: 999px;
   background: #ffffff;
   color: var(--on-white);
-  box-shadow: 0 1px 3px rgb(11 51 32 / 0.3);
+  box-shadow: 0 1px 3px rgb(9 21 72 / 0.3);
   transition: transform 220ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .account-switch svg {
@@ -618,7 +620,7 @@
   :is(.font-medium, .font-semibold) {
   font-weight: 700;
 }
-/* The headings inside a page take the same green. */
+/* The headings inside a page take the same blue. */
 .console-sheet :is(h2, h3) {
   color: var(--title);
 }
@@ -666,7 +668,7 @@
   background: var(--surface);
   padding: 0.65rem;
   color: var(--accent-text);
-  box-shadow: 0 4px 12px -6px rgb(11 51 32 / 0.28);
+  box-shadow: 0 4px 12px -6px rgb(9 21 72 / 0.28);
 }
 .head-back > a:hover > svg {
   border-color: var(--btn);
@@ -702,7 +704,7 @@
   gap: 0.75rem;
 }
 /* The page's own icon, and a record's in its card, drawn as the product's mark
-   is at the head of the sidebar: a solid green disc in a soft ring. */
+   is at the head of the sidebar: a solid blue disc in a soft ring. */
 .title-disc {
   width: 2.1333rem;
   height: 2.1333rem;
@@ -721,11 +723,11 @@
 .console-auth :is(button, a).inline-flex.rounded-full.select-none {
   border-radius: var(--r-control);
 }
-/* Primary: the green, with white words. */
+/* Primary: the blue, with white words. */
 .console-auth .bg-linear-135.from-accent {
-  box-shadow: 0 1px 1px rgb(9 70 39 / 0.12);
+  box-shadow: 0 1px 1px rgb(12 26 104 / 0.12);
 }
-/* Secondary: white, outlined and lettered in green. */
+/* Secondary: white, outlined and lettered in blue. */
 .console-auth :is(button, a).inline-flex.select-none.border.bg-surface {
   border-color: var(--accent-border);
   box-shadow: none;
@@ -751,7 +753,7 @@
 
 /* The console's sign-in frame (components/layout/console-auth.tsx): the
    picture on the pale ground at the left, the form on white at the right. The
-   fields' own look is the shared auth.css; here they take the console's green
+   fields' own look is the shared auth.css; here they take the console's blue
    and radius. */
 .console-auth {
   color: var(--text);
@@ -764,10 +766,10 @@
   overflow: hidden;
   background:
     radial-gradient(70% 55% at 50% 60%, rgb(255 255 255 / 0.75), transparent),
-    linear-gradient(180deg, #eef9f3 0%, #d9f1e4 58%, #c3e7d3 100%);
+    linear-gradient(180deg, #f0f5ff 0%, #dde9ff 58%, #c3d8ff 100%);
 }
 .dark .auth-ground {
-  background: linear-gradient(180deg, #1b4331 0%, #235640 55%, #2d6a4e 100%);
+  background: linear-gradient(180deg, #101e51 0%, #1a2d6c 55%, #253f8d 100%);
 }
 @media (min-width: 64rem) {
   .auth-ground {
@@ -803,18 +805,18 @@
 /* The form's sheet lies over the panel's edge; on a phone, where the panel is
    gone, its ground comes in from the top. */
 .auth-sheet {
-  background: radial-gradient(130% 15rem at 50% 0, #e6f6ec, transparent) var(--surface);
+  background: radial-gradient(130% 15rem at 50% 0, #e9f0ff, transparent) var(--surface);
 }
 .dark .auth-sheet {
-  background: radial-gradient(130% 15rem at 50% 0, #2b684b, transparent) var(--surface);
+  background: radial-gradient(130% 15rem at 50% 0, #233c8b, transparent) var(--surface);
 }
 @media (min-width: 64rem) {
   .auth-sheet {
     background:
-      radial-gradient(34rem 26rem at 100% 0, rgb(174 220 192 / 0.28), transparent 70%),
-      radial-gradient(30rem 22rem at 0 100%, rgb(174 220 192 / 0.2), transparent 70%),
+      radial-gradient(34rem 26rem at 100% 0, rgb(167 194 244 / 0.28), transparent 70%),
+      radial-gradient(30rem 22rem at 0 100%, rgb(167 194 244 / 0.2), transparent 70%),
       var(--surface);
-    box-shadow: -16px 0 48px -32px rgb(35 110 68 / 0.3);
+    box-shadow: -16px 0 48px -32px rgb(22 43 147 / 0.3);
   }
 }
 @media (min-width: 64rem) {
@@ -879,7 +881,7 @@
   flex: none;
   width: auto;
   height: 4.75rem;
-  filter: drop-shadow(0 0.625rem 0.5rem rgb(20 80 52 / 0.2));
+  filter: drop-shadow(0 0.625rem 0.5rem rgb(17 35 110 / 0.2));
 }
 .sign-art[data-of="pass"] {
   height: 6.25rem;
@@ -955,7 +957,7 @@
 }
 .scene-part[data-floats] {
   animation: scene-float 6s ease-in-out calc(var(--i) * -2.1s) infinite alternate;
-  filter: drop-shadow(0 1.25rem 1rem rgb(20 80 52 / 0.2));
+  filter: drop-shadow(0 1.25rem 1rem rgb(17 35 110 / 0.2));
 }
 @keyframes scene-float {
   from {
@@ -1009,7 +1011,7 @@
 }
 /* It says so when the consent has come out, and goes as the next paper moves. */
 .scene-part[data-part="toast"] {
-  filter: drop-shadow(0 1rem 0.875rem rgb(20 80 52 / 0.24));
+  filter: drop-shadow(0 1rem 0.875rem rgb(17 35 110 / 0.24));
   transform-origin: 12% 60%;
   animation: scene-toast var(--lap) ease-in-out infinite;
 }
@@ -1198,7 +1200,7 @@ main.console-auth
   border: 1.5px solid var(--border-strong);
   border-radius: var(--auth-r);
   background: var(--surface);
-  box-shadow: 0 1px 2px rgb(20 80 52 / 0.05);
+  box-shadow: 0 1px 2px rgb(17 35 110 / 0.05);
   color: var(--text);
   font-size: 1rem;
   text-overflow: ellipsis;
@@ -1226,7 +1228,7 @@ main.console-auth
   .auth-form
   input.entry-input:not([type="radio"]):not([type="checkbox"]):not([type="date"]):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(64 154 103 / 0.16);
+  box-shadow: 0 0 0 4px rgb(20 40 160 / 0.16);
   outline: none;
 }
 /* The browser's own fill would paint the box; keep ours. */
@@ -1237,7 +1239,7 @@ main.console-auth
 .entry-input::-ms-reveal {
   display: none;
 }
-/* On a disc of its own, at the start of the field; green once they are in it. */
+/* On a disc of its own, at the start of the field; blue once they are in it. */
 .entry-icon {
   position: absolute;
   top: 0.4375rem;
@@ -1373,7 +1375,7 @@ main.console-auth
 .otp:focus-within .otp-box[data-next] {
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 4px rgb(64 154 103 / 0.16);
+  box-shadow: 0 0 0 4px rgb(20 40 160 / 0.16);
 }
 /* The caret the unseen input cannot show. */
 .otp:focus-within .otp-box[data-next]:not([data-filled])::after {
@@ -1414,7 +1416,7 @@ main.console-auth .auth-form button[type="submit"].inline-flex.select-none {
   background: linear-gradient(180deg, var(--grad-from), var(--btn) 55%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 14px 24px -12px rgb(35 110 68 / 0.6);
+    0 14px 24px -12px rgb(22 43 147 / 0.6);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -1436,7 +1438,7 @@ main.console-auth .auth-form button[type="submit"] .go {
   padding: calc(var(--auth-disc) * 0.27);
   border-radius: 999px;
   background: #ffffff;
-  color: #2f8355;
+  color: #1428a0;
   transition: transform 180ms ease;
 }
 main.console-auth .auth-form button[type="submit"]:hover:not(:disabled) .go {

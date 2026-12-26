@@ -56,7 +56,7 @@ export function Stacked({
 }
 
 /**
- * How much of a total. `progress` turns green when all of it is there; `usage`
+ * How much of a total. `progress` turns blue when all of it is there; `usage`
  * turns amber, then red, as a limit comes near.
  */
 export function Meter({

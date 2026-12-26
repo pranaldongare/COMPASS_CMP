@@ -6,7 +6,7 @@
 
 /* =================================================== the list and the chosen */
 
-/* My consents, My requests: each of them its own card, the chosen one mint. */
+/* My consents, My requests: each of them its own card, the chosen one pale blue. */
 .pick-list {
   display: grid;
   gap: 0.5rem;
@@ -700,7 +700,7 @@
   width: calc(50% - 0.3125rem);
   border-radius: 999px;
   background: var(--surface);
-  box-shadow: 0 4px 12px -4px rgb(20 80 52 / 0.3);
+  box-shadow: 0 4px 12px -4px rgb(17 35 110 / 0.3);
   transition: transform 260ms cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 .portal-auth .auth-form .medium:has([value="email"]:checked)::before {
@@ -1552,7 +1552,7 @@
 .portal-help h1 > span {
   color: var(--title-end);
 }
-/* Whom to ask, on the pale green every card's head has. */
+/* Whom to ask, on the pale blue every card's head has. */
 .portal-help section.brand-gradient {
   border: 1px solid var(--accent-border);
   background: linear-gradient(120deg, var(--rail-top) 0%, var(--rail-end) 100%);

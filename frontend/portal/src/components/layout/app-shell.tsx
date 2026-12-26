@@ -9,8 +9,8 @@
  *
  * The layout is the staff console's (2026-12-25; styles/portal-theme.css):
  *
- * - a light green **sidebar** the height of the window: the product at the top,
- *   then the destinations, each with a round icon disc, the current page a green
+ * - a light blue **sidebar** the height of the window: the product at the top,
+ *   then the destinations, each with a round icon disc, the current page a blue
  *   pill. It has one width, and nothing folds;
  * - no top bar: the page starts at the top of the window, with three round
  *   buttons in its corner - help, updates, the account;
@@ -20,7 +20,7 @@
  * - on a phone and a tablet the pages used most stay in sight, at the foot or
  *   down the side, and the sidebar opens from there (device-nav.tsx and
  *   styles/devices.css, 2026-12-26);
- * - the **page** beside it, on a pale green ground: its name at the top left,
+ * - the **page** beside it, on a pale blue ground: its name at the top left,
  *   level with the corner's buttons, with its icon before it.
  */
 "use client";
@@ -209,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The product's mark: the shield, white on the green disc. */
+/** The product's mark: the shield, white on the blue disc. */
 function Mark() {
   return (
     <span aria-hidden="true" className="disc size-9">

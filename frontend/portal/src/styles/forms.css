@@ -120,7 +120,7 @@ div.field:has(> .field-count) {
 
 /* ================================================================== control */
 
-/* A quiet well on the white page: pale at rest, white with a green ring while
+/* A quiet well on the white page: pale at rest, white with a blue ring while
    somebody is in it. */
 .control:not(.auth-form *, .list-tools *, .rounded-full) {
   height: var(--field-h);
@@ -198,12 +198,12 @@ textarea.control.font-mono:not(.auth-form *) {
 
 select.control.select-chevron:not(.auth-form *, .list-tools *, .rounded-full) {
   padding-right: 2.375rem;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f8a69' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231428a0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
   background-position: right 0.875rem center;
   text-overflow: ellipsis;
 }
 .dark select.control.select-chevron:not(.auth-form *, .list-tools *, .rounded-full) {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8e9c5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4d8fe' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
 }
 
 /* A field with its picture: the words start after it. */
@@ -243,7 +243,7 @@ input.control:is([type="date"], [type="datetime-local"]):not(
 
 /* =================================================================== choices */
 
-/* A tick, a dot and a switch, drawn in the one green. */
+/* A tick, a dot and a switch, drawn in the one blue. */
 input:is([type="checkbox"], [type="radio"]):not(
     .sr-only,
     .auth-form *,

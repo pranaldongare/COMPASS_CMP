@@ -1,5 +1,5 @@
 /**
- * Five steps of one green for how much: `--heat-1` to `--heat-5` in
+ * Five steps of one blue for how much: `--heat-1` to `--heat-5` in
  * console-content.css, nought being no colour. By the logarithm, for one busy
  * hour is often a hundred times a quiet one, and an even scale would leave every
  * quiet one blank.
