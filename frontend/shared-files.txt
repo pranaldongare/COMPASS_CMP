@@ -129,3 +129,9 @@ src/features/retention/answer-form.tsx
 src/features/retention/types.ts
 src/components/data-display/linked-text.tsx
 src/components/data-display/linked-text.test.tsx
+# Formatted text as it is read (ADR 0052); the editor is the console's alone.
+src/components/data-display/rich-text.tsx
+src/components/data-display/rich-text.test.tsx
+src/lib/rich-text/index.ts
+src/lib/rich-text/rich-text.test.ts
+src/styles/rich-text.css

@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import {
   codeText,
-  longText,
+  formattedText,
   optional,
   pastOrToday,
   refText,
@@ -30,11 +30,11 @@ export const purposeSchema = z
     // Given by the platform (`PUR-0001`, 2026-11-11); the console never sends one.
     purpose_code: codeText("A purpose code").optional(),
     name: shortText("A purpose name"),
-    description: longText("A description of what this purpose is"),
+    description: formattedText("A description of what this purpose is"),
     // Distinct from `description` on purpose. The description says what the
     // purpose *is*; this says what it lets the organisation actually do, which
     // is the sentence a data principal is agreeing to.
-    uses: longText("A statement of what this purpose lets you do"),
+    uses: formattedText("A statement of what this purpose lets you do"),
     lawful_basis: z.string().min(1, "Choose a lawful basis"),
     s7_clause: optional(z.string()),
     // Rule 3(b)(i): a notice has to itemise the categories, so a purpose with

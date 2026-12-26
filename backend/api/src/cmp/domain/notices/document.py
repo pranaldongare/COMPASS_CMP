@@ -39,8 +39,10 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from cmp.core import richtext
 from cmp.core.enums import LanguageCode
 from cmp.core.errors import ValidationFailed
+from cmp.domain.notices import word
 from cmp.validation import spell_choices
 
 # ---------------------------------------------------------------- vocabularies
@@ -390,22 +392,14 @@ def _rendition(doc: Any, purpose_table: Any, annexure: Any | None) -> str:
     # around the same underlying elements, so `is` between two `Table` objects is
     # False even when they are the same table - and the purpose table would be
     # printed into the notice a data principal reads.
+    # The formatting comes with the words (ADR 0052): `word.read` gives the
+    # same shape a paste from Word does.
     skip = {id(purpose_table._element)}
     if annexure is not None:
         skip.add(id(annexure._element))
 
-    parts: list[str] = []
-    for kind, item in _blocks(doc):
-        if kind == "p":
-            text = _norm(item.text)
-            if text:
-                parts.append(text)
-            continue
-        if id(item._element) in skip:
-            continue
-        rows = [" | ".join(_cells(r)) for r in item.rows]
-        parts.append("\n".join(r for r in rows if r.strip(" |")))
-    return "\n\n".join(parts).strip()
+    kept = [item for _, item in _blocks(doc) if id(item._element) not in skip]
+    return richtext.clean(richtext.store(word.read(doc, kept)))
 
 
 # ------------------------------------------------------------------ the parser
@@ -472,7 +466,7 @@ def parse(payload: bytes) -> ParsedNotice:
     # Any token still standing means the document was uploaded before it was
     # filled in. Checked across the whole document rather than the prose alone -
     # an unfilled retention period is exactly the kind that survives a read.
-    leftover = sorted(set(_TOKEN.findall(rendered)))
+    leftover = sorted(set(_TOKEN.findall(richtext.to_plain(rendered))))
     for p in purposes:
         leftover = sorted(set(leftover) | set(_TOKEN.findall(f"{p.uses} {p.retention_period}")))
     for value in fields.values():

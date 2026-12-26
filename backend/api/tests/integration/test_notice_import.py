@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 
+from cmp.core import richtext
 from cmp.core.errors import Conflict, ValidationFailed
 from cmp.db.repositories import notices as notice_repo
 from cmp.domain.notices import importer, service
@@ -115,13 +116,13 @@ def test_the_purpose_table_is_not_in_the_rendition(document: bytes) -> None:
     "Necessary for participation", which the surrounding prose legitimately uses
     to explain what the column means.
     """
-    parsed = parse(document)
+    words = richtext.to_plain(parse(document).rendered_text)
 
-    assert not re.search(r"^P-0\d \|", parsed.rendered_text, re.MULTILINE)
-    assert "[ ] Consent" not in parsed.rendered_text
+    assert not re.search(r"^P-0\d \|", words, re.MULTILINE)
+    assert "[ ] Consent" not in words
     # The data-category table is kept, because nothing else carries it.
-    assert "Biometric and Activity Data" in parsed.rendered_text
-    assert re.search(r"^DC-01 \|", parsed.rendered_text, re.MULTILINE)
+    assert "Biometric and Activity Data" in words
+    assert re.search(r"^DC-01 \|", words, re.MULTILINE)
 
 
 def test_an_unfilled_placeholder_is_refused(document: bytes) -> None:

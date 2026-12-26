@@ -22,13 +22,14 @@ import * as React from "react";
 import { z } from "zod";
 
 import { CheckboxGroup, FormError, useApiForm } from "@/components/forms";
-import { Button, Field, Input, Select, Textarea } from "@/components/ui/primitives";
+import { Button, Field, Input, Select } from "@/components/ui/primitives";
 import { DialogFooter } from "@/components/ui/dialog";
 import { useDataCategories, useEnums } from "@/features/meta";
 import { durationDays } from "@/lib/format";
 import { type PurposeInput, useCreatePurpose, useUpdatePurpose } from "@/features/registry";
 import type { Purpose } from "@/types";
 import { useToast } from "@/providers";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 // No code: the platform gives each new purpose the next `PUR-0001` (2026-11-11).
 const schema = z
@@ -146,7 +147,16 @@ export function PurposeForm({
           error={form.formState.errors.description?.message}
           required
         >
-          {(p) => <Textarea {...p} {...form.register("description")} rows={2} />}
+          {(p) => (
+            <RichField
+              {...p}
+              control={form.control}
+              name="description"
+              label="Description"
+              profile="light"
+              rows={2}
+            />
+          )}
         </Field>
 
         <Field
@@ -156,9 +166,12 @@ export function PurposeForm({
           required
         >
           {(p) => (
-            <Textarea
+            <RichField
               {...p}
-              {...form.register("uses")}
+              control={form.control}
+              name="uses"
+              label="What this allows"
+              profile="light"
               rows={2}
               placeholder="Train, validate and benchmark models. No decisions are made about you."
             />

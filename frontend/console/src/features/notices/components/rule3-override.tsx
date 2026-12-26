@@ -29,11 +29,13 @@ import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import * as React from "react";
 
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Field } from "@/components/ui/primitives";
 import { useOverrideNoticePurpose } from "@/features/notices/mutations";
 import { humanise } from "@/lib/format";
 import { useToast } from "@/providers";
 import type { PurposeOnNotice } from "@/types";
+import { RichEditor } from "@/components/rich-editor";
+import { RichText } from "@/components/data-display/rich-text";
 
 /**
  * The inline marker on a purpose row.
@@ -198,13 +200,14 @@ function Rule3OverrideBody({
             hint="The sentence a data principal is agreeing to. Leave it as the purpose's wording unless this collection does something narrower."
           >
             {(props) => (
-              <Textarea
+              <RichEditor
                 {...props}
+                label="What this enables"
+                profile="light"
                 rows={4}
                 value={uses}
-                maxLength={20_000}
-                onChange={(e) => {
-                  setUses(e.target.value);
+                onChange={(next) => {
+                  setUses(next);
                   setError(null);
                 }}
               />
@@ -216,9 +219,10 @@ function Rule3OverrideBody({
               <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-text-muted select-none">
                 What the purpose itself says
               </summary>
-              <p className="px-3 pb-3 text-xs leading-relaxed text-text-muted">
-                {purpose.purpose_uses}
-              </p>
+              <RichText
+                text={purpose.purpose_uses}
+                className="px-3 pb-3 text-xs leading-relaxed text-text-muted"
+              />
             </details>
           )}
 

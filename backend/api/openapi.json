@@ -24944,7 +24944,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 4000,
+            "maxLength": 200000,
             "minLength": 1,
             "title": "Description"
           },
@@ -41949,7 +41949,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 20000,
+            "maxLength": 200000,
             "minLength": 1,
             "title": "Description"
           },
@@ -42146,7 +42146,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20000,
+                "maxLength": 200000,
                 "minLength": 1
               },
               {
@@ -42451,13 +42451,13 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 20000,
+            "maxLength": 200000,
             "minLength": 1,
             "title": "Description"
           },
           "uses": {
             "type": "string",
-            "maxLength": 20000,
+            "maxLength": 200000,
             "minLength": 1,
             "title": "Uses"
           },
@@ -42831,7 +42831,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20000
+                "maxLength": 200000,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -42864,7 +42865,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20000,
+                "maxLength": 200000,
                 "minLength": 1
               },
               {
@@ -42877,7 +42878,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20000,
+                "maxLength": 200000,
                 "minLength": 1
               },
               {
@@ -49817,7 +49818,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 4000,
+            "maxLength": 200000,
             "minLength": 1,
             "title": "Description"
           }

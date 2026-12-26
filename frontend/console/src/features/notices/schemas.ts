@@ -11,6 +11,7 @@
 import { z } from "zod";
 
 import { httpUrl, optional } from "@/schemas/primitives";
+import { writtenLength } from "@/lib/rich-text";
 
 /**
  * The three URLs section 5(1) requires a notice to carry: how to withdraw, how
@@ -74,10 +75,13 @@ export const languageSchema = z.object({
   // A minimum, and no maximum. A notice is as long as the processing it has to
   // describe, and the ceiling here was a number somebody picked rather than
   // anything the column or the Act imposes.
+  // Counted in words, not in the markup a formatted text carries.
   rendered_text: z
     .string()
-    .trim()
-    .min(50, "The notice text looks too short to be complete"),
+    .refine(
+      (text) => writtenLength(text) >= 50,
+      "The notice text looks too short to be complete",
+    ),
 });
 
 export type LanguageValues = z.infer<typeof languageSchema>;

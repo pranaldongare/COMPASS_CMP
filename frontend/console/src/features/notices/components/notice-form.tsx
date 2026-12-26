@@ -16,6 +16,7 @@ import { useEnums } from "@/features/meta";
 import type { Notice } from "@/types";
 import { useToast } from "@/providers";
 import { noticeSchema } from "@/features/notices/schemas";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 /**
  * Who a notice addresses.
@@ -295,15 +296,16 @@ export function NoticeForm({
 
             <Field
               label="Notice text"
-              hint="What a data subject actually reads. Optional here — but publication needs it, and it is easier to paste now than to come back for it."
+              hint="What a data subject actually reads. Paste from Word: bold, highlight, alignment, lists and tables are kept. Optional here — but publication needs it, and it is easier to paste now than to come back for it."
               error={form.formState.errors.rendered_text?.message}
             >
               {(p) => (
-                <Textarea
+                <RichField
                   {...p}
-                  {...form.register("rendered_text")}
+                  control={form.control}
+                  name="rendered_text"
+                  label="Notice text"
                   rows={12}
-                  className="min-h-56 font-mono text-xs leading-relaxed"
                   placeholder={
                     "NOTICE UNDER SECTION 5, DIGITAL PERSONAL DATA PROTECTION ACT 2023\n\n" +
                     "Who is asking. …\n\n" +

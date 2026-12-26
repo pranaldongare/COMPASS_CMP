@@ -51,6 +51,7 @@ from cmp.schemas.common import (
     Acknowledged,
     CodeText,
     HttpUrl,
+    LightText,
     NoticeText,
     Out,
     Page,
@@ -501,7 +502,7 @@ class PurposeOverride(Schema):
     #: subset of the purpose's own list - a notice narrows, never widens.
     data_categories: list[str] | None = None
     #: Rule 3(b)(ii): the specific uses this notice enables.
-    uses: Annotated[str | None, Field(default=None, max_length=20_000)] = None
+    uses: LightText | None = None
 
 
 @router.put(

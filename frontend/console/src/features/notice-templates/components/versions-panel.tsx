@@ -62,7 +62,8 @@ import type {
   TemplateVersion,
   TemplateVersionDetail,
 } from "@/types";
-import { LinkedText } from "@/components/data-display/linked-text";
+import { RichText } from "@/components/data-display/rich-text";
+import { RichEditor, type RichEditorHandle } from "@/components/rich-editor";
 
 const SLOTS = ["{{purposes}}", "{{description}}"] as const;
 
@@ -255,9 +256,10 @@ export function CurrentText({
         {versions.isLoading || (current && version.isLoading) ? (
           <Skeleton className="h-32" />
         ) : text ? (
-          <pre className="max-h-96 overflow-auto rounded-md border border-border bg-bg-inset p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-            <LinkedText text={text.text} />
-          </pre>
+          <RichText
+            text={text.text}
+            className="max-h-96 overflow-auto rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed"
+          />
         ) : (
           <p className="text-sm text-text-muted">No text yet.</p>
         )}
@@ -742,22 +744,11 @@ function VersionText({
   );
   const current = v.languages.find((l) => l.language_code === language);
   const [text, setTextValue] = React.useState(current?.locked_text ?? "");
-  const box = React.useRef<HTMLTextAreaElement | null>(null);
+  const box = React.useRef<RichEditorHandle>(null);
 
   function pick(code: LanguageCode) {
     setLanguage(code);
     setTextValue(v.languages.find((l) => l.language_code === code)?.locked_text ?? "");
-  }
-
-  function insert(slot: string) {
-    const el = box.current;
-    const at = el?.selectionStart ?? text.length;
-    const end = el?.selectionEnd ?? at;
-    setTextValue(text.slice(0, at) + slot + text.slice(end));
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(at + slot.length, at + slot.length);
-    });
   }
 
   async function save() {
@@ -804,19 +795,23 @@ function VersionText({
           <>
             <div className="flex flex-wrap items-center gap-2">
               {SLOTS.map((slot) => (
-                <Button key={slot} variant="secondary" size="sm" onClick={() => insert(slot)}>
+                <Button
+                  key={slot}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => box.current?.insert(slot)}
+                >
                   Insert <Mono>{slot}</Mono>
                 </Button>
               ))}
               <SlotCheck text={text} />
             </div>
-            <Textarea
+            <RichEditor
               ref={box}
-              aria-label="Locked text"
+              label="Locked text"
               rows={14}
               value={text}
-              onChange={(e) => setTextValue(e.target.value)}
-              className="min-h-64 font-mono text-xs leading-relaxed"
+              onChange={setTextValue}
             />
             <div className="flex justify-between gap-2">
               {current ? (
@@ -851,9 +846,10 @@ function VersionText({
             </div>
           </>
         ) : (
-          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg-inset p-3 font-mono text-xs leading-relaxed">
-            {current?.locked_text ?? "No text in this language."}
-          </pre>
+          <RichText
+            text={current?.locked_text ?? "No text in this language."}
+            className="max-h-96 overflow-auto rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed"
+          />
         )}
       </CardBody>
     </Card>
@@ -913,9 +909,10 @@ function VersionPreview({
             <p className="text-xs text-text-muted">
               {p.language_code} · hash <Mono>{p.content_hash.slice(0, 16)}…</Mono>
             </p>
-            <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed">
-              <LinkedText text={p.text} />
-            </pre>
+            <RichText
+              text={p.text}
+              className="max-h-96 overflow-auto rounded-md border border-border bg-bg-inset p-3 text-sm leading-relaxed"
+            />
           </div>
         ))}
       </CardBody>

@@ -45,7 +45,6 @@ import {
   Mono,
   Select,
   Skeleton,
-  Textarea,
 } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
 import { Tab, TabList, TabPanel, Tabs, useHashTab } from "@/components/ui/tabs";
@@ -71,7 +70,8 @@ import { copyText } from "@/lib/browser";
 import { formatDateTime } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
 import type { LanguageCode, NoticeTemplateDetail, NoticeTemplateLanguage } from "@/types";
-import { LinkedText } from "@/components/data-display/linked-text";
+import { RichText } from "@/components/data-display/rich-text";
+import { RichEditor } from "@/components/rich-editor";
 
 function messageOf(err: unknown, fallback: string): string {
   return err && typeof err === "object" && "userMessage" in err
@@ -554,9 +554,10 @@ function Languages({ template: t }: { template: NoticeTemplateDetail }) {
                   </Button>
                 </div>
               </div>
-              <p className="max-h-40 overflow-y-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-text-muted">
-                <LinkedText text={l.rendered_text} />
-              </p>
+              <RichText
+                text={l.rendered_text}
+                className="max-h-64 overflow-y-auto px-3 py-2 text-sm leading-relaxed text-text-muted"
+              />
             </div>
           ))
         )}
@@ -630,16 +631,16 @@ function LanguageEditor({
       )}
       <Field
         label="Notice text"
-        hint="Notices already made from this template keep their own text."
+        hint="Paste from Word: bold, highlight, alignment, lists and tables are kept. Notices already made from this template keep their own text."
         required
       >
         {(p) => (
-          <Textarea
+          <RichEditor
             {...p}
+            label="Notice text"
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={16}
-            className="font-mono text-xs leading-relaxed"
+            onChange={setText}
+            rows={14}
           />
         )}
       </Field>

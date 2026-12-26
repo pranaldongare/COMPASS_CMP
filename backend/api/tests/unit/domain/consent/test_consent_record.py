@@ -102,3 +102,47 @@ async def test_a_name_the_key_service_could_not_open_is_refused_not_printed(
     artefact = {"subject_name": "SE::v1:abc", "subject_mobile": None, "subject_email": None}
     with pytest.raises(ServiceUnavailable):
         await record._open_people([artefact])
+
+
+def test_a_formatted_notice_is_laid_out_with_no_missing_glyph(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """ADR 0052: the record shows the notice as it was shown - its emphasis,
+    lists and tables, in every script, across pages."""
+    import io
+    import unicodedata
+
+    from pypdf import PdfReader
+
+    from cmp.core import richtext
+    from cmp.infrastructure.pdf import Formatted
+
+    scripts = "".join(
+        f"<p><strong>{text}</strong> <em>{text}</em> <mark>{text}</mark></p>"
+        for text in SCRIPTS.values()
+    )
+    rows = "".join(
+        f'<tr><td rowspan="1"><p>Row {n}</p></td><td><p>{"words " * 40}</p></td></tr>'
+        for n in range(30)
+    )
+    text = richtext.clean(
+        f'<h1 data-align="center">The notice</h1>{scripts}'
+        '<p data-align="justify">See <a href="https://example.org/">the site</a></p>'
+        f'<ol type="i"><li><p>first</p></li><li><p>{"x" * 400}</p></li></ol>'
+        f"<table>{rows}</table><p>The end</p>"
+    )
+    with caplog.at_level(logging.WARNING):
+        payload = render(
+            Document(
+                title="T",
+                created_at=datetime(2026, 12, 24, tzinfo=UTC),
+                blocks=[Formatted(richtext.parse(text)), Heading("After")],
+            )
+        )
+    assert not [r for r in caplog.records if "glyph" in r.getMessage().lower()]
+    pages = [p.extract_text() for p in PdfReader(io.BytesIO(payload)).pages]
+    assert len(pages) > 2
+    # The font sets "fi" as one glyph; NFKC reads it back as two letters.
+    words = unicodedata.normalize("NFKC", " ".join(" ".join(pages).split()))
+    for expected in ("The notice", "first", "Row 0", "Row 29", "The end", "After"):
+        assert expected in words

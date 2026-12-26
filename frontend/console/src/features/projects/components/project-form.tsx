@@ -21,12 +21,13 @@ import * as React from "react";
 
 import { FormError, useApiForm } from "@/components/forms";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Alert, Button, Field, Input, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Field, Input } from "@/components/ui/primitives";
 import { useCreateProject, useUpdateProject } from "@/features/projects";
 import { projectSchema, registerProjectSchema } from "@/features/projects/schemas";
 import { useAllProcessors } from "@/features/registry";
 import { useToast } from "@/providers";
 import type { Project } from "@/types";
+import { RichField } from "@/components/rich-editor/rich-field";
 
 export function ProjectForm({
   project,
@@ -124,10 +125,12 @@ export function ProjectForm({
           required
         >
           {(p) => (
-            <Textarea
+            <RichField
               {...p}
-              {...form.register("description")}
-              rows={3}
+              control={form.control}
+              name="description"
+              label="Description"
+              rows={4}
               placeholder="Collection of gait video and facial images for model training."
             />
           )}

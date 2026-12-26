@@ -25,6 +25,7 @@ import { ProjectForm } from "@/features/projects/components/project-form";
 import { render, screen, waitFor } from "@/test/render";
 import { API, HttpResponse, http, server } from "@/test/server";
 import type { Project } from "@/types";
+import { pasteInto } from "@/test/rich";
 
 vi.mock("@/providers", async () => {
   const actual = await vi.importActual<Record<string, unknown>>("@/providers");
@@ -118,7 +119,9 @@ describe("registering one", () => {
 
     const { user } = render(<ProjectForm onDone={vi.fn()} />);
     await user.type(screen.getByLabelText(/project name/i), "A new study");
-    await user.type(screen.getByLabelText(/^description/i), "What it collects and why.");
+    pasteInto(await screen.findByRole("textbox", { name: /^description/i }), {
+      text: "What it collects and why.",
+    });
     await user.click(screen.getByRole("button", { name: /register project/i }));
 
     await waitFor(() =>
@@ -136,7 +139,9 @@ describe("registering one", () => {
     const onDone = vi.fn();
     const { user } = render(<ProjectForm onDone={onDone} />);
     await user.type(screen.getByLabelText(/project name/i), "A new study");
-    await user.type(screen.getByLabelText(/^description/i), "What it collects and why.");
+    pasteInto(await screen.findByRole("textbox", { name: /^description/i }), {
+      text: "What it collects and why.",
+    });
     await waitFor(() => expect(screen.getByText(/SEED Labs/)).toBeInTheDocument());
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: /register project/i }));

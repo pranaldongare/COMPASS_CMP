@@ -98,6 +98,7 @@ import {
 } from "@/features/projects";
 import { formatDate, formatDateTime, humanise, saveBlob, shortHash } from "@/lib/format";
 import { useAuth, useToast } from "@/providers";
+import { RichText } from "@/components/data-display/rich-text";
 
 type Sheet =
   | { kind: "edit" }
@@ -455,7 +456,9 @@ export default function ProjectDetailPage() {
                       <dt className="mb-1 text-2xs font-semibold tracking-wider text-text-subtle uppercase">
                         Description
                       </dt>
-                      <dd className="text-sm text-text-muted">{p.description}</dd>
+                      <dd className="text-sm text-text-muted">
+                        <RichText text={p.description} />
+                      </dd>
                     </div>
                   )}
                 </dl>
