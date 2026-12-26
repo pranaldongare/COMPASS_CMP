@@ -24,7 +24,8 @@ import { Check, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import { BrandMark } from "@/components/ui/graphics";
+import { BrandTile } from "@/components/layout/brand";
+import { BrandWord } from "@/components/ui/graphics";
 import { WorldDots } from "@/components/ui/world-map";
 import { config } from "@/lib/config";
 
@@ -145,13 +146,13 @@ export function AuthLayout({
   );
 }
 
-/** The product's lockup: the shield and the name, in one colour. */
+/** The product's lockup: the mark and the name. */
 function Lockup() {
   return (
     <div className="relative flex items-center gap-2.5">
-      <BrandMark className="size-8 text-[#1f5c9e]" />
+      <BrandTile className="size-9" />
       <span className="text-[1.75rem] leading-none font-extrabold tracking-tight">
-        <span className="text-[#1f5c9e]">{config.productName}</span>
+        <BrandWord name={config.productName} />
       </span>
     </div>
   );

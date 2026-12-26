@@ -15,7 +15,6 @@
 # Moving them into one package both portals import is the better end state; it
 # changes how both apps install and build, and CI, so it waits on that decision.
 src/app/dkms/decrypt/route.ts
-src/app/favicon.ico
 src/app/globals.css
 src/app/help/layout.tsx
 src/app/layout.tsx
@@ -122,6 +121,7 @@ src/components/layout/help-link.test.ts
 src/components/ui/dialog.test.tsx
 src/styles/controls.css
 src/styles/devices.css
+src/styles/brand.css
 src/styles/auth.css
 src/components/ui/overlay.tsx
 src/components/data-display/change-date.tsx

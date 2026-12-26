@@ -64,6 +64,10 @@
   --rail-on: #ffffff;
   --rail-ring: rgb(33 137 255 / 0.2);
   --rail-focus: #1428a0;
+  /* The tile the product's mark stands on (brand.css), the same by night. */
+  --logo-1: #2a5fea;
+  --logo-2: #1b3fc4;
+  --logo-3: #11217f;
 
   /* The names of things - a page, a record, a person greeted: blue, not the
      near-black of the text. On the sign-in pages the last word is fresher. */
@@ -162,12 +166,6 @@
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
-}
-/* The product's mark, on the rail and on a phone's bar. */
-:is(.console-rail, .console-bar) .disc:has(+ span > .lockup-name) {
-  background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
-  color: var(--rail-on);
-  box-shadow: 0 0 0 4px var(--rail-ring);
 }
 .console-rail .lockup-name {
   color: var(--rail-name);

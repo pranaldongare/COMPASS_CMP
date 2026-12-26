@@ -1542,9 +1542,6 @@
   background: linear-gradient(90deg, var(--rail-top) 0%, var(--rail-end) 125%);
   backdrop-filter: none;
 }
-.portal-help > header .brand-gradient {
-  border-radius: 999px;
-}
 .portal-help h1 {
   color: var(--title);
   font-weight: 700;

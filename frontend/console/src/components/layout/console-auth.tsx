@@ -23,7 +23,8 @@ import * as React from "react";
 
 import { type Art, SignArt } from "@/components/layout/sign-art";
 import { SignInPoster } from "@/components/layout/sign-in-scene";
-import { BrandMark } from "@/components/ui/graphics";
+import { BrandTile } from "@/components/layout/brand";
+import { BrandWord } from "@/components/ui/graphics";
 import { TwoTone } from "@/components/ui/two-tone";
 import { config } from "@/lib/config";
 import "@/styles/console-fonts";
@@ -136,11 +137,9 @@ const TRUST_ICONS: LucideIcon[] = [ShieldCheck, KeyRound, LockKeyhole];
 export function Lockup() {
   return (
     <div className="relative flex items-center gap-2.5">
-      <span aria-hidden="true" className="disc size-9">
-        <BrandMark className="size-5" />
-      </span>
+      <BrandTile className="size-10" />
       <span className="text-xl leading-none font-black tracking-tight">
-        {config.productName}
+        <BrandWord name={config.productName} />
       </span>
     </div>
   );

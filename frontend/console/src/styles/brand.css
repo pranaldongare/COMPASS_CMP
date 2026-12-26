@@ -1,0 +1,47 @@
+/* ===========================================================================
+   The product's mark and name (2026-12-26)
+
+   The mark is a white sign on a blue tile (components/layout/brand.tsx, each app's
+   own); the name is drawn (BrandWord, components/ui/graphics.tsx). The tile's three
+   blues are `--logo-1` to `--logo-3`, in the app's theme sheet: deep for the staff
+   console, bright for the portal. The same file in both apps.
+   =========================================================================== */
+
+:root {
+  --logo-ink: #1428a0;
+}
+:root.dark {
+  --logo-ink: #ffffff;
+}
+/* In a theme that is not blue the mark goes with the theme. */
+:root[data-tint]:not([data-tint="blue"]) {
+  --logo-1: var(--rail-mark);
+  --logo-2: var(--rail-mark);
+  --logo-3: var(--rail-mark-2);
+}
+:root[data-tint]:not([data-tint="blue"], .dark) {
+  --logo-ink: var(--title);
+}
+
+.brand-tile {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 27%;
+  background: linear-gradient(135deg, var(--logo-1), var(--logo-2) 50%, var(--logo-3));
+  box-shadow: 0 6px 12px -6px color-mix(in oklab, var(--logo-3) 65%, transparent);
+
+  & > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+/* As tall as the capitals of the text it stands in for, and a little more. */
+.brand-word {
+  display: block;
+  width: auto;
+  height: 0.8em;
+  margin-block: 0.1em 0.2em;
+  color: var(--logo-ink);
+}

@@ -12,9 +12,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    // The product's name in every tab (SPARC, 2026-12-02); the app's own
-    // name after it on the first page.
-    default: `${config.productName} · ${config.appName}`,
+    // The product's name in every tab (SPARC, 2026-12-02); where a page gives no
+    // title of its own, each app's own words (`tabTitle` in lib/config).
+    default: config.tabTitle,
     template: `%s · ${config.productName}`,
   },
   description:

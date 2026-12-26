@@ -1374,9 +1374,6 @@ dd > .record-go,
   background: linear-gradient(90deg, var(--rail-top) 0%, var(--rail-end) 125%);
   backdrop-filter: none;
 }
-.console-help > header .brand-gradient {
-  border-radius: 999px;
-}
 .console-help h1 {
   color: var(--title);
   font-weight: 700;

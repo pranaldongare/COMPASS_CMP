@@ -351,13 +351,6 @@
   }
 }
 
-/* The mark at the top of the strip, as on the sidebar. */
-.device-mark > .disc {
-  background: linear-gradient(135deg, var(--rail-mark), var(--rail-mark-2));
-  box-shadow: 0 0 0 4px var(--rail-ring);
-  color: var(--rail-on);
-}
-
 /* ================================================================== finger */
 
 @media (max-width: 47.99rem), (pointer: coarse) {

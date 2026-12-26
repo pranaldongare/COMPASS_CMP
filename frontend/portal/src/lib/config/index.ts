@@ -35,9 +35,12 @@ export const config = {
   csrfHeader: process.env.NEXT_PUBLIC_CSRF_HEADER ?? "X-CSRF-Token",
   csrfCookie: process.env.NEXT_PUBLIC_CSRF_COOKIE ?? "cmp_csrf",
 
-  /** The product's name, on the sign-in screens' brand panel and logo. The
-   *  app's own name (`appName`) is the line under it. */
+  /** The product's name, alone beside the logo everywhere and in the
+   *  browser's title (2026-12-26). The app's own name (`appName`) is not shown. */
   productName: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "SPARC",
+
+  /** The browser tab of a page without a title of its own: the product's name alone. */
+  tabTitle: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "SPARC",
 
   /** The sign-in panel: what a person can do here, not how the system works. */
   pitch: {

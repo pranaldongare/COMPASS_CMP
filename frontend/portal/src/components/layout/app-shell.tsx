@@ -43,7 +43,8 @@ import * as React from "react";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { DeviceNav } from "@/components/layout/device-nav";
 import { useDrawer } from "@/components/layout/use-drawer";
-import { BrandMark } from "@/components/ui/graphics";
+import { BrandTile } from "@/components/layout/brand";
+import { BrandWord } from "@/components/ui/graphics";
 import { Tooltip } from "@/components/ui/overlay";
 import { useMyBreachNotices } from "@/features/breach-notices";
 import { config } from "@/lib/config";
@@ -185,7 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <DeviceNav
         items={mostUsed(sections)}
         pathname={pathname}
-        mark={<Mark />}
+        mark={<BrandTile className="size-10" />}
         menuOpen={mobileOpen}
         onMenu={() => setMobileOpen(!mobileOpen)}
       />
@@ -209,15 +210,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The product's mark: the shield, white on the blue disc. */
-function Mark() {
-  return (
-    <span aria-hidden="true" className="disc size-9">
-      <BrandMark className="size-5" />
-    </span>
-  );
-}
-
 /** The product's mark and name. */
 function Lockup() {
   return (
@@ -226,14 +218,9 @@ function Lockup() {
       aria-label={`${config.productName} home`}
       className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg px-1.5 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
     >
-      <Mark />
-      <span className="min-w-0 leading-tight">
-        <span className="lockup-name block truncate text-lg leading-5 font-black tracking-tight text-text">
-          {config.productName}
-        </span>
-        <span className="lockup-sub block truncate text-xs text-text-subtle">
-          {config.appName}
-        </span>
+      <BrandTile className="size-10" />
+      <span className="lockup-name block min-w-0 truncate text-xl leading-6 font-black tracking-tight text-text">
+        <BrandWord name={config.productName} />
       </span>
     </Link>
   );

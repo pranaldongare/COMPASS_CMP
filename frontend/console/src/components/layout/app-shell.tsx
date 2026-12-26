@@ -52,7 +52,8 @@ import {
 } from "@/components/layout/nav";
 import { ToolbarSlotProvider, useToolbarSlot } from "@/components/layout/toolbar-slot";
 import { useDrawer } from "@/components/layout/use-drawer";
-import { BrandMark } from "@/components/ui/graphics";
+import { BrandTile } from "@/components/layout/brand";
+import { BrandWord } from "@/components/ui/graphics";
 import { Tooltip } from "@/components/ui/overlay";
 import { config } from "@/lib/config";
 import { cn } from "@/lib/format";
@@ -109,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             badge: badgeOf(item.key),
           }))}
         pathname={pathname}
-        mark={<Mark />}
+        mark={<BrandTile className="size-10" />}
         menuOpen={mobileOpen}
         onMenu={() => setMobileOpen(!mobileOpen)}
       />
@@ -154,15 +155,6 @@ function nameCutCell(event: MouseEvent) {
   }
 }
 
-/** The product's mark: the shield, white on the blue disc. */
-function Mark() {
-  return (
-    <span aria-hidden="true" className="disc size-9 shadow-[0_0_0_4px_rgb(20_40_160/0.22)]">
-      <BrandMark className="size-5" />
-    </span>
-  );
-}
-
 /** The product's mark and name. */
 function Lockup() {
   return (
@@ -171,10 +163,10 @@ function Lockup() {
       aria-label={`${config.productName} home`}
       className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg px-1.5 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
     >
-      <Mark />
+      <BrandTile className="size-10" />
       <span className="min-w-0 leading-tight">
         <span className="lockup-name block truncate text-lg leading-5 font-black tracking-tight text-text">
-          {config.productName}
+          <BrandWord name={config.productName} />
         </span>
         <span className="lockup-sub block truncate text-xs text-text-subtle">
           Privacy management

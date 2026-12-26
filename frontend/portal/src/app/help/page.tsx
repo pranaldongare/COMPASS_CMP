@@ -45,7 +45,7 @@ function Help() {
       />
       <main id="main" className="portal-sheet">
         <HelpManual
-          product="Consent Portal"
+          product="SPARC"
           intro={INTRO}
           sections={SECTIONS}
           contact={
